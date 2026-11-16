@@ -23,6 +23,15 @@ import { CIRCUIT_PRESETS } from '../../lib/workbench/circuitsData';
 import { CircuitPreset, WorkbenchAnalysisResult, SafetyNotice } from '../../lib/workbench/types';
 import type { FullTestReport } from '../../lib/workbench/tests/workbenchTestSuite';
 import { getSavedWorkbenchCircuits, saveWorkbenchCircuit } from '../../lib/workbench/persistence/workbenchStore';
+
+// Phase 4: the workbench test suite is a development-only diagnostic and is
+// intentionally NOT shipped in production builds. In production this loader
+// is null (the dynamic import is eliminated at build time) and the
+// "Run Test Suite" button is hidden. The suite module itself is unchanged
+// in source and still runs in development builds.
+const loadWorkbenchTestSuite = import.meta.env.DEV
+  ? () => import('../../lib/workbench/tests/workbenchTestSuite')
+  : null;
 import { AnimatedCircuitSchematic } from './AnimatedCircuitSchematic';
 
 interface WorkbenchSectionProps {
@@ -85,7 +94,8 @@ export const WorkbenchSection: React.FC<WorkbenchSectionProps> = ({
   };
 
   const handleRunTests = async () => {
-    const { runFullWorkbenchTestSuite } = await import('../../lib/workbench/tests/workbenchTestSuite');
+    if (!loadWorkbenchTestSuite) return; // dev-only diagnostic (see loader above)
+    const { runFullWorkbenchTestSuite } = await loadWorkbenchTestSuite();
     const report = runFullWorkbenchTestSuite();
     setTestReport(report);
     setShowTestModal(true);
@@ -156,13 +166,15 @@ Please explain the physical mechanisms and engineering design takeaways without 
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleRunTests}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-all shadow-md"
-            >
-              <FileCheck className="w-4 h-4 text-emerald-400" />
-              <span>Run Test Suite</span>
-            </button>
+            {loadWorkbenchTestSuite && (
+              <button
+                onClick={handleRunTests}
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-all shadow-md"
+              >
+                <FileCheck className="w-4 h-4 text-emerald-400" />
+                <span>Run Test Suite</span>
+              </button>
+            )}
 
             {onAskAI && (
               <button

@@ -216,9 +216,39 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Phase 4: content is split per chapter / folder-group / category
+        // instead of three monolithic chunks (previously curriculum-content
+        // was 1.23 MB and component-library-content 897 KB). The registries'
+        // synchronous API is unchanged — every module is still statically
+        // imported by its registry — but no single file exceeds ~500 KB and
+        // each piece is cached/precached independently.
         manualChunks(id) {
+          // Syllabus lesson data: one chunk per folder-group data file.
+          const sylData = id.match(/\/src\/lib\/syllabus\/data\/folders(\d+)to(\d+)\.ts$/);
+          if (sylData) {
+            return `syllabus-folders-${sylData[1]}-${sylData[2]}`;
+          }
           if (id.includes('/src/lib/syllabus/')) {
             return 'syllabus-content';
+          }
+          // Curriculum lesson data: one chunk per Stage-0 chapter.
+          if (
+            id.includes('/src/lib/curriculum/stage0/chapter1/') ||
+            id.includes('/src/lib/curriculum/stage0/chapter1_intro')
+          ) {
+            return 'curriculum-ch1';
+          }
+          if (
+            id.includes('/src/lib/curriculum/stage0/chapter2/') ||
+            id.includes('/src/lib/curriculum/stage0/chapter2_quantities')
+          ) {
+            return 'curriculum-ch2';
+          }
+          if (
+            id.includes('/src/lib/curriculum/stage0/chapter3/') ||
+            id.includes('/src/lib/curriculum/stage0/chapter3_circuits')
+          ) {
+            return 'curriculum-ch3';
           }
           if (
             id.includes('/src/lib/curriculum/stage0/') ||
@@ -226,9 +256,17 @@ export default defineConfig({
           ) {
             return 'curriculum-content';
           }
-          if (id.includes('/src/lib/componentLibrary/chapters/')) {
-            return 'component-library-content';
+          // Component Library lesson data: one chunk per category.
+          if (id.includes('/src/lib/componentLibrary/chapters/resistors/')) {
+            return 'component-resistors';
           }
+          if (id.includes('/src/lib/componentLibrary/chapters/capacitors/')) {
+            return 'component-capacitors';
+          }
+          if (id.includes('/src/lib/componentLibrary/chapters/inductors/')) {
+            return 'component-inductors';
+          }
+          return undefined;
         },
       },
     },

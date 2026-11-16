@@ -451,8 +451,12 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 // System Health Dashboard Endpoint: Probes Firestore, Gemini API, and GCS with ping latency (ms)
 app.get('/api/system-health', async (_req: Request, res: Response) => {
-  let firebaseProjectId = process.env.GOOGLE_CLOUD_PROJECT || 'intelligent-cosine-kghtt';
-  let firebaseStorageBucket = process.env.GCS_BUCKET_NAME || 'intelligent-cosine-kghtt.firebasestorage.app';
+  // Phase 4: no hardcoded GCP project identifiers as fallbacks. Values come
+  // from the environment or from firebase-applet-config.json (loaded below);
+  // if neither is present the probes below degrade gracefully to OFFLINE /
+  // FALLBACK statuses with empty targets instead of leaking a real project id.
+  let firebaseProjectId = process.env.GOOGLE_CLOUD_PROJECT || '';
+  let firebaseStorageBucket = process.env.GCS_BUCKET_NAME || '';
   let firebaseWebApiKey = '';
 
   try {

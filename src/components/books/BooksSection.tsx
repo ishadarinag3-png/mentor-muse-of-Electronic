@@ -25,8 +25,24 @@ import { runBookCatalogReconciliation, ReconciliationReport } from '../../lib/bo
 import { resolveBookForReading } from '../../lib/books/bookRegistry';
 import { BookDetailsModal } from './BookDetailsModal';
 import { BookDiagnosticModal } from './BookDiagnosticModal';
-import { GroundingDiagnosticModal } from './GroundingDiagnosticModal';
-import { Phase5aDiagnosticModal } from './Phase5aDiagnosticModal';
+
+// Phase 4: the Grounding and Phase 5A diagnostic suites are development-only
+// tools and are intentionally NOT shipped in production builds. In
+// production these components are null (their dynamic imports — and the
+// test-suite modules behind them — are eliminated at build time) and the
+// two "SUITE" buttons are hidden. The suite modules are unchanged in
+// source and still run in development builds.
+const DIAGNOSTIC_SUITES_ENABLED = import.meta.env.DEV;
+const GroundingDiagnosticModal = DIAGNOSTIC_SUITES_ENABLED
+  ? React.lazy(() =>
+      import('./GroundingDiagnosticModal').then((m) => ({ default: m.GroundingDiagnosticModal }))
+    )
+  : null;
+const Phase5aDiagnosticModal = DIAGNOSTIC_SUITES_ENABLED
+  ? React.lazy(() =>
+      import('./Phase5aDiagnosticModal').then((m) => ({ default: m.Phase5aDiagnosticModal }))
+    )
+  : null;
 import { ShieldCheck, FileCheck } from 'lucide-react';
 import { attachBookPDF } from '../../lib/books/bookRegistry';
 
@@ -166,25 +182,29 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              id="phase5a-diagnostics-action"
-              onClick={() => setIsPhase5aModalOpen(true)}
-              className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-cyan-300 hover:text-cyan-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-cyan-500/30 shadow-md"
-              title="Run 15-Point Phase 5A Book Sync & Document Recovery Diagnostic Suite"
-            >
-              <FileCheck className="w-4 h-4 text-cyan-400" />
-              <span>BOOK SYNC SUITE</span>
-            </button>
+            {DIAGNOSTIC_SUITES_ENABLED && (
+              <button
+                id="phase5a-diagnostics-action"
+                onClick={() => setIsPhase5aModalOpen(true)}
+                className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-cyan-300 hover:text-cyan-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-cyan-500/30 shadow-md"
+                title="Run 15-Point Phase 5A Book Sync & Document Recovery Diagnostic Suite"
+              >
+                <FileCheck className="w-4 h-4 text-cyan-400" />
+                <span>BOOK SYNC SUITE</span>
+              </button>
+            )}
 
-            <button
-              id="grounding-diagnostics-action"
-              onClick={() => setIsGroundingModalOpen(true)}
-              className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-amber-500/30 shadow-md"
-              title="Run 14-Point AI Grounding & Anti-Hallucination Diagnostic Suite"
-            >
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span>GROUNDING SUITE</span>
-            </button>
+            {DIAGNOSTIC_SUITES_ENABLED && (
+              <button
+                id="grounding-diagnostics-action"
+                onClick={() => setIsGroundingModalOpen(true)}
+                className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-amber-500/30 shadow-md"
+                title="Run 14-Point AI Grounding & Anti-Hallucination Diagnostic Suite"
+              >
+                <ShieldCheck className="w-4 h-4 text-amber-400" />
+                <span>GROUNDING SUITE</span>
+              </button>
+            )}
 
             <button
               id="sync-books-action"
@@ -468,22 +488,32 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
           onAttachPdf={(file) => handleFileUpload(diagnosticBook.bookId || diagnosticBook.id || '', file)}
           onSync={handleSyncBooks}
           onOpenBook={onOpenBook}
-          onOpenSuiteModal={() => setIsPhase5aModalOpen(true)}
+          onOpenSuiteModal={
+            DIAGNOSTIC_SUITES_ENABLED ? () => setIsPhase5aModalOpen(true) : undefined
+          }
         />
       )}
 
-      {/* Phase 3 Grounding & Anti-Hallucination Diagnostic Modal */}
-      <GroundingDiagnosticModal
-        isOpen={isGroundingModalOpen}
-        onClose={() => setIsGroundingModalOpen(false)}
-      />
+      {/* Phase 3 Grounding & Anti-Hallucination Diagnostic Modal (dev-only, Phase 4) */}
+      {GroundingDiagnosticModal && (
+        <React.Suspense fallback={null}>
+          <GroundingDiagnosticModal
+            isOpen={isGroundingModalOpen}
+            onClose={() => setIsGroundingModalOpen(false)}
+          />
+        </React.Suspense>
+      )}
 
-      {/* Phase 5A Document Synchronization & Recovery Diagnostic Modal */}
-      <Phase5aDiagnosticModal
-        isOpen={isPhase5aModalOpen}
-        onClose={() => setIsPhase5aModalOpen(false)}
-        onRefreshCatalog={handleSyncBooks}
-      />
+      {/* Phase 5A Document Synchronization & Recovery Diagnostic Modal (dev-only, Phase 4) */}
+      {Phase5aDiagnosticModal && (
+        <React.Suspense fallback={null}>
+          <Phase5aDiagnosticModal
+            isOpen={isPhase5aModalOpen}
+            onClose={() => setIsPhase5aModalOpen(false)}
+            onRefreshCatalog={handleSyncBooks}
+          />
+        </React.Suspense>
+      )}
 
     </div>
   );

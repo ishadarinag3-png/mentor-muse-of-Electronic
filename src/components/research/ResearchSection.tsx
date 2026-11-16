@@ -29,6 +29,15 @@ import { loadSavedResearchSessions, saveResearchSession, clearAllResearchSession
 import type { ResearchTestSuiteReport } from '../../lib/research/tests/researchTestSuite';
 import { LaTeXRenderer } from '../common/LaTeXRenderer';
 
+// Phase 4: the research test suite is a development-only diagnostic and is
+// intentionally NOT shipped in production builds. In production this loader
+// is null (the dynamic import is eliminated at build time) and the
+// "Run Test Suite" button is hidden. The suite itself is unchanged and
+// still runs from source via `npx tsx scripts/runResearchTests.ts`.
+const loadResearchTestSuite = import.meta.env.DEV
+  ? () => import('../../lib/research/tests/researchTestSuite')
+  : null;
+
 export const ResearchSection: React.FC = () => {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -88,10 +97,11 @@ export const ResearchSection: React.FC = () => {
   };
 
   const handleRunTests = async () => {
+    if (!loadResearchTestSuite) return; // dev-only diagnostic (see loader above)
     setRunningTests(true);
     setShowTestModal(true);
     try {
-      const { runResearchTestSuite } = await import('../../lib/research/tests/researchTestSuite');
+      const { runResearchTestSuite } = await loadResearchTestSuite();
       const report = await runResearchTestSuite();
       setTestReport(report);
     } catch (err) {
@@ -137,13 +147,15 @@ export const ResearchSection: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleRunTests}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition-all shadow-sm"
-          >
-            <Play className="w-3.5 h-3.5 text-indigo-400" />
-            Run Test Suite (20/20)
-          </button>
+          {loadResearchTestSuite && (
+            <button
+              onClick={handleRunTests}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition-all shadow-sm"
+            >
+              <Play className="w-3.5 h-3.5 text-indigo-400" />
+              Run Test Suite (20/20)
+            </button>
+          )}
           <button
             onClick={() => setShowHistory(!showHistory)}
             className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition-all shadow-sm"
