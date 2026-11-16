@@ -4,6 +4,10 @@ dist/
 dist-ssr/
 *.local
 
+# Test fixtures (binary PDFs for diagnostics only — never served, never committed;
+# the GitHub snapshot push cannot carry binary files)
+test-fixtures/
+
 # Environment & Secret Files (Never commit real credentials)
 .env
 .env.local

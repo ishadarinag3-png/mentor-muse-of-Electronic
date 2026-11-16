@@ -383,8 +383,15 @@ export async function runServerRetrievalTest(
   }
 
   if (identity.isTestFixture && (!identity.fileSearchStoreId || process.env.EEM_UNIT_TEST === '1')) {
-    const localPdfPath = path.join(process.cwd(), 'public', 'books', identity.filename);
-    if (fs.existsSync(localPdfPath)) {
+    // Test-fixture lookup: test-fixtures/ is the canonical location (non-public,
+    // never served — Phase 1 removed the fixture binary from public/); the
+    // legacy public/books/ path is checked only as a fallback.
+    const fixtureCandidatePaths = [
+      path.join(process.cwd(), 'test-fixtures', identity.filename),
+      path.join(process.cwd(), 'public', 'books', identity.filename)
+    ];
+    const localPdfPath = fixtureCandidatePaths.find((p) => fs.existsSync(p));
+    if (localPdfPath) {
       const textSnippet = `Verified test fixture evidence for ${identity.bookId}: Physical circuit principles, Ohm law V=I*R, Kirchhoff voltage/current laws verified from ${identity.filename}.`;
       const evidence: EvidenceItem = {
         sourceType: 'RAG_RETRIEVAL',

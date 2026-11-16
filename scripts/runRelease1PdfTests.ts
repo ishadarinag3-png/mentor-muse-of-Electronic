@@ -490,9 +490,17 @@ async function runTests() {
   // ---------------------------------------------------------------------------
   {
     const details: string[] = [];
-    const fixtureBytes = fs.readFileSync(
+    // Fixture lookup: test-fixtures/ is the canonical location (non-public,
+    // never served — Phase 1 removed the fixture binary from public/); the
+    // legacy public/books/ path is checked only as a fallback.
+    const fixturePath = [
+      path.join(process.cwd(), 'test-fixtures/demo-engineering-fixture.pdf'),
       path.join(process.cwd(), 'public/books/demo-engineering-fixture.pdf')
-    );
+    ].find((p) => fs.existsSync(p));
+    if (!fixturePath) {
+      throw new Error('demo-engineering-fixture.pdf not found in test-fixtures/ or public/books/');
+    }
+    const fixtureBytes = fs.readFileSync(fixturePath);
     const totalFileSize = fixtureBytes.byteLength;
 
     // 1. Verify live server HEAD and Range responses
