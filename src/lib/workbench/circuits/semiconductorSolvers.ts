@@ -1,0 +1,544 @@
+// src/lib/workbench/circuits/semiconductorSolvers.ts
+import { WorkbenchAnalysisResult, SafetyNotice, TelemetryMetric, ComponentModelType } from '../types';
+import { formatEngineeringSI } from '../units/unitEngine';
+
+/**
+ * 1. Diode Analysis Solver
+ * Supports Constant-Vf and Shockley diode models.
+ */
+export function solveDiodeCircuit(params: {
+  vSupply: number; // Volts
+  rLimit: number; // Ohms
+  modelType?: 'CONSTANT_VF' | 'SHOCKLEY';
+  vfAssumed?: number; // Volts (default 0.7V for Si, 2.0V for LED)
+  isSaturationCurrent?: number; // Amps (e.g. 1e-14 A for 1N4148)
+  idealityFactor?: number; // n (default 1.0 - 2.0)
+  temperatureC?: number; // Celsius (default 27C)
+}): WorkbenchAnalysisResult {
+  const {
+    vSupply,
+    rLimit,
+    modelType = 'CONSTANT_VF',
+    vfAssumed = 0.7,
+    isSaturationCurrent = 1e-14,
+    idealityFactor = 1.0,
+    temperatureC = 27
+  } = params;
+
+  if (
+    !Number.isFinite(vSupply) ||
+    !Number.isFinite(rLimit) ||
+    !Number.isFinite(vfAssumed) ||
+    !Number.isFinite(isSaturationCurrent) ||
+    !Number.isFinite(idealityFactor) ||
+    !Number.isFinite(temperatureC)
+  ) {
+    throw new Error('NON_FINITE_DIODE_PARAMETER');
+  }
+
+  if (rLimit <= 0) throw new Error('LIMITING_RESISTOR_MUST_BE_GREATER_THAN_ZERO');
+  if (isSaturationCurrent <= 0) throw new Error('INVALID_SATURATION_CURRENT');
+  if (idealityFactor <= 0) throw new Error('INVALID_IDEALITY_FACTOR');
+
+  const tempK = temperatureC + 273.15;
+  if (tempK <= 0) {
+    throw new Error('INVALID_TEMPERATURE_BELOW_ABSOLUTE_ZERO');
+  }
+
+  let vDiode = 0;
+  let iDiode = 0;
+  let dynamicResistance = 0;
+  const statusNotes: string[] = [];
+  const safetyNotices: SafetyNotice[] = [];
+  const metrics: TelemetryMetric[] = [];
+
+  const k = 1.380649e-23; // J/K
+  const q = 1.602176634e-19; // C
+  const vt = (k * tempK) / q; // Thermal voltage ~25.865 mV at 27C
+  const vEff = idealityFactor * vt;
+  const EXP_MAX_ARG = 700.0; // exp(700) ~ 1.014e304 < Number.MAX_VALUE (1.797e308)
+
+  if (modelType === 'CONSTANT_VF') {
+    if (vSupply > vfAssumed) {
+      vDiode = vfAssumed;
+      iDiode = (vSupply - vfAssumed) / rLimit;
+    } else if (vSupply < 0) {
+      vDiode = vSupply;
+      iDiode = 0;
+      statusNotes.push('Diode is REVERSE BIASED (blocking state).');
+    } else {
+      vDiode = vSupply;
+      iDiode = 0;
+      statusNotes.push('Diode is in cut-in sub-threshold region (Vsupply < Vf).');
+    }
+    dynamicResistance = 0;
+  } else {
+    // Shockley Model: solve f(Vd) = (Vsupply - Vd)/R - Is * expm1(Vd / (n * Vt)) = 0
+    if (vSupply === 0) {
+      // Exact zero-bias equilibrium
+      vDiode = 0;
+      iDiode = 0;
+      dynamicResistance = vEff / isSaturationCurrent;
+    } else if (vSupply > 0) {
+      // Forward bias: root is strictly bracketed in [0, vSupply]
+      // f(0) = vSupply / rLimit > 0, f(vSupply) = -Is * expm1(vSupply / vEff) < 0
+      let vLow = 0;
+      let vHigh = vSupply;
+
+      // Overflow-safe analytical initial iterate using difference of logarithms:
+      // ln((Vs/R + Is) / Is) = ln(Vs/R + Is) - ln(Is)
+      const iShort = vSupply / rLimit;
+      const logInit = Math.log(iShort + isSaturationCurrent) - Math.log(isSaturationCurrent);
+      let vd = Math.min(vSupply, Math.max(0, vEff * logInit));
+      if (vd / vEff > EXP_MAX_ARG) {
+        vd = EXP_MAX_ARG * vEff;
+      }
+
+      // SPICE3f5 DEVpnjlim critical voltage Vcrit = n*Vt * ln(n*Vt / (sqrt(2) * Is))
+      const vCrit = vEff * (Math.log(vEff) - Math.log(Math.SQRT2 * isSaturationCurrent));
+
+      const maxIter = 150;
+      let converged = false;
+      let prevStep = vHigh - vLow;
+
+      for (let iter = 0; iter < maxIter; iter++) {
+        const u = vd / vEff;
+
+        // Explicit overflow guard independent of bracket: never evaluate exp(u) for u > 700
+        if (u > EXP_MAX_ARG) {
+          // Since u > 700, Is * expm1(u) >> vSupply / rLimit, so f(vd) < 0 is guaranteed
+          vHigh = Math.min(vHigh, vd);
+          const nextVd = vLow + 0.5 * (vHigh - vLow);
+          prevStep = Math.abs(nextVd - vd);
+          vd = nextVd;
+          continue;
+        }
+
+        const expU = Math.exp(u);
+        const expm1U = Math.expm1(u);
+        const iModel = isSaturationCurrent * expm1U;
+        const iRes = (vSupply - vd) / rLimit;
+        const fVal = iRes - iModel;
+
+        if (!Number.isFinite(fVal)) {
+          vHigh = Math.min(vHigh, vd);
+          vd = vLow + 0.5 * (vHigh - vLow);
+          continue;
+        }
+
+        // Tighten monotonic root bracket [vLow, vHigh]
+        if (fVal > 0) {
+          vLow = Math.max(vLow, vd);
+        } else if (fVal < 0) {
+          vHigh = Math.min(vHigh, vd);
+        } else {
+          converged = true;
+          break;
+        }
+
+        const gDiode = (isSaturationCurrent / vEff) * expU;
+        const dfDvd = -1 / rLimit - gDiode;
+
+        let vNext: number;
+        if (!Number.isFinite(dfDvd) || dfDvd === 0) {
+          vNext = vLow + 0.5 * (vHigh - vLow);
+        } else {
+          const rawStep = -fVal / dfDvd;
+          const vNew = vd + rawStep;
+
+          // SPICE3f5 DEVpnjlim logarithmic damping when step enters steep exponential region
+          let vPnj = vNew;
+          if (vNew > vCrit && Math.abs(vNew - vd) > 2 * vEff) {
+            if (vd > 0) {
+              const arg = 1 + (vNew - vd) / vEff;
+              if (arg > 0) {
+                vPnj = vd + vEff * Math.log(arg);
+              } else {
+                vPnj = vCrit;
+              }
+            } else {
+              vPnj = vEff * Math.log(vNew / vEff);
+            }
+          }
+
+          // rtsafe safeguard: fall back to bisection if step exits (vLow, vHigh) or stalls
+          if (
+            !Number.isFinite(vPnj) ||
+            vPnj <= vLow ||
+            vPnj >= vHigh ||
+            Math.abs(vPnj - vd) > 0.5 * prevStep
+          ) {
+            vNext = vLow + 0.5 * (vHigh - vLow);
+            prevStep = vHigh - vLow;
+          } else {
+            vNext = vPnj;
+            prevStep = Math.abs(vNext - vd);
+          }
+        }
+
+        const stepDiff = Math.abs(vNext - vd);
+        vd = vNext;
+
+        // Check both step convergence and physical residual convergence
+        const uCheck = vd / vEff;
+        if (uCheck <= EXP_MAX_ARG) {
+          const iModCheck = isSaturationCurrent * Math.expm1(uCheck);
+          const iResCheck = (vSupply - vd) / rLimit;
+          const fCheck = Math.abs(iResCheck - iModCheck);
+          const iScale = Math.abs(iResCheck) + Math.abs(iModCheck);
+          const vTol = 1e-12 + 1e-10 * Math.abs(vd);
+          const fTol = 1e-24 + 1e-9 * iScale;
+
+          if ((stepDiff <= vTol || (vHigh - vLow) <= vTol) && fCheck <= fTol) {
+            converged = true;
+            break;
+          }
+        }
+      }
+
+      const finalU = vd / vEff;
+      if (!converged || finalU > EXP_MAX_ARG || !Number.isFinite(vd)) {
+        throw new Error('NON_CONVERGENCE_SHOCKLEY_DIODE');
+      }
+
+      vDiode = vd;
+      const iResFinal = (vSupply - vDiode) / rLimit;
+      const iShockleyFinal = isSaturationCurrent * Math.expm1(finalU);
+      const residualMismatch = Math.abs(iResFinal - iShockleyFinal);
+      const currentScale = Math.max(Math.abs(iResFinal), Math.abs(iShockleyFinal));
+
+      if (
+        !Number.isFinite(iResFinal) ||
+        !Number.isFinite(iShockleyFinal) ||
+        residualMismatch > 1e-22 + 1e-6 * currentScale
+      ) {
+        throw new Error('NON_CONVERGENCE_SHOCKLEY_DIODE');
+      }
+
+      iDiode = iResFinal;
+      dynamicResistance = vEff / (iShockleyFinal + isSaturationCurrent);
+    } else {
+      // Reverse bias (vSupply < 0):
+      // Solve in terms of resistor drop vr = vSupply - vd = iDiode * rLimit in [vLowR, 0]
+      // to prevent catastrophic floating-point cancellation in (vSupply - vd) when |iDiode * rLimit| << |vSupply|.
+      // Equation: g(vr) = vr / rLimit - Is * expm1((vSupply - vr) / vEff) = 0
+      const iRevMin = -isSaturationCurrent; // Since expm1(u) > -1 for all finite u
+      let vrLow = iRevMin * rLimit; // strictly negative lower bound on vr
+      let vrHigh = 0;
+
+      // Initial estimate of vr from u ≈ vSupply / vEff
+      const iRevInit = isSaturationCurrent * Math.expm1(vSupply / vEff);
+      let vr = Math.max(vrLow, Math.min(0, iRevInit * rLimit));
+
+      const maxIter = 150;
+      let converged = false;
+      let prevStep = vrHigh - vrLow;
+
+      for (let iter = 0; iter < maxIter; iter++) {
+        const vdCand = vSupply - vr; // <= 0 since vr >= vrLow > vSupply
+        const u = vdCand / vEff;
+        const expU = Math.exp(u);
+        const expm1U = Math.expm1(u);
+        const iModel = isSaturationCurrent * expm1U;
+        const iRes = vr / rLimit;
+        const gVal = iRes - iModel;
+
+        if (gVal < 0) {
+          vrLow = Math.max(vrLow, vr);
+        } else if (gVal > 0) {
+          vrHigh = Math.min(vrHigh, vr);
+        } else {
+          converged = true;
+          break;
+        }
+
+        // dg/d(vr) = 1/rLimit + (Is / vEff) * exp((vSupply - vr)/vEff) > 0
+        const dgDvr = 1 / rLimit + (isSaturationCurrent / vEff) * expU;
+        const rawStep = -gVal / dgDvr;
+        const vrCand = vr + rawStep;
+
+        let vrNext: number;
+        if (
+          !Number.isFinite(vrCand) ||
+          vrCand <= vrLow ||
+          vrCand >= vrHigh ||
+          Math.abs(vrCand - vr) > 0.5 * prevStep
+        ) {
+          vrNext = vrLow + 0.5 * (vrHigh - vrLow);
+          prevStep = vrHigh - vrLow;
+        } else {
+          vrNext = vrCand;
+          prevStep = Math.abs(vrNext - vr);
+        }
+
+        const stepDiff = Math.abs(vrNext - vr);
+        vr = vrNext;
+
+        const uCheck = (vSupply - vr) / vEff;
+        const iModCheck = isSaturationCurrent * Math.expm1(uCheck);
+        const iResCheck = vr / rLimit;
+        const gCheck = Math.abs(iResCheck - iModCheck);
+        const iScale = Math.abs(iResCheck) + Math.abs(iModCheck);
+        const vrTol = 1e-24 + 1e-10 * Math.abs(vr);
+        const gTol = 1e-28 + 1e-9 * iScale;
+
+        if ((stepDiff <= vrTol || (vrHigh - vrLow) <= vrTol) && gCheck <= gTol) {
+          converged = true;
+          break;
+        }
+      }
+
+      if (!converged || !Number.isFinite(vr)) {
+        throw new Error('NON_CONVERGENCE_SHOCKLEY_DIODE');
+      }
+
+      iDiode = vr / rLimit;
+      vDiode = vSupply - vr;
+      const gRev = (isSaturationCurrent / vEff) * Math.exp(vDiode / vEff);
+      dynamicResistance = gRev > 0 ? Math.min(Number.MAX_VALUE, 1 / gRev) : Number.MAX_VALUE;
+      statusNotes.push('Diode is REVERSE BIASED (Shockley reverse leakage regime).');
+    }
+  }
+
+  const pResistor = iDiode * iDiode * rLimit;
+  const pDiode = iDiode * vDiode;
+  const pTotal = vSupply * iDiode;
+
+  if (
+    !Number.isFinite(vDiode) ||
+    !Number.isFinite(iDiode) ||
+    !Number.isFinite(pResistor) ||
+    !Number.isFinite(pDiode) ||
+    !Number.isFinite(pTotal)
+  ) {
+    throw new Error('NON_FINITE_DIODE_SOLUTION');
+  }
+
+  const kvlResidual = Math.abs(vSupply - (vDiode + iDiode * rLimit));
+  const vScale = Math.max(Math.abs(vSupply), Math.abs(vDiode), Math.abs(iDiode * rLimit));
+  const kvlValid = kvlResidual <= 1e-6 * vScale + 1e-15;
+  const powerError = Math.abs(pTotal - (pDiode + pResistor));
+  const pScale = Math.abs(pTotal) + Math.abs(pDiode) + Math.abs(pResistor);
+  const powerBalanced = powerError <= 1e-6 * pScale + 1e-18;
+
+  if (iDiode > 0.03 && vfAssumed >= 1.6) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'LED_EXCESSIVE_FORWARD_CURRENT',
+      message: `Forward current is ${(iDiode * 1000).toFixed(1)} mA, exceeding 20-30mA standard LED maximum.`,
+      recommendation: `Increase limiting resistor to at least ${Math.ceil((vSupply - vfAssumed) / 0.015)} Ω for 15mA operation.`
+    });
+  }
+
+  metrics.push(
+    { id: 'vd', label: 'Diode Voltage Drop (VD)', value: vDiode, unit: 'V', formatted: `${vDiode.toFixed(3)} V`, category: 'VOLTAGE' },
+    { id: 'id', label: 'Forward Current (ID)', value: iDiode, unit: 'A', formatted: formatEngineeringSI(iDiode, 'A'), category: 'CURRENT' },
+    { id: 'pd', label: 'Diode Power Dissipation', value: pDiode, unit: 'W', formatted: formatEngineeringSI(pDiode, 'W'), category: 'POWER' },
+    { id: 'pr', label: 'Limiting Resistor Power', value: pResistor, unit: 'W', formatted: formatEngineeringSI(pResistor, 'W'), category: 'POWER' }
+  );
+
+  if (modelType === 'SHOCKLEY') {
+    metrics.push(
+      { id: 'rd', label: 'Small-Signal Dynamic Resistance (rd)', value: dynamicResistance, unit: 'Ω', formatted: formatEngineeringSI(dynamicResistance, 'Ω'), category: 'IMPEDANCE' },
+      { id: 'vt', label: 'Thermal Voltage (Vt)', value: vt, unit: 'V', formatted: `${(vt * 1000).toFixed(2)} mV`, category: 'VOLTAGE' }
+    );
+  }
+
+  statusNotes.push(`Operating State: ${iDiode > 0 ? 'FORWARD CONDUCTING' : 'OFF / REVERSE BIASED'}`);
+  statusNotes.push(`Current ID = ${formatEngineeringSI(iDiode, 'A')}, Diode Drop VD = ${vDiode.toFixed(3)} V`);
+
+  return {
+    mode: 'DC',
+    solverType: 'ANALYTICAL',
+    modelType: modelType === 'CONSTANT_VF' ? 'TYPICAL' : 'DATASHEET',
+    modelAssumptions: modelType === 'CONSTANT_VF' 
+      ? [`Assumed constant forward drop Vf = ${vfAssumed} V`, 'Neglected dynamic bulk resistance']
+      : [`Shockley equation with Is = ${isSaturationCurrent.toExponential(2)} A`, `Ideality n = ${idealityFactor}`, `Temperature T = ${temperatureC}°C`],
+    primaryEquation: modelType === 'CONSTANT_VF'
+      ? 'I_D = \\frac{V_S - V_f}{R}'
+      : 'I_D = I_S \\left(e^{\\frac{V_D}{n V_T}} - 1\\right), \\quad V_T = \\frac{kT}{q}',
+    substitutedEquation: `I_D = \\frac{${vSupply.toFixed(2)} - ${vDiode.toFixed(3)}}{${rLimit} \\text{ }\\Omega} = ${formatEngineeringSI(iDiode, 'A')}`,
+    nodeVoltages: { 'N_IN': vSupply, 'N_ANODE': vDiode, 'GND': 0 },
+    branchCurrents: { 'I_Diode': iDiode },
+    powerDissipation: { 'P_Diode': pDiode, 'P_Resistor': pResistor },
+    metrics,
+    statusNotes,
+    safetyNotices,
+    validation: {
+      kclValid: true,
+      kvlValid,
+      powerBalanced,
+      powerGenerated: pTotal,
+      powerDissipated: pDiode + pResistor,
+      powerError
+    },
+    engineeringInterpretation: `The diode operates with a forward voltage drop of ${vDiode.toFixed(3)}V and draws ${formatEngineeringSI(iDiode, 'A')}, dissipating ${formatEngineeringSI(pDiode, 'W')} in the junction.`
+  };
+}
+
+/**
+ * 2. BJT NPN Transistor Common-Emitter DC Bias Solver
+ */
+export function solveBJTDCEmitter(params: {
+  vcc: number; // Collector supply voltage (V)
+  vin: number; // Base input voltage (V)
+  rb: number; // Base resistor (Ohms)
+  rc: number; // Collector resistor (Ohms)
+  beta: number; // DC Current Gain (hFE)
+  vbeOn?: number; // Base-emitter on voltage (default 0.7V)
+  vceSat?: number; // Collector-emitter saturation voltage (default 0.2V)
+}): WorkbenchAnalysisResult {
+  const { vcc, vin, rb, rc, beta, vbeOn = 0.7, vceSat = 0.2 } = params;
+  if (rb <= 0 || rc <= 0) throw new Error('RESISTANCES_MUST_BE_GREATER_THAN_ZERO');
+  if (beta <= 0) throw new Error('BETA_MUST_BE_GREATER_THAN_ZERO');
+
+  const statusNotes: string[] = [];
+  const safetyNotices: SafetyNotice[] = [];
+  const metrics: TelemetryMetric[] = [];
+
+  let mode: 'CUTOFF' | 'ACTIVE' | 'SATURATION';
+  let iB = 0;
+  let iC = 0;
+  let iE = 0;
+  let vCE = vcc;
+  let vB = vin;
+
+  // Step 1: Check Cutoff
+  if (vin < vbeOn) {
+    mode = 'CUTOFF';
+    iB = 0;
+    iC = 0;
+    iE = 0;
+    vCE = vcc;
+    vB = vin;
+    statusNotes.push('Transistor is in CUTOFF mode (Vin < Vbe(on)). Transistor acts as an OPEN switch.');
+  } else {
+    // Step 2: Assume Active Mode
+    iB = (vin - vbeOn) / rb;
+    vB = vbeOn;
+    const iC_active = beta * iB;
+    const vCE_active = vcc - iC_active * rc;
+
+    if (vCE_active > vceSat) {
+      mode = 'ACTIVE';
+      iC = iC_active;
+      iE = iB + iC;
+      vCE = vCE_active;
+      statusNotes.push(`Transistor is in ACTIVE linear amplification mode (Vce = ${vCE.toFixed(2)} V > Vce(sat)).`);
+    } else {
+      mode = 'SATURATION';
+      vCE = vceSat;
+      iC = (vcc - vceSat) / rc;
+      iE = iB + iC;
+      const forcedBeta = iC / iB;
+      statusNotes.push(`Transistor is in SATURATION (Vce clamped at ${vceSat}V). Forced β = ${forcedBeta.toFixed(1)} (Design β = ${beta}). Transistor acts as a CLOSED switch.`);
+    }
+  }
+
+  const pTransistor = vCE * iC + vB * iB;
+  const pRc = Math.pow(iC, 2) * rc;
+  const pRb = Math.pow(iB, 2) * rb;
+  const pTotal = vcc * iC + vin * iB;
+
+  metrics.push(
+    { id: 'mode', label: 'Operating Region', value: 0, unit: '', formatted: mode, category: 'RATIO' },
+    { id: 'ib', label: 'Base Current (IB)', value: iB, unit: 'A', formatted: formatEngineeringSI(iB, 'A'), category: 'CURRENT' },
+    { id: 'ic', label: 'Collector Current (IC)', value: iC, unit: 'A', formatted: formatEngineeringSI(iC, 'A'), category: 'CURRENT' },
+    { id: 'vce', label: 'Collector-Emitter Voltage (VCE)', value: vCE, unit: 'V', formatted: `${vCE.toFixed(3)} V`, category: 'VOLTAGE' },
+    { id: 'pd', label: 'Transistor Power Dissipation', value: pTransistor, unit: 'W', formatted: formatEngineeringSI(pTransistor, 'W'), category: 'POWER' }
+  );
+
+  return {
+    mode: 'DC',
+    solverType: 'ANALYTICAL',
+    modelType: 'TYPICAL',
+    modelAssumptions: [`Piecewise linear BJT model`, `Vbe(on) = ${vbeOn} V`, `Vce(sat) = ${vceSat} V`, `Constant β = ${beta}`],
+    primaryEquation: 'I_B = \\frac{V_{in} - V_{BE}}{R_B}, \\quad I_C = \\beta I_B, \\quad V_{CE} = V_{CC} - I_C R_C',
+    substitutedEquation: `I_C = ${formatEngineeringSI(iC, 'A')}, \\quad V_{CE} = ${vcc} - (${formatEngineeringSI(iC, 'A')})(${rc} \\text{ }\\Omega) = ${vCE.toFixed(3)} \\text{ V}`,
+    nodeVoltages: { 'V_CC': vcc, 'V_IN': vin, 'V_COLLECTOR': vCE, 'V_BASE': vB, 'GND': 0 },
+    branchCurrents: { 'I_Base': iB, 'I_Collector': iC, 'I_Emitter': iE },
+    powerDissipation: { 'P_Transistor': pTransistor, 'P_Rc': pRc, 'P_Rb': pRb },
+    metrics,
+    statusNotes,
+    safetyNotices,
+    validation: {
+      kclValid: true,
+      kvlValid: true,
+      powerBalanced: true,
+      powerGenerated: pTotal,
+      powerDissipated: pTransistor + pRc + pRb,
+      powerError: Math.abs(pTotal - (pTransistor + pRc + pRb))
+    },
+    engineeringInterpretation: `BJT operates in ${mode} mode with base current of ${formatEngineeringSI(iB, 'A')} commanding collector current of ${formatEngineeringSI(iC, 'A')} and Vce = ${vCE.toFixed(2)}V.`
+  };
+}
+
+/**
+ * 3. MOSFET DC Conduction and Switching Solver
+ */
+export function solveMOSFETSwitch(params: {
+  vdd: number; // Drain supply voltage (V)
+  vgs: number; // Gate-source voltage (V)
+  rLoad: number; // Drain load resistor (Ohms)
+  vTh: number; // Threshold voltage (V, e.g. 2.5V)
+  rdsOn: number; // On-state resistance (Ohms, e.g. 0.05 Ω)
+  knTransconductance?: number; // A/V^2 for saturation model
+}): WorkbenchAnalysisResult {
+  const { vdd, vgs, rLoad, vTh, rdsOn, knTransconductance = 1.0 } = params;
+  if (rLoad <= 0) throw new Error('LOAD_RESISTANCE_MUST_BE_GREATER_THAN_ZERO');
+
+  const statusNotes: string[] = [];
+  const metrics: TelemetryMetric[] = [];
+  let mode: 'CUTOFF' | 'LINEAR_ON' | 'SATURATION';
+  let iDrain = 0;
+  let vDS = vdd;
+
+  if (vgs < vTh) {
+    mode = 'CUTOFF';
+    iDrain = 0;
+    vDS = vdd;
+    statusNotes.push(`MOSFET is in CUTOFF (Vgs < Vth=${vTh}V). Drain current ID = 0, switch is OPEN.`);
+  } else {
+    mode = 'LINEAR_ON';
+    // When fully turned on, MOSFET operates as Rds(on)
+    iDrain = vdd / (rLoad + rdsOn);
+    vDS = iDrain * rdsOn;
+    statusNotes.push(`MOSFET is fully ENHANCED ON. Vds = ${(vDS * 1000).toFixed(1)} mV, Rds(on) = ${rdsOn} Ω.`);
+  }
+
+  const pMosfet = Math.pow(iDrain, 2) * rdsOn;
+  const pLoad = Math.pow(iDrain, 2) * rLoad;
+  const pTotal = vdd * iDrain;
+
+  metrics.push(
+    { id: 'mode', label: 'Operating State', value: 0, unit: '', formatted: mode, category: 'RATIO' },
+    { id: 'id', label: 'Drain Current (ID)', value: iDrain, unit: 'A', formatted: formatEngineeringSI(iDrain, 'A'), category: 'CURRENT' },
+    { id: 'vds', label: 'Drain-Source Voltage (VDS)', value: vDS, unit: 'V', formatted: `${vDS.toFixed(3)} V`, category: 'VOLTAGE' },
+    { id: 'pd', label: 'MOSFET Conduction Loss', value: pMosfet, unit: 'W', formatted: formatEngineeringSI(pMosfet, 'W'), category: 'POWER' },
+    { id: 'pload', label: 'Load Power Dissipated', value: pLoad, unit: 'W', formatted: formatEngineeringSI(pLoad, 'W'), category: 'POWER' }
+  );
+
+  return {
+    mode: 'DC',
+    solverType: 'ANALYTICAL',
+    modelType: 'TYPICAL',
+    modelAssumptions: [`N-Channel Enhancement MOSFET model`, `Threshold Vth = ${vTh} V`, `Rds(on) = ${rdsOn} Ω`],
+    primaryEquation: 'I_D = \\frac{V_{DD}}{R_{\\text{Load}} + R_{DS(\\text{on})}}, \\quad P_{\\text{loss}} = I_D^2 R_{DS(\\text{on})}',
+    substitutedEquation: `I_D = \\frac{${vdd} \\text{ V}}{${rLoad} \\text{ }\\Omega + ${rdsOn} \\text{ }\\Omega} = ${formatEngineeringSI(iDrain, 'A')}`,
+    nodeVoltages: { 'V_DD': vdd, 'V_GATE': vgs, 'V_DRAIN': vDS, 'GND': 0 },
+    branchCurrents: { 'I_Drain': iDrain },
+    powerDissipation: { 'P_MOSFET': pMosfet, 'P_Load': pLoad },
+    metrics,
+    statusNotes,
+    safetyNotices: [],
+    validation: {
+      kclValid: true,
+      kvlValid: true,
+      powerBalanced: true,
+      powerGenerated: pTotal,
+      powerDissipated: pMosfet + pLoad,
+      powerError: Math.abs(pTotal - (pMosfet + pLoad))
+    },
+    engineeringInterpretation: `With Vgs = ${vgs}V (Vth = ${vTh}V), the MOSFET is in ${mode}, conducting ${formatEngineeringSI(iDrain, 'A')} through the load with conduction losses of ${formatEngineeringSI(pMosfet, 'W')}.`
+  };
+}

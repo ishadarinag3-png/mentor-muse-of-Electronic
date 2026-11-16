@@ -1,0 +1,400 @@
+// src/lib/workbench/units/unitEngine.ts
+import { UnitDimension, EngineeringPrefix, TypedQuantity } from '../types';
+
+export const PREFIX_MULTIPLIERS: Record<string, number> = {
+  'p': 1e-12,
+  'n': 1e-9,
+  'u': 1e-6,
+  'µ': 1e-6,
+  'm': 1e-3,
+  '': 1.0,
+  'k': 1e3,
+  'K': 1e3,
+  'M': 1e6,
+  'G': 1e9,
+  'T': 1e12
+};
+
+export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Record<string, number> }> = {
+  VOLTAGE: {
+    base: 'V',
+    aliases: {
+      'V': 1,
+      'mV': 1e-3,
+      'uV': 1e-6,
+      'µV': 1e-6,
+      'nV': 1e-9,
+      'pV': 1e-12,
+      'kV': 1e3,
+      'MV': 1e6
+    }
+  },
+  CURRENT: {
+    base: 'A',
+    aliases: {
+      'A': 1,
+      'mA': 1e-3,
+      'uA': 1e-6,
+      'µA': 1e-6,
+      'nA': 1e-9,
+      'pA': 1e-12,
+      'kA': 1e3
+    }
+  },
+  RESISTANCE: {
+    base: 'Ω',
+    aliases: {
+      'Ω': 1,
+      'ohm': 1,
+      'Ohm': 1,
+      'kΩ': 1e3,
+      'kOhm': 1e3,
+      'MΩ': 1e6,
+      'MOhm': 1e6,
+      'GΩ': 1e9,
+      'mΩ': 1e-3,
+      'mOhm': 1e-3
+    }
+  },
+  CAPACITANCE: {
+    base: 'F',
+    aliases: {
+      'F': 1,
+      'mF': 1e-3,
+      'uF': 1e-6,
+      'µF': 1e-6,
+      'nF': 1e-9,
+      'pF': 1e-12
+    }
+  },
+  INDUCTANCE: {
+    base: 'H',
+    aliases: {
+      'H': 1,
+      'mH': 1e-3,
+      'uH': 1e-6,
+      'µH': 1e-6,
+      'nH': 1e-9,
+      'pH': 1e-12
+    }
+  },
+  POWER: {
+    base: 'W',
+    aliases: {
+      'W': 1,
+      'mW': 1e-3,
+      'uW': 1e-6,
+      'µW': 1e-6,
+      'nW': 1e-9,
+      'pW': 1e-12,
+      'kW': 1e3,
+      'MW': 1e6
+    }
+  },
+  FREQUENCY: {
+    base: 'Hz',
+    aliases: {
+      'Hz': 1,
+      'kHz': 1e3,
+      'MHz': 1e6,
+      'GHz': 1e9,
+      'mHz': 1e-3
+    }
+  },
+  TIME: {
+    base: 's',
+    aliases: {
+      's': 1,
+      'ms': 1e-3,
+      'us': 1e-6,
+      'µs': 1e-6,
+      'ns': 1e-9,
+      'ps': 1e-12,
+      'min': 60,
+      'hr': 3600
+    }
+  },
+  CHARGE: {
+    base: 'C',
+    aliases: {
+      'C': 1,
+      'mC': 1e-3,
+      'uC': 1e-6,
+      'µC': 1e-6,
+      'nC': 1e-9,
+      'pC': 1e-12
+    }
+  },
+  ENERGY: {
+    base: 'J',
+    aliases: {
+      'J': 1,
+      'mJ': 1e-3,
+      'uJ': 1e-6,
+      'µJ': 1e-6,
+      'nJ': 1e-9,
+      'kJ': 1e3,
+      'MJ': 1e6,
+      'Wh': 3600,
+      'kWh': 3.6e6
+    }
+  },
+  IMPEDANCE: {
+    base: 'Ω',
+    aliases: {
+      'Ω': 1,
+      'ohm': 1,
+      'kΩ': 1e3,
+      'MΩ': 1e6
+    }
+  },
+  CONDUCTANCE: {
+    base: 'S',
+    aliases: {
+      'S': 1,
+      'mS': 1e-3,
+      'uS': 1e-6,
+      'µS': 1e-6,
+      'nS': 1e-9,
+      'Siemens': 1,
+      'mho': 1
+    }
+  },
+  TEMPERATURE: {
+    base: '°C',
+    aliases: {
+      '°C': 1,
+      'C': 1,
+      'K': 1 // conversion with offset handled separately if needed
+    }
+  },
+  RATIO: {
+    base: 'V/V',
+    aliases: {
+      'V/V': 1,
+      'A/A': 1,
+      'W/W': 1,
+      '%': 0.01,
+      'ppm': 1e-6
+    }
+  },
+  ANGLE: {
+    base: 'deg',
+    aliases: {
+      'deg': 1,
+      '°': 1,
+      'rad': 180 / Math.PI
+    }
+  },
+  DECIBEL: {
+    base: 'dB',
+    aliases: {
+      'dB': 1
+    }
+  }
+};
+
+/**
+ * Normalizes an input value with an engineering unit into its base SI equivalent.
+ */
+export function toSIValue(value: number, unit: string, dimension: UnitDimension): number {
+  if (isNaN(value)) return NaN;
+  const dim = DIMENSION_UNITS[dimension];
+  if (!dim) return value;
+
+  const mult = dim.aliases[unit];
+  if (mult !== undefined) {
+    return value * mult;
+  }
+
+  // Fallback prefix parsing
+  const cleanUnit = unit.trim();
+  for (const [p, factor] of Object.entries(PREFIX_MULTIPLIERS)) {
+    if (p && cleanUnit.startsWith(p)) {
+      const base = cleanUnit.slice(p.length);
+      if (base === dim.base || dim.aliases[base] !== undefined) {
+        return value * factor;
+      }
+    }
+  }
+
+  return value;
+}
+
+/**
+ * Converts an SI base value to a target unit in the specified dimension.
+ */
+export function fromSIValue(siValue: number, targetUnit: string, dimension: UnitDimension): number {
+  if (isNaN(siValue)) return NaN;
+  const dim = DIMENSION_UNITS[dimension];
+  if (!dim) return siValue;
+
+  const mult = dim.aliases[targetUnit];
+  if (mult !== undefined && mult !== 0) {
+    return siValue / mult;
+  }
+
+  return siValue;
+}
+
+/**
+ * Creates a fully validated and typed canonical engineering quantity.
+ */
+export function createQuantity(
+  value: number,
+  unit: string,
+  dimension: UnitDimension
+): TypedQuantity {
+  const siVal = toSIValue(value, unit, dimension);
+  return {
+    value,
+    unit,
+    originalValue: value,
+    originalUnit: unit,
+    siValue: siVal,
+    dimension
+  };
+}
+
+/**
+ * Formats a raw SI value into standard engineering notation with 3-decade SI prefixes.
+ */
+export function formatEngineeringSI(
+  siValue: number,
+  baseUnit: string,
+  sigFigs: number = 3
+): string {
+  if (isNaN(siValue)) return 'NaN ' + baseUnit;
+  if (!isFinite(siValue)) return (siValue > 0 ? '+∞ ' : '-∞ ') + baseUnit;
+  if (siValue === 0) return `0 ${baseUnit}`;
+
+  const abs = Math.abs(siValue);
+  const sign = siValue < 0 ? '-' : '';
+
+  const prefixes: { prefix: string; factor: number }[] = [
+    { prefix: 'T', factor: 1e12 },
+    { prefix: 'G', factor: 1e9 },
+    { prefix: 'M', factor: 1e6 },
+    { prefix: 'k', factor: 1e3 },
+    { prefix: '', factor: 1 },
+    { prefix: 'm', factor: 1e-3 },
+    { prefix: 'µ', factor: 1e-6 },
+    { prefix: 'n', factor: 1e-9 },
+    { prefix: 'p', factor: 1e-12 },
+    { prefix: 'f', factor: 1e-15 }
+  ];
+
+  for (const { prefix, factor } of prefixes) {
+    if (abs >= factor * 0.999) {
+      const scaled = abs / factor;
+      return `${sign}${Number(scaled.toPrecision(sigFigs))} ${prefix}${baseUnit}`;
+    }
+  }
+
+  // Very small values
+  return `${siValue.toExponential(sigFigs - 1)} ${baseUnit}`;
+}
+
+/**
+ * Parses an engineering string (e.g., "12V", "4.7kΩ", "100uF", "20 mA", "10k") into SI value and unit.
+ */
+export function parseQuantityString(
+  input: string,
+  defaultDimension?: UnitDimension
+): { valueSI: number; unit: string; rawValue: number; dimension?: UnitDimension } {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    throw new Error('Quantity string cannot be empty.');
+  }
+
+  // Regex to extract numeric part and unit/suffix part
+  const match = trimmed.match(/^([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([a-zA-ZµΩ°%/\\]*)$/);
+  if (!match) {
+    throw new Error(`Unable to parse quantity string: "${input}"`);
+  }
+
+  const rawValue = parseFloat(match[1]);
+  if (isNaN(rawValue)) {
+    throw new Error(`Invalid number in quantity: "${input}"`);
+  }
+
+  const unitPart = match[2].trim();
+
+  // If no unit is provided and a default dimension is given, infer base SI or handle multiplier
+  if (!unitPart) {
+    const dim = defaultDimension ? DIMENSION_UNITS[defaultDimension] : undefined;
+    return {
+      valueSI: rawValue,
+      unit: dim ? dim.base : '',
+      rawValue,
+      dimension: defaultDimension
+    };
+  }
+
+  // Match against known dimension units
+  for (const [dimKey, dimData] of Object.entries(DIMENSION_UNITS)) {
+    const dim = dimKey as UnitDimension;
+    // Direct match with base or alias
+    if (unitPart === dimData.base || dimData.aliases[unitPart] !== undefined) {
+      const siVal = toSIValue(rawValue, unitPart, dim);
+      return {
+        valueSI: siVal,
+        unit: unitPart,
+        rawValue,
+        dimension: dim
+      };
+    }
+  }
+
+  // Check prefix + bare multiplier without full unit (e.g. "10k" where k means 1000 with default dimension)
+  if (PREFIX_MULTIPLIERS[unitPart] !== undefined) {
+    const mult = PREFIX_MULTIPLIERS[unitPart];
+    const dim = defaultDimension || 'RESISTANCE';
+    const dimData = DIMENSION_UNITS[dim];
+    return {
+      valueSI: rawValue * mult,
+      unit: `${unitPart}${dimData ? dimData.base : ''}`,
+      rawValue,
+      dimension: dim
+    };
+  }
+
+  // Check prefix + unit letter (e.g., "uF", "mA", "kV", "mW")
+  for (const [p, factor] of Object.entries(PREFIX_MULTIPLIERS)) {
+    if (p && unitPart.startsWith(p)) {
+      const rest = unitPart.slice(p.length);
+      for (const [dimKey, dimData] of Object.entries(DIMENSION_UNITS)) {
+        const dim = dimKey as UnitDimension;
+        if (rest === dimData.base || dimData.aliases[rest] !== undefined || rest === 'R' || rest === 'r' || rest === 'ohm' || rest === 'Ohm') {
+          const baseMult = dimData.aliases[rest] || 1;
+          const siVal = rawValue * factor * baseMult;
+          return {
+            valueSI: siVal,
+            unit: unitPart,
+            rawValue,
+            dimension: dim
+          };
+        }
+      }
+    }
+  }
+
+  // Default fallback if dimension is known
+  if (defaultDimension) {
+    const siVal = toSIValue(rawValue, unitPart, defaultDimension);
+    return {
+      valueSI: siVal,
+      unit: unitPart,
+      rawValue,
+      dimension: defaultDimension
+    };
+  }
+
+  return {
+    valueSI: rawValue,
+    unit: unitPart,
+    rawValue,
+    dimension: undefined
+  };
+}
+

@@ -1,0 +1,660 @@
+// src/lib/workbench/tests/workbenchTestSuite.ts
+import { solveOhmsLaw, solveVoltageDivider, solveTheveninNorton } from '../circuits/basicSolvers';
+import { solveRCTransient, solveRLTransient, solveRLCResonance } from '../circuits/transientSolvers';
+import { solveACImpedance } from '../circuits/acPhasorSolvers';
+import { solveRCFilter } from '../circuits/filterSolvers';
+import { solveDiodeCircuit, solveBJTDCEmitter, solveMOSFETSwitch } from '../circuits/semiconductorSolvers';
+import { solveInvertingOpAmp, solveNonInvertingOpAmp } from '../circuits/opampSolvers';
+import { solveCircuitMNA } from '../solvers/mnaEngine';
+import { Complex } from '../math/complex';
+import { Matrix, solveLinearSystem } from '../math/matrixSolver';
+import { toSIValue, fromSIValue, formatEngineeringSI } from '../units/unitEngine';
+import { 
+  solveOhmsLawDeterministic, 
+  solveVoltageDividerDeterministic, 
+  solveEquivalentResistanceDeterministic,
+  solveLEDBallastResistorDeterministic,
+  solveTimeConstantDeterministic,
+  solveDecibelsDeterministic,
+  evaluateEngineeringExpressionDeterministic,
+  parseEngineeringValue
+} from '../math/engine';
+
+export interface TestReportItem {
+  id: string;
+  name: string;
+  category: string;
+  passed: boolean;
+  message: string;
+  expected?: string;
+  actual?: string;
+}
+
+export interface FullTestReport {
+  timestamp: string;
+  total: number;
+  passed: number;
+  failed: number;
+  items: TestReportItem[];
+}
+
+export function runFullWorkbenchTestSuite(): FullTestReport {
+  const items: TestReportItem[] = [];
+
+  function test(id: string, name: string, category: string, fn: () => { passed: boolean; message: string; expected?: string; actual?: string }) {
+    try {
+      const res = fn();
+      items.push({
+        id,
+        name,
+        category,
+        passed: res.passed,
+        message: res.message,
+        expected: res.expected,
+        actual: res.actual
+      });
+    } catch (err: any) {
+      items.push({
+        id,
+        name,
+        category,
+        passed: false,
+        message: `Exception thrown: ${err?.message || String(err)}`
+      });
+    }
+  }
+
+  // ----------------------------------------------------
+  // 1. UNIT CONVERSION & PREFIXES
+  // ----------------------------------------------------
+  test('unit-si-kilo', 'Unit Engine: kΩ to Base SI', 'Units', () => {
+    const si = toSIValue(10, 'kΩ', 'RESISTANCE');
+    return {
+      passed: si === 10000,
+      message: '10 kΩ correctly converts to 10000 Ω',
+      expected: '10000',
+      actual: String(si)
+    };
+  });
+
+  test('unit-si-micro', 'Unit Engine: µF to Base SI', 'Units', () => {
+    const si = toSIValue(100, 'µF', 'CAPACITANCE');
+    return {
+      passed: Math.abs(si - 1e-4) < 1e-12,
+      message: '100 µF correctly converts to 0.0001 F',
+      expected: '1e-4',
+      actual: String(si)
+    };
+  });
+
+  test('unit-formatting', 'Unit Engine: Engineering SI String Formatting', 'Units', () => {
+    const formatted = formatEngineeringSI(0.0047, 'A');
+    return {
+      passed: formatted.includes('4.7 mA') || formatted.includes('4.70 mA'),
+      message: `0.0047 A formatted as ${formatted}`,
+      expected: '4.7 mA',
+      actual: formatted
+    };
+  });
+
+  // ----------------------------------------------------
+  // 2. COMPLEX NUMBER MATHEMATICS
+  // ----------------------------------------------------
+  test('complex-arithmetic', 'Complex Math: Division and Magnitude', 'Math', () => {
+    const z1 = new Complex(3, 4); // Magnitude = 5, Phase = 53.13 deg
+    const z2 = new Complex(1, -1);
+    const zDiv = z1.div(z2);
+    const expectedMag = 5 / Math.SQRT2;
+    return {
+      passed: Math.abs(z1.magnitude - 5) < 1e-6 && Math.abs(zDiv.magnitude - expectedMag) < 1e-4,
+      message: `(3 + j4) / (1 - j1) = ${zDiv.toString(3)}`,
+      expected: `Mag ${expectedMag.toFixed(3)}`,
+      actual: `Mag ${zDiv.magnitude.toFixed(3)}`
+    };
+  });
+
+  test('complex-parallel', 'Complex Math: Parallel Impedance Z1 || Z2', 'Math', () => {
+    const zR = new Complex(100, 0);
+    const zC = new Complex(0, -100);
+    const zPar = zR.parallel(zC);
+    // 100 || -j100 = 50 - j50
+    return {
+      passed: Math.abs(zPar.real - 50) < 1e-4 && Math.abs(zPar.imag - (-50)) < 1e-4,
+      message: `100Ω || (-j100Ω) = ${zPar.toString(3)} Ω`,
+      expected: '50 - j50',
+      actual: zPar.toString(3)
+    };
+  });
+
+  // ----------------------------------------------------
+  // 3. OHM'S LAW & POWER CROSS-CHECKS
+  // ----------------------------------------------------
+  test('ohms-law-dc', "Ohm's Law: V = I * R and Power Equivalence", 'Basic Circuits', () => {
+    const res = solveOhmsLaw({ voltage: 12, resistance: 4 });
+    const i = res.branchCurrents['I_Resistor'];
+    const p = res.powerDissipation['P_Resistor'];
+    const p_expected = 12 * 3; // 36W
+    return {
+      passed: i === 3 && p === 36 && res.validation.powerBalanced,
+      message: `12V across 4Ω yields I = ${i}A, P = ${p}W`,
+      expected: 'I=3A, P=36W',
+      actual: `I=${i}A, P=${p}W`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 4. VOLTAGE DIVIDER & SAG
+  // ----------------------------------------------------
+  test('voltage-divider-loaded', 'Voltage Divider: Loaded Voltage Sag', 'Basic Circuits', () => {
+    // Vin = 10V, R1 = 1k, R2 = 1k -> Unloaded = 5V. Rload = 1k -> Loaded = 3.333V
+    const res = solveVoltageDivider({ vin: 10, r1: 1000, r2: 1000, rLoad: 1000 });
+    const vout = res.nodeVoltages['N_OUT'];
+    return {
+      passed: Math.abs(vout - 3.3333) < 0.001,
+      message: `10V with R1=1k, R2=1k, RL=1k produces Vout = ${vout.toFixed(3)}V (Expected 3.333V)`,
+      expected: '3.333 V',
+      actual: `${vout.toFixed(3)} V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 5. THEVENIN & NORTON EQUIVALENCE
+  // ----------------------------------------------------
+  test('thevenin-norton-crosscheck', 'Thévenin & Norton: Source Transformation Equivalence', 'Basic Circuits', () => {
+    const res = solveTheveninNorton({ vTh: 12, rTh: 4, rLoad: 4 });
+    const inorton = res.metrics?.find((m: any) => m.id === 'inorton')?.value;
+    const pmax = res.metrics?.find((m: any) => m.id === 'pmax')?.value;
+    return {
+      passed: inorton === 3 && pmax === 9,
+      message: `Vth = 12V, Rth = 4Ω -> In = ${inorton}A, Pmax = ${pmax}W`,
+      expected: 'In = 3A, Pmax = 9W',
+      actual: `In = ${inorton}A, Pmax = ${pmax}W`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 6. RC TRANSIENT RESPONSE
+  // ----------------------------------------------------
+  test('rc-transient-decay', 'RC Transient: Time Constant & 1τ / 5τ Points', 'Transient', () => {
+    // R = 1k, C = 100uF -> tau = 0.1s
+    const res = solveRCTransient({ r: 1000, c: 100e-6, vFinal: 10 });
+    const tau = res.metrics?.find((m: any) => m.id === 'tau')?.value;
+    const v1tau = res.metrics?.find((m: any) => m.id === 'v1tau')?.value || 0;
+    const v5tau = res.metrics?.find((m: any) => m.id === 'v5tau')?.value || 0;
+    const expected1Tau = 10 * (1 - Math.exp(-1)); // ~6.321V
+    const expected5Tau = 10 * (1 - Math.exp(-5)); // ~9.933V
+    return {
+      passed: Math.abs((tau || 0) - 0.1) < 1e-6 && Math.abs(v1tau - expected1Tau) < 0.01 && Math.abs(v5tau - expected5Tau) < 0.01,
+      message: `tau = ${tau}s, V(1τ) = ${v1tau.toFixed(3)}V (63.2%), V(5τ) = ${v5tau.toFixed(3)}V (99.3%)`,
+      expected: `tau=0.1s, V1=6.321V, V5=9.933V`,
+      actual: `tau=${tau}s, V1=${v1tau.toFixed(3)}V, V5=${v5tau.toFixed(3)}V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 7. RLC RESONANCE
+  // ----------------------------------------------------
+  test('rlc-resonance-f0', 'RLC Resonance: f0 and Bandwidth Formula', 'AC & Frequency', () => {
+    // L = 1mH, C = 100nF -> f0 = 1 / (2*pi*sqrt(1e-3 * 100e-9)) = 15.915 kHz
+    const res = solveRLCResonance({ r: 10, l: 1e-3, c: 100e-9, topology: 'SERIES' });
+    const f0 = res.metrics?.find((m: any) => m.id === 'f0')?.value || 0;
+    const expectedF0 = 1 / (2 * Math.PI * Math.sqrt(1e-3 * 100e-9));
+    return {
+      passed: Math.abs(f0 - expectedF0) < 1.0,
+      message: `Resonant frequency f0 = ${f0.toFixed(1)} Hz (Expected ${expectedF0.toFixed(1)} Hz)`,
+      expected: `${expectedF0.toFixed(1)} Hz`,
+      actual: `${f0.toFixed(1)} Hz`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 8. AC PHASOR POWER
+  // ----------------------------------------------------
+  test('ac-phasor-power-triangle', 'AC Phasor: Apparent, Active and Reactive Power', 'AC & Frequency', () => {
+    // 120V across R = 30Ω, X_L = 40Ω -> Z = 30 + j40 (|Z| = 50Ω). I = 2.4A. P = 2.4^2 * 30 = 172.8W, Q = 2.4^2 * 40 = 230.4 VAR, S = 288 VA.
+    // L = 40 / (2*pi*60) = 0.1061 H
+    const l = 40 / (2 * Math.PI * 60);
+    const res = solveACImpedance({ frequency: 60, vRms: 120, r: 30, l, topology: 'SERIES' });
+    const zMag = res.metrics?.find((m: any) => m.id === 'ztotal')?.value || 0;
+    const pReal = res.metrics?.find((m: any) => m.id === 'p')?.value || 0;
+    const sApparent = res.metrics?.find((m: any) => m.id === 's')?.value || 0;
+    return {
+      passed: Math.abs(zMag - 50) < 0.1 && Math.abs(pReal - 172.8) < 0.5 && Math.abs(sApparent - 288) < 0.5,
+      message: `|Z| = ${zMag.toFixed(1)}Ω, P = ${pReal.toFixed(1)}W, S = ${sApparent.toFixed(1)}VA`,
+      expected: '|Z|=50Ω, P=172.8W, S=288VA',
+      actual: `|Z|=${zMag.toFixed(1)}Ω, P=${pReal.toFixed(1)}W, S=${sApparent.toFixed(1)}VA`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 9. RC FILTER BODE ATTENUATION
+  // ----------------------------------------------------
+  test('rc-filter-cutoff', 'RC Filter: -3.01 dB Cutoff Verification', 'Filters', () => {
+    // R = 1591.55 Ω, C = 100 nF -> fc = 1000 Hz. At 1000 Hz, gain should be 1/sqrt(2) = 0.707 (-3.01 dB)
+    const res = solveRCFilter({ r: 1591.55, c: 100e-9, filterType: 'LOW_PASS', signalFrequency: 1000 });
+    const gain = res.metrics?.find((m: any) => m.id === 'gain')?.value || 0;
+    return {
+      passed: Math.abs(gain - 1 / Math.SQRT2) < 0.01,
+      message: `Gain at cutoff frequency fc is ${(gain * 100).toFixed(2)}% (-3.01 dB)`,
+      expected: '70.71%',
+      actual: `${(gain * 100).toFixed(2)}%`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 10. DIODE SHOCKLEY EQUATION
+  // ----------------------------------------------------
+  test('diode-shockley-forward', 'Diode: Shockley Forward Conduction Current', 'Semiconductors', () => {
+    // 5V supply, 220Ω resistor, Shockley model
+    const res = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'SHOCKLEY', isSaturationCurrent: 1e-14 });
+    const vd = res.nodeVoltages['N_ANODE'];
+    const id = res.branchCurrents['I_Diode'];
+    return {
+      passed: vd > 0.6 && vd < 0.8 && id > 0.015 && id < 0.025,
+      message: `Shockley diode solved to Vd = ${vd.toFixed(3)}V, Id = ${(id * 1000).toFixed(2)} mA`,
+      expected: '0.6V < Vd < 0.8V',
+      actual: `Vd = ${vd.toFixed(3)} V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 11. BJT TRANSISTOR ACTIVE vs SATURATION
+  // ----------------------------------------------------
+  test('bjt-saturation-mode', 'BJT: Saturation Detection with Forced Beta', 'Semiconductors', () => {
+    // Vcc = 10V, Rc = 1k, Rb = 1k, Vin = 5V. Ib = (5-0.7)/1k = 4.3mA. Active Ic would be 430mA, but max Ic is (10-0.2)/1k = 9.8mA -> Saturation.
+    const res = solveBJTDCEmitter({ vcc: 10, vin: 5, rb: 1000, rc: 1000, beta: 100 });
+    const vce = res.nodeVoltages['V_COLLECTOR'];
+    return {
+      passed: vce === 0.2 && res.statusNotes.some((n: string) => n.includes('SATURATION')),
+      message: `BJT correctly entered SATURATION mode: Vce = ${vce}V`,
+      expected: 'Vce = 0.2V (SATURATION)',
+      actual: `Vce = ${vce}V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 12. OP-AMP INVERTING AMPLIFIER
+  // ----------------------------------------------------
+  test('opamp-inverting-gain', 'Op-Amp: Inverting Gain Av = -Rf / Rin', 'Op-Amps', () => {
+    // Vin = 1V, Rin = 10k, Rf = 50k -> Av = -5, Vout = -5V
+    const res = solveInvertingOpAmp({ vin: 1.0, rIn: 10000, rFeedback: 50000, vSupplyPos: 15, vSupplyNeg: -15 });
+    const vout = res.nodeVoltages['V_OUT'];
+    return {
+      passed: vout === -5.0,
+      message: `Inverting Op-Amp: Vin = 1V, Rin = 10k, Rf = 50k -> Vout = ${vout}V`,
+      expected: '-5.000 V',
+      actual: `${vout.toFixed(3)} V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 13. MNA MATRIX SOLVER ON WHEATSTONE BRIDGE
+  // ----------------------------------------------------
+  test('mna-bridge-balance', 'MNA Solver: Balanced Wheatstone Bridge (V_A - V_B = 0)', 'MNA Engine', () => {
+    const components = [
+      { id: 'vs', name: 'Vs', type: 'VOLTAGE_SOURCE' as const, value: 10.0, unit: 'V', nodeA: 'TOP', nodeB: 'GND' },
+      { id: 'r1', name: 'R1', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'TOP', nodeB: 'A' },
+      { id: 'r2', name: 'R2', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'A', nodeB: 'GND' },
+      { id: 'r3', name: 'R3', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'TOP', nodeB: 'B' },
+      { id: 'r4', name: 'R4', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'B', nodeB: 'GND' },
+      { id: 'rg', name: 'Rg', type: 'RESISTOR' as const, value: 500, unit: 'Ω', nodeA: 'A', nodeB: 'B' }
+    ];
+    const res = solveCircuitMNA({ components, groundNode: 'GND' });
+    const vA = res.nodeVoltages['A'];
+    const vB = res.nodeVoltages['B'];
+    const diff = Math.abs(vA - vB);
+    return {
+      passed: diff < 1e-9 && res.validation.kclValid,
+      message: `Balanced Bridge: Va = ${vA.toFixed(4)}V, Vb = ${vB.toFixed(4)}V, Diff = ${diff.toExponential(2)}V`,
+      expected: 'Va - Vb = 0.0000 V',
+      actual: `Diff = ${diff.toExponential(2)} V`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 14. NEGATIVE TESTS: FLOATING NODE & SINGULAR MATRIX (F-06)
+  // ----------------------------------------------------
+  test('negative-floating-node', 'Negative Test: Detects Isolated Floating Node (FLOATING_NODE)', 'Validation', () => {
+    const components = [
+      { id: 'vs', name: 'Vs', type: 'VOLTAGE_SOURCE' as const, value: 10.0, unit: 'V', nodeA: 'N1', nodeB: 'GND' },
+      // Resistor connecting two isolated floating nodes with no path to GND
+      { id: 'r_float', name: 'R_float', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'FLOAT1', nodeB: 'FLOAT2' }
+    ];
+    let actualError = 'No error';
+    let caughtFloating = false;
+    try {
+      solveCircuitMNA({ components, groundNode: 'GND' });
+    } catch (err: any) {
+      actualError = err?.message || String(err);
+      if (actualError.includes('FLOATING_NODE')) {
+        caughtFloating = true;
+      }
+    }
+    return {
+      passed: caughtFloating,
+      message: 'MNA correctly threw FLOATING_NODE on isolated floating subnet.',
+      expected: 'FLOATING_NODE',
+      actual: caughtFloating ? 'FLOATING_NODE' : actualError
+    };
+  });
+
+  test('negative-singular-matrix', 'Negative Test: Detects Genuine Singular Matrix (3-Source Loop)', 'Validation', () => {
+    // All nodes are connected to GND, but V1-V2-V3 form a closed voltage-source loop (rank-deficient MNA matrix)
+    const components = [
+      { id: 'v1', name: 'V1', type: 'VOLTAGE_SOURCE' as const, value: 5.0, unit: 'V', nodeA: 'N1', nodeB: 'GND' },
+      { id: 'v2', name: 'V2', type: 'VOLTAGE_SOURCE' as const, value: 3.0, unit: 'V', nodeA: 'N2', nodeB: 'N1' },
+      { id: 'v3', name: 'V3', type: 'VOLTAGE_SOURCE' as const, value: 8.0, unit: 'V', nodeA: 'N2', nodeB: 'GND' },
+      { id: 'r1', name: 'R1', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'N1', nodeB: 'GND' }
+    ];
+    let actualError = 'No error';
+    let caughtSingular = false;
+    try {
+      solveCircuitMNA({ components, groundNode: 'GND' });
+    } catch (err: any) {
+      actualError = err?.message || String(err);
+      if (actualError.includes('SINGULAR_MATRIX')) {
+        caughtSingular = true;
+      }
+    }
+    return {
+      passed: caughtSingular,
+      message: 'MNA correctly threw SINGULAR_MATRIX on connected voltage-source loop.',
+      expected: 'SINGULAR_MATRIX',
+      actual: caughtSingular ? 'SINGULAR_MATRIX' : actualError
+    };
+  });
+
+  // ----------------------------------------------------
+  // 15. DETERMINISTIC MATH ENGINE: OHM'S LAW WITH UNITS
+  // ----------------------------------------------------
+  test('math-engine-ohms-units', "Math Engine: Ohm's Law (12V, 4k7) Unit Solving", 'Math Engine', () => {
+    const res = solveOhmsLawDeterministic({ voltage: '12V', resistance: '4k7' });
+    const i = res.numericOutputs.current;
+    const p = res.numericOutputs.power;
+    const expectedI = 12 / 4700;
+    const expectedP = (12 * 12) / 4700;
+    return {
+      passed: res.isValid && Math.abs(i - expectedI) < 1e-6 && Math.abs(p - expectedP) < 1e-6,
+      message: `12V across 4k7 solved to I = ${res.outputs['Current (I)']}, P = ${res.outputs['Power (P)']}`,
+      expected: `I = ${(expectedI * 1000).toFixed(3)} mA, P = ${(expectedP * 1000).toFixed(3)} mW`,
+      actual: `I = ${res.outputs['Current (I)']}, P = ${res.outputs['Power (P)']}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 16. DETERMINISTIC MATH ENGINE: LED BALLAST RESISTOR
+  // ----------------------------------------------------
+  test('math-engine-led-ballast', "Math Engine: LED Ballast (5V supply, 2V Vf, 20mA)", 'Math Engine', () => {
+    const res = solveLEDBallastResistorDeterministic({ vSupply: '5V', vForward: '2V', iForward: '20mA' });
+    const rExact = res.numericOutputs.rExact;
+    const rStandard = res.numericOutputs.rStandardE24;
+    return {
+      passed: res.isValid && rExact === 150 && rStandard === 150,
+      message: `LED Ballast: (5V - 2V) / 20mA = ${rExact} Ω (Standard E24: ${rStandard} Ω)`,
+      expected: '150 Ω',
+      actual: `${rStandard} Ω`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 17. DETERMINISTIC MATH ENGINE: PARALLEL RESISTOR REDUCTION
+  // ----------------------------------------------------
+  test('math-engine-parallel-resistors', 'Math Engine: Parallel Resistance (1k || 1k || 1k)', 'Math Engine', () => {
+    const res = solveEquivalentResistanceDeterministic(['1k', '1k', '1k'], 'PARALLEL');
+    const req = res.numericOutputs.rEquivalent;
+    return {
+      passed: res.isValid && Math.abs(req - 333.333) < 0.01,
+      message: `1k || 1k || 1k = ${res.outputs['Equivalent Resistance (Req)']}`,
+      expected: '333.33 Ω',
+      actual: res.outputs['Equivalent Resistance (Req)']
+    };
+  });
+
+  // ----------------------------------------------------
+  // 18. DETERMINISTIC MATH ENGINE: RC TIME CONSTANT & CUTOFF
+  // ----------------------------------------------------
+  test('math-engine-rc-cutoff', 'Math Engine: RC Time Constant & -3dB Cutoff (10k, 100nF)', 'Math Engine', () => {
+    const res = solveTimeConstantDeterministic({ type: 'RC', r: '10k', cOrL: '100nF' });
+    const tau = res.numericOutputs.tau;
+    const fc = res.numericOutputs.fc;
+    const expectedTau = 10000 * 100e-9; // 1 ms
+    const expectedFc = 1 / (2 * Math.PI * expectedTau); // ~159.15 Hz
+    return {
+      passed: res.isValid && Math.abs(tau - expectedTau) < 1e-9 && Math.abs(fc - expectedFc) < 0.1,
+      message: `RC (10k, 100nF): τ = ${res.outputs['Time Constant (τ)']}, fc = ${res.outputs['-3dB Cutoff Frequency (fc)']}`,
+      expected: `τ = 1 ms, fc = ${expectedFc.toFixed(2)} Hz`,
+      actual: `τ = ${res.outputs['Time Constant (τ)']}, fc = ${res.outputs['-3dB Cutoff Frequency (fc)']}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 19. DETERMINISTIC MATH ENGINE: DECIBEL CONVERSION
+  // ----------------------------------------------------
+  test('math-engine-decibels', 'Math Engine: Voltage dB (10V / 1V = 20 dB)', 'Math Engine', () => {
+    const res = solveDecibelsDeterministic({ mode: 'VOLTAGE_RATIO', val1: '10V', val2: '1V' });
+    const dbVal = res.numericOutputs.result;
+    return {
+      passed: res.isValid && Math.abs(dbVal - 20) < 1e-4,
+      message: `20*log10(10V / 1V) = ${res.outputs['Result']}`,
+      expected: '20.000 dB',
+      actual: res.outputs['Result']
+    };
+  });
+
+  // ----------------------------------------------------
+  // 20. DETERMINISTIC MATH ENGINE: EXPRESSION EVALUATION
+  // ----------------------------------------------------
+  test('math-engine-expression-eval', 'Math Engine: Expression "(12V - 2V) / 20mA"', 'Math Engine', () => {
+    const res = evaluateEngineeringExpressionDeterministic('(12V - 2V) / 20mA');
+    const result = res.numericOutputs.result;
+    return {
+      passed: res.isValid && Math.abs(result - 500) < 1e-4,
+      message: `"(12V - 2V) / 20mA" evaluated to ${res.outputs['Result']}`,
+      expected: '500 Ω',
+      actual: res.outputs['Result']
+    };
+  });
+
+  // ----------------------------------------------------
+  // 21. RELEASE 1 REGRESSION: NUM-01 SHOCKLEY DIODE ROBUSTNESS
+  // ----------------------------------------------------
+  test('num01-diode-high-voltage-surge', 'NUM-01: Shockley Diode High-Voltage Surge (50V, 1Ω) Without Overflow', 'Release 1: Numerical Reliability', () => {
+    const res = solveDiodeCircuit({
+      vSupply: 50,
+      rLimit: 1,
+      modelType: 'SHOCKLEY',
+      isSaturationCurrent: 1e-14,
+      idealityFactor: 1.0,
+      temperatureC: 27
+    });
+    const vd = res.nodeVoltages['N_ANODE'];
+    const id = res.branchCurrents['I_Diode'];
+    const expectedVd = 0.934482838;
+    const expectedId = (50 - expectedVd) / 1;
+    const passed =
+      Number.isFinite(vd) &&
+      Number.isFinite(id) &&
+      Math.abs(vd - expectedVd) < 1e-6 &&
+      Math.abs(id - expectedId) < 1e-6 &&
+      res.validation.kvlValid &&
+      res.validation.powerBalanced;
+    return {
+      passed,
+      message: `50V / 1Ω Shockley diode converged to Vd = ${vd.toFixed(6)} V, Id = ${id.toFixed(6)} A`,
+      expected: `Vd ≈ ${expectedVd.toFixed(6)} V, Id ≈ ${expectedId.toFixed(6)} A`,
+      actual: `Vd = ${vd.toFixed(6)} V, Id = ${id.toFixed(6)} A`
+    };
+  });
+
+  test('num01-diode-reverse-and-zero-bias', 'NUM-01: Shockley Diode Reverse Bias (-10V) and Zero Bias (0V) KVL Consistency', 'Release 1: Numerical Reliability', () => {
+    const rev = solveDiodeCircuit({
+      vSupply: -10,
+      rLimit: 1000,
+      modelType: 'SHOCKLEY',
+      isSaturationCurrent: 1e-14,
+      idealityFactor: 1.0,
+      temperatureC: 27
+    });
+    const zero = solveDiodeCircuit({
+      vSupply: 0,
+      rLimit: 1000,
+      modelType: 'SHOCKLEY',
+      isSaturationCurrent: 1e-14,
+      idealityFactor: 1.0,
+      temperatureC: 27
+    });
+    const idRev = rev.branchCurrents['I_Diode'];
+    const vdRev = rev.nodeVoltages['N_ANODE'];
+    const kvlErrRev = Math.abs(-10 - (vdRev + idRev * 1000));
+    const passed =
+      Math.abs(idRev - (-1e-14)) < 1e-24 &&
+      kvlErrRev < 1e-14 &&
+      zero.nodeVoltages['N_ANODE'] === 0 &&
+      zero.branchCurrents['I_Diode'] === 0;
+    return {
+      passed,
+      message: `Reverse Id = ${idRev.toExponential(2)} A (KVL err = ${kvlErrRev.toExponential(2)} V); Zero-bias Vd = 0V, Id = 0A`,
+      expected: 'Id_rev = -1e-14 A, Id_zero = 0 A',
+      actual: `Id_rev = ${idRev.toExponential(2)} A, Id_zero = ${zero.branchCurrents['I_Diode']} A`
+    };
+  });
+
+  test('num01-diode-low-is-and-cryo-temp', 'NUM-01: Shockley Diode Ultra-Low Is (1e-25 A) and Cold Temp (-55°C)', 'Release 1: Numerical Reliability', () => {
+    const lowIs = solveDiodeCircuit({
+      vSupply: 10,
+      rLimit: 100,
+      modelType: 'SHOCKLEY',
+      isSaturationCurrent: 1e-25,
+      idealityFactor: 1.0,
+      temperatureC: 27
+    });
+    const cold = solveDiodeCircuit({
+      vSupply: 5,
+      rLimit: 1000,
+      modelType: 'SHOCKLEY',
+      isSaturationCurrent: 1e-14,
+      idealityFactor: 1.0,
+      temperatureC: -55
+    });
+    let belowAbsZeroRejected = false;
+    try {
+      solveDiodeCircuit({ vSupply: 5, rLimit: 1000, modelType: 'SHOCKLEY', temperatureC: -273.15 });
+    } catch (e: any) {
+      if (e.message.includes('INVALID_TEMPERATURE_BELOW_ABSOLUTE_ZERO')) {
+        belowAbsZeroRejected = true;
+      }
+    }
+    const vdLowIs = lowIs.nodeVoltages['N_ANODE'];
+    const passed =
+      Math.abs(vdLowIs - 1.4253708) < 1e-5 &&
+      Number.isFinite(cold.nodeVoltages['N_ANODE']) &&
+      cold.nodeVoltages['N_ANODE'] > 0.5 &&
+      belowAbsZeroRejected;
+    return {
+      passed,
+      message: `Ultra-low Is Vd = ${vdLowIs.toFixed(6)} V; -55°C Vd = ${cold.nodeVoltages['N_ANODE'].toFixed(4)} V; -273.15°C rejected`,
+      expected: 'Vd_lowIs ≈ 1.425371 V, -273.15°C rejected',
+      actual: `Vd_lowIs = ${vdLowIs.toFixed(6)} V, rejected=${belowAbsZeroRejected}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 22. RELEASE 1 REGRESSION: NUM-02 MATRIX EQUILIBRATION & CONDITIONING
+  // ----------------------------------------------------
+  test('num02-30tohm-divider', 'NUM-02: 30 TΩ High-Resistance Voltage Divider (Equilibrated MNA)', 'Release 1: Numerical Reliability', () => {
+    const res = solveCircuitMNA({
+      groundNode: '0',
+      components: [
+        { id: 'V1', name: 'V1', type: 'VOLTAGE_SOURCE', nodeA: 'N1', nodeB: '0', value: 10, unit: 'V' },
+        { id: 'R1', name: 'R1', type: 'RESISTOR', nodeA: 'N1', nodeB: 'N2', value: 30e12, unit: 'Ω' },
+        { id: 'R2', name: 'R2', type: 'RESISTOR', nodeA: 'N2', nodeB: '0', value: 30e12, unit: 'Ω' }
+      ]
+    });
+    const vOut = res.nodeVoltages['N2'];
+    const iBranch = res.branchCurrents['R1'];
+    const expectedI = 10 / 60e12;
+    const passed =
+      Math.abs(vOut - 5.0) < 1e-12 &&
+      Math.abs(iBranch - expectedI) / expectedI < 1e-12 &&
+      res.validation.kclValid &&
+      res.validation.kvlValid &&
+      res.validation.powerBalanced;
+    return {
+      passed,
+      message: `30 TΩ divider solved to Vout = ${vOut.toFixed(6)} V, I = ${iBranch.toExponential(4)} A`,
+      expected: 'Vout = 5.000000 V, I = 1.6667e-13 A',
+      actual: `Vout = ${vOut.toFixed(6)} V, I = ${iBranch.toExponential(4)} A`
+    };
+  });
+
+  test('num02-ill-conditioned-detection', 'NUM-02: Distinguishes Ill-Conditioned Nonsingular vs Singular Matrices', 'Release 1: Numerical Reliability', () => {
+    const illMat = new Matrix(2, 2);
+    illMat.set(0, 0, 1);
+    illMat.set(0, 1, 1);
+    illMat.set(1, 0, 1);
+    illMat.set(1, 1, 1 + 1e-10);
+    const illRes = solveLinearSystem(illMat, [2, 2 + 1e-10]);
+
+    const passed =
+      illRes.isSingular === false &&
+      illRes.isIllConditioned === true &&
+      (illRes.conditionEstimate ?? 0) >= 1e8 &&
+      Math.abs(illRes.solution[0] - 1) < 1e-6 &&
+      Math.abs(illRes.solution[1] - 1) < 1e-6;
+    return {
+      passed,
+      message: `Ill-conditioned matrix solved (x=[${illRes.solution[0].toFixed(6)}, ${illRes.solution[1].toFixed(6)}], κ_inf=${(illRes.conditionEstimate ?? 0).toExponential(2)})`,
+      expected: 'isSingular=false, isIllConditioned=true, x=[1, 1]',
+      actual: `isSingular=${illRes.isSingular}, isIllConditioned=${illRes.isIllConditioned}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 23. RELEASE 1 REGRESSION: NUM-03 EXTREME POWER & MULTI-SCALE KCL
+  // ----------------------------------------------------
+  test('num03-high-power-and-multiscale-kcl', 'NUM-03: 1.6 PW Busbar Power Balance & Multi-Scale Nanoampere KCL', 'Release 1: Numerical Reliability', () => {
+    const highPower = solveCircuitMNA({
+      groundNode: '0',
+      components: [
+        { id: 'V1', name: 'V1', type: 'VOLTAGE_SOURCE', nodeA: 'N1', nodeB: '0', value: 1e5, unit: 'V' },
+        { id: 'R1', name: 'R1', type: 'RESISTOR', nodeA: 'N1', nodeB: '0', value: 1e-5, unit: 'Ω' },
+        { id: 'R2', name: 'R2', type: 'RESISTOR', nodeA: 'N1', nodeB: '0', value: 1 / 6e4, unit: 'Ω' }
+      ]
+    });
+
+    const multiScale = solveCircuitMNA({
+      groundNode: '0',
+      components: [
+        { id: 'V1', name: 'V1', type: 'VOLTAGE_SOURCE', nodeA: 'N1', nodeB: '0', value: 10, unit: 'V' },
+        { id: 'R_heavy', name: 'R_heavy', type: 'RESISTOR', nodeA: 'N1', nodeB: 'N2', value: 1e-3, unit: 'Ω' },
+        { id: 'R_sense1', name: 'R_sense1', type: 'RESISTOR', nodeA: 'N2', nodeB: 'N3', value: 1e10, unit: 'Ω' },
+        { id: 'R_sense2', name: 'R_sense2', type: 'RESISTOR', nodeA: 'N3', nodeB: '0', value: 1e10, unit: 'Ω' }
+      ]
+    });
+
+    const passed =
+      highPower.validation.kclValid &&
+      highPower.validation.kvlValid &&
+      highPower.validation.powerBalanced &&
+      multiScale.validation.kclValid &&
+      multiScale.validation.kvlValid &&
+      multiScale.validation.powerBalanced &&
+      Math.abs(multiScale.nodeVoltages['N3'] - 5.0) < 1e-9;
+
+    return {
+      passed,
+      message: `High-power (1.6 PW) powerBalanced=${highPower.validation.powerBalanced}; Multi-scale (1mΩ/10GΩ) V_N3=${multiScale.nodeVoltages['N3'].toFixed(6)}V`,
+      expected: 'Both high-power and multi-scale circuits valid',
+      actual: `highPower=${highPower.validation.powerBalanced}, multiScale=${multiScale.validation.kclValid}`
+    };
+  });
+
+  const passedCount = items.filter(i => i.passed).length;
+  return {
+    timestamp: new Date().toISOString(),
+    total: items.length,
+    passed: passedCount,
+    failed: items.length - passedCount,
+    items
+  };
+}
