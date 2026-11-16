@@ -51,6 +51,7 @@ import {
   SyllabusSearchResult
 } from '../../lib/syllabus/types';
 import { getAllConceptMastery, getConceptMastery } from '../../lib/curriculum/masteryStore';
+import { CURRICULUM_LESSON_ID_SET } from '../../lib/curriculum/curriculumIndex';
 import { SyllabusLessonModal } from './SyllabusLessonModal';
 import { SyllabusLabModal } from './SyllabusLabModal';
 import { SyllabusProjectModal } from './SyllabusProjectModal';
@@ -89,6 +90,14 @@ interface ElectronicsSyllabusSectionProps {
   onSelectSubTab?: (subTab: 'modules' | 'labs' | 'projects' | 'calculators' | 'workbench') => void;
   onActiveLessonChange?: (lessonInfo: ActiveSyllabusLessonBreadcrumbInfo | null) => void;
   closeModalSignal?: number;
+  /**
+   * Phase 3 (one ID, one body): lessons whose ID belongs to the canonical
+   * Curriculum catalogue (the 78 Stage-0 IDs shared with the Syllabus) are
+   * opened through the App's canonical lesson path so the learner always
+   * gets the Curriculum body — never the Syllabus-adapted copy. Only the
+   * 37 syllabus-only lessons open in the Syllabus lesson modal.
+   */
+  onStartLessonById?: (lessonId: string, preferredSource?: 'curriculum' | 'syllabus' | 'components') => void;
 }
 
 export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProps> = ({
@@ -107,7 +116,8 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
   activeSubTab: controlledSubTab,
   onSelectSubTab,
   onActiveLessonChange,
-  closeModalSignal = 0
+  closeModalSignal = 0,
+  onStartLessonById
 }) => {
   // Navigation & selection state
   const [internalFolderId, setInternalFolderId] = useState<string | null>(null);
@@ -163,8 +173,23 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
     folder: SyllabusFolder;
   } | null>(null);
 
+  // Phase 3 (one ID, one body): a lesson ID that belongs to the canonical
+  // Curriculum catalogue always opens the canonical Curriculum body via the
+  // App-level handler — from this tab exactly as from every other entry point.
+  const isCanonicalCurriculumLesson = useCallback(
+    (lessonId: string) => CURRICULUM_LESSON_ID_SET.has(lessonId) && Boolean(onStartLessonById),
+    [onStartLessonById]
+  );
+
   // Deterministic Cross-Syllabus Lesson Navigation Callback (Previous / Next)
   const handleNavigateToLesson = useCallback((targetLessonId: string) => {
+    if (isCanonicalCurriculumLesson(targetLessonId)) {
+      // Prev/Next landed on a shared Stage-0 lesson: close the syllabus
+      // modal and open the canonical Curriculum body instead.
+      setActiveLessonContext(null);
+      onStartLessonById?.(targetLessonId, 'curriculum');
+      return;
+    }
     const targetCtx = getLessonContextById(targetLessonId);
     if (!targetCtx) {
       console.warn(`Target lesson "${targetLessonId}" not found in syllabus registry`);
@@ -177,10 +202,16 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
       chapter: targetCtx.chapter,
       topic: targetCtx.topic
     });
-  }, []);
+  }, [isCanonicalCurriculumLesson, onStartLessonById]);
 
   useEffect(() => {
     if (initialLessonId) {
+      if (isCanonicalCurriculumLesson(initialLessonId)) {
+        // Deep link / bookmark for a shared Stage-0 lesson: canonical body.
+        onStartLessonById?.(initialLessonId, 'curriculum');
+        onClearInitialLesson?.();
+        return;
+      }
       const targetCtx = getLessonContextById(initialLessonId);
       if (targetCtx) {
         setSelectedFolderId(targetCtx.folder.id);
@@ -194,7 +225,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
       }
       onClearInitialLesson?.();
     }
-  }, [initialLessonId, onClearInitialLesson, setSelectedFolderId]);
+  }, [initialLessonId, onClearInitialLesson, setSelectedFolderId, isCanonicalCurriculumLesson, onStartLessonById]);
 
   useEffect(() => {
     if (activeLessonContext) {
@@ -319,7 +350,10 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
     }
   };
 
-  // Helper to open a specific lesson from anywhere
+  // Helper to open a specific lesson from anywhere.
+  // Phase 3 (one ID, one body): shared Stage-0 lessons open the canonical
+  // Curriculum body via the App-level handler; only syllabus-only lessons
+  // open in the Syllabus lesson modal (with their folder context).
   const handleOpenLesson = (
     lesson: SyllabusLessonNode,
     folder: SyllabusFolder,
@@ -327,6 +361,10 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
     chapter: any,
     topic: any
   ) => {
+    if (isCanonicalCurriculumLesson(lesson.id)) {
+      onStartLessonById?.(lesson.id, 'curriculum');
+      return;
+    }
     setActiveLessonContext({ lesson, folder, module, chapter, topic });
   };
 

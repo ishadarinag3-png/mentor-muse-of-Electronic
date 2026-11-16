@@ -541,7 +541,7 @@ export const Header: React.FC<HeaderProps> = ({
                           ))}
                         </div>
                         <p className="mt-3 text-[11px] text-slate-400">
-                          Type any keyword to search across 115 interactive lessons, textbook chapters, and 39 engineering calculator formulas.
+                          Type any keyword to search across all 170 lessons (Circuit Theory course, full syllabus & component library), textbook chapters, and 39 engineering calculator formulas.
                         </p>
                       </div>
                     ) : flatVisibleItems.length === 0 ? (

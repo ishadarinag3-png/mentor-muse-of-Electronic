@@ -298,7 +298,8 @@ ${metrics.singleLessonTopics.map(id => `- \`${id}\``).join('\n')}
 // Execute and write report if run directly
 if (process.argv[1]?.includes('runCurriculumAudit')) {
   const result = performCurriculumAudit();
-  const outPath = path.join(process.cwd(), 'CURRICULUM_AUDIT.md');
+  const outPath = path.join(process.cwd(), 'docs', 'reports', 'CURRICULUM_AUDIT.md');
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, result.markdown, 'utf-8');
   console.log(`✅ Curriculum Audit Completed successfully. Output written to ${outPath}`);
   console.log(`- Syllabus Folders: ${result.metrics.syllabusFoldersCount}`);

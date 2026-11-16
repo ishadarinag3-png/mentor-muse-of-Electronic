@@ -166,20 +166,23 @@ async function main() {
       }),
       sharedId
     );
-    // From Syllabus tab (when study modal closed) or with preferredSource: 'syllabus' -> routes to Syllabus (returns null)
+    // PHASE 3 RULE CHANGE (one ID, one body): shared IDs previously routed
+    // to the Syllabus body (null) when the caller was on the syllabus tab or
+    // passed preferredSource: 'syllabus'. They now ALWAYS resolve to the
+    // canonical Curriculum lesson, from every tab and entry point.
     assert.strictEqual(
       resolveCurriculumLessonIdFromIndex(sharedId, {
         activeTab: 'overview',
         preferredSource: 'syllabus',
       }),
-      null
+      sharedId
     );
     assert.strictEqual(
       resolveCurriculumLessonIdFromIndex(sharedId, {
         activeTab: 'syllabus',
         isStudyModalOpen: false,
       }),
-      null
+      sharedId
     );
   }
 

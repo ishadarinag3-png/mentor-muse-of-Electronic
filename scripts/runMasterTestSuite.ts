@@ -34,6 +34,12 @@ import {
 import { searchGlobalCatalog } from '../src/lib/globalSearch';
 import { CurriculumRegistry, CANONICAL_TOPICS } from '../src/lib/curriculum/curriculumRegistry';
 import { CURRICULUM_LESSONS } from '../src/lib/curriculum/curriculumData';
+import {
+  resolveCurriculumLessonIdFromIndex,
+  SHARED_CURRICULUM_SYLLABUS_ID_SET,
+  SYLLABUS_ONLY_LESSON_ID_SET
+} from '../src/lib/curriculum/curriculumIndex';
+import { getLessonById as getCanonicalLessonById } from '../src/lib/curriculum/lessonStore';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -903,6 +909,82 @@ async function main() {
     assert.equal(linkTotal, CURRICULUM_LESSONS.length, `Topic links (${linkTotal}) must cover every authored lesson exactly once (${CURRICULUM_LESSONS.length})`);
     assert.equal(CurriculumRegistry.getPublishedLessons().length, allLessons.length, 'Published (learner-facing) set must equal the full registry set');
     log(`Every authored lesson is linked from exactly one topic; published set = registry set (${allLessons.length})`);
+  });
+
+  // 15. CANONICAL LESSON RESOLUTION SUITE (Phase 3 regression guard)
+  // Before Phase 3, the 78 Stage-0 IDs shared with the Syllabus resolved to
+  // different bodies depending on the caller's tab / preferred source:
+  // resolveCurriculumLessonIdFromIndex returned null on the syllabus tab and
+  // the Syllabus section opened its adapted copy of the lesson. These
+  // assertions lock in the canonical rule — one ID, one body (the
+  // Curriculum body) from every entry point — while syllabus-only lessons
+  // keep routing to the Syllabus.
+  await runSuite('Canonical Lesson Resolution (Phase 3: One ID, One Body)', (log) => {
+    const sampleSharedIds = [
+      'ch1-electric-charge',             // Chapter 1
+      'ch2-power',                       // Chapter 2
+      'ch3_l19_thevenin_theorem',        // Chapter 3
+      'res-color-codes-standard-values', // Chapter 4
+      'meas-dmm-architecture-modes'      // Chapter 6
+    ];
+    for (const id of sampleSharedIds) {
+      assert.ok(SHARED_CURRICULUM_SYLLABUS_ID_SET.has(id), `Sample ${id} must be one of the shared Stage-0 IDs`);
+    }
+
+    const optionSets: Array<Parameters<typeof resolveCurriculumLessonIdFromIndex>[1]> = [
+      undefined,
+      { activeTab: 'overview' },
+      { activeTab: 'curriculum' },
+      { activeTab: 'syllabus' },
+      { activeTab: 'syllabus', isStudyModalOpen: false },
+      { activeTab: 'syllabus', isStudyModalOpen: true },
+      { preferredSource: 'syllabus' },
+      { preferredSource: 'curriculum' },
+      { activeTab: 'overview', preferredSource: 'syllabus' }
+    ];
+
+    for (const id of sampleSharedIds) {
+      for (const opts of optionSets) {
+        assert.equal(
+          resolveCurriculumLessonIdFromIndex(id, opts),
+          id,
+          `Shared lesson ${id} must resolve to the canonical Curriculum lesson under options ${JSON.stringify(opts)}`
+        );
+      }
+    }
+    log(`Sample of 5 shared IDs (Ch.1, Ch.2, Ch.3, Ch.4, Ch.6) resolve to themselves under all ${optionSets.length} tab/source option combinations`);
+
+    // Strongest old-bug case, applied to every shared ID:
+    for (const id of SHARED_CURRICULUM_SYLLABUS_ID_SET) {
+      assert.equal(
+        resolveCurriculumLessonIdFromIndex(id, { activeTab: 'syllabus', preferredSource: 'syllabus', isStudyModalOpen: false }),
+        id,
+        `Shared lesson ${id} must NOT be diverted away from the canonical Curriculum body`
+      );
+    }
+    log(`All ${SHARED_CURRICULUM_SYLLABUS_ID_SET.size} shared IDs resolve canonically even with activeTab='syllabus' + preferredSource='syllabus'`);
+
+    // Body identity: the lesson store (study-modal path) and the registry
+    // return the very same canonical lesson object for shared IDs.
+    for (const id of sampleSharedIds) {
+      const viaStore = getCanonicalLessonById(id);
+      const viaRegistry = CurriculumRegistry.getLesson(id);
+      assert.ok(viaStore !== null && viaRegistry !== null, `Lesson ${id} must resolve in both store and registry`);
+      assert.equal(viaStore, viaRegistry, `Lesson ${id} must be the identical canonical body object from store and registry`);
+    }
+    log('Lesson store and CurriculumRegistry return the identical canonical body object for sampled shared IDs');
+
+    // Syllabus-only lessons still route to the Syllabus (null) under every option set.
+    for (const id of SYLLABUS_ONLY_LESSON_ID_SET) {
+      for (const opts of optionSets) {
+        assert.equal(
+          resolveCurriculumLessonIdFromIndex(id, opts),
+          null,
+          `Syllabus-only lesson ${id} must return null under options ${JSON.stringify(opts)}`
+        );
+      }
+    }
+    log(`All ${SYLLABUS_ONLY_LESSON_ID_SET.size} syllabus-only IDs still return null (Syllabus routing preserved)`);
   });
 
 

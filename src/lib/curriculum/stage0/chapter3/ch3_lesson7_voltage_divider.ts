@@ -76,7 +76,7 @@ export const ch3_lesson7_voltage_divider: CurriculumLesson = {
       'Step 1: Calculate the required divider ratio α: α = V_out / V_in = 3.0 V / 15.0 V = 0.200 (1/5th).',
       'Step 2: Calculate total divider resistance for 1.0 mA current: R_total = V_in_max / I_q = 15.0 V / 1.0 mA = 15.0 kΩ.',
       'Step 3: Calculate individual resistor values: R2 = α · R_total = 0.200 · 15.0 kΩ = 3.0 kΩ. R1 = R_total - R2 = 15.0 kΩ - 3.0 kΩ = 12.0 kΩ.',
-      'Step 4: Check standard E24 values: Both 12.0 kΩ and 3.0 kΩ are standard 1% E24 values!',
+      'Step 4: Check standard values: Both 12.0 kΩ and 3.0 kΩ are standard 1% E96 values (1% tolerance parts come from the E96 series; E24 is the 5% series)!',
       'Step 5: Verify exact divider ratio: α = 3.0 / (12.0 + 3.0) = 3.0 / 15.0 = 0.2000.',
       'Step 6: Calculate output voltage for nominal 12.0 V battery: V_out = 12.0 V · 0.200 = 2.40 V.',
       'Step 7: Calculate output voltage for fully charged 14.4 V battery: V_out = 14.4 V · 0.200 = 2.88 V (Safely below 3.3V ADC limit).',

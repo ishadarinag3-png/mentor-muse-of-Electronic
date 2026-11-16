@@ -86,12 +86,13 @@ The full-stack Express + Vite server listens on `http://0.0.0.0:3000`.
 
 ## Quality & Architecture Deliverables Index
 
-- [CURRICULUM_AUDIT.md](./CURRICULUM_AUDIT.md) — Comprehensive machine-verified audit of all 26 folders, structural counts, quality metrics, and source statuses.
+- [CURRICULUM_AUDIT.md](./docs/reports/CURRICULUM_AUDIT.md) — Comprehensive machine-verified audit of all 26 folders, structural counts, quality metrics, and source statuses.
 - [CURRICULUM_MASTER_MAP.md](./CURRICULUM_MASTER_MAP.md) — Authoritative hierarchy of levels, folders, modules, chapters, topics, lessons, and prerequisite sequences.
-- [CONTENT_SOURCE_REGISTER.md](./CONTENT_SOURCE_REGISTER.md) — Citation metadata and claim-level mappings to textbooks, datasheets, and international standards.
-- [TECHNICAL_FACT_CHECK_REPORT.md](./TECHNICAL_FACT_CHECK_REPORT.md) — Line-by-line mathematical proofs and before/after audits for defects H1 through H9.
-- [LAB_SAFETY_REVIEW.md](./LAB_SAFETY_REVIEW.md) — Risk classification, operating limits, PPE requirements, and high-voltage gates for all practical activities.
-- [NAVIGATION_TEST_REPORT.md](./NAVIGATION_TEST_REPORT.md) — Intra-lesson and cross-syllabus navigation, boundary verification, and keyboard support.
-- [QA_TEST_REPORT.md](./QA_TEST_REPORT.md) — Automated test execution logs, exact suite counts, and build verification.
+- [CONTENT_SOURCE_REGISTER.md](./docs/reports/CONTENT_SOURCE_REGISTER.md) — Citation metadata and claim-level mappings to textbooks, datasheets, and international standards.
+- [TECHNICAL_FACT_CHECK_REPORT.md](./docs/reports/TECHNICAL_FACT_CHECK_REPORT.md) — Line-by-line mathematical proofs and before/after audits for defects H1 through H9.
+- [LAB_SAFETY_REVIEW.md](./docs/reports/LAB_SAFETY_REVIEW.md) — Risk classification, operating limits, PPE requirements, and high-voltage gates for all practical activities.
+- [NAVIGATION_TEST_REPORT.md](./docs/reports/NAVIGATION_TEST_REPORT.md) — Intra-lesson and cross-syllabus navigation, boundary verification, and keyboard support.
+- [QA_TEST_REPORT.md](./docs/reports/QA_TEST_REPORT.md) — Automated test execution logs, exact suite counts, and build verification.
+- [docs/reports/](./docs/reports/) — Archive of all historical chapter audits, calculator test reports, and phase reports.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, data flow, MNA solver mathematics, and Cloud SQL schema.
 - [SECURITY.md](./SECURITY.md) — API key isolation, Cloud Run Secret Manager setup, authentication, rate limiting, and file-upload security.

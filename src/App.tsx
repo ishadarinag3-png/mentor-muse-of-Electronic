@@ -315,10 +315,12 @@ export const App: React.FC = () => {
       return;
     }
 
+    // Phase 3 (one ID, one body): resolution no longer depends on the
+    // active tab or preferred source — a Curriculum-catalogue ID always
+    // resolves to the canonical Curriculum lesson; only syllabus-only IDs
+    // fall through to the Syllabus section below.
     const resolvedCurriculumId = resolveCurriculumLessonIdFromIndex(lessonId, {
-      preferredSource,
-      activeTab,
-      isStudyModalOpen
+      preferredSource
     });
 
     if (resolvedCurriculumId) {
@@ -981,6 +983,7 @@ export const App: React.FC = () => {
                   onSelectSubTab={setSyllabusSubTab}
                   onActiveLessonChange={setActiveSyllabusLessonInfo}
                   closeModalSignal={closeSyllabusModalSignal}
+                  onStartLessonById={handleStartLessonById}
                 />
               )}
 

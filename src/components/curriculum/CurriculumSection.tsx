@@ -228,13 +228,38 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   ];
 
   const allLessons = useMemo(() => CurriculumRegistry.getPublishedLessons(), []);
+  // Phase 3: only offer modules that actually contain published lessons.
+  // Several canonical modules (Diodes, Transistors, Digital Logic, Data
+  // Converters, PCB — Chapters 9–15) are mapped future courses with zero
+  // published lessons today; presenting them as selectable filters sent
+  // learners to a misleading "no matches" empty state.
+  const publishedLessonCountByModule = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const lesson of allLessons) {
+      if (lesson.moduleId) {
+        counts.set(lesson.moduleId, (counts.get(lesson.moduleId) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [allLessons]);
   const availableModules = useMemo(
     () =>
       CurriculumRegistry.getModules(
         selectedLevel !== 'ALL' ? (selectedLevel as any) : undefined
-      ),
-    [selectedLevel]
+      ).filter(mod => (publishedLessonCountByModule.get(mod.id) || 0) > 0),
+    [selectedLevel, publishedLessonCountByModule]
   );
+  // True when the current level/module selection contains no published
+  // lessons at all (a planned future course, not a search/filter miss).
+  const selectionHasNoPublishedLessons = useMemo(() => {
+    if (selectedModuleId !== 'ALL') {
+      return (publishedLessonCountByModule.get(selectedModuleId) || 0) === 0;
+    }
+    if (selectedLevel !== 'ALL') {
+      return !allLessons.some(l => l.level === selectedLevel);
+    }
+    return false;
+  }, [selectedModuleId, selectedLevel, allLessons, publishedLessonCountByModule]);
   const coverageStats = useMemo(() => CurriculumRegistry.getCurriculumCoverage(), []);
   const masteryStats = useMemo(() => getOverallConceptMasteryStats(), [completedLessonIds]);
   const progress = useMemo(() => CurriculumRegistry.validateProgress(completedLessonIds), [completedLessonIds]);
@@ -1076,10 +1101,18 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
       {filteredLessons.length === 0 && filteredTextbookTopics.length === 0 && matchingSyllabusLessons.length === 0 ? (
         <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-12 text-center space-y-4">
           <BookOpen className="w-10 h-10 text-slate-500 mx-auto" />
-          <h3 className="text-lg font-bold text-white">No lessons or textbook topics match your search</h3>
+          <h3 className="text-lg font-bold text-white">
+            {!searchQuery && selectionHasNoPublishedLessons
+              ? 'No lessons published in this part of the curriculum yet'
+              : 'No lessons or textbook topics match your search'}
+          </h3>
           {searchQuery ? (
             <p className="text-sm text-slate-400 max-w-md mx-auto">
               No lessons or textbook chapters found matching <strong className="text-amber-400">"{searchQuery}"</strong>. Try clicking one of the engineering keywords below:
+            </p>
+          ) : selectionHasNoPublishedLessons ? (
+            <p className="text-sm text-slate-400 max-w-md mx-auto">
+              This level/module is a planned future course: its chapters are mapped in the curriculum roadmap, but no lessons have been published for it yet. The published course today is the 85-lesson Circuit Theory sequence — reset the filters or choose Level 1 to start there.
             </p>
           ) : (
             <p className="text-sm text-slate-400 max-w-md mx-auto">
