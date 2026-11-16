@@ -1,0 +1,23 @@
+# Render Blueprint — deploys Electronics Engineering Mentor (Express API +
+# built frontend) as a single Node web service. The app serves dist/ and /api
+# from one process (npm start), which is exactly how it is designed to run.
+#
+# Launch mode (Knight's decision, 2026-11-17): LESSONS FIRST, AI LATER.
+# No GEMINI_API_KEY is set, so the AI mentor endpoints stay inactive while
+# all lessons, syllabus, component library, books catalogue and tools work.
+# To enable AI later: add GEMINI_API_KEY in the Render dashboard
+# (service -> Environment) — no code change needed.
+services:
+  - type: web
+    name: electronics-engineering-mentor
+    region: singapore
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
