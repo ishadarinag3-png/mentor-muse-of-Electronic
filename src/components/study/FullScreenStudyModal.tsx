@@ -36,7 +36,7 @@ import { LaTeXRenderer } from '../common/LaTeXRenderer';
 import { TeachMeAgainModal } from './TeachMeAgainModal';
 import { LessonIntegrityModal } from './LessonIntegrityModal';
 import { LearningFootprintModal } from './LearningFootprintModal';
-import { auditLessonIntegrity, sanitizeLessonText, LessonValidationReport } from '../../lib/curriculum/validationEngine';
+import { auditLessonIntegrity, sanitizeLessonText, LessonValidationReport, getLessonIntegrityStatusLabel } from '../../lib/curriculum/validationEngine';
 import { generateLessonPipeline, GenerationStepState } from '../../lib/curriculum/lessonGenerator';
 import { saveGeneratedLesson, getLessonById } from '../../lib/curriculum/lessonStore';
 import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
@@ -207,7 +207,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
       className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] max-h-[100dvh] overflow-hidden select-text"
     >
       {/* 1. TOP COMPACT HEADER */}
-      <header className="lesson-header shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
+      <header className="lesson-header shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 max-sm:flex-wrap">
         <div className="flex items-center gap-3 min-w-0">
           <button
             id="back-to-curriculum-btn"
@@ -290,7 +290,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
           <button
             id="header-integrity-badge"
             onClick={() => setIntegrityModalOpen(true)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border min-w-0 ${
               validationReport.status === 'VERIFIED_READY'
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
                 : validationReport.status === 'GENERATED_VALIDATED'
@@ -301,7 +301,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden md:inline font-mono">{validationReport.overallScore}/100</span>
-            <span className="text-[11px] uppercase font-bold">{validationReport.status.replace('_', ' ')}</span>
+            <span className="text-[11px] font-bold truncate max-w-[8rem] sm:max-w-none">{getLessonIntegrityStatusLabel(validationReport.status)}</span>
           </button>
 
           {/* Learning Footprint Export Button */}

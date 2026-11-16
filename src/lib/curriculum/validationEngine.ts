@@ -11,6 +11,26 @@ export type LessonIntegrityStatus =
   | 'EMPTY'
   | 'ERROR';
 
+/**
+ * Plain-language labels for LessonIntegrityStatus, for student-visible UI.
+ * The internal status values above are data and must not change; only the
+ * displayed wording goes through this map.
+ */
+export const LESSON_INTEGRITY_STATUS_LABELS: Record<LessonIntegrityStatus, string> = {
+  VERIFIED_READY: 'Verified',
+  STRUCTURALLY_VALIDATED: 'Structure checked',
+  GENERATED_VALIDATED: 'Generated & checked',
+  UNVERIFIED_SOURCE_CONTENT: 'Source not yet verified',
+  PARTIAL: 'Partially checked',
+  NEEDS_REVIEW: 'Needs review',
+  EMPTY: 'No content yet',
+  ERROR: 'Check failed'
+};
+
+export function getLessonIntegrityStatusLabel(status: LessonIntegrityStatus): string {
+  return LESSON_INTEGRITY_STATUS_LABELS[status] ?? status;
+}
+
 export interface IntegrityCheckResult {
   id: string;
   name: string;

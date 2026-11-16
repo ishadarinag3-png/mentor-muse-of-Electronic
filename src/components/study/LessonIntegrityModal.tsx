@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck, X, CheckCircle2, AlertTriangle, XCircle, Sparkles, BookOpen, Layers } from 'lucide-react';
-import { LessonValidationReport } from '../../lib/curriculum/validationEngine';
+import { LessonValidationReport, getLessonIntegrityStatusLabel } from '../../lib/curriculum/validationEngine';
 
 interface LessonIntegrityModalProps {
   isOpen: boolean;
@@ -31,7 +31,7 @@ export const LessonIntegrityModal: React.FC<LessonIntegrityModalProps> = ({
       case 'NEEDS_REVIEW':
         return <span className="px-3 py-1 bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs rounded-full">NEEDS REVIEW</span>;
       default:
-        return <span className="px-3 py-1 bg-slate-700 text-slate-300 font-bold text-xs rounded-full">{report.status}</span>;
+        return <span className="px-3 py-1 bg-slate-700 text-slate-300 font-bold text-xs rounded-full">{getLessonIntegrityStatusLabel(report.status)}</span>;
     }
   };
 

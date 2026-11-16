@@ -142,7 +142,11 @@ export function deriveLessonKeywords(lesson: Partial<CurriculumLesson>): string[
     { pattern: /\b(transistor|bjt|npn|pnp|common[_\s-]?emitter|biasing|saturation|cutoff)\b/i, keywords: ["BJT", "Transistor", "Amplifiers", "Active Devices"] },
     { pattern: /\b(mosfet|fet|gate[_\s-]?threshold|drain|source|rds|switching)\b/i, keywords: ["MOSFET", "Field Effect", "Power Switching", "Semiconductors"] },
     { pattern: /\b(op[_\s-]?amp|operational[_\s-]?amplifier|inverting|non[_\s-]?inverting|virtual[_\s-]?ground)\b/i, keywords: ["Op-Amp", "Operational Amplifier", "Negative Feedback", "Analog Processing"] },
-    { pattern: /\b(logic|gate|boolean|truth[_\s-]?table|cmos|and|or|not|nand|xor)\b/i, keywords: ["Digital Logic", "Logic Gates", "Boolean Algebra", "Truth Tables"] },
+    // NOTE: never match bare "and" / "or" / "not" / "gate" here — those are
+    // ordinary English words (and "gate" is a MOSFET terminal), so they made
+    // nearly every lesson inherit Digital Logic tags. Only match phrases
+    // that unambiguously mean digital logic.
+    { pattern: /\b(digital[_\s-]?logic|logic[_\s-]?gates?|boolean|truth[_\s-]?tables?|cmos|nand|xor|and[_\s-]?gate|or[_\s-]?gate|not[_\s-]?gate|nor[_\s-]?gate)\b/i, keywords: ["Digital Logic", "Logic Gates", "Boolean Algebra", "Truth Tables"] },
     { pattern: /\b(adc|dac|converter|sampling|quantization|nyquist)\b/i, keywords: ["ADC", "DAC", "Data Converters", "Sampling"] },
     { pattern: /\b(power[_\s-]?supply|regulator|ldo|smps|buck|boost|linear[_\s-]?regulator)\b/i, keywords: ["Power Supply", "Voltage Regulator", "SMPS"] },
     { pattern: /\b(pcb|layout|trace|ground[_\s-]?plane|decoupling|bypass|parasitic)\b/i, keywords: ["PCB Layout", "Hardware Design", "Decoupling"] },

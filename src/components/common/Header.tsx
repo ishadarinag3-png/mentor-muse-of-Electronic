@@ -486,7 +486,7 @@ export const Header: React.FC<HeaderProps> = ({
               {isSearchOpen && (
                 <div
                   id="header-global-search-dropdown"
-                  className="absolute right-0 left-0 sm:left-auto sm:w-[440px] mt-2 rounded-xl bg-slate-900 border border-slate-700/90 shadow-2xl z-50 overflow-hidden"
+                  className="absolute right-0 left-0 sm:left-auto sm:w-[440px] mt-2 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:mt-0 rounded-xl bg-slate-900 border border-slate-700/90 shadow-2xl z-50 overflow-hidden"
                 >
                   {/* Filter Tabs */}
                   <div className="flex items-center justify-between px-3 py-2 bg-slate-950/80 border-b border-slate-800 gap-1">
