@@ -535,7 +535,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Step 6: Compute average experimental resistance: R_avg = (470.59 + 470.04 + 470.22 + 470.04 + 469.92) / 5 = 2350.81 / 5 = 470.16 Ω.',
         'Step 7: Conclusion: R remains constant across all voltages within ±0.07% variance, confirming perfect Ohmic behavior. The component is a standard 470 Ω 1% resistor.'
       ],
-      finalAnswer: 'R_avg = 470.16 Ω; Variance < 0.1% (Strictly Ohmic); Component is a standard 470 Ω 1% E24/E96 resistor'
+      finalAnswer: 'R_avg = 470.16 Ω; Variance < 0.1% (Strictly Ohmic); Component is a standard 470 Ω 1% E96 resistor (1% tolerance parts come from the E96 series)'
     },
     circuitDiagram: {
       title: "Laboratory Circuit Setup for Precision Verification of Ohm's Law",

@@ -184,17 +184,6 @@ export const BOOK_CHAPTER_TOPIC_TO_LESSON_MAP: Readonly<Record<string, string>> 
   'filters': 'lesson-rc-filters',
   'opamps': 'lesson-opamps',
   'feedback': 'lesson-opamps',
-  'diodes': 'ch10-lesson-1-pn-junction',
-  'diodes-leds': 'ch10-lesson-1-pn-junction',
-  'bjt-transistors': 'ch11-lesson-1-bjt-fundamentals',
-  'amplifiers': 'ch11-lesson-1-bjt-fundamentals',
-  'mosfet-transistors': 'ch11-lesson-2-mosfet-switching',
-  'digital-logic': 'ch13-lesson-1-logic-gates',
-  'microcontrollers': 'ch14-lesson-1-adc-dac',
-  'power-supplies': 'ch14-lesson-2-power-regulation',
-  'power-switching': 'ch14-lesson-2-power-regulation',
-  'pcb-design': 'ch15-lesson-1-pcb-layout',
-  'lab-safety': 'ch7_lesson3_safety'
 };
 
 export type LessonCatalogueClassification =

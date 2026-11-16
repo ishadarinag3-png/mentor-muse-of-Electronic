@@ -60,17 +60,17 @@ export const BOOKS_LIBRARY: BookRecord[] = [
       { id: 'pei-ch1', title: 'Chapter 1: Introduction to Electronics', startPage: 1, endPage: 24, curriculumTopicId: 'dc-circuits' },
       { id: 'pei-ch2', title: 'Chapter 2: Theory of Electricity & DC Network Analysis', startPage: 25, endPage: 120, curriculumTopicId: 'dc-circuits' },
       { id: 'pei-ch3', title: 'Chapter 3: Basic Passive Components (R, C, L, Transformers)', startPage: 121, endPage: 284, curriculumTopicId: 'rc-circuits' },
-      { id: 'pei-ch4', title: 'Chapter 4: Semiconductor Physics & Diodes', startPage: 285, endPage: 382, curriculumTopicId: 'diodes' },
-      { id: 'pei-ch5', title: 'Chapter 5: Bipolar Junction Transistors (BJTs)', startPage: 383, endPage: 470, curriculumTopicId: 'bjt-transistors' },
-      { id: 'pei-ch6', title: 'Chapter 6: Field-Effect Transistors (MOSFETs & JFETs)', startPage: 471, endPage: 546, curriculumTopicId: 'mosfet-transistors' },
+      { id: 'pei-ch4', title: 'Chapter 4: Semiconductor Physics & Diodes', startPage: 285, endPage: 382 },
+      { id: 'pei-ch5', title: 'Chapter 5: Bipolar Junction Transistors (BJTs)', startPage: 383, endPage: 470 },
+      { id: 'pei-ch6', title: 'Chapter 6: Field-Effect Transistors (MOSFETs & JFETs)', startPage: 471, endPage: 546 },
       { id: 'pei-ch7', title: 'Chapter 7: Operational Amplifiers (Op-Amps)', startPage: 547, endPage: 630, curriculumTopicId: 'opamps' },
       { id: 'pei-ch8', title: 'Chapter 8: Active Filters & Oscillators', startPage: 631, endPage: 708, curriculumTopicId: 'filters' },
-      { id: 'pei-ch9', title: 'Chapter 9: Voltage Regulators & Power Distribution', startPage: 709, endPage: 772, curriculumTopicId: 'power-supplies' },
-      { id: 'pei-ch10', title: 'Chapter 10: Digital Electronics & Logic Design', startPage: 773, endPage: 864, curriculumTopicId: 'digital-logic' },
-      { id: 'pei-ch11', title: 'Chapter 11: Microcontrollers & Embedded Interfacing', startPage: 865, endPage: 940, curriculumTopicId: 'microcontrollers' },
-      { id: 'pei-ch12', title: 'Chapter 12: Motors, Actuators & Motion Control', startPage: 941, endPage: 990, curriculumTopicId: 'power-switching' },
-      { id: 'pei-ch13', title: 'Chapter 13: Audio Electronics & Signal Conditioning', startPage: 991, endPage: 1024, curriculumTopicId: 'amplifiers' },
-      { id: 'pei-ch14', title: 'Chapter 14: Hands-on Bench Prototyping & Lab Tools', startPage: 1025, endPage: 1056, curriculumTopicId: 'lab-safety' }
+      { id: 'pei-ch9', title: 'Chapter 9: Voltage Regulators & Power Distribution', startPage: 709, endPage: 772 },
+      { id: 'pei-ch10', title: 'Chapter 10: Digital Electronics & Logic Design', startPage: 773, endPage: 864 },
+      { id: 'pei-ch11', title: 'Chapter 11: Microcontrollers & Embedded Interfacing', startPage: 865, endPage: 940 },
+      { id: 'pei-ch12', title: 'Chapter 12: Motors, Actuators & Motion Control', startPage: 941, endPage: 990 },
+      { id: 'pei-ch13', title: 'Chapter 13: Audio Electronics & Signal Conditioning', startPage: 991, endPage: 1024 },
+      { id: 'pei-ch14', title: 'Chapter 14: Hands-on Bench Prototyping & Lab Tools', startPage: 1025, endPage: 1056 }
     ]
   },
   {
@@ -134,7 +134,7 @@ export const BOOKS_LIBRARY: BookRecord[] = [
       { id: 'oaf-ch3', title: 'Chapter 3: Standard Op Amp Circuit Configurations', startPage: 75, endPage: 140, curriculumTopicId: 'opamps' },
       { id: 'oaf-ch4', title: 'Chapter 4: Single-Supply Op Amp Design & Biasing', startPage: 141, endPage: 218, curriculumTopicId: 'opamps' },
       { id: 'oaf-ch5', title: 'Chapter 5: Active Filter Design Techniques', startPage: 219, endPage: 320, curriculumTopicId: 'filters' },
-      { id: 'oaf-ch6', title: 'Chapter 6: Practical High-Speed PCB Layout & Decoupling', startPage: 321, endPage: 520, curriculumTopicId: 'pcb-design' }
+      { id: 'oaf-ch6', title: 'Chapter 6: Practical High-Speed PCB Layout & Decoupling', startPage: 321, endPage: 520 }
     ]
   },
   {
@@ -190,8 +190,8 @@ export const BOOKS_LIBRARY: BookRecord[] = [
     recommendedFor: ['Precision analog design', 'Low noise amplification', 'Design pitfalls', 'Engineering intuition'],
     chapters: [
       { id: 'aoe-ch1', title: 'Chapter 1: Foundations (Voltage, Current, R, C, L)', startPage: 1, endPage: 70, curriculumTopicId: 'dc-circuits' },
-      { id: 'aoe-ch2', title: 'Chapter 2: Bipolar Transistors (BJT Models & Biasing)', startPage: 71, endPage: 130, curriculumTopicId: 'bjt-transistors' },
-      { id: 'aoe-ch3', title: 'Chapter 3: Field-Effect Transistors (JFETs & MOSFETs)', startPage: 131, endPage: 220, curriculumTopicId: 'mosfet-transistors' },
+      { id: 'aoe-ch2', title: 'Chapter 2: Bipolar Transistors (BJT Models & Biasing)', startPage: 71, endPage: 130 },
+      { id: 'aoe-ch3', title: 'Chapter 3: Field-Effect Transistors (JFETs & MOSFETs)', startPage: 131, endPage: 220 },
       { id: 'aoe-ch4', title: 'Chapter 4: Operational Amplifiers (Real-World Op-Amps)', startPage: 221, endPage: 310, curriculumTopicId: 'opamps' }
     ]
   },
@@ -249,7 +249,7 @@ export const BOOKS_LIBRARY: BookRecord[] = [
     chapters: [
       { id: 'ms-ch1', title: 'Chapter 1: Signals and Amplifiers', startPage: 1, endPage: 52, curriculumTopicId: 'elec-basics' },
       { id: 'ms-ch2', title: 'Chapter 2: Operational Amplifiers', startPage: 53, endPage: 110, curriculumTopicId: 'opamps' },
-      { id: 'ms-ch3', title: 'Chapter 3: Semiconductor Diodes', startPage: 111, endPage: 178, curriculumTopicId: 'diodes-leds' }
+      { id: 'ms-ch3', title: 'Chapter 3: Semiconductor Diodes', startPage: 111, endPage: 178 }
     ]
   },
   {
