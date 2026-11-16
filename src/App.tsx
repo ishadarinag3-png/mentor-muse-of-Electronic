@@ -444,7 +444,7 @@ export const App: React.FC = () => {
 
       segments.push({
         id: 'curriculum-root',
-        label: 'Curriculum',
+        label: 'Circuit Theory Course',
         iconType: 'curriculum',
         onClick: resetToCurriculumRoot
       });
@@ -770,7 +770,7 @@ export const App: React.FC = () => {
         const h = getLightweightLessonHierarchy(latestHistoryItem.curriculumLesson.id);
         segments.push({
           id: 'origin-curriculum',
-          label: 'Curriculum',
+          label: 'Circuit Theory Course',
           iconType: 'curriculum',
           onClick: () => setActiveTab('curriculum')
         });

@@ -506,7 +506,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
         <div className="max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
             <GraduationCap className="w-3.5 h-3.5 text-amber-400" />
-            <span>Canonical Electronics Engineering Curriculum (Phase 4)</span>
+            <span>Circuit Theory Course — the guided 85-lesson sequence</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
             Electronics Engineering Learning Track

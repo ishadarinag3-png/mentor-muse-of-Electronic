@@ -351,7 +351,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navItems: { id: NavigationTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Overview', icon: Zap },
     { id: 'syllabus', label: 'Electronics Syllabus', icon: FolderTree },
-    { id: 'curriculum', label: 'Curriculum', icon: GraduationCap },
+    { id: 'curriculum', label: 'Circuit Theory Course', icon: GraduationCap },
     { id: 'components', label: 'Component Library', icon: Sliders },
     { id: 'books', label: 'Books', icon: Library },
     { id: 'mentor', label: 'AI Mentor', icon: MessageSquare },
