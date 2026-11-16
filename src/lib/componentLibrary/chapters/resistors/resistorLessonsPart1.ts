@@ -1,0 +1,1126 @@
+import type { ComponentLesson } from '../../types';
+
+export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
+  // ==========================================================================
+  // LESSON 1: FUNDAMENTAL PHYSICS OF RESISTANCE, MICROSCOPIC DRIFT & OHM'S LAW
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-01',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 1,
+    title: 'Fundamental Physics of Resistance, Microscopic Drift & Ohm’s Law',
+    subtitle: 'Bulk resistivity ρ, geometry R = ρL/A, carrier scattering, conductance G, and linear vs. nonlinear I–V characteristics',
+    estimatedMinutes: 20,
+    difficulty: 'Foundation',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [1, 2, 3, 4],
+    learningObjectives: [
+      'Explain microscopic electrical resistance in terms of charge-carrier drift velocity and lattice phonon/impurity scattering.',
+      'Calculate resistance from material bulk resistivity ρ, conductor length L, and cross-sectional area A using R = ρ(L/A).',
+      'Apply Ohm’s law (V = I·R) and conductance (G = 1/R) across milliohm shunts, kilohm signal networks, and megohm bias paths.',
+      'Distinguish linear ohmic resistors (constant slope on an I–V plot at fixed temperature) from variable, nonlinear, and voltage-clamping devices.',
+    ],
+    prerequisiteLessonIds: [],
+    nextLessonId: 'comp-res-lesson-02',
+    tags: ['ohms law', 'resistivity', 'conductance', 'drift velocity', 'linear passive', 'V=IR'],
+    sections: [
+      {
+        id: 'res-l01-s1',
+        heading: '1. Microscopic Origin of Electrical Resistance',
+        bodyParagraphs: [
+          'An electrical resistor is a passive two-terminal component engineered to introduce a controlled, predictable opposition to electric current. When an electric field E = V/L is established across a conductive or resistive element, free electrons accelerate between atomic collisions, acquiring a net average drift velocity v_d = μ·E, where μ is carrier mobility.',
+          'As mobile electrons collide with vibrating crystal lattice ions (phonons), dopant atoms, and grain boundaries, directed kinetic energy is converted into random thermal vibration (Joule heat). This continuous momentum-relaxation process establishes a direct proportionality between applied voltage V and resulting current I in ohmic materials.',
+        ],
+        keyBullets: [
+          'SI Unit of Resistance: Ohm (Ω), defined as 1 Volt per Ampere (1 Ω = 1 V/A).',
+          'Reciprocal Quantity: Conductance G = 1/R, measured in Siemens (S = A/V).',
+          'IEEE/ANSI Symbol: Zig-zag line; IEC 60617 Symbol: Rectangular box.',
+        ],
+        engineeringCallout: {
+          type: 'classification-boundary',
+          title: 'Ohmic vs. Non-Ohmic Devices',
+          text: 'A linear fixed resistor exhibits a straight-line I–V characteristic passing through the origin when held at constant temperature. Semiconductor diodes, NTC/PTC thermistors, photoresistors (LDRs), and Metal Oxide Varistors (MOVs) do NOT have constant resistance across voltage or environment and must be analyzed using their specific nonlinear models.',
+        },
+      },
+      {
+        id: 'res-l01-s2',
+        heading: '2. Bulk Resistivity and Physical Geometry',
+        bodyParagraphs: [
+          'Every resistive technology—whether a spiraled NiCr thin film, a RuO2 thick-film glaze, a manganin current-sense bar, or a copper PCB trace—derives its terminal resistance from two factors: intrinsic material resistivity ρ (in Ω·m) and physical geometry.',
+          'Doubling the active path length L doubles the number of series scattering events and doubles R. Doubling the cross-sectional area A provides twice as many parallel conduction channels and halves R. In thin-film and thick-film SMD manufacturing, resistance is often expressed in sheet resistance R_s = ρ/t (in Ω/square), where a laser trims a serpentine kerf to increase the effective number of squares L/W.',
+        ],
+        keyBullets: [
+          'Copper (Cu) at 20°C: ρ ≈ 1.68 × 10⁻⁸ Ω·m (used for interconnects and low-value shunts).',
+          'Manganin (Cu86-Mn12-Ni2): ρ ≈ 4.8 × 10⁻⁷ Ω·m with near-zero TCR (±15 ppm/°C), ideal for precision Kelvin shunts.',
+          'Nichrome (NiCr) alloy: ρ ≈ 1.10 × 10⁻⁶ Ω·m, used in precision thin-film and wirewound resistors.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-01-ohms-law',
+        title: 'Ohm’s Law and Conductance',
+        latex: 'V = I \\cdot R, \\quad I = \\frac{V}{R} = G \\cdot V, \\quad G = \\frac{1}{R}',
+        plainText: 'V = I * R, I = V / R = G * V, G = 1 / R',
+        variables: [
+          { symbol: 'V', name: 'Potential Difference (Voltage Drop)', unit: 'V', description: 'Voltage across the resistor terminals' },
+          { symbol: 'I', name: 'Electric Current', unit: 'A', description: 'Current flowing through the resistor' },
+          { symbol: 'R', name: 'Electrical Resistance', unit: 'Ω', description: 'Opposition to current flow' },
+          { symbol: 'G', name: 'Electrical Conductance', unit: 'S', description: 'Reciprocal of resistance (1/R)' },
+        ],
+        engineeringNotes: 'Valid for linear resistors when self-heating temperature rise is accounted for via TCR.',
+        operatingAssumptions: [
+          'Resistor operates at a steady element temperature.',
+          'Applied voltage is below the dielectric breakdown / maximum working voltage rating.',
+          'Operating frequency is low enough that parasitic series inductance L_s and shunt capacitance C_p are negligible.',
+        ],
+        linkedCalculatorId: 'calc-res-01-ohms-law-power',
+        linkedAppCalculatorFormulaId: 'ohms-law',
+      },
+      {
+        id: 'eq-res-02-pouillet-law',
+        title: 'Physical Geometry Law (Pouillet’s Law & Sheet Resistance)',
+        latex: 'R = \\rho \\frac{L}{A} = \\left(\\frac{\\rho}{t}\\right)\\frac{L}{W} = R_s \\cdot N_{\\square}',
+        plainText: 'R = rho * (L / A) = R_s * (L / W)',
+        variables: [
+          { symbol: '\\rho', name: 'Bulk Material Resistivity', unit: 'Ω·m', description: 'Intrinsic resistivity at reference temperature (20°C or 25°C)' },
+          { symbol: 'L', name: 'Resistive Path Length', unit: 'm', description: 'Length along the direction of current flow' },
+          { symbol: 'A', name: 'Cross-Sectional Area', unit: 'm²', description: 'Width W multiplied by film thickness t' },
+          { symbol: 'R_s', name: 'Sheet Resistance', unit: 'Ω/□', description: 'Resistance of a single square of film of thickness t' },
+        ],
+        engineeringNotes: 'Laser trimming cuts into the resistive film to reduce effective width W and increase L, raising R to the exact target tolerance.',
+        operatingAssumptions: ['Uniform film thickness t and homogeneous material composition.'],
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-01-thin-film-element',
+        title: 'Designing a 1.00 kΩ NiCr Thin-Film Element & Evaluating Current at 12 V',
+        scenario: 'A precision 0805 thin-film resistor uses a Nichrome layer with sheet resistance R_s = 125 Ω/□. Determine the aspect ratio N_□ required for 1.00 kΩ and calculate the current and conductance when 12.0 V DC is applied.',
+        givenParameters: [
+          { symbol: 'R_s', value: '125', unit: 'Ω/□', description: 'Nichrome thin-film sheet resistance' },
+          { symbol: 'R', value: '1000', unit: 'Ω', description: 'Target resistance (1.00 kΩ)' },
+          { symbol: 'V', value: '12.0', unit: 'V', description: 'Applied DC voltage' },
+        ],
+        targetQuantity: 'Number of squares N_□, current I, and conductance G',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate required number of film squares N_□',
+            formulaLatex: 'N_{\\square} = \\frac{R}{R_s}',
+            substitutionLatex: 'N_{\\square} = \\frac{1000\\,\\Omega}{125\\,\\Omega/\\square}',
+            result: '8.00 squares (L/W = 8)',
+            explanation: 'A serpentine path with length equal to 8 times its width produces 1000 Ω.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate current using Ohm’s Law',
+            formulaLatex: 'I = \\frac{V}{R}',
+            substitutionLatex: 'I = \\frac{12.0\\,\\text{V}}{1000\\,\\Omega}',
+            result: '0.012 A (12.0 mA)',
+            explanation: '12.0 V across 1.00 kΩ drives exactly 12.0 mA.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Calculate conductance G',
+            formulaLatex: 'G = \\frac{1}{R}',
+            substitutionLatex: 'G = \\frac{1}{1000\\,\\Omega}',
+            result: '0.001 S (1.00 mS)',
+            explanation: 'A 1 kΩ resistor has a conductance of 1 millisiemens.',
+          },
+        ],
+        finalAnswer: 'N_□ = 8 squares, I = 12.0 mA, G = 1.00 mS',
+        engineeringConclusion: 'At 12 V and 12 mA, the resistor dissipates P = V·I = 144 mW, which must be evaluated against the package thermal derating curve in Lesson 2.',
+      },
+    ],
+    diagramIds: ['diag-res-01-led-current-limiter'],
+    calculatorIds: ['calc-res-01-ohms-law-power'],
+    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedWorkbenchPresetIds: ['dc-led-ballast'],
+    datasheetFocusParameters: ['Nominal Resistance (R)', 'Tolerance (%)', 'Temperature Coefficient (TCR)'],
+    commonMistakes: [
+      'Forgetting unit prefixes (mixing mA and A or kΩ and Ω) when applying V = I·R.',
+      'Assuming a component with "resistance" in its name (like a photoresistor or varistor) obeys linear Ohm’s law with fixed R.',
+    ],
+    benchMeasurementTips: [
+      'Always power down the circuit and discharge any nearby capacitors before measuring resistance with a DMM ohmmeter.',
+      'Null out test lead resistance (typically 0.1 Ω–0.3 Ω) using the REL/Δ button before measuring low-value resistors below 10 Ω.',
+    ],
+    mentorPromptSuggestions: [
+      'Explain why thin-film Nichrome resistors have much lower 1/f excess current noise and tighter TCR than thick-film ruthenium oxide SMD resistors.',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 2: JOULE HEATING, RATED POWER & MANUFACTURER THERMAL DERATING CURVES
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-02',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 2,
+    title: 'Joule Heating, Rated Power & Manufacturer Thermal Derating Curves',
+    subtitle: 'Why fixed derating rules of thumb fail: evaluating actual power P = I²R, ambient temperature, datasheet derating slopes, PCB copper cooling, and pulse energy',
+    estimatedMinutes: 25,
+    difficulty: 'Intermediate',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [4, 7, 11],
+    learningObjectives: [
+      'Calculate continuous power dissipation using P = V·I = I²R = V²/R and evaluate hot-spot temperature rise.',
+      'Apply manufacturer thermal derating curves above the rated corner temperature (typically 70°C) instead of relying on simplistic fixed derating multipliers.',
+      'Analyze how PCB copper land area, enclosure ambient temperature, airflow, maximum working voltage V_max, and pulse energy limits govern real-world resistor survival.',
+      'Calculate the critical resistance R_crit = V_max² / P_rated above which voltage rating limits dissipation before wattage rating.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01'],
+    nextLessonId: 'comp-res-lesson-03',
+    tags: ['power dissipation', 'joule heating', 'thermal derating curve', 'ambient temperature', 'pulse rating', 'working voltage', 'P=I2R'],
+    sections: [
+      {
+        id: 'res-l02-s1',
+        heading: '1. Why Arbitrary "2× Power Derating" Rules Are Insufficient in Engineering Design',
+        bodyParagraphs: [
+          'Beginner guides frequently state a blanket rule such as "always pick a resistor with twice the calculated power rating." In professional hardware engineering, fixed multipliers can be either dangerously inadequate or unnecessarily bulky because a resistor’s power capability is governed by thermal physics and voltage limits—not a single static number.',
+          'A resistor rated for P_rated = 0.25 W is only rated for 0.25 W up to its datasheet corner ambient temperature T_rated (commonly 70°C) when mounted on a standard JEDEC/IEC test PCB. Above T_rated, maximum permissible power decreases linearly along the manufacturer’s thermal derating curve down to 0 W at the maximum operating film temperature T_max (typically 155°C or 175°C).',
+          'For example, inside a sealed industrial power supply operating at an internal ambient of T_amb = 125°C, a 155°C-rated resistor is already derated to D = (155 - 125)/(155 - 70) = 35.3% of its nominal wattage. Applying a naive "50% (2×) rule" at 125°C would overdrive the film beyond 155°C and cause rapid resistance drift or open-circuit failure.',
+        ],
+        keyBullets: [
+          'Actual Dissipated Power: P_actual = I²R = V²/R under worst-case supply tolerance and load current.',
+          'Manufacturer Derating Curve: Linearly reduces P_allow(T_amb) for T_amb > T_rated (70°C) down to 0 W at T_max (155°C/175°C).',
+          'PCB Thermal Conditions: SMD chip resistors transfer >70% of their heat through their solder terminations into the PCB copper traces; minimal pad copper or adjacent hot MOSFETs raise local T_amb.',
+          'Maximum Working Voltage (V_max): Above the critical resistance R_crit = V_max²/P_rated, dielectric arcing across the kerf limits applied voltage long before P_rated is reached.',
+          'Pulse-Energy Rating: Short high-current surges (inrush, snubbers, ESD) must be checked against the manufacturer’s single-pulse energy (J) or overload curve.',
+        ],
+        engineeringCallout: {
+          type: 'thermal-derating',
+          title: 'Multi-Parameter Resistor Power Selection Criteria',
+          text: 'Never select a resistor package using wattage alone. Always verify: (1) P_actual vs. P_allow(T_amb) on the datasheet derating curve, (2) Estimated film hot-spot temperature T_hotspot = T_amb + P_actual·R_θJA, (3) Applied voltage V vs. Maximum Working Voltage V_max, (4) Transient pulse energy E = ∫i²R dt, and (5) Resistance shift ΔR = R·TCR·ΔT at operating hot-spot temperature.',
+        },
+      },
+      {
+        id: 'res-l02-s2',
+        heading: '2. Maximum Working Voltage and Critical Resistance',
+        bodyParagraphs: [
+          'Every resistor package has a physical length between its terminals that imposes a Maximum Continuous Working Voltage (V_max)—for instance, 50 V for 0402, 75 V for 0603, 150 V for 0805, and 200 V for 1206. For high resistance values (such as a 1 MΩ sense resistor), applying 300 V dissipates only P = V²/R = 90000 / 1000000 = 90 mW.',
+          'Although 90 mW is well below the 250 mW thermal rating of a 1206 resistor, 300 V exceeds its 200 V dielectric working voltage! Microscopic arcing across the laser-trimmed kerf will erode the resistive element and cause catastrophic breakdown. Engineers must either use a high-voltage rated resistor or split the drop across multiple resistors in series.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-03-joule-power',
+        title: 'Joule Power Dissipation & Thermal Derating Factor',
+        latex: 'P = V \\cdot I = I^2 R = \\frac{V^2}{R}, \\quad P_{\\text{allow}}(T_{\\text{amb}}) = P_{\\text{rated}} \\cdot \\max\\!\\left(0, \\min\\!\\left(1, \\frac{T_{\\max} - T_{\\text{amb}}}{T_{\\max} - T_{\\text{rated}}}\\right)\\right)',
+        plainText: 'P = I^2 * R = V^2 / R; P_allow(T_amb) = P_rated * (T_max - T_amb) / (T_max - T_rated)',
+        variables: [
+          { symbol: 'P', name: 'Actual Power Dissipation', unit: 'W', description: 'Continuous heat generated in the resistive film' },
+          { symbol: 'P_{\\text{rated}}', name: 'Nominal Rated Power', unit: 'W', description: 'Datasheet power rating at T_rated (typically 70°C)' },
+          { symbol: 'T_{\\text{amb}}', name: 'Local Ambient Temperature', unit: '°C', description: 'Air/board temperature surrounding the resistor' },
+          { symbol: 'T_{\\text{rated}}', name: 'Rated Corner Temperature', unit: '°C', description: 'Highest ambient for 100% power rating (usually 70°C)' },
+          { symbol: 'T_{\\max}', name: 'Maximum Film Temperature', unit: '°C', description: 'Zero-power ceiling temperature (usually 155°C or 175°C)' },
+        ],
+        engineeringNotes: 'Above T_rated, allowable power drops linearly to zero at T_max.',
+        operatingAssumptions: ['Steady-state continuous dissipation on standard test pad layout.'],
+        linkedCalculatorId: 'calc-res-02-power-derating',
+      },
+      {
+        id: 'eq-res-04-critical-resistance',
+        title: 'Critical Resistance and Maximum Working Voltage Limit',
+        latex: 'R_{\\text{crit}} = \\frac{V_{\\max}^2}{P_{\\text{rated}}}, \\quad V_{\\text{safe}}(R) = \\min\\!\\left(V_{\\max}, \\sqrt{P_{\\text{allow}}(T_{\\text{amb}}) \\cdot R}\\right)',
+        plainText: 'R_crit = V_max^2 / P_rated',
+        variables: [
+          { symbol: 'R_{\\text{crit}}', name: 'Critical Resistance', unit: 'Ω', description: 'Resistance where P_rated and V_max are reached simultaneously' },
+          { symbol: 'V_{\\max}', name: 'Max Working Voltage', unit: 'V', description: 'Continuous voltage limit specified in datasheet' },
+        ],
+        engineeringNotes: 'For R < R_crit, the resistor is thermally (power) limited. For R > R_crit, the resistor is dielectrically (voltage) limited.',
+        operatingAssumptions: ['Continuous DC or RMS AC voltage without high-voltage transients exceeding V_overload.'],
+        linkedCalculatorId: 'calc-res-02-power-derating',
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-02-derating-at-110c',
+        title: 'Datasheet Derating Verification in an Automotive 110°C Enclosure',
+        scenario: 'A 100 Ω 0805 thick-film resistor (P_rated = 0.125 W at 70°C, T_max = 155°C, V_max = 150 V) carries 25 mA continuously inside an automotive ECU where local PCB ambient reaches T_amb = 110°C. Verify whether the 0805 package is safe.',
+        givenParameters: [
+          { symbol: 'R', value: '100', unit: 'Ω', description: 'Nominal resistance' },
+          { symbol: 'I', value: '0.025', unit: 'A', description: 'Continuous current (25 mA)' },
+          { symbol: 'P_{\\text{rated}}', value: '0.125', unit: 'W', description: '0805 rated power at ≤ 70°C' },
+          { symbol: 'T_{\\text{amb}}', value: '110', unit: '°C', description: 'Local enclosure ambient temperature' },
+          { symbol: 'T_{\\max}', value: '155', unit: '°C', description: 'Maximum film operating temperature' },
+        ],
+        targetQuantity: 'Actual power P_actual, derated allowable power P_allow(110°C), and hot-spot temperature T_hotspot',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Compute actual power dissipation P_actual',
+            formulaLatex: 'P_{\\text{actual}} = I^2 R',
+            substitutionLatex: 'P_{\\text{actual}} = (0.025\\,\\text{A})^2 \\times 100\\,\\Omega',
+            result: '0.0625 W (62.5 mW)',
+            explanation: 'Note that 62.5 mW is exactly 50% of the 125 mW nominal rating—which would pass a naive "2× rule" at room temperature.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate derated allowable power at T_amb = 110°C',
+            formulaLatex: 'P_{\\text{allow}}(110^\\circ\\text{C}) = P_{\\text{rated}} \\cdot \\frac{T_{\\max} - T_{\\text{amb}}}{T_{\\max} - T_{\\text{rated}}}',
+            substitutionLatex: 'P_{\\text{allow}} = 0.125\\,\\text{W} \\times \\frac{155 - 110}{155 - 70} = 0.125 \\times 0.5294',
+            result: '0.0662 W (66.2 mW)',
+            explanation: 'At 110°C, the resistor can only dissipate 66.2 mW before reaching its 155°C ceiling.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Estimate film hot-spot temperature',
+            formulaLatex: 'T_{\\text{hotspot}} = T_{\\text{amb}} + P_{\\text{actual}} \\cdot \\frac{T_{\\max} - T_{\\text{rated}}}{P_{\\text{rated}}}',
+            substitutionLatex: 'T_{\\text{hotspot}} = 110^\\circ\\text{C} + 0.0625\\,\\text{W} \\times 680\\,^\\circ\\text{C/W}',
+            result: '152.5°C (94.4% of derated limit!)',
+            explanation: 'Even though P_actual is half of P_rated, at 110°C ambient the film runs at 152.5°C—only 2.5°C below its absolute ceiling.',
+          },
+        ],
+        finalAnswer: 'P_actual = 62.5 mW, P_allow(110°C) = 66.2 mW, T_hotspot = 152.5°C (MARGINAL — upgrade package)',
+        engineeringConclusion: 'This proves why a fixed "2× power rule" fails at elevated ambient temperatures. Upgrading to a 1206 (0.25 W) or 1210 (0.50 W) package brings hot-spot temperature down to ~131°C with ample thermal margin.',
+        thermalAndDeratingCheck: 'Upgrading to 1206 (0.25 W rated) yields P_allow(110°C) = 132.4 mW and reduces utilization to 47.2% of the derated limit.',
+      },
+    ],
+    diagramIds: ['diag-res-01-led-current-limiter'],
+    calculatorIds: ['calc-res-01-ohms-law-power', 'calc-res-02-power-derating'],
+    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedWorkbenchPresetIds: ['dc-led-ballast'],
+    datasheetFocusParameters: ['Rated Power (P70)', 'Category Temperature Range', 'Maximum Working Voltage (RCWV)', 'Max Overload Voltage'],
+    commonMistakes: [
+      'Applying a blind 2× wattage rule without checking ambient temperature T_amb and the manufacturer derating slope above 70°C.',
+      'Placing 300 V across a single 0805 or 1206 resistor because the calculated power V²/R is small, violating Maximum Working Voltage.',
+      'Ignoring pulse energy during capacitor charging or snubber discharge events.',
+    ],
+    benchMeasurementTips: [
+      'Use a thermal camera or fine-gauge K-type thermocouple to measure the top surface hot-spot temperature of power resistors under full enclosure load.',
+    ],
+    mentorPromptSuggestions: [
+      'Walk me through selecting an SMD resistor package for 180 mW continuous dissipation inside an 85°C industrial enclosure using datasheet thermal derating.',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 3: CURRENT CONTROL & COMPONENT PROTECTION APPLICATIONS
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-03',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 3,
+    title: 'Current Control & Component Protection Applications',
+    subtitle: 'Series and parallel LED ballasting, capacitor inrush current limiting, Zener current limiting, and fusible flameproof safety resistors',
+    estimatedMinutes: 25,
+    difficulty: 'Foundation',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [6, 8, 9],
+    learningObjectives: [
+      'Design series current-limiting ballast resistors for single and series-string LEDs using R = (V_S - N·V_F)/I_F.',
+      'Explain why wiring parallel LEDs with a single shared resistor causes current hogging and thermal runaway.',
+      'Calculate series current-limiting resistors for Zener diode shunt regulators across minimum/maximum load and supply conditions.',
+      'Specify surge/pulse-rated wirewound or metal-oxide resistors for capacitor inrush limiting and fusible flameproof protection.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01', 'comp-res-lesson-02'],
+    nextLessonId: 'comp-res-lesson-04',
+    tags: ['current limiting', 'led resistor', 'parallel leds', 'inrush limiting', 'zener ballast', 'fusible resistor'],
+    sections: [
+      {
+        id: 'res-l03-s1',
+        heading: '1. Series LED Current Limiting vs. Parallel LED Current Hogging',
+        bodyParagraphs: [
+          'A Light-Emitting Diode (LED) is a PN junction whose current increases exponentially with voltage above its forward knee V_F (Shockley diode equation). Connecting an LED directly to a constant-voltage source without current limiting results in destructive overcurrent.',
+          'Inserting a linear ballast resistor R in series drops the excess voltage V_R = V_S - V_F and stabilizes forward current at I_F = (V_S - V_F)/R. When multiple LEDs must operate from a higher supply voltage (e.g., 12 V or 24 V), connecting them in a series string with a single ballast resistor ensures identical current I_F through every LED while maximizing electrical efficiency.',
+          'When supply voltage headroom is too low for a series string, LEDs must be placed in parallel branches—and EVERY parallel LED branch must have its own dedicated series resistor. Connecting LEDs directly in parallel with a single shared resistor is a classic design error: because LED V_F varies between parts and has a negative temperature coefficient (≈ -2 mV/°C), the LED with the lowest V_F hogs the current, heats up, drops its V_F further, and suffers thermal runaway.',
+        ],
+        engineeringCallout: {
+          type: 'design-rule',
+          title: 'Never Share a Single Ballast Resistor Across Directly Paralleled LEDs',
+          text: 'Always use one dedicated current-limiting resistor per parallel LED branch, or place LEDs in series strings when V_S > N·V_F + 1.5 V.',
+        },
+      },
+      {
+        id: 'res-l03-s2',
+        heading: '2. Inrush Current Limiting, Zener Ballasting, and Fusible Resistors',
+        bodyParagraphs: [
+          'When a power supply is switched onto an uncharged bulk capacitor C, the capacitor initially acts as a short circuit (V_C(0⁺) = 0 V), drawing a peak inrush current I_peak = V_in / R_series. A pulse-rated wirewound or metal-oxide inrush resistor limits I_peak to protect bridge rectifiers, fuse elements, and relay contacts.',
+          'In low-power AC/DC auxiliary supplies, a Fusible Flameproof Resistor (metal film or wirewound coated with non-flammable silicone cement) serves a dual role: it limits turn-on capacitor inrush during normal operation and fuses cleanly open without flame or arc if a downstream short-circuit fault occurs.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-05-led-ballast',
+        title: 'Series String LED Current-Limiting Resistor & Power',
+        latex: 'R_{\\text{LED}} = \\frac{V_S - N \\cdot V_F}{I_F}, \\quad P_R = I_F^2 \\cdot R_{\\text{LED}} = (V_S - N \\cdot V_F) I_F',
+        plainText: 'R_LED = (V_S - N * V_F) / I_F; P_R = I_F^2 * R_LED',
+        variables: [
+          { symbol: 'V_S', name: 'DC Supply Voltage', unit: 'V', description: 'Source rail voltage' },
+          { symbol: 'N', name: 'Number of Series LEDs', unit: '—', description: 'Count of LEDs in the series chain' },
+          { symbol: 'V_F', name: 'LED Forward Voltage', unit: 'V', description: 'Forward drop per LED at target current I_F' },
+          { symbol: 'I_F', name: 'Target LED Current', unit: 'A', description: 'Desired forward operating current' },
+        ],
+        engineeringNotes: 'Maintain at least 1.5 V–2.0 V across R_LED so normal V_S and V_F tolerances do not cause large brightness shifts.',
+        operatingAssumptions: ['V_S > N · V_F.'],
+        linkedCalculatorId: 'calc-res-04-led-series-parallel',
+        linkedAppCalculatorFormulaId: 'led-resistor',
+      },
+      {
+        id: 'eq-res-06-zener-limiter',
+        title: 'Zener Shunt Regulator Series Limiting Resistor',
+        latex: 'R_S \\le \\frac{V_{\\text{in,min}} - V_Z}{I_{Z,\\min} + I_{L,\\max}}, \\quad P_{Z,\\max} = V_Z \\left(\\frac{V_{\\text{in,max}} - V_Z}{R_S} - I_{L,\\min}\\right)',
+        plainText: 'R_S <= (V_in_min - V_Z) / (I_Z_min + I_L_max)',
+        variables: [
+          { symbol: 'R_S', name: 'Series Ballast Resistance', unit: 'Ω', description: 'Drops V_in - V_Z and limits Zener current' },
+          { symbol: 'V_Z', name: 'Zener Breakdown Voltage', unit: 'V', description: 'Regulated clamp voltage' },
+          { symbol: 'I_{Z,\\min}', name: 'Minimum Zener Knee Current', unit: 'A', description: 'Current required to keep Zener in regulation' },
+          { symbol: 'I_{L,\\max}', name: 'Maximum Load Current', unit: 'A', description: 'Current drawn by downstream load' },
+        ],
+        engineeringNotes: 'Verify both resistor power P_RS = (V_in,max - V_Z)² / R_S and Zener power P_Z,max when the external load is disconnected (I_L,min = 0).',
+        operatingAssumptions: ['V_in,min > V_Z.'],
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-03-led-indicator',
+        title: 'Designing a 24 V Industrial PLC Status LED Indicator',
+        scenario: 'Design a green status LED indicator driven from an industrial 24.0 V DC rail (which can rise to 26.4 V at +10% tolerance). The green LED has V_F = 2.1 V at a target current of I_F = 10 mA. Select an E24 resistor and determine its power dissipation at 26.4 V.',
+        givenParameters: [
+          { symbol: 'V_{S,\\text{nom}}', value: '24.0', unit: 'V', description: 'Nominal industrial supply rail' },
+          { symbol: 'V_{S,\\max}', value: '26.4', unit: 'V', description: 'Worst-case high supply voltage (+10%)' },
+          { symbol: 'V_F', value: '2.1', unit: 'V', description: 'Green LED forward voltage' },
+          { symbol: 'I_F', value: '0.010', unit: 'A', description: 'Target LED current (10 mA)' },
+        ],
+        targetQuantity: 'Standard E24 resistance R_std, actual current at 24 V, and worst-case power dissipation at 26.4 V',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate exact resistance at 24.0 V',
+            formulaLatex: 'R = \\frac{V_S - V_F}{I_F}',
+            substitutionLatex: 'R = \\frac{24.0\\,\\text{V} - 2.1\\,\\text{V}}{0.010\\,\\text{A}}',
+            result: '2190 Ω (Select nearest E24 standard value: 2.2 kΩ)',
+            explanation: '2.2 kΩ is the closest standard E24 value, yielding I_F = 21.9 V / 2200 Ω = 9.95 mA.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate worst-case power dissipation at V_S,max = 26.4 V',
+            formulaLatex: 'P_{R,\\max} = \\frac{(V_{S,\\max} - V_F)^2}{R_{\\text{std}}}',
+            substitutionLatex: 'P_{R,\\max} = \\frac{(26.4\\,\\text{V} - 2.1\\,\\text{V})^2}{2200\\,\\Omega} = \\frac{590.49}{2200}',
+            result: '0.2684 W (268.4 mW)',
+            explanation: 'At 26.4 V, the resistor dissipates 268.4 mW—which exceeds a standard 0.25 W (1206) rating!',
+          },
+        ],
+        finalAnswer: 'R_std = 2.2 kΩ, I_actual(24V) = 9.95 mA, P_max(26.4V) = 268.4 mW',
+        engineeringConclusion: 'Use a 0.5 W rated package (e.g., 1210 SMD or two 1.1 kΩ 1206 resistors in series, each dissipating 134 mW), or reduce modern high-efficiency LED current to 3 mA–5 mA using a 4.7 kΩ resistor (P_max = 125.6 mW).',
+      },
+    ],
+    diagramIds: ['diag-res-01-led-current-limiter'],
+    calculatorIds: ['calc-res-04-led-series-parallel', 'calc-res-02-power-derating'],
+    linkedAppCalculatorFormulaIds: ['led-resistor'],
+    linkedWorkbenchPresetIds: ['dc-led-ballast'],
+    datasheetFocusParameters: ['Pulse Overload Curve', 'Fusible Breaking Capacity', 'Rated Power'],
+    commonMistakes: [
+      'Calculating LED resistor wattage at 24 V without realizes that (24 V - 2 V) × 15 mA = 330 mW burns up a 0603/0805 resistor.',
+      'Replacing a flameproof fusible resistor in a power supply with a standard flammable carbon-film resistor.',
+    ],
+    benchMeasurementTips: [
+      'Measure the voltage drop V_R directly across the current-limiting resistor in-circuit to determine actual LED current I = V_R / R without breaking the loop.',
+    ],
+    mentorPromptSuggestions: [
+      'Why do modern industrial 24 V PLC inputs and LED indicators often use 2 mA–3 mA instead of 20 mA, and how does that reduce PCB thermal rise?',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 4: VOLTAGE DIVISION, LOADING EFFECTS & THÉVENIN EQUIVALENT NETWORKS
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-04',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 4,
+    title: 'Voltage Division, Loading Effects & Thévenin Equivalent Networks',
+    subtitle: 'Unloaded vs. loaded voltage dividers, input impedance loading error, ADC scaling dividers, and SMPS feedback networks',
+    estimatedMinutes: 28,
+    difficulty: 'Intermediate',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [4, 6, 8, 9],
+    learningObjectives: [
+      'Derive the unloaded resistive voltage divider equation V_out = V_in · R2 / (R1 + R2).',
+      'Analyze the loaded voltage divider where a finite load impedance R_L parallels R2, and compute loading error using the Thévenin equivalent model (V_th, R_th = R1 || R2).',
+      'Design precision voltage dividers for microcontroller ADC battery monitoring and DC-DC switching regulator (SMPS) feedback loops.',
+      'Select matched resistor ratios and TCR tracking specs to minimize ratio drift over temperature.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01'],
+    nextLessonId: 'comp-res-lesson-05',
+    tags: ['voltage divider', 'loading effect', 'thevenin resistance', 'adc scaling', 'smps feedback', 'reference voltage'],
+    sections: [
+      {
+        id: 'res-l04-s1',
+        heading: '1. Unloaded vs. Loaded Voltage Dividers & Thévenin Impedance',
+        bodyParagraphs: [
+          'A two-resistor voltage divider (R1 connected from V_in to V_out, and R2 connected from V_out to GND) produces an open-circuit output voltage V_out,unloaded = V_in · R2 / (R1 + R2) ONLY when zero current is drawn from the V_out node.',
+          'The moment a downstream load with finite input resistance R_L is connected between V_out and GND, R_L appears in parallel with R2. The effective lower resistance drops to R_2||L = (R2 · R_L) / (R2 + R_L), causing the output voltage to sag.',
+          'By Thévenin’s theorem, any resistive divider seen from its output terminals is equivalent to an ideal voltage source V_th = V_out,unloaded in series with a Thévenin source resistance R_th = R1 || R2 = (R1 · R2)/(R1 + R2). Therefore, the loaded output voltage is simply a divider between R_th and R_L: V_out,loaded = V_th · R_L / (R_th + R_L).',
+        ],
+        keyBullets: [
+          '10× Stiffness Rule (10% error): If R_L = 10 · R_th, output sags by 9.1%.',
+          '100× Stiffness Rule (1% error): For < 1% loading error without calibration, ensure R_th ≤ 0.01 · R_L.',
+          'Op-Amp Buffer Solution: For high-impedance low-power dividers (e.g., 1 MΩ / 1 MΩ battery monitor), buffer V_out with a CMOS op-amp voltage follower (input bias current < 10 pA) before driving an ADC.',
+        ],
+        engineeringCallout: {
+          type: 'design-rule',
+          title: 'Never Use a Resistive Voltage Divider to Power a Variable Current Load',
+          text: 'Because R_th = R1 || R2 is fixed while active loads draw fluctuating current I_L(t), V_out = V_th - I_L(t)·R_th will bounce wildly and waste massive power in R1 and R2. Use a voltage divider ONLY for high-impedance signal references, ADC inputs, or amplifier/regulator feedback pins; use an LDO or buck converter for power rails.',
+        },
+      },
+      {
+        id: 'res-l04-s2',
+        heading: '2. SMPS Feedback Networks & ADC Input Scaling',
+        bodyParagraphs: [
+          'In Linear Regulators (LDOs) and Switch-Mode Power Supplies (SMPS buck/boost converters), a resistive voltage divider senses V_out and compares it against the controller’s internal precision reference V_FB (typically 0.6 V, 0.8 V, or 1.25 V). Because the feedback pin draws a small bias current I_FB (10 nA to 500 nA), the lower resistor R2 is chosen so the divider bias current I_div = V_FB / R2 is at least 100× larger than I_FB.',
+          'Notice that in precision dividers, absolute resistance shift cancels out if R1 and R2 shift by the same percentage! Using a matched dual resistor array on a single ceramic substrate (tracking TCR ±5 ppm/°C) preserves voltage division accuracy even over wide temperature swings.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-07-loaded-divider',
+        title: 'Unloaded vs. Loaded Voltage Divider & Thévenin Model',
+        latex: 'V_{\\text{th}} = V_{\\text{in}}\\frac{R_2}{R_1 + R_2}, \\quad R_{\\text{th}} = \\frac{R_1 R_2}{R_1 + R_2}, \\quad V_{\\text{out,loaded}} = V_{\\text{in}}\\frac{R_2 \\parallel R_L}{R_1 + (R_2 \\parallel R_L)} = V_{\\text{th}}\\frac{R_L}{R_{\\text{th}} + R_L}',
+        plainText: 'V_th = V_in * R2 / (R1 + R2); R_th = (R1*R2)/(R1+R2); V_out_loaded = V_th * R_L / (R_th + R_L)',
+        variables: [
+          { symbol: 'V_{\\text{in}}', name: 'Input Voltage', unit: 'V', description: 'Source voltage feeding top of R1' },
+          { symbol: 'R_1', name: 'Upper Divider Resistance', unit: 'Ω', description: 'Resistor from V_in to V_out' },
+          { symbol: 'R_2', name: 'Lower Divider Resistance', unit: 'Ω', description: 'Resistor from V_out to GND' },
+          { symbol: 'R_L', name: 'Load Input Resistance', unit: 'Ω', description: 'Downstream load connected from V_out to GND' },
+          { symbol: 'R_{\\text{th}}', name: 'Thévenin Source Resistance', unit: 'Ω', description: 'Equivalent output impedance R1 || R2' },
+        ],
+        engineeringNotes: 'Always include R_L when evaluating divider accuracy.',
+        operatingAssumptions: ['Load is linear and referenced to the same ground node as R2.'],
+        linkedCalculatorId: 'calc-res-03-voltage-divider-loading',
+        linkedAppCalculatorFormulaId: 'voltage-divider',
+      },
+      {
+        id: 'eq-res-08-smps-feedback',
+        title: 'SMPS / LDO Output Voltage Programming Divider',
+        latex: 'V_{\\text{out}} = V_{\\text{FB}} \\left(1 + \\frac{R_1}{R_2}\\right) + I_{\\text{FB}} R_1 \\approx V_{\\text{FB}} \\left(1 + \\frac{R_1}{R_2}\\right)',
+        plainText: 'V_out = V_FB * (1 + R1 / R2) + I_FB * R1',
+        variables: [
+          { symbol: 'V_{\\text{FB}}', name: 'Regulator Feedback Reference', unit: 'V', description: 'Internal reference voltage at FB pin (e.g., 0.800 V)' },
+          { symbol: 'I_{\\text{FB}}', name: 'Feedback Pin Bias Current', unit: 'A', description: 'Leakage/bias current into FB pin' },
+        ],
+        engineeringNotes: 'Choose R2 between 10 kΩ and 100 kΩ so I_FB · R1 error is negligible while keeping quiescent current low.',
+        operatingAssumptions: ['Closed-loop negative feedback regulation is active.'],
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-04-loaded-divider-analysis',
+        title: 'Quantifying Loading Error on a 10 V to 5 V Divider Driving a 20 kΩ Load',
+        scenario: 'An engineer builds a 2:1 divider from V_in = 10.0 V using R1 = 10 kΩ and R2 = 10 kΩ, expecting 5.00 V out. They connect the output to an analog sensor module whose input impedance is R_L = 20 kΩ. Calculate the actual loaded voltage and percentage loading error.',
+        givenParameters: [
+          { symbol: 'V_{\\text{in}}', value: '10.0', unit: 'V', description: 'Input voltage' },
+          { symbol: 'R_1', value: '10000', unit: 'Ω', description: 'Upper resistor (10 kΩ)' },
+          { symbol: 'R_2', value: '10000', unit: 'Ω', description: 'Lower resistor (10 kΩ)' },
+          { symbol: 'R_L', value: '20000', unit: 'Ω', description: 'Connected load impedance (20 kΩ)' },
+        ],
+        targetQuantity: 'Unloaded V_out, Thévenin resistance R_th, loaded V_out, and percentage error',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate unloaded Thévenin voltage V_th and impedance R_th',
+            formulaLatex: 'V_{\\text{th}} = 10.0 \\times \\frac{10\\,\\text{k}\\Omega}{10\\,\\text{k}\\Omega + 10\\,\\text{k}\\Omega}, \\quad R_{\\text{th}} = 10\\,\\text{k}\\Omega \\parallel 10\\,\\text{k}\\Omega',
+            substitutionLatex: 'V_{\\text{th}} = 5.00\\,\\text{V}, \\quad R_{\\text{th}} = 5.00\\,\\text{k}\\Omega',
+            result: 'V_th = 5.00 V, R_th = 5.00 kΩ',
+            explanation: 'Seen from the output node, the divider looks like a 5.00 V source behind 5.00 kΩ.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate loaded output voltage with R_L = 20 kΩ',
+            formulaLatex: 'V_{\\text{out,loaded}} = V_{\\text{th}} \\cdot \\frac{R_L}{R_{\\text{th}} + R_L}',
+            substitutionLatex: 'V_{\\text{out,loaded}} = 5.00\\,\\text{V} \\times \\frac{20\\,\\text{k}\\Omega}{5\\,\\text{k}\\Omega + 20\\,\\text{k}\\Omega}',
+            result: '4.00 V',
+            explanation: 'Alternatively, R_2||L = 10 kΩ || 20 kΩ = 6.667 kΩ, and 10 V × 6.667 / (10 + 6.667) = 4.00 V.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Compute percentage loading error',
+            formulaLatex: '\\text{Error}_{\\%} = \\frac{V_{\\text{out,loaded}} - V_{\\text{th}}}{V_{\\text{th}}} \\times 100\\%',
+            substitutionLatex: '\\text{Error}_{\\%} = \\frac{4.00 - 5.00}{5.00} \\times 100\\%',
+            result: '-20.0% error (1.00 V sag)',
+            explanation: 'Because R_L (20 kΩ) is only 4× R_th (5 kΩ), the output drops by 20%.',
+          },
+        ],
+        finalAnswer: 'V_out,unloaded = 5.00 V, V_out,loaded = 4.00 V, Loading Error = -20.0%',
+        engineeringConclusion: 'To eliminate the -20% loading error, either insert a unity-gain op-amp buffer between the divider and the 20 kΩ load, or pre-compensate R2 so that R2 || 20 kΩ = 10 kΩ (choosing R2 = 20 kΩ yields R2 || R_L = 10 kΩ and restores V_out = 5.00 V).',
+      },
+    ],
+    diagramIds: ['diag-res-02-voltage-divider-loaded'],
+    calculatorIds: ['calc-res-03-voltage-divider-loading', 'calc-res-07-series-parallel-network'],
+    linkedAppCalculatorFormulaIds: ['voltage-divider'],
+    linkedWorkbenchPresetIds: ['dc-voltage-divider'],
+    datasheetFocusParameters: ['Tolerance (±0.1% vs ±1%)', 'TCR Tracking (ppm/°C)', 'Voltage Coefficient of Resistance (VCR)'],
+    commonMistakes: [
+      'Using a voltage divider to step 12 V down to 5 V to power a microcontroller or Wi-Fi module whose supply current varies from 1 mA to 250 mA.',
+      'Designing a 1 MΩ / 1 MΩ divider directly into an unbuffered MCU SAR ADC whose sampling capacitor switch requires R_source ≤ 10 kΩ.',
+    ],
+    benchMeasurementTips: [
+      'Remember that a standard DMM has an input resistance of R_L = 10 MΩ. Measuring a high-impedance 10 MΩ / 10 MΩ voltage divider with a 10 MΩ multimeter loads the lower resistor down to 5 MΩ and reads 33% lower than the true unloaded voltage!',
+    ],
+    mentorPromptSuggestions: [
+      'How do I calculate worst-case output voltage tolerance for a buck converter feedback divider using ±1% resistors vs ±0.1% thin-film resistors?',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 5: DIGITAL LOGIC INTERFACING: PULL-UP, PULL-DOWN & I²C BUS ENGINEERING
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-05',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 5,
+    title: 'Digital Logic Interfacing: Pull-Up, Pull-Down & I²C Bus Engineering',
+    subtitle: 'Preventing CMOS floating inputs, switch contact wetting current, and calculating I²C pull-up bounds from bus capacitance Cb and rise-time tr',
+    estimatedMinutes: 28,
+    difficulty: 'Intermediate',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [6, 8, 9],
+    learningObjectives: [
+      'Explain why an unconnected CMOS input gate floats and causes shoot-through supply current and false logic transitions.',
+      'Design active-low pull-up and active-high pull-down switch networks balancing standby current, noise immunity, and switch contact wetting current.',
+      'Calculate the exact minimum and maximum pull-up resistance bounds [R_p(min), R_p(max)] for an open-drain I²C bus given V_DD, I_OL, bus capacitance C_b, and maximum allowable rise time t_r.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01', 'comp-res-lesson-04'],
+    nextLessonId: 'comp-res-lesson-06',
+    tags: ['pull-up resistor', 'pull-down resistor', 'floating input', 'i2c pull-up', 'bus capacitance', 'rise time', 'open drain'],
+    sections: [
+      {
+        id: 'res-l05-s1',
+        heading: '1. Preventing Floating CMOS Inputs: Pull-Up & Pull-Down Resistors',
+        bodyParagraphs: [
+          'A CMOS logic input or microcontroller GPIO pin has an extremely high input resistance (> 10¹² Ω, leakage I_IH/I_IL ≤ 1 µA) coupled with 3 pF–8 pF of gate capacitance. If left physically disconnected when a mechanical switch is open, ambient 50/60 Hz electric fields and adjacent PCB trace crosstalk easily charge the gate into the forbidden mid-supply threshold region (between V_IL and V_IH).',
+          'In the mid-supply region, both the upper PMOS and lower NMOS input stage transistors conduct simultaneously (shoot-through current), causing milliamps of excess supply drain and erratic digital oscillation. A pull-up resistor R_PU to V_DD (or pull-down resistor R_PD to GND) provides a deterministic impedance path to a valid logic level when the switch is open, while limiting short-circuit current to I = V_DD / R when the switch closes.',
+        ],
+        keyBullets: [
+          'General GPIO Pull-Up / Pull-Down: 4.7 kΩ to 47 kΩ (10 kΩ is standard).',
+          'Ultra-Low-Power Battery Wake-Up Pin: 100 kΩ to 1 MΩ (verify maximum input leakage current I_leakage so I_leakage · R < 0.1 V).',
+          'Industrial Mechanical Switch Wetting Current: Many mechanical switches require 1 mA–5 mA of "wetting current" to punch through microscopic contact oxidation; use 1 kΩ–2.2 kΩ in harsh industrial environments.',
+        ],
+      },
+      {
+        id: 'res-l05-s2',
+        heading: '2. Open-Drain I²C Bus Pull-Up Selection Using Bus Capacitance and Rise-Time Constraints',
+        bodyParagraphs: [
+          'Open-drain buses like I²C (SDA and SCL) use NMOS transistors that can only actively pull the bus LOW; when all transistors turn off, the external pull-up resistor R_p must charge the total parasitic bus capacitance C_b (traces + IC pins + connectors) up to V_DD.',
+          'Therefore, I²C pull-up selection is bounded on BOTH sides: R_p cannot be too small, or the active open-drain transistor cannot sink enough current I_OL to pull the bus below V_OL(max) (typically 0.4 V at I_OL = 3 mA). Conversely, R_p cannot be too large, or the RC time constant R_p · C_b will make the 30%-to-70% CMOS rise time t_r exceed the I²C timing specification!',
+          'Because a first-order RC step response reaches 0.3·V_DD at t_1 = -R_p·C_b·ln(0.7) = 0.3567·R_p·C_b and reaches 0.7·V_DD at t_2 = -R_p·C_b·ln(0.3) = 1.2040·R_p·C_b, the 30%-to-70% rise time is t_r = (1.2040 - 0.3567)·R_p·C_b = 0.8473·R_p·C_b.',
+        ],
+        engineeringCallout: {
+          type: 'design-rule',
+          title: 'I²C Speed Modes & Maximum Rise Time Limits (NXP UM10204 Spec)',
+          text: 'Standard Mode (100 kHz): t_r(max) = 1000 ns | Fast Mode (400 kHz): t_r(max) = 300 ns | Fast Mode Plus (1 MHz): t_r(max) = 120 ns (with 20 mA sink drivers). Always measure or estimate total bus capacitance C_b (max 400 pF for Standard/Fast mode) before choosing R_p.',
+        },
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-09-i2c-pullup-bounds',
+        title: 'I²C Open-Drain Pull-Up Resistance Minimum & Maximum Bounds',
+        latex: 'R_{p(\\min)} = \\frac{V_{DD} - V_{OL(\\max)}}{I_{OL}}, \\quad R_{p(\\max)} = \\frac{t_{r(\\max)}}{0.8473 \\cdot C_b}',
+        plainText: 'R_p_min = (V_DD - V_OL_max) / I_OL; R_p_max = t_r_max / (0.8473 * C_b)',
+        variables: [
+          { symbol: 'R_{p(\\min)}', name: 'Minimum Pull-Up Resistance', unit: 'Ω', description: 'Lower limit determined by open-drain sink capability I_OL' },
+          { symbol: 'R_{p(\\max)}', name: 'Maximum Pull-Up Resistance', unit: 'Ω', description: 'Upper limit determined by RC rise time between 0.3 V_DD and 0.7 V_DD' },
+          { symbol: 'V_{OL(\\max)}', name: 'Max Low-Level Output Voltage', unit: 'V', description: 'Typically 0.4 V at 3 mA sink current' },
+          { symbol: 'I_{OL}', name: 'Low-Level Sink Current', unit: 'A', description: 'Typically 3 mA (Standard/Fast mode) or 20 mA (Fast Mode Plus)' },
+          { symbol: 't_{r(\\max)}', name: 'Maximum Allowable Rise Time', unit: 's', description: '1000 ns (100 kHz), 300 ns (400 kHz), or 120 ns (1 MHz)' },
+          { symbol: 'C_b', name: 'Total Bus Capacitance', unit: 'F', description: 'Sum of all IC pin, PCB trace, and cable capacitances on SDA/SCL' },
+        ],
+        engineeringNotes: 'Select an E24 standard resistor strictly inside [R_p(min), R_p(max)].',
+        operatingAssumptions: ['Single pull-up per line to V_DD; passive pull-up (no active current-source pull-up).'],
+        linkedCalculatorId: 'calc-res-01-ohms-law-power',
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-05-i2c-400khz-design',
+        title: 'Designing 400 kHz Fast-Mode I²C Pull-Up Resistors for a 150 pF Sensor Bus',
+        scenario: 'A 3.3 V microcontroller communicates at 400 kHz (Fast-Mode I²C, t_r(max) = 300 ns) with four environmental sensors on a PCB. Total measured bus capacitance on SDA and SCL is C_b = 150 pF. Standard I²C buffers guarantee V_OL(max) = 0.4 V at I_OL = 3.0 mA. Determine the valid range for R_p and select an optimal standard value.',
+        givenParameters: [
+          { symbol: 'V_{DD}', value: '3.3', unit: 'V', description: 'Logic supply voltage' },
+          { symbol: 'V_{OL(\\max)}', value: '0.4', unit: 'V', description: 'Maximum low level voltage' },
+          { symbol: 'I_{OL}', value: '0.003', unit: 'A', description: 'Rated open-drain sink current (3.0 mA)' },
+          { symbol: 't_{r(\\max)}', value: '300e-9', unit: 's', description: '400 kHz Fast-Mode max rise time (300 ns)' },
+          { symbol: 'C_b', value: '150e-12', unit: 'F', description: 'Total bus capacitance (150 pF)' },
+        ],
+        targetQuantity: 'R_p(min), R_p(max), and optimal E24 standard pull-up resistor',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate minimum pull-up resistance R_p(min)',
+            formulaLatex: 'R_{p(\\min)} = \\frac{V_{DD} - V_{OL(\\max)}}{I_{OL}}',
+            substitutionLatex: 'R_{p(\\min)} = \\frac{3.3\\,\\text{V} - 0.4\\,\\text{V}}{0.003\\,\\text{A}}',
+            result: '966.7 Ω',
+            explanation: 'Any resistor smaller than 967 Ω would exceed the 3 mA sink capability and prevent the pin from pulling cleanly below 0.4 V.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate maximum pull-up resistance R_p(max) from rise time and C_b',
+            formulaLatex: 'R_{p(\\max)} = \\frac{t_{r(\\max)}}{0.8473 \\cdot C_b}',
+            substitutionLatex: 'R_{p(\\max)} = \\frac{300 \\times 10^{-9}\\,\\text{s}}{0.8473 \\times 150 \\times 10^{-12}\\,\\text{F}}',
+            result: '2360.4 Ω (2.36 kΩ)',
+            explanation: 'Notice that a typical "default" 10 kΩ or 4.7 kΩ pull-up is TOO SLOW for 400 kHz at 150 pF (4.7 kΩ would yield t_r = 597 ns > 300 ns)!',
+          },
+          {
+            stepNumber: 3,
+            label: 'Select optimal E24 value and verify rise time & low-state current',
+            formulaLatex: 'R_p \\in [967\\,\\Omega, 2360\\,\\Omega] \\implies R_p = 1.8\\,\\text{k}\\Omega \\text{ or } 2.0\\,\\text{k}\\Omega',
+            substitutionLatex: 't_r(1.8\\,\\text{k}\\Omega) = 0.8473 \\times 1800\\,\\Omega \\times 150\\,\\text{pF} = 228.8\\,\\text{ns}',
+            result: 'R_p = 1.8 kΩ (t_r = 229 ns < 300 ns; I_sink = 1.61 mA < 3.0 mA)',
+            explanation: '1.8 kΩ provides safe margin on both rise time (229 ns) and sink current (1.61 mA).',
+          },
+        ],
+        finalAnswer: 'R_p(min) = 967 Ω, R_p(max) = 2.36 kΩ → Select R_p = 1.8 kΩ (or 2.0 kΩ)',
+        engineeringConclusion: 'Always calculate R_p(max) from bus capacitance on 400 kHz and 1 MHz I²C buses. Using 10 kΩ pull-ups on a 150 pF 400 kHz bus causes rounded shark-fin waveforms and intermittent NACK errors.',
+      },
+    ],
+    diagramIds: ['diag-res-03-digital-pull-up', 'diag-res-04-digital-pull-down'],
+    calculatorIds: ['calc-res-01-ohms-law-power'],
+    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedWorkbenchPresetIds: ['dc-voltage-divider'],
+    datasheetFocusParameters: ['Tolerance (±1% or ±5%)', 'Resistor Array Package (4×0603 Isolated)'],
+    commonMistakes: [
+      'Placing 10 kΩ pull-ups on every breakout module on an I²C bus: five modules in parallel create an effective 2 kΩ pull-up, or a single 10 kΩ on a long cable fails the 300 ns rise-time limit.',
+      'Enabling an MCU internal 40 kΩ pull-up while an external 10 kΩ pull-down is fitted, creating an unintended 4:1 voltage divider that holds the pin at 0.2·V_DD.',
+    ],
+    benchMeasurementTips: [
+      'Probe I²C SDA and SCL with a 10× low-capacitance oscilloscope probe (< 12 pF) and measure the 30%-to-70% rise time directly.',
+    ],
+    mentorPromptSuggestions: [
+      'My 400 kHz I²C bus shows rounded rising edges and occasional corrupted bytes when I connect a 50 cm cable. How should I recalculate the pull-up resistors or add an I²C buffer?',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 6: TRANSISTOR BIASING, MOSFET GATE NETWORKS, OP-AMP FEEDBACK & RC FILTERS
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-06',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 6,
+    title: 'Transistor Biasing, MOSFET Gate Networks, Op-Amp Feedback & RC Filters',
+    subtitle: 'BJT base/divider biasing, distinguishing MOSFET series gate resistor RG vs. gate-source pull-down RGS, op-amp gain ratios, and RC time constants τ = RC',
+    estimatedMinutes: 32,
+    difficulty: 'Intermediate',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [6, 8, 9],
+    learningObjectives: [
+      'Design BJT saturation base-drive resistors and linear emitter-stabilized bias networks.',
+      'Clearly distinguish the three roles in a MOSFET gate network: series gate damping resistor R_G, gate-to-source bleed pull-down R_GS, and gate-driver peak current capability I_G(peak).',
+      'Calculate closed-loop voltage gain in inverting and non-inverting op-amp circuits using feedback resistor ratios.',
+      'Calculate the time constant τ = R·C and -3 dB cutoff frequency f_c = 1/(2πRC) of passive first-order RC filters.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01', 'comp-res-lesson-04'],
+    nextLessonId: 'comp-res-lesson-07',
+    tags: ['bjt biasing', 'mosfet gate resistor', 'gate pull-down', 'op-amp feedback', 'rc filter', 'time constant', 'cutoff frequency'],
+    sections: [
+      {
+        id: 'res-l06-s1',
+        heading: '1. Distinguishing MOSFET Gate Resistor (R_G), Gate Pull-Down (R_GS), and Gate-Driver Requirements',
+        bodyParagraphs: [
+          'Although an enhancement-mode MOSFET has an insulated oxide gate that draws near-zero steady-state DC current, its gate behaves dynamically as a nonlinear capacitor (C_iss = C_GS + C_GD, characterized by Total Gate Charge Q_G) in series with the bond-wire/PCB parasitic inductance L_G. Two distinct resistors serve completely different functions at the MOSFET gate:',
+          '1. Series Gate Resistor (R_G, typically 2.2 Ω to 47 Ω): Placed in series between the gate driver output and the MOSFET gate pin. R_G damps high-frequency LC ringing (f_ring = 1/(2π√(L_G·C_iss))), limits peak gate-charging current I_G(peak) = V_DRV / (R_drv + R_G + R_G,int), and controls drain-to-source dV/dt switching slew rate to manage EMI. Choosing R_G too large slows down switching through the Miller plateau and increases switching loss!',
+          '2. Gate-to-Source Pull-Down Resistor (R_GS, typically 10 kΩ to 100 kΩ): Placed from Gate to Source (GND). R_GS does NOT control switching speed; its sole purpose is to bleed off static charge and clamp V_GS = 0 V while the microcontroller GPIO pin is tri-stated (high-Z) during power-up reset or brownout. Always place R_GS on the driver side of R_G (or verify that R_G / R_GS < 0.005) so R_G and R_GS do not form a voltage divider that reduces V_GS!',
+        ],
+        keyBullets: [
+          'Series Gate Resistor R_G: 2.2 Ω–47 Ω; controls dV/dt, damps parasitic LC oscillation, limits peak gate current.',
+          'Gate-Source Bleed Resistor R_GS: 10 kΩ–100 kΩ; prevents floating gate turn-on when MCU pin is High-Z during boot.',
+          'Gate Driver Requirement: High-frequency PWM switching of power MOSFETs (Q_G > 20 nC) requires a dedicated push-pull gate driver IC capable of 1 A–4 A peak current rather than a weak 20 mA MCU pin.',
+        ],
+        engineeringCallout: {
+          type: 'design-rule',
+          title: 'Never Confuse R_G (Ohms) with R_GS (Kilohms)',
+          text: 'Putting a 10 kΩ resistor in series with a power MOSFET gate (R_G = 10 kΩ) slows turn-on/turn-off times to tens of microseconds, keeping the MOSFET in its linear high-dissipation region during every PWM edge and thermally destroying the FET.',
+        },
+      },
+      {
+        id: 'res-l06-s2',
+        heading: '2. BJT Base Biasing, Op-Amp Feedback Ratios, and RC Timing Networks',
+        bodyParagraphs: [
+          'In a BJT low-side saturation switch, the base resistor R_B sets forced base current I_B = (V_GPIO - V_BE(sat)) / R_B. Because minimum DC current gain β_min drops in deep saturation, engineers design for forced beta β_forced = I_C / I_B ≈ 10 to 20 to guarantee low V_CE(sat).',
+          'In operational amplifier circuits, closed-loop gain depends almost entirely on the ratio of feedback resistor R_f to input resistor R_in: A_v = -R_f / R_in (inverting) or A_v = 1 + R_f / R_in (non-inverting). Choosing low-TCR thin-film resistors (≤ 25 ppm/°C) in reasonable impedance ranges (1 kΩ to 100 kΩ) minimizes both thermal gain drift and Johnson thermal noise.',
+          'When a resistor R is paired with a capacitor C, the RC product defines the characteristic time constant τ = R·C (in seconds)—the time required for the capacitor voltage to charge to 63.2% (1 - e⁻¹) of a step input, and sets the -3 dB corner frequency f_c = 1 / (2πRC).',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-10-mosfet-gate-drive',
+        title: 'MOSFET Peak Gate Current, Damping Factor & Switching Time Estimate',
+        latex: 'I_{G(\\text{peak})} = \\frac{V_{\\text{DRV}}}{R_{\\text{drv}} + R_{G(\\text{ext})} + R_{G(\\text{int})}}, \\quad \\zeta = \\frac{R_{G(\\text{total})}}{2}\\sqrt{\\frac{C_{\\text{iss}}}{L_G}}, \\quad t_{\\text{sw}} \\approx \\frac{Q_G}{I_{G(\\text{avg})}}',
+        plainText: 'I_G_peak = V_DRV / (R_drv + R_G_ext + R_G_int); zeta = (R_G_total / 2) * sqrt(C_iss / L_G)',
+        variables: [
+          { symbol: 'V_{\\text{DRV}}', name: 'Gate Drive Supply Voltage', unit: 'V', description: 'Gate driver output high voltage (e.g., 5 V, 10 V, 12 V)' },
+          { symbol: 'R_{G(\\text{ext})}', name: 'External Series Gate Resistor', unit: 'Ω', description: 'Discrete damping/slew resistor (typically 2.2 Ω–47 Ω)' },
+          { symbol: 'R_{G(\\text{int})}', name: 'Internal MOSFET Gate Mesh Resistance', unit: 'Ω', description: 'Specified on MOSFET datasheet (typically 0.5 Ω–3 Ω)' },
+          { symbol: 'Q_G', name: 'Total Gate Charge', unit: 'C (nC)', description: 'Charge required to swing gate to V_DRV' },
+          { symbol: '\\zeta', name: 'Gate Loop Damping Ratio', unit: '—', description: 'Target ζ ≥ 0.7 to prevent parasitic gate ringing' },
+        ],
+        engineeringNotes: 'Verify pulse power rating of R_G(ext); average gate resistor power is P_RG(avg) ≈ Q_G · V_DRV · f_SW · (R_G(ext) / R_G(total)).',
+        operatingAssumptions: ['Inductive or resistive drain load with clamped freewheeling path.'],
+      },
+      {
+        id: 'eq-res-11-opamp-and-rc',
+        title: 'Op-Amp Gain Ratios & First-Order RC Filter Cutoff Frequency',
+        latex: 'A_{v,\\text{non-inv}} = 1 + \\frac{R_f}{R_{\\text{in}}}, \\quad \\tau = R \\cdot C, \\quad f_c = \\frac{1}{2\\pi R C}',
+        plainText: 'A_v = 1 + R_f / R_in; tau = R * C; f_c = 1 / (2 * pi * R * C)',
+        variables: [
+          { symbol: 'R_f', name: 'Feedback Resistance', unit: 'Ω', description: 'Resistor from op-amp output to inverting input' },
+          { symbol: 'R_{\\text{in}}', name: 'Input/Ground Gain Resistance', unit: 'Ω', description: 'Resistor from inverting input to reference' },
+          { symbol: '\\tau', name: 'RC Time Constant', unit: 's', description: 'Time to reach 63.2% of step change (5τ = 99.3%)' },
+          { symbol: 'f_c', name: '-3 dB Cutoff Frequency', unit: 'Hz', description: 'Frequency where |H(jf_c)| = 1/√2 (-3.01 dB)' },
+        ],
+        engineeringNotes: 'At f = f_c, output amplitude is 0.7071 of input and phase shift is -45° (low-pass).',
+        operatingAssumptions: ['Op-amp open-loop gain A_OL >> A_v at signal frequency; unloaded RC filter output.'],
+        linkedAppCalculatorFormulaId: 'rc-time-constant',
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-06-mosfet-and-rc',
+        title: 'Designing a MOSFET Gate Network & a 1.0 kHz Anti-Aliasing RC Low-Pass Filter',
+        scenario: 'Part A: A 12 V gate driver (R_drv = 1.5 Ω) drives a power MOSFET with internal gate resistance R_G(int) = 1.2 Ω, C_iss = 1800 pF, and gate loop inductance L_G = 20 nH. Select R_G(ext) for critical damping (ζ = 1.0) and calculate peak gate current. Part B: Select R for an anti-aliasing filter with C = 100 nF and f_c ≈ 1.0 kHz.',
+        givenParameters: [
+          { symbol: 'V_{\\text{DRV}}', value: '12.0', unit: 'V', description: 'Gate drive voltage' },
+          { symbol: 'C_{\\text{iss}}', value: '1.8e-9', unit: 'F', description: 'MOSFET input capacitance (1800 pF)' },
+          { symbol: 'L_G', value: '20e-9', unit: 'H', description: 'Parasitic gate loop inductance (20 nH)' },
+          { symbol: 'C_{\\text{filter}}', value: '100e-9', unit: 'F', description: 'Filter capacitor (100 nF C0G)' },
+        ],
+        targetQuantity: 'External gate resistor R_G(ext), peak gate current I_G(peak), and RC filter resistance R_filter',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate total gate loop resistance required for ζ = 1.0',
+            formulaLatex: 'R_{G(\\text{total})} = 2 \\zeta \\sqrt{\\frac{L_G}{C_{\\text{iss}}}}',
+            substitutionLatex: 'R_{G(\\text{total})} = 2 \\times 1.0 \\times \\sqrt{\\frac{20 \\times 10^{-9}\\,\\text{H}}{1.8 \\times 10^{-9}\\,\\text{F}}}',
+            result: '6.67 Ω total → R_G(ext) = 6.67 - (1.5 + 1.2) = 3.97 Ω (Select E24: 3.9 Ω or 4.7 Ω)',
+            explanation: 'A 4.7 Ω external gate resistor plus a 47 kΩ gate-to-source pull-down R_GS cleanly damps gate ringing.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate peak gate current with R_G(ext) = 4.7 Ω',
+            formulaLatex: 'I_{G(\\text{peak})} = \\frac{V_{\\text{DRV}}}{R_{\\text{drv}} + R_{G(\\text{ext})} + R_{G(\\text{int})}}',
+            substitutionLatex: 'I_{G(\\text{peak})} = \\frac{12.0\\,\\text{V}}{1.5 + 4.7 + 1.2\\,\\Omega} = \\frac{12.0}{7.4}',
+            result: '1.62 A peak pulse',
+            explanation: 'The gate driver IC easily supplies this brief nanosecond charge pulse.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Calculate RC filter resistor for f_c = 1.0 kHz with C = 100 nF',
+            formulaLatex: 'R = \\frac{1}{2\\pi f_c C}',
+            substitutionLatex: 'R = \\frac{1}{2\\pi \\times 1000\\,\\text{Hz} \\times 100 \\times 10^{-9}\\,\\text{F}}',
+            result: '1591.5 Ω → Select E24/E96 value 1.6 kΩ (or 1.58 kΩ 1%), giving f_c = 995 Hz and τ = 160 µs',
+            explanation: 'A 1.6 kΩ thin-film resistor with a 100 nF C0G capacitor forms a stable 1 kHz low-pass filter.',
+          },
+        ],
+        finalAnswer: 'R_G(ext) = 4.7 Ω (with R_GS = 47 kΩ pull-down), I_G(peak) = 1.62 A; RC Filter R = 1.6 kΩ (f_c = 995 Hz)',
+        engineeringConclusion: 'Always pair R_G (ohms, series damping) with R_GS (tens of kilohms, bleed to source) and route the gate return trace directly back to the MOSFET source pin (Kelvin source).',
+      },
+    ],
+    diagramIds: ['diag-res-05-bjt-base-bias', 'diag-res-06-mosfet-gate-drive', 'diag-res-07-rc-lowpass-filter'],
+    calculatorIds: ['calc-res-01-ohms-law-power', 'calc-res-03-voltage-divider-loading'],
+    linkedAppCalculatorFormulaIds: ['rc-time-constant', 'bjt-bias', 'opamp-gain'],
+    linkedWorkbenchPresetIds: ['rc-low-pass-filter', 'bjt-common-emitter'],
+    datasheetFocusParameters: ['Pulse Handling (for R_G)', 'Low Current Noise & TCR (for Op-Amp Feedback)'],
+    commonMistakes: [
+      'Placing R_GS on the MOSFET gate side of a relatively large R_G, creating an unintended voltage divider that reduces V_GS below the saturation drive voltage.',
+      'Using megaohm feedback resistors in wideband op-amp circuits, where 2 pF of stray PCB capacitance across R_f = 1 MΩ creates an unintended pole at 80 kHz and erodes phase margin.',
+    ],
+    benchMeasurementTips: [
+      'When probing a MOSFET gate to check for ringing, use a short spring ground clip directly across the MOSFET Gate and Source leads—a long alligator ground lead adds 150 nH of probe inductance and shows fake ringing!',
+    ],
+    mentorPromptSuggestions: [
+      'Explain how Miller plateau charge Q_GD interacts with the series gate resistor R_G to cause parasitic dV/dt turn-on in a half-bridge inverter.',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 7: POWER ELECTRONICS: BLEEDER RESISTORS, PRECHARGE CIRCUITS & RC SNUBBERS
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-07',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 7,
+    title: 'Power Electronics: Bleeder Resistors, Precharge Circuits & RC Snubbers',
+    subtitle: 'Stored capacitor energy E = ½CV², high-voltage bleeder safety discharge time, HV series voltage-sharing chains, DC-link precharge, and dV/dt snubbers',
+    estimatedMinutes: 30,
+    difficulty: 'Advanced',
+    deviceClassificationsCovered: ['linear-fixed-passive'],
+    canonicalSectionNumbers: [6, 8, 11, 14],
+    learningObjectives: [
+      'Calculate stored electrostatic energy E = ½ C V_0² in high-voltage DC-link capacitors.',
+      'Size bleeder resistors to discharge high-voltage capacitors below a safe touch threshold (e.g., V_safe = 60 V DC or 42.4 V peak per IEC 62368-1) within a specified time t_safe = -R·C·ln(V_safe/V_0).',
+      'Design series high-voltage resistor chains to respect per-package Maximum Working Voltage and continuous power limits.',
+      'Calculate precharge resistor pulse energy E_precharge = ½ C V_bus² and RC snubber dissipation P_snubber = C_s · V² · f_sw.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-02', 'comp-res-lesson-06'],
+    nextLessonId: 'comp-res-lesson-08',
+    tags: ['bleeder resistor', 'capacitor discharge', 'stored energy', 'precharge circuit', 'rc snubber', 'high voltage resistor chain', 'smps startup'],
+    sections: [
+      {
+        id: 'res-l07-s1',
+        heading: '1. Stored Capacitor Energy & Electrical-Safety Bleeder Resistor Design',
+        bodyParagraphs: [
+          'In AC-DC rectifiers, variable-frequency motor drives (VFDs), and solar inverters, DC-link capacitors store lethal electrostatic energy E = ½ C V_0². For example, a 470 µF capacitor charged to 400 V DC stores E = 0.5 × 470 × 10⁻⁶ × 400² = 37.6 Joules—more than enough to cause fatal ventricular fibrillation long after AC mains power is unplugged.',
+          'A Bleeder Resistor R_bleed wired permanently across the capacitor bank guarantees exponential voltage decay V(t) = V_0 · e^(-t / (R_bleed · C)) when power is removed. Safety standards (such as IEC 62368-1 for X-capacitors at the AC inlet, or industrial DC-bus service rules) mandate that voltage must decay below a safe threshold V_safe within a maximum time t_safe.',
+          'Bleeder design involves a strict trade-off: making R_bleed smaller discharges the capacitor faster, but increases continuous standby power dissipation P_continuous = V_0² / R_bleed while the equipment is running! Furthermore, because 400 V–800 V exceeds the 150 V–200 V working voltage of a single SMD resistor, practical bleeder networks use 3 to 4 resistors in series so that neither voltage rating nor thermal rating is exceeded.',
+        ],
+        engineeringCallout: {
+          type: 'safety-warning',
+          title: 'High-Voltage Capacitor Safety & Redundant Series Bleeder Chains',
+          text: 'Never rely on a single resistor across a 400 V+ DC bus: if a single resistor fails open or arcs across its pads, the capacitor remains lethally charged. Always use at least 3 to 4 series high-voltage resistors with adequate PCB creepage distance (≥ 2 mm–4 mm between pads) and verify V_bus < 5 V with a CAT III/IV voltmeter before touching any circuit node.',
+        },
+      },
+      {
+        id: 'res-l07-s2',
+        heading: '2. DC-Link Precharge Circuits, RC Snubbers & SMPS Startup Networks',
+        bodyParagraphs: [
+          'When connecting a 48 V–800 V battery pack or rectifier to a large DC-link capacitor bank C_bus, closing the main contactor directly would draw hundreds of amperes, welding the contactor contacts shut. A Precharge Circuit closes a small auxiliary relay in series with a wirewound or cement Precharge Resistor R_pre first. Regardless of the resistance value R_pre, charging a capacitor from 0 V to V_bus through a resistor always dissipates a total pulse energy of exactly E_R = ½ C_bus V_bus² in the precharge resistor! Once V_C reaches ~95% of V_bus (after t ≈ 3·R_pre·C_bus), the main contactor closes and bypasses R_pre.',
+          'In switching power converters (SMPS flyback/buck) and inductive relay drivers, an RC Snubber (series R_s and C_s across the switch or transformer winding) damps high-frequency leakage-inductance ringing. During every switching cycle at frequency f_sw, C_s charges and discharges through R_s, dissipating continuous power P_snubber = C_s · V_clamp² · f_sw in the snubber resistor.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-12-bleeder-discharge',
+        title: 'Capacitor Stored Energy, Bleeder Discharge Time & Continuous Power',
+        latex: 'E_{\\text{stored}} = \\frac{1}{2} C V_0^2, \\quad V(t) = V_0 e^{-t/(R_{\\text{bleed}} C)}, \\quad R_{\\text{bleed}} \\le \\frac{t_{\\text{safe}}}{C \\cdot \\ln(V_0 / V_{\\text{safe}})}, \\quad P_{\\text{cont}} = \\frac{V_0^2}{R_{\\text{bleed}}}',
+        plainText: 'E = 0.5 * C * V0^2; R_bleed <= t_safe / (C * ln(V0 / V_safe)); P_cont = V0^2 / R_bleed',
+        variables: [
+          { symbol: 'E_{\\text{stored}}', name: 'Stored Capacitor Energy', unit: 'J', description: 'Electrostatic energy at initial voltage V_0' },
+          { symbol: 'V_0', name: 'Initial Bus Voltage', unit: 'V', description: 'Steady-state operating voltage before power-off' },
+          { symbol: 'V_{\\text{safe}}', name: 'Safe Touch Voltage Threshold', unit: 'V', description: 'Target safe voltage (e.g., 50 V or 60 V DC)' },
+          { symbol: 't_{\\text{safe}}', name: 'Maximum Discharge Time', unit: 's', description: 'Required time to decay from V_0 to V_safe' },
+          { symbol: 'R_{\\text{bleed}}', name: 'Total Bleeder Resistance', unit: 'Ω', description: 'Total parallel discharge resistance across C' },
+        ],
+        engineeringNotes: 'Divide R_bleed across N series resistors so V_0 / N < V_max(package) and P_cont / N < P_allow(T_amb).',
+        operatingAssumptions: ['Supply is disconnected at t = 0 and no other load current is guaranteed.'],
+        linkedCalculatorId: 'calc-res-02-power-derating',
+      },
+      {
+        id: 'eq-res-13-precharge-and-snubber',
+        title: 'Precharge Pulse Energy & RC Snubber Power Dissipation',
+        latex: 'E_{\\text{precharge}} = \\frac{1}{2} C_{\\text{bus}} V_{\\text{bus}}^2, \\quad t_{95\\%} = 3 R_{\\text{pre}} C_{\\text{bus}}, \\quad P_{\\text{snubber}} = C_s V_{\\text{sw}}^2 f_{\\text{sw}}',
+        plainText: 'E_precharge = 0.5 * C_bus * V_bus^2; t_95% = 3 * R_pre * C_bus; P_snubber = C_s * V_sw^2 * f_sw',
+        variables: [
+          { symbol: 'E_{\\text{precharge}}', name: 'Precharge Resistor Energy', unit: 'J', description: 'Total energy absorbed by R_pre during one full charge from 0 V to V_bus' },
+          { symbol: 'C_s', name: 'Snubber Capacitance', unit: 'F', description: 'Series snubber capacitor value' },
+          { symbol: 'f_{\\text{sw}}', name: 'Switching Frequency', unit: 'Hz', description: 'PWM switching frequency' },
+        ],
+        engineeringNotes: 'Select a wirewound or ceramic composition resistor whose single-pulse Joule rating exceeds E_precharge by at least 2×–3×.',
+        operatingAssumptions: ['Adiabatic short precharge pulse (< 1 s).'],
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-07-hv-bleeder-chain',
+        title: 'Sizing a 400 V DC-Link Bleeder Resistor Chain for Safe Discharge Under 60 Seconds',
+        scenario: 'A 400 V DC power supply has a bulk capacitor C = 330 µF. Safety requirements dictate that when unplugged under no-load conditions, the bus must discharge from 400 V down to V_safe = 50 V within t_safe = 60 seconds. Standard 1206 SMD resistors have V_max = 200 V and P_rated = 0.25 W (with P_allow = 0.15 W at the internal ambient of 95°C). Design a safe series bleeder chain.',
+        givenParameters: [
+          { symbol: 'V_0', value: '400', unit: 'V', description: 'Initial DC-link voltage' },
+          { symbol: 'V_{\\text{safe}}', value: '50', unit: 'V', description: 'Safe touch voltage threshold' },
+          { symbol: 'C', value: '330e-6', unit: 'F', description: 'Bulk capacitance (330 µF)' },
+          { symbol: 't_{\\text{safe}}', value: '60', unit: 's', description: 'Maximum allowable discharge time' },
+        ],
+        targetQuantity: 'Stored energy E_stored, maximum bleeder resistance R_bleed, continuous power P_cont, and series 1206 resistor configuration',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate initial stored energy in the 330 µF capacitor at 400 V',
+            formulaLatex: 'E_{\\text{stored}} = \\frac{1}{2} C V_0^2',
+            substitutionLatex: 'E_{\\text{stored}} = 0.5 \\times 330 \\times 10^{-6}\\,\\text{F} \\times (400\\,\\text{V})^2',
+            result: '26.4 Joules',
+            explanation: '26.4 J is hazardous energy that must be safely dissipated on power-down.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate maximum total bleeder resistance R_bleed for 60 s decay to 50 V',
+            formulaLatex: 'R_{\\text{bleed}} \\le \\frac{t_{\\text{safe}}}{C \\cdot \\ln(V_0 / V_{\\text{safe}})}',
+            substitutionLatex: 'R_{\\text{bleed}} \\le \\frac{60\\,\\text{s}}{330 \\times 10^{-6}\\,\\text{F} \\times \\ln(400 / 50)} = \\frac{60}{330 \\times 10^{-6} \\times 2.0794}',
+            result: 'R_bleed ≤ 87,436 Ω (87.4 kΩ)',
+            explanation: 'Even accounting for +20% capacitor tolerance (C_max = 396 µF), R_bleed ≤ 72.8 kΩ guarantees discharge under 60 s.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Design a 4-resistor series chain and verify per-resistor voltage and derated power',
+            formulaLatex: 'R_{\\text{total}} = 4 \\times 18\\,\\text{k}\\Omega = 72\\,\\text{k}\\Omega, \\quad P_{\\text{total}} = \\frac{400^2}{72\\,\\text{k}\\Omega}, \\quad P_{\\text{each}} = \\frac{P_{\\text{total}}}{4}',
+            substitutionLatex: 'P_{\\text{total}} = \\frac{160000}{72000} = 2.222\\,\\text{W} \\implies P_{\\text{each}} = 0.556\\,\\text{W}',
+            result: 'V_each = 100 V (< 200 V limit), P_each = 0.556 W (Requires four 1 W or 2 W 2512/axial metal-oxide resistors, NOT 1206!)',
+            explanation: 'While 4 × 1206 resistors satisfy the 100 V per-part voltage limit, 0.556 W per resistor exceeds the 0.15 W derated 1206 thermal limit. Using four 18 kΩ 2 W metal-oxide resistors (or extending t_safe / using an active discharge circuit) solves both voltage and thermal constraints.',
+          },
+        ],
+        finalAnswer: 'E_stored = 26.4 J, R_total = 72 kΩ (4 × 18 kΩ in series), V_each = 100 V, P_each = 0.556 W (Use 2 W metal-oxide or 2512 1 W packages)',
+        engineeringConclusion: 'Checking BOTH per-package voltage (100 V vs 200 V) and per-package derated thermal dissipation (0.556 W) prevents the common mistake of burning up small SMD bleeder resistors on a 400 V bus.',
+      },
+    ],
+    diagramIds: ['diag-res-07-rc-lowpass-filter'],
+    calculatorIds: ['calc-res-02-power-derating', 'calc-res-07-series-parallel-network'],
+    linkedAppCalculatorFormulaIds: ['rc-time-constant'],
+    linkedWorkbenchPresetIds: ['rc-low-pass-filter'],
+    datasheetFocusParameters: ['Max Working Voltage (V_max)', 'Single-Pulse Energy Rating (Joules)', 'Flameproof Coating (UL94 V-0)'],
+    commonMistakes: [
+      'Sizing a precharge resistor using average power instead of the single-pulse adiabatic energy E = ½ C V².',
+      'Using standard carbon-film resistors in high-voltage bleeder chains where voltage coefficient and surface arcing cause premature breakdown.',
+    ],
+    benchMeasurementTips: [
+      'When testing a bleeder circuit, log DC bus decay from V_0 to V_safe using a high-voltage differential probe or 1000 V CAT III DMM, and remember that a 10 MΩ DMM in parallel with a 10 MΩ bleeder halves the apparent discharge time!',
+    ],
+    mentorPromptSuggestions: [
+      'Compare passive bleeder resistors against active MOSFET X-capacitor discharge ICs (like CAPZero) for meeting < 50 mW standby power regulations.',
+    ],
+  },
+
+  // ==========================================================================
+  // LESSON 8: CURRENT SHUNTS, 4-WIRE KELVIN SENSING, WHEATSTONE BRIDGES & MULTIMETERS
+  // ==========================================================================
+  {
+    id: 'comp-res-lesson-08',
+    chapterId: 'comp-ch-01-resistors',
+    categoryId: 'comp-cat-01-resistors',
+    lessonNumber: 8,
+    title: 'Current Shunts, 4-Wire Kelvin Sensing, Wheatstone Bridges & Multimeters',
+    subtitle: 'Eliminating lead resistance error with Kelvin 4-terminal connections, shunt power dissipation, bridge null detection, and DMM 10 MΩ input dividers',
+    estimatedMinutes: 30,
+    difficulty: 'Advanced',
+    deviceClassificationsCovered: ['linear-fixed-passive', 'nonlinear-dependent-passive'],
+    canonicalSectionNumbers: [6, 8, 9, 13],
+    learningObjectives: [
+      'Calculate current-sense shunt resistance R_shunt, differential sense voltage V_sense = I·R_shunt, and shunt Joule heating P = I²R_shunt.',
+      'Explain the physics of 4-wire Kelvin sensing (Force terminals F+/F- vs. high-impedance Sense terminals S+/S-) and quantify the measurement error of 2-wire routing.',
+      'Compare low-side current sensing (ground-referenced, introduces ground offset) against high-side current sensing (requires high-CMRR differential current-sense amplifier).',
+      'Analyze Wheatstone bridge balance (R1/R2 = R3/R4), deflection voltage, and digital multimeter (DMM) 10 MΩ decade input attenuators.',
+    ],
+    prerequisiteLessonIds: ['comp-res-lesson-01', 'comp-res-lesson-04'],
+    nextLessonId: 'comp-res-lesson-09',
+    tags: ['current shunt', 'kelvin 4-wire', 'sense resistor', 'wheatstone bridge', 'multimeter divider', 'rtd conditioning'],
+    sections: [
+      {
+        id: 'res-l08-s1',
+        heading: '1. Current-Sense Shunts & Why 4-Wire Kelvin Routing Is Mandatory Below 100 mΩ',
+        bodyParagraphs: [
+          'To measure currents from 100 mA to 500 A in battery management systems (BMS), motor drives, and lab power supplies, engineers insert a precision low-value Current-Sense Shunt Resistor R_shunt (typically 0.5 mΩ to 100 mΩ) in series with the load and amplify the small voltage drop V_sense = I_load · R_shunt using a differential Current-Sense Amplifier (INA).',
+          'Choosing R_shunt is a balance between signal-to-noise ratio and thermal dissipation: a larger R_shunt produces a larger V_sense that overcomes amplifier input offset voltage V_OS, but increases power loss P_shunt = I_load² · R_shunt. Most precision designs target full-scale V_sense between 50 mV and 100 mV.',
+          'At R_shunt = 2 mΩ, just 1 cm of PCB copper trace plus two solder joints adds R_trace ≈ 1.5 mΩ—which is 75% of the shunt value! If the amplifier senses voltage along the high-current copper traces (2-wire sensing), it measures I_load · (R_shunt + R_trace), causing a massive +75% gain error and terrible temperature drift (since copper has a huge TCR of +3930 ppm/°C!).',
+          'A 4-Wire Kelvin Connection eliminates this error completely: two wide outer Force terminals (F+, F-) carry the heavy load current I_load, while two dedicated inner Sense traces (S+, S-) tap directly at the resistive alloy boundary and route as a differential pair to the high-impedance amplifier inputs. Because almost zero current flows in the S+/S- traces, zero voltage is dropped across the sense trace resistance.',
+        ],
+        keyBullets: [
+          'Low-Side Shunt: Placed between load return and GND. Common-mode voltage is near 0 V (easy to amplify), but lifts load ground by I_load·R_shunt and cannot detect load-to-chassis short circuits.',
+          'High-Side Shunt: Placed between +V_bus and load. Preserves true load ground and detects shorts to chassis, but requires a current-sense amplifier rated for the full bus common-mode voltage V_CM.',
+          'Shunt Alloy TCR: Copper trace has +3930 ppm/°C; Manganin / Zeranin / NiCr metal-element shunts achieve ±15 to ±50 ppm/°C.',
+        ],
+        engineeringCallout: {
+          type: 'measurement-tip',
+          title: 'Kelvin PCB Pad Footprint Layout Rule',
+          text: 'Even on a standard 2-pad SMD shunt (e.g., 2512 metal strip), route the two thin amplifier sense traces from the INNER center edges of the pads between the component terminals, completely separate from the wide high-current copper pours entering the outer pad edges.',
+        },
+      },
+      {
+        id: 'res-l08-s2',
+        heading: '2. Wheatstone Bridges & Digital Multimeter Input Dividers',
+        bodyParagraphs: [
+          'When measuring tiny fractional resistance changes ΔR/R in strain gauges (ΔR/R ≈ 0.1%), RTD temperature sensors (PT100), or piezoresistive pressure sensors, a single voltage divider cannot resolve microvolt changes sitting on a large DC offset. A Wheatstone Bridge places two voltage dividers side-by-side excited by V_ex. When R1/R2 = R3/R_x, the differential bridge output V_G = V_A - V_B is exactly 0.000 V (null balance), allowing an instrumentation amplifier to apply high gain (100×–1000×) to the small deflection signal ΔV_G ≈ V_ex · (ΔR / 4R).',
+          'Inside a 3½-digit or 6½-digit Digital Multimeter (DMM), the DC/AC voltmeter front end uses a precision 10 MΩ thin-film ceramic resistor network (typically 9.000 MΩ, 900.0 kΩ, 90.00 kΩ, 9.000 kΩ, and 1.000 kΩ in series) to provide 10:1 decade attenuation across the 200 mV, 2 V, 20 V, 200 V, and 1000 V ranges while maintaining a constant 10 MΩ input impedance.',
+        ],
+      },
+    ],
+    equations: [
+      {
+        id: 'eq-res-14-kelvin-shunt',
+        title: '4-Wire Kelvin Shunt Sense Voltage, Power & 2-Wire Parasitic Error',
+        latex: 'V_{\\text{sense}} = I_{\\text{load}} R_{\\text{shunt}}, \\quad P_{\\text{shunt}} = I_{\\text{load}}^2 R_{\\text{shunt}}, \\quad \\text{Error}_{2\\text{-wire}} = \\frac{R_{\\text{trace}}}{R_{\\text{shunt}}} \\times 100\\%',
+        plainText: 'V_sense = I_load * R_shunt; P_shunt = I_load^2 * R_shunt; Error_2wire = (R_trace / R_shunt) * 100%',
+        variables: [
+          { symbol: 'I_{\\text{load}}', name: 'Load Current', unit: 'A', description: 'Current passing through Force terminals F+ to F-' },
+          { symbol: 'R_{\\text{shunt}}', name: 'Calibrated Shunt Resistance', unit: 'Ω', description: 'Resistance between Kelvin sense points S+ and S-' },
+          { symbol: 'R_{\\text{trace}}', name: 'Parasitic Lead/Solder Resistance', unit: 'Ω', description: 'Series copper and solder resistance included if 2-wire tapped' },
+        ],
+        engineeringNotes: 'Keep amplifier input offset voltage V_OS < 0.5% of minimum V_sense.',
+        operatingAssumptions: ['High-impedance differential sense inputs (I_bias << I_load).'],
+        linkedCalculatorId: 'calc-res-08-kelvin-shunt-sense',
+      },
+      {
+        id: 'eq-res-15-wheatstone-bridge',
+        title: 'Wheatstone Bridge Differential Output & Null Condition',
+        latex: 'V_G = V_{\\text{ex}} \\left(\\frac{R_x}{R_3 + R_x} - \\frac{R_2}{R_1 + R_2}\\right), \\quad V_G = 0 \\iff R_x = R_3 \\frac{R_2}{R_1}',
+        plainText: 'V_G = V_ex * (R_x / (R3 + R_x) - R2 / (R1 + R2))',
+        variables: [
+          { symbol: 'V_{\\text{ex}}', name: 'Bridge Excitation Voltage', unit: 'V', description: 'Precision DC or AC excitation source' },
+          { symbol: 'R_1, R_2, R_3', name: 'Reference Bridge Arms', unit: 'Ω', description: 'Precision low-TCR reference resistors' },
+          { symbol: 'R_x', name: 'Unknown / Sensor Resistance', unit: 'Ω', description: 'RTD, strain gauge, or unknown resistor under test' },
+        ],
+        engineeringNotes: 'For quarter-bridge strain gauge R_x = R + ΔR with R1=R2=R3=R, V_G ≈ V_ex · (ΔR / 4R).',
+        operatingAssumptions: ['High-impedance differential amplifier across bridge output nodes.'],
+        linkedAppCalculatorFormulaId: 'wheatstone-bridge',
+      },
+    ],
+    workedCalculations: [
+      {
+        id: 'wc-res-08-bms-kelvin-shunt',
+        title: 'Designing a 20 A Battery Management Shunt & Quantifying 2-Wire vs. 4-Wire Error',
+        scenario: 'A 24 V e-bike BMS measures up to I_max = 20.0 A using a 2.00 mΩ (±0.5%, 50 ppm/°C, 3 W rated) metal-strip shunt and a current-sense amplifier with gain A_v = 50 V/V. If a PCB layout mistake taps the sense traces 8 mm away along the high-current copper pads (adding R_trace = 0.6 mΩ of copper + solder resistance), calculate the 2-wire error versus true 4-wire Kelvin sensing.',
+        givenParameters: [
+          { symbol: 'I_{\\text{load}}', value: '20.0', unit: 'A', description: 'Full-scale battery current' },
+          { symbol: 'R_{\\text{shunt}}', value: '0.0020', unit: 'Ω', description: 'Calibrated shunt resistance (2.00 mΩ)' },
+          { symbol: 'A_v', value: '50', unit: 'V/V', description: 'Current-sense amplifier gain' },
+          { symbol: 'R_{\\text{trace}}', value: '0.0006', unit: 'Ω', description: 'Parasitic copper + solder path (0.6 mΩ)' },
+        ],
+        targetQuantity: 'True Kelvin V_sense, amplifier V_out, shunt power P_shunt, and 2-wire error %',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate true 4-wire Kelvin sense voltage and amplifier output',
+            formulaLatex: 'V_{\\text{sense}} = I_{\\text{load}} R_{\\text{shunt}}, \\quad V_{\\text{out}} = A_v V_{\\text{sense}}',
+            substitutionLatex: 'V_{\\text{sense}} = 20.0\\,\\text{A} \\times 2.00\\,\\text{m}\\Omega = 40.0\\,\\text{mV}, \\quad V_{\\text{out}} = 50 \\times 0.040\\,\\text{V}',
+            result: 'V_sense = 40.0 mV, V_out = 2.000 V',
+            explanation: '40 mV full-scale sense voltage maps cleanly to 2.000 V at the ADC input.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate shunt Joule power dissipation at 20 A',
+            formulaLatex: 'P_{\\text{shunt}} = I_{\\text{load}}^2 R_{\\text{shunt}}',
+            substitutionLatex: 'P_{\\text{shunt}} = (20.0\\,\\text{A})^2 \\times 0.0020\\,\\Omega',
+            result: '0.800 W (26.7% of the 3.0 W rating)',
+            explanation: '0.80 W is well within the 3 W rating and keeps self-heating low.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Calculate the error caused by 2-wire sensing across 0.6 mΩ of copper',
+            formulaLatex: '\\text{Error}_{2\\text{-wire}} = \\frac{R_{\\text{trace}}}{R_{\\text{shunt}}} \\times 100\\%',
+            substitutionLatex: '\\text{Error}_{2\\text{-wire}} = \\frac{0.6\\,\\text{m}\\Omega}{2.0\\,\\text{m}\\Omega} \\times 100\\%',
+            result: '+30.0% error! (2-wire reads 52.0 mV / 2.60 V instead of 40.0 mV / 2.00 V)',
+            explanation: 'Buying a ±0.5% precision shunt is useless if a 2-wire PCB layout adds +30% copper resistance error.',
+          },
+        ],
+        finalAnswer: 'V_sense(Kelvin) = 40.0 mV, V_out = 2.000 V, P_shunt = 0.80 W, 2-Wire Error = +30.0%',
+        engineeringConclusion: 'Dedicated 4-wire Kelvin sense traces routed from the inner pad edges directly to the differential amplifier pins eliminate the +30% copper error.',
+      },
+    ],
+    diagramIds: ['diag-res-08-kelvin-current-shunt'],
+    calculatorIds: ['calc-res-08-kelvin-shunt-sense'],
+    linkedAppCalculatorFormulaIds: ['wheatstone-bridge'],
+    linkedWorkbenchPresetIds: ['wheatstone-bridge-sensor'],
+    datasheetFocusParameters: ['Resistance Tolerance (±0.1% to ±1%)', 'Low TCR (±15 to ±50 ppm/°C)', 'Thermal EMF (µV/°C against copper)'],
+    commonMistakes: [
+      'Sharing the shunt ground return trace with the current-sense amplifier reference pin instead of routing a symmetric differential Kelvin pair.',
+      'Running excessive excitation current (e.g., 10 mA instead of ≤ 1 mA) through a PT100 RTD or thermistor in a Wheatstone bridge, causing I²R self-heating error in the temperature sensor itself.',
+    ],
+    benchMeasurementTips: [
+      'Never attempt to measure a 10 mΩ current shunt with a 2-wire handheld DMM; use a 4-wire Kelvin milliohmmeter or pass a known 1.000 A constant current through the Force terminals and measure millivolts across the Sense terminals.',
+    ],
+    mentorPromptSuggestions: [
+      'What is parasitic thermoelectric EMF (Seebeck voltage in µV/°C) at the solder joints of a current shunt, and why does Manganin outperform Nichrome for low-voltage DC shunts?',
+    ],
+  },
+];
