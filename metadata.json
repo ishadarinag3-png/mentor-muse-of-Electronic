@@ -1,0 +1,6 @@
+{
+  "name": "Electronics Engineering Mentor",
+  "description": "An AI-powered Electronics Engineering Mentor for learning, circuit analysis, practical lab tools, troubleshooting, and hardware design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

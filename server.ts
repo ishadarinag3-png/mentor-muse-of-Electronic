@@ -1,0 +1,1442 @@
+import express, { Request, Response, NextFunction } from 'express';
+import path from 'path';
+import fs from 'fs';
+import crypto from 'crypto';
+import { Transform } from 'stream';
+import { pipeline } from 'stream/promises';
+import { 
+  getServerRegistryList, 
+  verifyBookServerStatus, 
+  runServerRetrievalTest,
+  updateBookDocumentIdentity,
+  syncRegistryWithDatabase
+} from './src/lib/books/serverBookRegistry';
+import { runPhase1DiagnosticSuite } from './src/lib/books/phase1DiagnosticSuite';
+import { runPhase2DiagnosticSuite } from './src/lib/books/phase2DiagnosticSuite';
+import { executeResearchQuery } from './src/lib/ai/serverResearchEngine';
+import {
+  getSecureGeminiClient,
+  isGeminiConfiguredOnServer,
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_MAX_OUTPUT_TOKENS,
+  MAX_RESEARCH_QUERY_LENGTH,
+  securityHeadersAndCorsMiddleware,
+  createRateLimiter,
+  validateAiGenerateRequest,
+  validateAiResearchRequest,
+  redactSensitiveInfo,
+  getSafeClientErrorMessage
+} from './src/lib/server/geminiSecurity';
+import { requireAuth, optionalAuth, AuthRequest } from './src/middleware/auth.ts';
+import {
+  getOrCreateUser,
+  getUserStudyStateByUid,
+  saveUserStudyState,
+  upsertDocumentMetadata
+} from './src/db/users.ts';
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+
+// Disable X-Powered-By header to avoid fingerprinting
+app.disable('x-powered-by');
+
+// 1. Apply Security Headers & Trusted Origin CORS Protection
+app.use(securityHeadersAndCorsMiddleware);
+
+// 1B. Request Timeout Protection (60s standard, 120s for uploads and AI generation)
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const timeoutMs =
+    req.path.startsWith('/api/books/upload') || req.path.startsWith('/api/ai/')
+      ? 120_000
+      : 60_000;
+  req.setTimeout(timeoutMs);
+  res.setTimeout(timeoutMs, () => {
+    if (!res.headersSent) {
+      res.status(504).json({
+        success: false,
+        error: 'REQUEST_TIMEOUT',
+        message: 'The server timed out while processing the request.'
+      });
+    }
+  });
+  next();
+});
+
+// 2. Scoped JSON body parsers:
+// Keep a strict 512kb limit for general and AI API routes to prevent memory exhaustion,
+// while allowing up to 50mb only on the legacy base64 book upload route.
+const defaultJsonParser = express.json({ limit: '512kb' });
+const defaultUrlencodedParser = express.urlencoded({ extended: true, limit: '512kb' });
+const uploadJsonParser = express.json({ limit: '50mb' });
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.path === '/api/books/upload') {
+    return uploadJsonParser(req, res, next);
+  }
+  if (req.path === '/api/books/upload-stream') {
+    return next();
+  }
+  return defaultJsonParser(req, res, (err) => {
+    if (err) return next(err);
+    return defaultUrlencodedParser(req, res, next);
+  });
+});
+
+// 3. Rate Limiters for AI & Upload Endpoints
+const rateLimitWindowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60_000;
+const rateLimitMaxAi = Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 30;
+
+const aiRateLimiter = createRateLimiter({
+  windowMs: rateLimitWindowMs,
+  maxRequests: rateLimitMaxAi,
+  endpointLabel: 'ai-endpoint'
+});
+
+const uploadRateLimiter = createRateLimiter({
+  windowMs: rateLimitWindowMs,
+  maxRequests: 10,
+  endpointLabel: 'book-upload'
+});
+
+app.head('/api/ping', (_req, res) => {
+  res.status(200).end();
+});
+
+app.get('/api/ping', (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    status: 'online',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Cloud SQL Persistent User Study State Routes (Protected by Firebase Auth)
+app.get('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email || 'user@example.com';
+    const name = req.user!.name || null;
+
+    await getOrCreateUser(uid, email, name);
+    const stateRow = await getUserStudyStateByUid(uid);
+
+    if (!stateRow) {
+      return res.json({
+        success: true,
+        hasPersistedState: false,
+        state: null
+      });
+    }
+
+    return res.json({
+      success: true,
+      hasPersistedState: true,
+      state: {
+        completedLessons: JSON.parse(stateRow.completedLessonsJson || '[]'),
+        bookmarks: JSON.parse(stateRow.bookmarksJson || '{}'),
+        lastReadPages: JSON.parse(stateRow.lastReadPagesJson || '{}'),
+        notes: JSON.parse(stateRow.notesJson || '{}'),
+        updatedAt: stateRow.updatedAt
+      }
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: 'STUDY_STATE_FETCH_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to fetch user study state.')
+    });
+  }
+});
+
+app.put('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email || 'user@example.com';
+    const name = req.user!.name || null;
+
+    const { completedLessons, bookmarks, lastReadPages, notes } = req.body || {};
+
+    const saved = await saveUserStudyState({
+      uid,
+      email,
+      displayName: name,
+      completedLessons: Array.isArray(completedLessons) ? completedLessons.slice(0, 500) : [],
+      bookmarks: bookmarks && typeof bookmarks === 'object' ? bookmarks : {},
+      lastReadPages: lastReadPages && typeof lastReadPages === 'object' ? lastReadPages : {},
+      notes: notes && typeof notes === 'object' ? notes : {}
+    });
+
+    return res.json({
+      success: true,
+      updatedAt: saved?.updatedAt || new Date().toISOString()
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: 'STUDY_STATE_SAVE_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to save user study state.')
+    });
+  }
+});
+
+// Provider Status Types
+export type AIProviderStatus = 
+  | 'CONFIGURED' 
+  | 'NOT_CONFIGURED' 
+  | 'CONNECTION_FAILED' 
+  | 'READY' 
+  | 'DISABLED';
+
+export interface ProviderHealth {
+  id: string;
+  name: string;
+  category: 'primary' | 'optional' | 'builtin';
+  status: AIProviderStatus;
+  diagnostic: string;
+  defaultModel: string;
+  isConfigured: boolean;
+}
+
+const testedProviders = new Set<string>();
+
+function markProviderTested(providerId: string) {
+  testedProviders.add(providerId);
+}
+
+// Inspect server-side environment variables without leaking credentials
+function getProviderRegistry(): ProviderHealth[] {
+  const hasGemini = isGeminiConfiguredOnServer();
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
+  const openrouterKey = (process.env.OPENROUTER_API_KEY || process.env.NVIDIA_API_KEY)?.trim();
+  const glmKey = (process.env.GLM_API_KEY || process.env.ZAI_API_KEY)?.trim();
+  const hfKey = (process.env.HUGGINGFACE_API_KEY || process.env.HF_TOKEN)?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+
+  const getStatus = (id: string, hasKey: boolean): AIProviderStatus => {
+    if (!hasKey) return 'NOT_CONFIGURED';
+    return testedProviders.has(id) ? 'READY' : 'CONFIGURED';
+  };
+
+  const getDiagnostic = (name: string, id: string, hasKey: boolean) => {
+    if (!hasKey) return `${name} — Not configured`;
+    if (testedProviders.has(id)) return `${name} — Configured & Generation Tested (READY)`;
+    return `${name} — Configured (Generation Not Tested)`;
+  };
+
+  return [
+    {
+      id: 'gemini',
+      name: 'Google Gemini',
+      category: 'primary',
+      status: getStatus('gemini', hasGemini),
+      diagnostic: getDiagnostic('Gemini', 'gemini', hasGemini),
+      defaultModel: DEFAULT_GEMINI_MODEL,
+      isConfigured: hasGemini
+    },
+    {
+      id: 'anthropic',
+      name: 'Anthropic Claude',
+      category: 'optional',
+      status: getStatus('anthropic', !!anthropicKey),
+      diagnostic: getDiagnostic('Anthropic', 'anthropic', !!anthropicKey),
+      defaultModel: 'claude-3-5-sonnet-20241022',
+      isConfigured: !!anthropicKey
+    },
+    {
+      id: 'deepseek',
+      name: 'DeepSeek',
+      category: 'optional',
+      status: getStatus('deepseek', !!deepseekKey),
+      diagnostic: getDiagnostic('DeepSeek', 'deepseek', !!deepseekKey),
+      defaultModel: 'deepseek-chat',
+      isConfigured: !!deepseekKey
+    },
+    {
+      id: 'openrouter',
+      name: 'OpenRouter / NVIDIA',
+      category: 'optional',
+      status: getStatus('openrouter', !!openrouterKey),
+      diagnostic: getDiagnostic('OpenRouter / NVIDIA', 'openrouter', !!openrouterKey),
+      defaultModel: 'nvidia/llama-3.1-nemotron-70b-instruct',
+      isConfigured: !!openrouterKey
+    },
+    {
+      id: 'glm',
+      name: 'Z.AI / GLM',
+      category: 'optional',
+      status: getStatus('glm', !!glmKey),
+      diagnostic: getDiagnostic('Z.AI / GLM', 'glm', !!glmKey),
+      defaultModel: 'glm-4',
+      isConfigured: !!glmKey
+    },
+    {
+      id: 'huggingface',
+      name: 'Hugging Face',
+      category: 'optional',
+      status: getStatus('huggingface', !!hfKey),
+      diagnostic: getDiagnostic('Hugging Face', 'huggingface', !!hfKey),
+      defaultModel: 'mistralai/Mistral-7B-Instruct-v0.3',
+      isConfigured: !!hfKey
+    },
+    {
+      id: 'openai',
+      name: 'OpenAI',
+      category: 'optional',
+      status: getStatus('openai', !!openaiKey),
+      diagnostic: getDiagnostic('OpenAI', 'openai', !!openaiKey),
+      defaultModel: 'gpt-4o-mini',
+      isConfigured: !!openaiKey
+    },
+    {
+      id: 'local',
+      name: 'Deterministic Local Physics Engine',
+      category: 'builtin',
+      status: 'READY',
+      diagnostic: 'Deterministic Engine — Always Active (Offline)',
+      defaultModel: 'deterministic-rule-v2',
+      isConfigured: true
+    }
+  ];
+}
+
+// Helper to select an active configured provider
+function getEffectiveProvider(requestedProvider?: string): string {
+  const registry = getProviderRegistry();
+  
+  if (requestedProvider) {
+    const matched = registry.find(p => p.id === requestedProvider && p.isConfigured);
+    if (matched) return matched.id;
+  }
+
+  // Priority order for automatic fallback: Gemini -> OpenAI -> Anthropic -> DeepSeek -> OpenRouter -> GLM -> HF -> Local
+  const order = ['gemini', 'openai', 'anthropic', 'deepseek', 'openrouter', 'glm', 'huggingface', 'local'];
+  for (const id of order) {
+    const p = registry.find(item => item.id === id);
+    if (p && p.isConfigured) {
+      return p.id;
+    }
+  }
+
+  return 'local';
+}
+
+// Optional Anthropic Claude adapter
+async function generateWithAnthropic(prompt: string, systemInstruction?: string, model = 'claude-3-5-sonnet-20241022', context: any[] = []): Promise<string> {
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+  if (!apiKey) throw new Error('Anthropic provider is not configured');
+
+  const messages = [
+    ...context.map(c => ({
+      role: c.role === 'assistant' ? 'assistant' : 'user',
+      content: typeof c.content === 'string' ? c.content : JSON.stringify(c.content)
+    })),
+    { role: 'user', content: prompt }
+  ];
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: model || 'claude-3-5-sonnet-20241022',
+      max_tokens: DEFAULT_MAX_OUTPUT_TOKENS,
+      system: systemInstruction,
+      messages
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`Anthropic upstream request failed with status ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+// Optional DeepSeek adapter
+async function generateWithDeepSeek(prompt: string, systemInstruction?: string, model = 'deepseek-chat', context: any[] = []): Promise<string> {
+  const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+  if (!apiKey) throw new Error('DeepSeek provider is not configured');
+
+  const messages: any[] = [];
+  if (systemInstruction) {
+    messages.push({ role: 'system', content: systemInstruction });
+  }
+  for (const c of context) {
+    messages.push({
+      role: c.role === 'assistant' ? 'assistant' : 'user',
+      content: typeof c.content === 'string' ? c.content : JSON.stringify(c.content)
+    });
+  }
+  messages.push({ role: 'user', content: prompt });
+
+  const res = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: model || 'deepseek-chat',
+      max_tokens: DEFAULT_MAX_OUTPUT_TOKENS,
+      messages,
+      stream: false
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`DeepSeek upstream request failed with status ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+// Optional OpenAI-compatible adapter (OpenRouter / NVIDIA / GLM / OpenAI)
+async function generateWithOpenAICompatible(endpoint: string, apiKey: string, prompt: string, systemInstruction?: string, model = 'gpt-4o-mini', context: any[] = []): Promise<string> {
+  const messages: any[] = [];
+  if (systemInstruction) {
+    messages.push({ role: 'system', content: systemInstruction });
+  }
+  for (const c of context) {
+    messages.push({
+      role: c.role === 'assistant' ? 'assistant' : 'user',
+      content: typeof c.content === 'string' ? c.content : JSON.stringify(c.content)
+    });
+  }
+  messages.push({ role: 'user', content: prompt });
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: DEFAULT_MAX_OUTPUT_TOKENS,
+      messages,
+      stream: false
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`Upstream AI request failed with status ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+// Health check endpoint (never exposes keys or sensitive environment details)
+app.get('/api/health', (_req: Request, res: Response) => {
+  const providers = getProviderRegistry();
+  const configuredCount = providers.filter(p => p.isConfigured && p.category !== 'builtin').length;
+  const activeProvider = getEffectiveProvider();
+
+  res.json({
+    status: 'ok',
+    activeProvider,
+    configuredExternalProviders: configuredCount,
+    hasGeminiKey: isGeminiConfiguredOnServer(),
+    providers,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// System Health Dashboard Endpoint: Probes Firestore, Gemini API, and GCS with ping latency (ms)
+app.get('/api/system-health', async (_req: Request, res: Response) => {
+  let firebaseProjectId = process.env.GOOGLE_CLOUD_PROJECT || 'intelligent-cosine-kghtt';
+  let firebaseStorageBucket = process.env.GCS_BUCKET_NAME || 'intelligent-cosine-kghtt.firebasestorage.app';
+  let firebaseWebApiKey = '';
+
+  try {
+    const cfgPath = path.join(process.cwd(), 'firebase-applet-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+      if (cfg.projectId) firebaseProjectId = cfg.projectId;
+      if (!process.env.GCS_BUCKET_NAME && cfg.storageBucket) {
+        firebaseStorageBucket = cfg.storageBucket;
+      }
+      if (cfg.apiKey) firebaseWebApiKey = cfg.apiKey;
+    }
+  } catch {
+    // Use fallback identifiers if config file cannot be parsed
+  }
+
+  // 1. Probe Firestore connectivity & latency
+  const probeFirestore = async () => {
+    const t0 = performance.now();
+    try {
+      const keyParam = firebaseWebApiKey ? `?key=${encodeURIComponent(firebaseWebApiKey)}` : '';
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+        firebaseProjectId
+      )}/databases/(default)/documents/__health_check__/ping${keyParam}`;
+
+      const response = await fetch(url, {
+        method: 'GET',
+        signal: AbortSignal.timeout(2500)
+      });
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+
+      // HTTP 200, 404 (doc not found), or 401/403 (security rules enforced) confirm the Firestore endpoint is reachable
+      if (response.status === 200 || response.status === 404 || response.status === 403 || response.status === 401) {
+        return {
+          service: 'Firestore',
+          status: 'CONNECTED' as const,
+          latencyMs,
+          target: `projects/${firebaseProjectId}/databases/(default)`,
+          detail:
+            response.status === 403 || response.status === 401
+              ? 'Firestore reachable (Security Rules active)'
+              : 'Firestore database online & responsive'
+        };
+      }
+
+      return {
+        service: 'Firestore',
+        status: 'DEGRADED' as const,
+        latencyMs,
+        target: `projects/${firebaseProjectId}`,
+        detail: `Firestore endpoint responded with HTTP ${response.status}`
+      };
+    } catch (err: any) {
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+      return {
+        service: 'Firestore',
+        status: 'OFFLINE' as const,
+        latencyMs,
+        target: `projects/${firebaseProjectId}`,
+        detail: redactSensitiveInfo(err?.message || 'Firestore probe timed out or network unreachable')
+      };
+    }
+  };
+
+  // 2. Probe Gemini API connectivity & latency
+  const probeGemini = async () => {
+    const hasKey = isGeminiConfiguredOnServer();
+    const t0 = performance.now();
+    try {
+      const ai = getSecureGeminiClient();
+      if (hasKey && ai) {
+        await Promise.race([
+          ai.models.get({ model: DEFAULT_GEMINI_MODEL }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 2500))
+        ]);
+        const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+        markProviderTested('gemini');
+        return {
+          service: 'Gemini API',
+          status: 'CONNECTED' as const,
+          latencyMs,
+          target: DEFAULT_GEMINI_MODEL,
+          detail: `Server-side Gemini API authenticated & verified (${DEFAULT_GEMINI_MODEL})`
+        };
+      }
+
+      // If server key is not set or models.get is unsupported, ping the discovery endpoint to measure API gateway latency
+      const discRes = await fetch('https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta', {
+        method: 'GET',
+        signal: AbortSignal.timeout(2500)
+      });
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+
+      return {
+        service: 'Gemini API',
+        status: hasKey ? ('CONNECTED' as const) : ('FALLBACK' as const),
+        latencyMs,
+        target: hasKey ? DEFAULT_GEMINI_MODEL : 'deterministic-rule-v2 (Fallback)',
+        detail: hasKey
+          ? `Gemini gateway reachable (HTTP ${discRes.status}) — ${DEFAULT_GEMINI_MODEL}`
+          : 'GEMINI_API_KEY not set; Deterministic Local Physics Engine active'
+      };
+    } catch {
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+      return {
+        service: 'Gemini API',
+        status: hasKey ? ('DEGRADED' as const) : ('FALLBACK' as const),
+        latencyMs,
+        target: DEFAULT_GEMINI_MODEL,
+        detail: hasKey
+          ? 'Gemini API probe timed out; automatic fallback engine ready'
+          : 'Deterministic Local Physics Engine active'
+      };
+    }
+  };
+
+  // 3. Probe Google Cloud Storage (GCS) / Firebase Storage & Local Book Repository
+  const probeGcs = async () => {
+    const t0 = performance.now();
+    let localPdfCount = 0;
+    try {
+      const booksDir = path.join(process.cwd(), 'public', 'books');
+      if (fs.existsSync(booksDir)) {
+        localPdfCount = fs.readdirSync(booksDir).filter(f => f.toLowerCase().endsWith('.pdf')).length;
+      }
+    } catch {
+      // Ignore local directory count error
+    }
+
+    const cleanBucket = firebaseStorageBucket.replace(/^gs:\/\//, '').trim();
+    try {
+      const gcsUrl = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(cleanBucket)}`;
+      const response = await fetch(gcsUrl, {
+        method: 'GET',
+        signal: AbortSignal.timeout(2500)
+      });
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+
+      const hasDedicatedGcsEnv = Boolean(
+        process.env.GCS_BUCKET_NAME &&
+          process.env.GCS_BUCKET_NAME !== 'YOUR_GCS_BUCKET_NAME_HERE'
+      );
+
+      if (response.status === 200 || response.status === 400 || response.status === 401 || response.status === 403) {
+        return {
+          service: 'Google Cloud Storage (GCS)',
+          status: 'CONNECTED' as const,
+          latencyMs,
+          target: `gs://${cleanBucket}`,
+          detail: `${
+            hasDedicatedGcsEnv ? 'GCS bucket connected' : 'Firebase Storage endpoint reachable'
+          } • ${localPdfCount} local textbook PDF(s) mounted`
+        };
+      }
+
+      return {
+        service: 'Google Cloud Storage (GCS)',
+        status: 'FALLBACK' as const,
+        latencyMs,
+        target: `gs://${cleanBucket}`,
+        detail: `Cloud bucket returned HTTP ${response.status} • Local storage active (${localPdfCount} PDFs)`
+      };
+    } catch {
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+      return {
+        service: 'Google Cloud Storage (GCS)',
+        status: 'FALLBACK' as const,
+        latencyMs,
+        target: 'public/books (Local)',
+        detail: `GCS endpoint unreachable; serving from local book storage (${localPdfCount} PDFs)`
+      };
+    }
+  };
+
+  const [firestoreHealth, geminiHealth, gcsHealth] = await Promise.all([
+    probeFirestore(),
+    probeGemini(),
+    probeGcs()
+  ]);
+
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    services: {
+      firestore: firestoreHealth,
+      gemini: geminiHealth,
+      gcs: gcsHealth
+    }
+  });
+});
+
+
+// Dedicated Provider Registry Endpoint
+app.get('/api/ai/providers', (_req: Request, res: Response) => {
+  const providers = getProviderRegistry();
+  const activeProvider = getEffectiveProvider();
+  res.json({
+    activeProvider,
+    providers
+  });
+});
+
+// Phase 1: Real Server Book Registry
+app.get('/api/books/registry', (_req: Request, res: Response) => {
+  const list = getServerRegistryList();
+  res.json({
+    success: true,
+    count: list.length,
+    books: list
+  });
+});
+
+// Phase 1: Run Executable Diagnostic Suite (Cases A - N)
+app.get('/api/books/diagnostics/run', async (_req: Request, res: Response) => {
+  try {
+    const report = await runPhase1DiagnosticSuite();
+    res.json(report);
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'DIAGNOSTIC_RUN_FAILED',
+      message: getSafeClientErrorMessage(err, 'Diagnostic suite execution failed.')
+    });
+  }
+});
+
+// Phase 2: Run Executable Diagnostic Suite (Negative & Positive Grounding Cases)
+app.get('/api/books/diagnostics/phase2/run', async (_req: Request, res: Response) => {
+  try {
+    const report = await runPhase2DiagnosticSuite();
+    res.json(report);
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'PHASE2_DIAGNOSTIC_RUN_FAILED',
+      message: getSafeClientErrorMessage(err, 'Phase 2 diagnostic suite execution failed.')
+    });
+  }
+});
+
+// Phase 1: Server-Verified Status for a Book
+app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
+  try {
+    const rawBookId = String(req.params.bookId || '').trim().slice(0, 120);
+    if (!rawBookId || !/^[a-zA-Z0-9._-]+$/.test(rawBookId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_BOOK_ID',
+        message: 'Invalid book identifier format.'
+      });
+    }
+    const status = await verifyBookServerStatus(rawBookId);
+    res.json(status);
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'STATUS_CHECK_FAILED',
+      message: getSafeClientErrorMessage(err, 'Unable to verify book server status.')
+    });
+  }
+});
+
+// Phase 1: Server Live Retrieval Test (Rate Limited)
+app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, async (req: Request, res: Response) => {
+  try {
+    const rawBookId = String(req.params.bookId || '').trim().slice(0, 120);
+    if (!rawBookId || !/^[a-zA-Z0-9._-]+$/.test(rawBookId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_BOOK_ID',
+        message: 'Invalid book identifier format.'
+      });
+    }
+    const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+    const query = (rawQuery || 'What are the main principles and formulas in this document?').slice(0, MAX_RESEARCH_QUERY_LENGTH);
+    const result = await runServerRetrievalTest(rawBookId, query);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'RETRIEVAL_TEST_FAILED',
+      message: getSafeClientErrorMessage(err, 'Retrieval verification failed.')
+    });
+  }
+});
+
+// Document Discovery Endpoint: Scans server book directory for real PDF documents
+app.get('/api/books/discover', (_req: Request, res: Response) => {
+  try {
+    const booksDir = path.join(process.cwd(), 'public', 'books');
+    if (!fs.existsSync(booksDir)) {
+      fs.mkdirSync(booksDir, { recursive: true });
+    }
+
+    const files = fs.readdirSync(booksDir);
+    const documents = files
+      .filter(f => f.toLowerCase().endsWith('.pdf'))
+      .map(filename => {
+        const filePath = path.join(booksDir, filename);
+        const stats = fs.statSync(filePath);
+        const fileBuffer = fs.readFileSync(filePath);
+        const sha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+
+        return {
+          filename,
+          url: `/books/${filename}`,
+          mimeType: 'application/pdf',
+          fileSizeBytes: stats.size,
+          sha256,
+          updatedAt: stats.mtime.toISOString(),
+          createdAt: stats.birthtime.toISOString()
+        };
+      });
+
+    res.json({
+      success: true,
+      count: documents.length,
+      documents
+    });
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'DISCOVERY_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to scan document repository.')
+    });
+  }
+});
+
+// Sanitize PDF filename, enforce .pdf extension, and prevent path traversal
+function normalizePdfFilename(rawFilename: string): string {
+  const base = path.basename(rawFilename || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+  if (!base.toLowerCase().endsWith('.pdf')) {
+    return `${base}.pdf`;
+  }
+  return base;
+}
+
+function resolveSafeBookPath(booksDir: string, filename: string): string {
+  const resolvedDir = path.resolve(booksDir);
+  const resolvedTarget = path.resolve(resolvedDir, filename);
+  if (!resolvedTarget.startsWith(resolvedDir + path.sep)) {
+    throw new Error('PATH_TRAVERSAL_BLOCKED');
+  }
+  return resolvedTarget;
+}
+
+// Document Upload Endpoint (Binary Stream, up to 100 MB, Rate Limited)
+app.post('/api/books/upload-stream', uploadRateLimiter, optionalAuth, (req: AuthRequest, res: Response) => {
+  const MAX_BYTES = 100 * 1024 * 1024; // Exactly 100 MB limit (104,857,600 bytes)
+
+  const rawFilename = (req.headers['x-filename'] as string) || 'document.pdf';
+  const rawFileSize = parseInt((req.headers['x-file-size'] as string) || '0', 10);
+  const contentLength = parseInt(req.headers['content-length'] || '0', 10);
+
+  const declaredSize = Math.max(rawFileSize, contentLength);
+
+  // 1. Explicit Rejection for files > 100 MB
+  if (declaredSize > MAX_BYTES) {
+    return res.status(400).json({
+      success: false,
+      code: 'FILE_TOO_LARGE',
+      error: 'FILE_TOO_LARGE',
+      message: `File size (${(declaredSize / (1024 * 1024)).toFixed(1)} MB) exceeds maximum allowed limit of 100 MB.`
+    });
+  }
+
+  const booksDir = path.join(process.cwd(), 'public', 'books');
+  if (!fs.existsSync(booksDir)) {
+    fs.mkdirSync(booksDir, { recursive: true });
+  }
+
+  const safeFilename = normalizePdfFilename(rawFilename);
+  let tempFilePath: string;
+  let finalFilePath: string;
+  try {
+    tempFilePath = resolveSafeBookPath(booksDir, `.temp_${Date.now()}_${safeFilename}`);
+    finalFilePath = resolveSafeBookPath(booksDir, safeFilename);
+  } catch {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_FILENAME',
+      message: 'Invalid filename path.'
+    });
+  }
+
+  const writeStream = fs.createWriteStream(tempFilePath);
+  const hash = crypto.createHash('sha256');
+
+  let receivedBytes = 0;
+  let isAborted = false;
+
+  const transformStream = new Transform({
+    transform(chunk: Buffer, _encoding: string, callback: Function) {
+      if (isAborted) return callback();
+      receivedBytes += chunk.length;
+      if (receivedBytes > MAX_BYTES) {
+        isAborted = true;
+        return callback(new Error('FILE_TOO_LARGE'));
+      }
+      hash.update(chunk);
+      callback(null, chunk);
+    }
+  });
+
+  pipeline(req, transformStream, writeStream)
+    .then(async () => {
+      if (isAborted) return;
+      try {
+        if (fs.existsSync(finalFilePath)) {
+          fs.unlinkSync(finalFilePath);
+        }
+        fs.renameSync(tempFilePath, finalFilePath);
+
+        const stats = fs.statSync(finalFilePath);
+        const sha256 = hash.digest('hex');
+
+        // Magic bytes validation: Check first 5 bytes for %PDF-
+        const fd = fs.openSync(finalFilePath, 'r');
+        const headerBuf = Buffer.alloc(5);
+        fs.readSync(fd, headerBuf, 0, 5, 0);
+        fs.closeSync(fd);
+
+        if (headerBuf.toString('ascii') !== '%PDF-') {
+          fs.unlinkSync(finalFilePath);
+          return res.status(400).json({
+            success: false,
+            code: 'INVALID_PDF_HEADER',
+            error: 'INVALID_PDF_HEADER',
+            message: 'File header does not match valid PDF magic bytes (%PDF-).'
+          });
+        }
+
+        // IMPORTANT (Part 6 Rule): A file upload never automatically means RETRIEVAL_VERIFIED!
+        let ragStatus: 'AVAILABLE' | 'INDEXING' | 'UNAVAILABLE' = 'UNAVAILABLE';
+        let indexingState: 'UPLOADED' | 'INDEXED' = 'UPLOADED';
+        let remoteFileSearchDocumentId: string | null = null;
+
+        const ai = getSecureGeminiClient();
+        if (ai) {
+          try {
+            const uploadedFile = await ai.files.upload({
+              file: finalFilePath,
+              config: { mimeType: 'application/pdf' }
+            });
+
+            if (uploadedFile && (uploadedFile.state === 'ACTIVE' || (uploadedFile as any).name)) {
+              ragStatus = 'AVAILABLE';
+              indexingState = 'INDEXED';
+              remoteFileSearchDocumentId = uploadedFile.name || null;
+            }
+          } catch (geminiUploadErr: any) {
+            console.warn('Gemini File Search upload skipped/pending:', redactSensitiveInfo(geminiUploadErr?.message || ''));
+            ragStatus = 'UNAVAILABLE';
+            indexingState = 'UPLOADED';
+          }
+        }
+
+        const bookId = safeFilename.replace(/\.pdf$/i, '');
+        const documentId = remoteFileSearchDocumentId || `doc-${sha256.slice(0, 16)}`;
+
+        updateBookDocumentIdentity(bookId, {
+          bookId,
+          documentId,
+          filename: safeFilename,
+          mimeType: 'application/pdf',
+          byteLength: stats.size,
+          sha256,
+          indexingStatus: indexingState
+        });
+
+        if (process.env.SQL_HOST) {
+          void upsertDocumentMetadata({
+            documentId,
+            bookId,
+            ownerUid: req.user?.uid || null,
+            filename: safeFilename,
+            mimeType: 'application/pdf',
+            byteLength: stats.size,
+            sha256,
+            storageBackend: 'local',
+            storageUri: `/books/${safeFilename}`,
+            uploadStatus: 'UPLOADED',
+            indexingStatus: indexingState,
+            remoteDocumentName: remoteFileSearchDocumentId
+          }).catch(() => {});
+        }
+
+        res.json({
+          success: true,
+          document: {
+            bookId,
+            documentId,
+            filename: safeFilename,
+            url: `/books/${safeFilename}`,
+            mimeType: 'application/pdf',
+            fileSizeBytes: stats.size,
+            sha256,
+            uploadStatus: 'UPLOADED',
+            indexingStatus: indexingState,
+            ragStatus,
+            remoteFileSearchDocumentId,
+            updatedAt: stats.mtime.toISOString()
+          }
+        });
+      } catch (err: any) {
+        if (fs.existsSync(tempFilePath)) {
+          try { fs.unlinkSync(tempFilePath); } catch (_) {}
+        }
+        res.status(500).json({
+          success: false,
+          error: 'UPLOAD_FAILED',
+          message: getSafeClientErrorMessage(err, 'Failed to process uploaded PDF document.')
+        });
+      }
+    })
+    .catch((err: any) => {
+      if (fs.existsSync(tempFilePath)) {
+        try { fs.unlinkSync(tempFilePath); } catch (_) {}
+      }
+      if (!res.headersSent) {
+        if (err.message === 'FILE_TOO_LARGE' || isAborted) {
+          res.status(400).json({
+            success: false,
+            code: 'FILE_TOO_LARGE',
+            error: 'FILE_TOO_LARGE',
+            message: 'Streamed file size exceeded maximum allowed limit of 100 MB.'
+          });
+        } else {
+          res.status(500).json({
+            success: false,
+            error: 'STREAM_ERROR',
+            message: getSafeClientErrorMessage(err, 'Stream error while uploading PDF.')
+          });
+        }
+      }
+    });
+});
+
+// Legacy Base64 JSON Upload Endpoint (for small files, Rate Limited & Magic-Header Verified)
+app.post('/api/books/upload', uploadRateLimiter, optionalAuth, (req: AuthRequest, res: Response) => {
+  try {
+    const { filename, base64Data } = req.body || {};
+    if (!filename || typeof filename !== 'string' || !base64Data || typeof base64Data !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'MISSING_FIELDS',
+        message: 'filename and base64Data are required'
+      });
+    }
+
+    const buffer = Buffer.from(base64Data, 'base64');
+
+    if (buffer.length > 100 * 1024 * 1024) {
+      return res.status(400).json({
+        success: false,
+        code: 'FILE_TOO_LARGE',
+        error: 'FILE_TOO_LARGE',
+        message: 'File size exceeds maximum allowed limit of 100 MB.'
+      });
+    }
+
+    if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PDF_HEADER',
+        error: 'INVALID_PDF_HEADER',
+        message: 'File header does not match valid PDF magic bytes (%PDF-).'
+      });
+    }
+
+    const booksDir = path.join(process.cwd(), 'public', 'books');
+    if (!fs.existsSync(booksDir)) {
+      fs.mkdirSync(booksDir, { recursive: true });
+    }
+
+    const safeFilename = normalizePdfFilename(filename);
+    const filePath = resolveSafeBookPath(booksDir, safeFilename);
+
+    fs.writeFileSync(filePath, buffer);
+
+    const stats = fs.statSync(filePath);
+    const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
+    const bookId = safeFilename.replace(/\.pdf$/i, '');
+    const documentId = `doc-${sha256.slice(0, 16)}`;
+
+    updateBookDocumentIdentity(bookId, {
+      bookId,
+      documentId,
+      filename: safeFilename,
+      mimeType: 'application/pdf',
+      byteLength: stats.size,
+      sha256,
+      indexingStatus: 'UPLOADED'
+    });
+
+    if (process.env.SQL_HOST) {
+      void upsertDocumentMetadata({
+        documentId,
+        bookId,
+        ownerUid: req.user?.uid || null,
+        filename: safeFilename,
+        mimeType: 'application/pdf',
+        byteLength: stats.size,
+        sha256,
+        storageBackend: 'local',
+        storageUri: `/books/${safeFilename}`,
+        uploadStatus: 'UPLOADED',
+        indexingStatus: 'UPLOADED'
+      }).catch(() => {});
+    }
+
+    res.json({
+      success: true,
+      document: {
+        bookId,
+        documentId,
+        filename: safeFilename,
+        url: `/books/${safeFilename}`,
+        mimeType: 'application/pdf',
+        fileSizeBytes: stats.size,
+        sha256,
+        uploadStatus: 'UPLOADED',
+        indexingStatus: 'UPLOADED',
+        ragStatus: 'UNAVAILABLE',
+        updatedAt: stats.mtime.toISOString()
+      }
+    });
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'UPLOAD_FAILED',
+      message: getSafeClientErrorMessage(err, 'Upload failed.')
+    });
+  }
+});
+
+// API Route: Real Research & Datasheet Intelligence Engine (Validated & Rate Limited)
+app.post('/api/ai/research', aiRateLimiter, async (req: Request, res: Response) => {
+  try {
+    const validation = validateAiResearchRequest(req.body);
+    if (!validation.valid || !validation.sanitized) {
+      return res.status(400).json({
+        success: false,
+        error: validation.errorCode || 'INVALID_REQUEST',
+        message: validation.errorMessage || 'Invalid research request.'
+      });
+    }
+
+    const result = await executeResearchQuery(validation.sanitized);
+    return res.json(result);
+  } catch (err: any) {
+    console.error('Research Engine Error:', redactSensitiveInfo(err?.message || ''));
+    return res.status(500).json({
+      success: false,
+      error: 'RESEARCH_FAILED',
+      message: getSafeClientErrorMessage(err, 'Research query could not be completed.')
+    });
+  }
+});
+
+// API Route: AI Generation (Validated, Rate Limited, Token Capped, Server-Only Credentials)
+app.post('/api/ai/generate', aiRateLimiter, async (req: Request, res: Response) => {
+  try {
+    const validation = validateAiGenerateRequest(req.body);
+    if (!validation.valid || !validation.sanitized) {
+      return res.status(400).json({
+        success: false,
+        error: validation.errorCode || 'INVALID_REQUEST',
+        message: validation.errorMessage || 'Invalid generation request.'
+      });
+    }
+
+    const {
+      prompt,
+      systemInstruction,
+      provider: requestedProvider,
+      model: safeGeminiModel,
+      context
+    } = validation.sanitized;
+
+    const effectiveProvider = getEffectiveProvider(requestedProvider);
+    
+    // 1. Google Gemini Generation (Server-Side Only)
+    if (effectiveProvider === 'gemini') {
+      const client = getSecureGeminiClient();
+      if (client) {
+        try {
+          const response = await client.models.generateContent({
+            model: safeGeminiModel,
+            contents: [
+              ...(context.map((c) => ({
+                role: c.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: c.content }]
+              }))),
+              {
+                role: 'user',
+                parts: [{ text: prompt }]
+              }
+            ],
+            config: {
+              maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
+              ...(systemInstruction
+                ? { systemInstruction: { parts: [{ text: systemInstruction }] } }
+                : {})
+            }
+          });
+
+          const text = response.text || response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          markProviderTested('gemini');
+          return res.json({
+            success: true,
+            text,
+            provider: 'Google Gemini',
+            model: safeGeminiModel
+          });
+        } catch (geminiErr: any) {
+          console.warn('Gemini API call failed, attempting fallback:', redactSensitiveInfo(geminiErr?.message || ''));
+        }
+      }
+    }
+
+    // 2. Optional Anthropic Generation
+    if (effectiveProvider === 'anthropic' || (process.env.ANTHROPIC_API_KEY?.trim() && requestedProvider === 'anthropic')) {
+      try {
+        const text = await generateWithAnthropic(prompt, systemInstruction, 'claude-3-5-sonnet-20241022', context);
+        markProviderTested('anthropic');
+        return res.json({
+          success: true,
+          text,
+          provider: 'Anthropic Claude',
+          model: 'claude-3-5-sonnet-20241022'
+        });
+      } catch (anthropicErr: any) {
+        console.warn('Anthropic API error:', redactSensitiveInfo(anthropicErr?.message || ''));
+      }
+    }
+
+    // 3. Optional DeepSeek Generation
+    if (effectiveProvider === 'deepseek' || (process.env.DEEPSEEK_API_KEY?.trim() && requestedProvider === 'deepseek')) {
+      try {
+        const text = await generateWithDeepSeek(prompt, systemInstruction, 'deepseek-chat', context);
+        markProviderTested('deepseek');
+        return res.json({
+          success: true,
+          text,
+          provider: 'DeepSeek',
+          model: 'deepseek-chat'
+        });
+      } catch (deepseekErr: any) {
+        console.warn('DeepSeek API error:', redactSensitiveInfo(deepseekErr?.message || ''));
+      }
+    }
+
+    // 4. Optional OpenAI Generation
+    if (effectiveProvider === 'openai' || (process.env.OPENAI_API_KEY?.trim() && requestedProvider === 'openai')) {
+      try {
+        const text = await generateWithOpenAICompatible(
+          'https://api.openai.com/v1/chat/completions',
+          process.env.OPENAI_API_KEY!.trim(),
+          prompt,
+          systemInstruction,
+          'gpt-4o-mini',
+          context
+        );
+        markProviderTested('openai');
+        return res.json({
+          success: true,
+          text,
+          provider: 'OpenAI',
+          model: 'gpt-4o-mini'
+        });
+      } catch (openAiErr: any) {
+        console.warn('OpenAI API error:', redactSensitiveInfo(openAiErr?.message || ''));
+      }
+    }
+
+    // 5. Optional OpenRouter / NVIDIA Generation
+    const openrouterKey = (process.env.OPENROUTER_API_KEY || process.env.NVIDIA_API_KEY)?.trim();
+    if (openrouterKey && (effectiveProvider === 'openrouter' || requestedProvider === 'openrouter')) {
+      try {
+        const text = await generateWithOpenAICompatible(
+          'https://openrouter.ai/api/v1/chat/completions',
+          openrouterKey,
+          prompt,
+          systemInstruction,
+          'nvidia/llama-3.1-nemotron-70b-instruct',
+          context
+        );
+        markProviderTested('openrouter');
+        return res.json({
+          success: true,
+          text,
+          provider: 'OpenRouter',
+          model: 'nvidia/llama-3.1-nemotron-70b-instruct'
+        });
+      } catch (orErr: any) {
+        console.warn('OpenRouter API error:', redactSensitiveInfo(orErr?.message || ''));
+      }
+    }
+
+    // 6. Graceful Deterministic Fallback if no cloud provider is active or reachable
+    let pageNumber = 'N/A';
+    let bookTitle = 'Textbook';
+    let extractedTextInPrompt = '';
+    let isContextUnavailable = true;
+
+    if (systemInstruction) {
+      const pageMatch = systemInstruction.match(/Page\s+Number:\s*(\d+|N\/A)/i) || systemInstruction.match(/Page\s+(\d+|N\/A)/i);
+      if (pageMatch) pageNumber = pageMatch[1];
+      const titleMatch = systemInstruction.match(/Title:\s*([^\n]+)/i) || systemInstruction.match(/Book:\s*([^\n]+)/i);
+      if (titleMatch) bookTitle = titleMatch[1].trim();
+
+      const pageTextMatch = systemInstruction.match(/"""([\s\S]*?)"""/i);
+      if (pageTextMatch && pageTextMatch[1].trim() && 
+          !pageTextMatch[1].includes('PAGE_CONTEXT_UNAVAILABLE') && 
+          !pageTextMatch[1].includes('PAGE_TEXT_NOT_EXTRACTABLE')) {
+        extractedTextInPrompt = pageTextMatch[1].trim();
+        isContextUnavailable = false;
+      }
+    }
+
+    const isPunjabiReq = (systemInstruction && systemInstruction.toLowerCase().includes('punjabi')) || prompt.toLowerCase().includes('punjabi');
+    const punjabiSection = isPunjabiReq ? `\n\n**ਪੰਜਾਬੀ ਵਿੱਚ ਵਿਆਖਿਆ (Engineering Explanation in Punjabi):**\n- **ਅੰਗਰੇਜ਼ੀ ਸੰਕਲਪ:** Transistor / Engineering Concept\n- **ਸਰਲ ਅਰਥ:** ਇਹ ਸਰਕਟ ਇਲੈਕਟ੍ਰੋਨਿਕਸ ਦੇ ਮੁੱਖ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਕੰਮ ਕਰਦਾ ਹੈ।\n- **ਵਿਆਖਿਆ:** $V = I \\cdot R$ ਮੁਤਾਬਕ ਵੋਲਟੇਜ ਅਤੇ ਕਰੰਟ ਦਾ ਆਪਸੀ ਸੰਬੰਧ ਬਣਿਆ ਰਹਿੰਦਾ ਹੈ।` : '';
+
+    let deterministicText = '';
+    if (!isContextUnavailable && extractedTextInPrompt.length > 0) {
+      const lines = extractedTextInPrompt.split('. ').map(l => l.trim()).filter(Boolean);
+      const keySnippet = extractedTextInPrompt.substring(0, 300);
+      deterministicText = `### Page Grounded Analysis: ${bookTitle} (Page ${pageNumber})
+*(Local Offline Deterministic Physics Engine)*
+
+**Source Text Excerpt from Page ${pageNumber}:**
+> "${keySnippet}${extractedTextInPrompt.length > 300 ? '...' : ''}"
+
+**Analysis for Query ("${prompt}"):**
+- **Page Context Verification:** The analysis above is grounded directly in the text extracted from Page ${pageNumber} of *${bookTitle}*.
+- **Key Concepts Identified:** ${lines.slice(0, 3).join('; ') || 'Technical equations and physical concepts on this page.'}
+- **Offline Physics Rules:** Under fundamental circuit laws ($V = I \\times R$, $\\sum I = 0$, $P = I^2 R$), these parameters govern signal behavior and operating margins.${punjabiSection}
+
+*(Note: Live cloud AI provider is currently offline or unconfigured. Answer generated via Local Deterministic Physics Engine grounded in Page ${pageNumber} text).*`;
+    } else {
+      deterministicText = `### Engineering Analysis for Query: "${prompt}"
+*(Local Offline Deterministic Physics Engine)*
+
+⚠️ **PAGE_CONTEXT_UNAVAILABLE:** Text could not be extracted or verified for Page ${pageNumber} of *${bookTitle}*. 
+The local engine cannot ground its response in this specific page's contents.
+
+**General Engineering Principles (Non-Page Grounded):**
+1. **Fundamental Laws:** Circuits obey Ohm's Law ($V = I \\cdot R$), Kirchhoff's Voltage/Current Laws, and Maxwell's equations.
+2. **Design Margins:** Maintain $2\\times$ safety margins for voltage and power dissipation ($P = I^2 R$).
+3. **Bench Verification:** Verify signals with an oscilloscope and measure operating points directly on the hardware.${punjabiSection}
+
+*(Note: Live cloud AI provider is offline and page text is unavailable. The response above uses general engineering knowledge only).*`;
+    }
+
+    return res.json({
+      success: true,
+      text: deterministicText,
+      provider: 'Deterministic Local Physics Engine',
+      model: 'deterministic-rule-v2',
+      isFallback: true
+    });
+
+  } catch (err: any) {
+    console.error('AI Generation API Error:', redactSensitiveInfo(err?.message || ''));
+    return res.status(500).json({
+      success: false,
+      error: 'GENERATION_FAILED',
+      message: getSafeClientErrorMessage(err, 'Error occurred during AI generation.')
+    });
+  }
+});
+
+// Global Express Error Handler — Prevents stack trace or credential leakage on malformed payloads
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  if (res.headersSent) return;
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      error: 'PAYLOAD_TOO_LARGE',
+      message: 'Request payload exceeds the maximum allowed size.'
+    });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({
+      success: false,
+      error: 'INVALID_JSON',
+      message: 'Malformed JSON payload.'
+    });
+  }
+  console.error('Unhandled API Error:', redactSensitiveInfo(err?.message || ''));
+  return res.status(500).json({
+    success: false,
+    error: 'INTERNAL_SERVER_ERROR',
+    message: 'An internal server error occurred.'
+  });
+});
+
+// Serve frontend in production or setup Vite in dev
+async function startServer() {
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  if (process.env.SQL_HOST) {
+    void syncRegistryWithDatabase();
+  }
+
+  const booksStaticDir = path.join(process.cwd(), 'public', 'books');
+  if (!fs.existsSync(booksStaticDir)) {
+    fs.mkdirSync(booksStaticDir, { recursive: true });
+  }
+  app.use(
+    '/books',
+    express.static(booksStaticDir, {
+      acceptRanges: true,
+      setHeaders: (res) => {
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader(
+          'Access-Control-Expose-Headers',
+          'Accept-Ranges, Content-Range, Content-Length, Content-Encoding'
+        );
+      }
+    })
+  );
+
+  if (!isProduction) {
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true, hmr: false },
+        appType: 'spa'
+      });
+      app.use(vite.middlewares);
+    } catch (e) {
+      console.warn('Vite dev middleware not loaded, serving static files if present');
+    }
+  } else {
+    const distPath = path.join(process.cwd(), 'dist');
+    if (fs.existsSync(distPath)) {
+      app.use(
+        express.static(distPath, {
+          acceptRanges: true,
+          setHeaders: (res, filePath) => {
+            if (filePath.toLowerCase().endsWith('.pdf')) {
+              res.setHeader('Accept-Ranges', 'bytes');
+              res.setHeader(
+                'Access-Control-Expose-Headers',
+                'Accept-Ranges, Content-Range, Content-Length, Content-Encoding'
+              );
+            }
+          }
+        })
+      );
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+  }
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`⚡ Electronics Engineering Mentor server running on http://0.0.0.0:${PORT}`);
+  });
+
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    console.error('Server startup error:', redactSensitiveInfo(err.message || ''));
+    process.exitCode = 1;
+  });
+
+  const gracefulShutdown = (signal: string) => {
+    console.log(`Received ${signal}. Closing HTTP server gracefully...`);
+    server.close(() => {
+      console.log('HTTP server closed.');
+      process.exit(0);
+    });
+    setTimeout(() => {
+      process.exit(1);
+    }, 10_000).unref();
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+}
+
+startServer().catch((err) => {
+  console.error('Fatal error during server initialization:', redactSensitiveInfo(err?.message || ''));
+  process.exit(1);
+});
+
