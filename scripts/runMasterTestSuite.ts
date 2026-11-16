@@ -32,6 +32,8 @@ import {
   getLast7DaysActivity
 } from '../src/lib/studyStreak';
 import { searchGlobalCatalog } from '../src/lib/globalSearch';
+import { CurriculumRegistry, CANONICAL_TOPICS } from '../src/lib/curriculum/curriculumRegistry';
+import { CURRICULUM_LESSONS } from '../src/lib/curriculum/curriculumData';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -861,6 +863,46 @@ async function main() {
     badMat.set(1, 1, 1);
     assert.throws(() => solveLinearSystem(badMat, [1, 1]), /NON_FINITE_MATRIX_INPUT/);
     log('M-07 verified: Non-finite matrix and RHS entries rejected with NON_FINITE_MATRIX_INPUT');
+  });
+
+  // 14. CURRICULUM REGISTRY INTEGRITY SUITE (Phase 2 regression guard)
+  // The registry once fabricated 95 PLANNED placeholder lessons from
+  // mismatched CANONICAL_TOPICS IDs (180 entries for 85 real lessons).
+  // These assertions lock in the root-cause fix: no fabricated lessons,
+  // and every topic link resolves to a real authored lesson.
+  await runSuite('Curriculum Registry Integrity (Phase 2: No Fabricated PLANNED Lessons)', (log) => {
+    const allLessons = CurriculumRegistry.getAllLessons();
+
+    assert.equal(CURRICULUM_LESSONS.length, 85, `Expected exactly 85 authored curriculum lessons, found ${CURRICULUM_LESSONS.length}`);
+    assert.equal(allLessons.length, CURRICULUM_LESSONS.length, `Registry must return exactly the authored lessons (${CURRICULUM_LESSONS.length}), got ${allLessons.length}`);
+    log(`Registry size verified: getAllLessons() = ${allLessons.length} = CURRICULUM_LESSONS = 85 (no phantom entries)`);
+
+    const planned = allLessons.filter(l => l.contentStatus === 'PLANNED');
+    assert.equal(planned.length, 0, `Registry must contain zero PLANNED lessons, found ${planned.length}: ${planned.map(l => l.id).join(', ')}`);
+    log('Zero PLANNED lessons in the registry (placeholder fabrication removed)');
+
+    const structureOnly = allLessons.filter(l => l.classification === 'STRUCTURE_ONLY');
+    assert.equal(structureOnly.length, 0, `Registry must contain zero STRUCTURE_ONLY lessons, found ${structureOnly.length}`);
+    log('Zero STRUCTURE_ONLY lessons in the registry');
+
+    const realIds = new Set(CURRICULUM_LESSONS.map(l => l.id));
+    let linkTotal = 0;
+    const linkedIds = new Set<string>();
+    for (const topic of CANONICAL_TOPICS) {
+      for (const id of topic.lessonIds) {
+        linkTotal++;
+        assert.ok(realIds.has(id), `Topic ${topic.id} links to non-existent lesson "${id}"`);
+        assert.ok(!linkedIds.has(id), `Lesson "${id}" is linked from more than one topic (second: ${topic.id})`);
+        linkedIds.add(id);
+        const resolved = CurriculumRegistry.getLesson(id);
+        assert.ok(resolved !== null && resolved.contentStatus !== 'PLANNED', `Topic ${topic.id} link "${id}" must resolve to a real, non-PLANNED lesson`);
+      }
+    }
+    log(`All ${linkTotal} CANONICAL_TOPICS lesson links resolve to real authored lessons`);
+
+    assert.equal(linkTotal, CURRICULUM_LESSONS.length, `Topic links (${linkTotal}) must cover every authored lesson exactly once (${CURRICULUM_LESSONS.length})`);
+    assert.equal(CurriculumRegistry.getPublishedLessons().length, allLessons.length, 'Published (learner-facing) set must equal the full registry set');
+    log(`Every authored lesson is linked from exactly one topic; published set = registry set (${allLessons.length})`);
   });
 
 

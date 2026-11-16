@@ -77,28 +77,28 @@ export const CANONICAL_CHAPTERS: CurriculumChapter[] = [
 ];
 
 export const CANONICAL_TOPICS: CurriculumTopic[] = [
-  { id: 'top-1-1-atomic', chapterId: 'ch-1-intro', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Atomic Structure & Charge', description: 'Subatomic particles, valence electrons and electric charge', lessonIds: ['ch1-lesson-1', 'ch1-lesson-2', 'ch1-lesson-3', 'ch1-lesson-4'] },
-  { id: 'top-1-2-fields', chapterId: 'ch-1-intro', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Electric Fields & Materials', description: 'Fields, potential energy, conductors, insulators & semiconductors', lessonIds: ['ch1-lesson-5', 'ch1-lesson-6', 'ch1-lesson-7', 'ch1-lesson-8', 'ch1-lesson-9', 'ch1-lesson-10', 'ch1-lesson-11', 'ch1-lesson-12', 'ch1-lesson-13'] },
-  { id: 'top-2-1-current', chapterId: 'ch-2-quantities', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Electric Current & Drift', description: 'Current flow, charge conservation and electron drift velocity', lessonIds: ['ch2-lesson-1', 'ch2-lesson-2', 'ch2-lesson-3', 'ch2-lesson-4', 'ch2-lesson-5', 'ch2-lesson-6', 'ch2-lesson-7', 'ch2-lesson-8', 'ch2-lesson-9', 'ch2-lesson-10', 'ch2-lesson-11', 'ch2-lesson-12'] },
-  { id: 'top-2-2-voltage-power', chapterId: 'ch-2-quantities', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Resistivity, Energy & Units', description: 'Resistivity, temperature coefficients, SI units and quantitative estimation', lessonIds: ['ch2-lesson-13', 'ch2-lesson-14', 'ch2-lesson-15', 'ch2-lesson-16', 'ch2-lesson-17', 'ch2-lesson-18', 'ch2-lesson-19', 'ch2-lesson-20', 'ch2-lesson-21', 'ch2-lesson-22', 'ch2-lesson-23', 'ch2-lesson-24'] },
-  { id: 'top-5-1-ohms-law', chapterId: 'ch-5-ohms-law', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Ohm’s Law & Power Principles', description: 'Linear V-I relations and power dissipation', lessonIds: ['lesson-ohms-law', 'ch5_lesson1_statement', 'ch5_lesson2_linear', 'ch5_lesson3_microscopic', 'ch5_lesson4_power'] },
-  { id: 'top-4-1-resistors', chapterId: 'ch-4-resistors', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Resistor Types & Ratings', description: 'Carbon film, metal film, wirewound, SMD tolerances and power ratings', lessonIds: ['ch4_lesson1_types', 'ch4_lesson2_color_codes', 'ch4_lesson3_power_ratings', 'ch4_lesson4_series', 'ch4_lesson5_parallel', 'ch4_lesson6_series_parallel', 'ch4_lesson7_tolerance', 'ch4_lesson8_applications'] },
+  { id: 'top-1-1-atomic', chapterId: 'ch-1-intro', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Atomic Structure & Charge', description: 'Subatomic particles, valence electrons and electric charge', lessonIds: ['ch1-what-is-electricity', 'ch1-matter-atomic-structure', 'ch1-electric-charge', 'ch1-coulombs-law'] },
+  { id: 'top-1-2-fields', chapterId: 'ch-1-intro', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Electric Fields & Materials', description: 'Fields, potential energy, conductors, insulators & semiconductors', lessonIds: ['ch1-electric-field', 'ch1-electric-potential-energy', 'ch1-electric-potential-voltage', 'ch1-conductors', 'ch1-insulators', 'ch1-semiconductors-first-principles', 'ch1-materials-comparison', 'ch1-valence-electrons-materials', 'ch1-atomic-physics-to-circuits'] },
+  { id: 'top-2-1-current', chapterId: 'ch-2-quantities', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Electric Current & Drift', description: 'Current flow, charge conservation and electron drift velocity', lessonIds: ['ch2-charge-circuit-quantity', 'ch2-electric-current', 'ch2-drift-and-signal-propagation', 'ch2-current-density', 'ch2-electric-potential', 'ch2-voltage-energy-per-charge', 'ch2-voltage-between-two-points', 'ch2-electromotive-force', 'ch2-electrical-energy', 'ch2-power', 'ch2-joule-heating', 'ch2-resistance-physical-foundation'] },
+  { id: 'top-2-2-voltage-power', chapterId: 'ch-2-quantities', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Resistivity, Energy & Units', description: 'Resistivity, temperature coefficients, SI units and quantitative estimation', lessonIds: ['ch2-resistivity', 'ch2-conductance', 'ch2-temperature-and-resistance', 'ch2-resistance-measurable-quantity', 'ch2-electrical-units', 'ch2-si-prefixes-engineering-notation', 'ch2-dimensional-analysis', 'ch2-all-quantities-together', 'ch2-quantitative-relationships', 'ch2-misconceptions-quantities', 'ch2-quantitative-estimation', 'ch2-comprehensive-synthesis-practice'] },
+  { id: 'top-5-1-ohms-law', chapterId: 'ch-5-ohms-law', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Ohm’s Law & Power Principles', description: 'Linear V-I relations and power dissipation', lessonIds: ['lesson-ohms-law', 'ohms-law-constitutive-model', 'ohms-vi-characteristics-linearity', 'ohms-non-ohmic-devices', 'ohms-experimental-verification'] },
+  { id: 'top-4-1-resistors', chapterId: 'ch-4-resistors', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Resistor Types & Ratings', description: 'Carbon film, metal film, wirewound, SMD tolerances and power ratings', lessonIds: ['res-fundamentals-roles', 'res-construction-technologies', 'res-color-codes-standard-values', 'res-smd-markings-packages', 'res-power-derating-thermal', 'res-high-frequency-parasitics-pulses', 'res-failure-modes-reliability', 'res-selection-matrix'] },
   { id: 'top-4-2-dividers', chapterId: 'ch-4-resistors', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Voltage Dividers & Loading', description: 'Divider calculations, Thévenin source impedance and loading distortion', lessonIds: ['lesson-voltage-dividers'] },
-  { id: 'top-6-1-dmm', chapterId: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Multimeter Measurements', description: 'DMM voltage, current shunt, resistance measurement & safety', lessonIds: ['ch6_lesson1_dmm_basics', 'ch6_lesson2_measuring_v', 'ch6_lesson3_measuring_i', 'ch6_lesson4_measuring_r', 'ch6_lesson5_errors'] },
-  { id: 'top-6-2-scope', chapterId: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Oscilloscope Basics', description: 'Waveform viewing, timebase, triggering and probe attenuation', lessonIds: ['ch6_lesson6_scope_intro'] },
-  { id: 'top-7-1-labs', chapterId: 'ch-7-labs', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Bench Wiring & Safety', description: 'Breadboard parasitic capacitance, wire gauges and electrical safety', lessonIds: ['ch7_lesson1_breadboard', 'ch7_lesson2_wiring', 'ch7_lesson3_safety'] },
-  { id: 'top-3-1-foundations', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Circuit Topologies', description: 'Nodes, branches, meshes and schematic reading', lessonIds: ['ch3_lesson1_what_is_a_circuit', 'ch3_lesson2_nodes_branches_loops', 'ch3_lesson3_circuit_diagrams_schematics', 'ch3_lesson4_series_circuits', 'ch3_lesson5_parallel_circuits', 'ch3_lesson6_series_parallel_reduction', 'ch3_lesson7_voltage_divider', 'ch3_lesson8_current_division'] },
-  { id: 'top-3-2-laws', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Kirchhoff’s Laws', description: 'KCL charge conservation and KVL energy conservation', lessonIds: ['ch3_lesson9_kirchhoff_current_law', 'ch3_lesson10_kirchhoff_voltage_law', 'ch3_lesson11_solving_unknown_circuits', 'ch3_lesson12_circuit_power_balance', 'ch3_lesson13_open_circuits', 'ch3_lesson14_short_circuits', 'ch3_lesson15_real_wires_parasitics', 'ch3_lesson16_loaded_voltage_dividers'] },
-  { id: 'top-3-3-theorems', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Network Theorems', description: 'Source transformations, Superposition, Thévenin, Norton & Maximum Power', lessonIds: ['ch3_lesson17_source_transformations', 'ch3_lesson18_superposition_theorem', 'ch3_lesson19_thevenin_theorem', 'ch3_lesson20_norton_theorem', 'ch3_lesson21_max_power_transfer', 'ch3_lesson22_delta_wye_transformations', 'ch3_lesson23_bridge_circuits', 'ch3_lesson24_fault_finding_workshop'] },
-  { id: 'top-8-1-capacitors', chapterId: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Capacitors & RC Filters', description: 'Dielectric storage, time constant τ, low-pass/high-pass filters & Bode plots', lessonIds: ['lesson-rc-filters', 'ch8-lesson-1-capacitance-basics', 'ch8-lesson-2-rc-transients'] },
-  { id: 'top-9-1-inductors', chapterId: 'ch-9-inductors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Inductors & RL Circuits', description: 'Magnetic flux, self-inductance, RL time constants & flyback diodes', lessonIds: ['ch9-lesson-1-inductance', 'ch9-lesson-2-rl-transients'] },
-  { id: 'top-10-1-diodes', chapterId: 'ch-10-diodes', moduleId: 'mod-5-diodes-semiconductors', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Diodes & Rectification', description: 'PN depletion region, forward voltage Vf, rectifiers & Zener regulation', lessonIds: ['ch10-lesson-1-pn-junction', 'ch10-lesson-2-rectifiers'] },
-  { id: 'top-11-1-bjts', chapterId: 'ch-11-transistors', moduleId: 'mod-6-transistors-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Bipolar Junction Transistors', description: 'NPN/PNP structure, beta current gain, common-emitter bias & saturation', lessonIds: ['ch11-lesson-1-bjt-fundamentals'] },
-  { id: 'top-11-2-mosfets', chapterId: 'ch-11-transistors', moduleId: 'mod-6-transistors-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'MOSFET Field-Effect Transistors', description: 'Gate threshold Vgs(th), Rds(on), high-side vs low-side switching & gate capacitance', lessonIds: ['ch11-lesson-2-mosfet-switching'] },
-  { id: 'top-12-1-opamps', chapterId: 'ch-12-opamps', moduleId: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Op-Amp Amplifiers & Feedback', description: 'Golden rules, virtual ground, inverting, non-inverting & active filter circuits', lessonIds: ['lesson-opamps', 'ch12-lesson-1-opamp-basics'] },
-  { id: 'top-13-1-logic', chapterId: 'ch-13-digital-logic', moduleId: 'mod-8-digital-logic', levelId: 'LEVEL_4_SYSTEMS', title: 'Digital Logic Gates', description: 'Boolean algebra, CMOS logic levels, AND/OR/NOT/NAND/XOR gates', lessonIds: ['ch13-lesson-1-logic-gates'] },
-  { id: 'top-14-1-converters', chapterId: 'ch-14-converters-power', moduleId: 'mod-9-data-converters', levelId: 'LEVEL_4_SYSTEMS', title: 'ADC/DAC & Power Regulation', description: 'Sampling theorem, quantization error, LDO linear regulators & buck/boost SMPS', lessonIds: ['ch14-lesson-1-adc-dac', 'ch14-lesson-2-power-regulation'] },
-  { id: 'top-15-1-pcb', chapterId: 'ch-15-pcb-troubleshooting', moduleId: 'mod-10-pcb-hardware-design', levelId: 'LEVEL_4_SYSTEMS', title: 'PCB Layout & Bench Debugging', description: 'Traces, power planes, decoupling capacitor placement & systematic fault finding', lessonIds: ['ch15-lesson-1-pcb-layout'] }
+  { id: 'top-6-1-dmm', chapterId: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Multimeter Measurements', description: 'DMM voltage, current shunt, resistance measurement & safety', lessonIds: ['meas-dmm-architecture-modes', 'meas-voltage-measurement-loading', 'meas-current-measurement-burden', 'meas-resistance-continuity-kelvin', 'meas-safety-cat-ratings'] },
+  { id: 'top-6-2-scope', chapterId: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Oscilloscope Basics', description: 'Waveform viewing, timebase, triggering and probe attenuation', lessonIds: [] },
+  { id: 'top-7-1-labs', chapterId: 'ch-7-labs', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Bench Wiring & Safety', description: 'Breadboard parasitic capacitance, wire gauges and electrical safety', lessonIds: ['lab-01-ohms-law-verification', 'lab-04-loaded-voltage-divider', 'case-study-automotive-sensor-harness'] },
+  { id: 'top-3-1-foundations', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Circuit Topologies', description: 'Nodes, branches, meshes and schematic reading', lessonIds: ['ch3_l1_what_is_a_circuit', 'ch3_l2_nodes_branches_loops', 'ch3_l3_circuit_diagrams_schematics', 'ch3_l4_series_circuits', 'ch3_l5_parallel_circuits', 'ch3_l6_series_parallel_reduction', 'ch3_l7_voltage_divider', 'ch3_l8_current_division'] },
+  { id: 'top-3-2-laws', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Kirchhoff’s Laws', description: 'KCL charge conservation and KVL energy conservation', lessonIds: ['ch3_l9_kirchhoff_current_law', 'ch3_l10_kirchhoff_voltage_law', 'ch3_l11_solving_unknown_circuits', 'ch3_l12_circuit_power_balance', 'ch3_l13_open_circuits', 'ch3_l14_short_circuits', 'ch3_l15_real_wires_parasitics', 'ch3_l16_loaded_voltage_dividers'] },
+  { id: 'top-3-3-theorems', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Network Theorems', description: 'Source transformations, Superposition, Thévenin, Norton & Maximum Power', lessonIds: ['ch3_l17_source_transformations', 'ch3_l18_superposition_theorem', 'ch3_l19_thevenin_theorem', 'ch3_l20_norton_theorem', 'ch3_l21_max_power_transfer', 'ch3_l22_delta_wye_transformations', 'ch3_l23_bridge_circuits', 'ch3_l24_fault_finding_workshop'] },
+  { id: 'top-8-1-capacitors', chapterId: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Capacitors & RC Filters', description: 'Dielectric storage, time constant τ, low-pass/high-pass filters & Bode plots', lessonIds: ['lesson-rc-filters'] },
+  { id: 'top-9-1-inductors', chapterId: 'ch-9-inductors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Inductors & RL Circuits', description: 'Magnetic flux, self-inductance, RL time constants & flyback diodes', lessonIds: [] },
+  { id: 'top-10-1-diodes', chapterId: 'ch-10-diodes', moduleId: 'mod-5-diodes-semiconductors', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Diodes & Rectification', description: 'PN depletion region, forward voltage Vf, rectifiers & Zener regulation', lessonIds: [] },
+  { id: 'top-11-1-bjts', chapterId: 'ch-11-transistors', moduleId: 'mod-6-transistors-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Bipolar Junction Transistors', description: 'NPN/PNP structure, beta current gain, common-emitter bias & saturation', lessonIds: [] },
+  { id: 'top-11-2-mosfets', chapterId: 'ch-11-transistors', moduleId: 'mod-6-transistors-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'MOSFET Field-Effect Transistors', description: 'Gate threshold Vgs(th), Rds(on), high-side vs low-side switching & gate capacitance', lessonIds: [] },
+  { id: 'top-12-1-opamps', chapterId: 'ch-12-opamps', moduleId: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Op-Amp Amplifiers & Feedback', description: 'Golden rules, virtual ground, inverting, non-inverting & active filter circuits', lessonIds: ['lesson-opamps'] },
+  { id: 'top-13-1-logic', chapterId: 'ch-13-digital-logic', moduleId: 'mod-8-digital-logic', levelId: 'LEVEL_4_SYSTEMS', title: 'Digital Logic Gates', description: 'Boolean algebra, CMOS logic levels, AND/OR/NOT/NAND/XOR gates', lessonIds: [] },
+  { id: 'top-14-1-converters', chapterId: 'ch-14-converters-power', moduleId: 'mod-9-data-converters', levelId: 'LEVEL_4_SYSTEMS', title: 'ADC/DAC & Power Regulation', description: 'Sampling theorem, quantization error, LDO linear regulators & buck/boost SMPS', lessonIds: [] },
+  { id: 'top-15-1-pcb', chapterId: 'ch-15-pcb-troubleshooting', moduleId: 'mod-10-pcb-hardware-design', levelId: 'LEVEL_4_SYSTEMS', title: 'PCB Layout & Bench Debugging', description: 'Traces, power planes, decoupling capacitor placement & systematic fault finding', lessonIds: [] }
 ];
 
 // Map containing all canonical lesson definitions indexed by ID
@@ -195,8 +195,11 @@ CURRICULUM_LESSONS.forEach(lesson => {
   canonicalLessonMap.set(lesson.id, enriched);
 });
 
-// Register unauthored topic lessons with honest PLANNED status (Rule C.6 & C.7)
-// and link authored lessons with their canonical moduleId, chapterId, and topicId.
+// Link authored lessons with their canonical moduleId, chapterId, and topicId.
+// CANONICAL_TOPICS.lessonIds is the single source of truth for topic membership
+// and references only authored lesson IDs (Phase 2 root-cause fix). A topic
+// lesson ID that does not resolve to an authored lesson is skipped —
+// placeholder ("PLANNED") lessons are never fabricated.
 CANONICAL_TOPICS.forEach(topic => {
   topic.lessonIds.forEach(lessonId => {
     const existing = canonicalLessonMap.get(lessonId);
@@ -208,70 +211,8 @@ CANONICAL_TOPICS.forEach(topic => {
         chapterId: existing.chapterId || topic.chapterId,
         topicId: existing.topicId || topic.id
       });
-    } else {
-      const plannedEntry: CurriculumLesson = {
-        id: lessonId,
-        level: topic.levelId,
-        levelId: topic.levelId,
-        moduleId: topic.moduleId,
-        chapterId: topic.chapterId,
-        topicId: topic.id,
-        classification: 'STRUCTURE_ONLY',
-        contentStatus: 'PLANNED',
-        depthClassification: 'CORE',
-        lessonType: lessonId.includes('lab') ? 'LAB' : 'CONCEPT',
-        difficulty: topic.levelId === 'LEVEL_1_FOUNDATIONS' ? 'BEGINNER' : topic.levelId === 'LEVEL_2_CIRCUITS' ? 'INTERMEDIATE' : 'ADVANCED',
-        assessmentStatus: 'NONE',
-        labStatus: 'NOT_APPLICABLE',
-        simulationStatus: 'UNAVAILABLE',
-        contentVersion: '4.0.0-canonical',
-        keywords: [lessonIdToTitle(lessonId), topic.title],
-        moduleTitle: topic.title,
-        title: lessonIdToTitle(lessonId),
-        shortDescription: `Curriculum module for ${lessonIdToTitle(lessonId)} (Content currently planned / under technical review).`,
-        estimatedMinutes: 20,
-        learningObjectives: [
-          `Detailed learning outcomes for ${lessonIdToTitle(lessonId)} will be published after source verification.`
-        ],
-        prerequisites: ['Basic Electronics Prerequisites'],
-        prerequisiteIds: [],
-        intuitionAnalogy: 'Content not yet available. Peer review in progress.',
-        microscopicPhysics: 'Physics formulation pending authoritative literature verification.',
-        coreTheory: 'Content for this module is planned and will be published once technical review and source grounding are verified. No speculative or placeholder content is served.',
-        mathematicalModel: [],
-        derivationSteps: [],
-        workedExample: {
-          problemStatement: `Mathematical formulation for ${lessonIdToTitle(lessonId)} is pending technical review.`,
-          givenValues: {},
-          stepByStepSolution: ['Content planned.'],
-          finalAnswer: 'Pending verification'
-        },
-        circuitDiagram: {
-          circuitId: `ckt-${lessonId}`,
-          title: `${lessonIdToTitle(lessonId)} (Schematic Pending Review)`,
-          type: 'SCHEMATIC',
-          asciiDiagram: '  [ Schematic under technical review ]'
-        },
-        measurementProcedure: {
-          tool: 'DMM',
-          steps: ['Laboratory measurement steps under peer review.'],
-          expectedReading: 'Pending verification',
-          safetyPrecautions: ['Ensure power is off before modifying circuit.']
-        },
-        practicalInterpretation: ['Practical bench guide pending laboratory safety review.'],
-        commonMisconceptions: [],
-        troubleshootingMatrix: [],
-        hardwareApplication: 'Industrial applications will be detailed upon completion of technical verification.',
-        practiceQuestions: [],
-        masteryCheck: {
-          prompt: `Assessment for ${lessonIdToTitle(lessonId)} will be available once lesson content is published.`,
-          rubricCriteria: ['Technical review required before assessment']
-        },
-        bookReferences: [],
-        punjabiSummary: `ਇਹ ਪਾਠ ਤਕਨੀਕੀ ਸਮੀਖਿਆ ਅਧੀਨ ਹੈ।`
-      };
-      canonicalLessonMap.set(lessonId, plannedEntry);
     }
+    // No else branch: unresolved topic lesson IDs are skipped, never fabricated.
   });
 });
 
@@ -293,18 +234,6 @@ canonicalLessonMap.forEach((lesson, lessonId) => {
     }
   }
 });
-
-function lessonIdToTitle(id: string): string {
-  return id
-    .replace(/^ch\d+_lesson\d+_/i, '')
-    .replace(/^ch\d+-lesson-\d+-?/i, '')
-    .replace(/^lesson-?/i, '')
-    .split('_')
-    .join(' ')
-    .split('-')
-    .join(' ')
-    .replace(/\b\w/g, l => l.toUpperCase());
-}
 
 /**
  * Registry Interface Methods
@@ -401,9 +330,11 @@ export class CurriculumRegistry {
 
   /**
    * Learner-facing lessons only: real lessons with reviewed content.
-   * PLANNED / STRUCTURE_ONLY entries are internal roadmap placeholders
-   * (generated for unauthored topic IDs) and must never be listed,
-   * searched, navigated to, or counted in learner progress/coverage.
+   * Since the Phase 2 root-cause fix the registry never fabricates
+   * PLANNED / STRUCTURE_ONLY placeholder lessons, so this returns the
+   * same set as getAllLessons(); it is kept as a defensive safety net
+   * so learner surfaces can never list, search, navigate to, or count
+   * a PLANNED entry even if one is ever introduced by future data.
    */
   public static getPublishedLessons(): CurriculumLesson[] {
     return this.getAllLessons().filter(l => l.contentStatus !== 'PLANNED');

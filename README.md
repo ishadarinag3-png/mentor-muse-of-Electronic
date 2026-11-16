@@ -8,8 +8,8 @@ An enterprise-grade educational platform, circuit analysis workbench, engineerin
 
 1. **26-Folder Authoritative Electronics Syllabus**:
    - Master 4-Tier progression (Level 1: Foundations, Level 2: Core Electronics, Level 3: Advanced & Specialized, Level 4: Professional Practice & Capstones).
-   - Reconciled curriculum linking 26 domains, 37 structured syllabus modules, 37 chapters, 37 topics, and 85 canonical stage0 lessons (122 lessons total).
-   - Zero generic skeleton fallbacks: Planned lessons are honestly marked as `PLANNED` / `STRUCTURE_ONLY`.
+   - Reconciled curriculum linking 26 syllabus folders, 44 modules, 49 chapters, 52 topics, and 85 canonical stage0 lessons. Lesson totals, stated unambiguously: the curriculum registry holds exactly 85 authored lessons; the syllabus presents 115 lesson contexts, of which 78 are the same lessons as the curriculum set and 37 are syllabus-only; the Component Library adds 48 lessons in 3 completed categories — 170 distinct lesson bodies in total.
+   - Zero generic skeleton fallbacks: the registry contains only authored lessons — placeholder lessons are never generated. Topics whose lessons have not been authored yet honestly report zero lessons.
 2. **Two-Tier Deterministic Lesson & Page Navigation**:
    - **Intra-Lesson Page Navigation:** 9 structured pedagogical pages per lesson (Physical Intuition, Hardware, Math & Derivations, Bench Measurements, Troubleshooting, 5-Level Depth, Punjabi Guide, Practice Quiz, Sources) with Prev/Next page controls and auto-scroll reset.
    - **Cross-Syllabus Continuous Traversal:** Seamless Prev/Next lesson traversal crossing topic, chapter, module, and folder boundaries with boundary lock (first lesson Prev disabled, last lesson Next disabled).
@@ -65,7 +65,7 @@ The full-stack Express + Vite server listens on `http://0.0.0.0:3000`.
 
 ## Verification, Testing & Production Build
 
-- **Run Master Automated Test Suite** (37 assertions across 10 suites: Calculator, MNA Solver, LaTeX Security, API Security, Textbook RAG, Syllabus Completeness, Navigation Boundaries, Technical Fact Checks H1–H9, Lab Safety Gate, Anti-Generic Integrity):
+- **Run Master Automated Test Suite** (61 assertions across 14 suites: Calculator & LaTeX Registry, MNA Solver, Math/KaTeX Security, API Security, Textbook RAG & Datasheet Separation, Syllabus Completeness, Navigation Boundaries, Technical Fact Checks, Lab Safety Gate, Anti-Generic Integrity, Study Streak, Global Search, Numerical Reliability, Curriculum Registry Integrity):
   ```bash
   npm test
   ```

@@ -272,7 +272,7 @@ export async function compileLearningFootprint(params: {
     metadata: {
       exportDate: new Date().toISOString(),
       appName: 'Electronics Engineering Mentor',
-      appVersion: '4.0.0-canonical',
+      appVersion: '5.0.0',
       totalNotes: totalNotesCount,
       totalBookmarks: totalBookmarksCount,
       totalHighlights: totalHighlightsCount,
