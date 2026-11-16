@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "pdfjs-dist/web/pdf_viewer.css";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root,
+  html[data-theme="dark"] {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, Cambria, serif;
+    --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+
+    /* Default Dark Mode Slate Palette */
+    --color-slate-950: #020617;
+    --color-slate-900: #0f172a;
+    --color-slate-800: #1e293b;
+    --color-slate-700: #334155;
+    --color-slate-600: #475569;
+    --color-slate-500: #64748b;
+    --color-slate-400: #94a3b8;
+    --color-slate-300: #cbd5e1;
+    --color-slate-200: #e2e8f0;
+    --color-slate-100: #f1f5f9;
+    --color-white: #ffffff;
+    color-scheme: dark;
+  }
+
+  /* Knight Mode (Warm Obsidian & Gold Eye-Safe Night Shield) */
+  html[data-theme="knight"] {
+    --color-slate-950: #050402;
+    --color-slate-900: #0e0a06;
+    --color-slate-800: #1c140c;
+    --color-slate-700: #2e2214;
+    --color-slate-600: #4a3721;
+    --color-slate-500: #785c3a;
+    --color-slate-400: #b8976c;
+    --color-slate-300: #dec39b;
+    --color-slate-200: #efe0c6;
+    --color-slate-100: #f9f1e3;
+    --color-white: #fff8eb;
+    color-scheme: dark;
+  }
+
+  /* Light Mode (Crisp Daylight Laboratory Paper & Slate Ink) */
+  html[data-theme="light"] {
+    --color-slate-950: #f1f5f9;
+    --color-slate-900: #ffffff;
+    --color-slate-800: #e2e8f0;
+    --color-slate-700: #cbd5e1;
+    --color-slate-600: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-400: #475569;
+    --color-slate-300: #334155;
+    --color-slate-200: #1e293b;
+    --color-slate-100: #0f172a;
+    --color-white: #0f172a;
+    color-scheme: light;
+  }
+
+  /* Screen Adjustment Scale Modes */
+  html[data-screen-scale="compact"] {
+    font-size: 14.5px;
+  }
+  html[data-screen-scale="standard"] {
+    font-size: 16px;
+  }
+  html[data-screen-scale="comfortable"] {
+    font-size: 17.25px;
+  }
+  html[data-screen-scale="wide"] .max-w-7xl {
+    max-width: 96vw;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    max-width: 100vw;
+    overscroll-behavior-x: none;
+    scroll-behavior: smooth;
+  }
+
+  /* Touch-Lock Stabilization: Prevent horizontal finger-drag wobble & elastic bounce */
+  html[data-touch-lock="true"],
+  html[data-touch-lock="true"] body {
+    overscroll-behavior: none;
+    touch-action: pan-y;
+    -webkit-user-drag: none;
+  }
+}
+
+/* Ensure range sliders and interactive controls never drag/shift the viewport on touch screens */
+input[type="range"] {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.schematic-canvas-lock {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Animated Circuit Schematic Keyframes */
+@keyframes schematicFlowForward {
+  from {
+    stroke-dashoffset: 44;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes schematicFlowReverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 44;
+  }
+}
+
+.schematic-flow-forward {
+  animation: schematicFlowForward 1.4s linear infinite;
+}
+
+.schematic-flow-reverse {
+  animation: schematicFlowReverse 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schematic-flow-forward,
+  .schematic-flow-reverse {
+    animation: none;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Hide horizontal scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Textbook Study Typography */
+.prose-study {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.prose-study h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-study h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-study h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-study p {
+  margin-bottom: 1.25rem;
+}
+
+.prose-study ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.prose-study ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.prose-study li {
+  margin-bottom: 0.5rem;
+}
+
+/* Distraction-Free Immersive PDF Reader Styles */
+.book-reader-modal.reader-distraction-free header {
+  opacity: 0;
+  pointer-events: none;
+  max-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-bottom: none !important;
+  transform: translateY(-100%);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.book-reader-modal.reader-distraction-free .reader-sidebar-panel {
+  display: none !important;
+}
+
+.book-reader-modal header {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Responsive Lesson Viewer Architecture (Mobile + iOS Safari + Desktop) */
+.lesson-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .lesson-modal {
+    height: min(92vh, 900px);
+    height: min(92dvh, 900px);
+    max-height: min(92vh, 900px);
+    max-height: min(92dvh, 900px);
+  }
+}
+
+/* Compact landscape mobile viewport override */
+@media (max-height: 500px) {
+  .lesson-modal {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0 !important;
+  }
+}
+
+.lesson-header {
+  flex: 0 0 auto;
+}
+
+.lesson-tabs {
+  flex: 0 0 auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lesson-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lesson-footer {
+  flex: 0 0 auto;
+  position: relative;
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
