@@ -126,6 +126,57 @@ export const ch3_lesson5_parallel_circuits: CurriculumLesson = {
       commonMistake: 'Using the two-resistor formula R1·R2/(R1+R2) by multiplying all three together on top and adding them on bottom (this is mathematically invalid for 3+ resistors).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l05-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Many lamps, one supply: a chandelier",
+      caption: "Every lamp in this chandelier connects across the same mains voltage, and each draws its own current independently — switch one off and the rest burn unchanged. That independence is the signature of the parallel connection this lesson analyses.",
+      photo: {
+        src: "/photos/ch3-l05-chandelier.jpg",
+        alt: "Many lamps, one supply: a chandelier",
+        fileName: "Baccarat Chandelier in Tokyo-trimmed 3.jpg",
+        credit: "Kakidai",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Baccarat_Chandelier_in_Tokyo-trimmed_3.jpg",
+      },
+    },
+    {
+      id: "ch3-l05-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Three branches, one voltage",
+      caption: "The 30 Ω, 20 Ω and 60 Ω branches all sit across the full 12 V, so their currents are 0.40 A, 0.60 A and 0.20 A — set by each branch alone. At the rail the currents add: 1.20 A leaves the source and 1.20 A returns.",
+      primary: true,
+      diagramId: "ch3-d-parallel-circuit",
+    },
+    {
+      id: "ch3-l05-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Reduce by currents",
+      caption: "Parallel problems are solved through the currents: same voltage everywhere, branch currents from Ohm's law, total current by addition, and the equivalent resistance from V divided by I_total. The equivalent (10 Ω) is always smaller than the smallest branch.",
+      diagramId: "ch3-p-parallel-reduction",
+    },
+    {
+      id: "ch3-l05-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Parallel on the road: car headlights",
+      caption: "Headlamps are wired in parallel across the 12 V battery so each gets full voltage and full brightness — and so one failed bulb never darkens the other. This mechanic is replacing a 12 V halogen bulb, the load of one such branch.",
+      photo: {
+        src: "/photos/ch3-l05-headlight-bulb.jpg",
+        alt: "Parallel on the road: car headlights",
+        fileName: "045 Replacing car headlight bulb - HIR2 type 12V halogen lightbulb for Toyota Auris.jpg",
+        credit: "Marek Ślusarczyk (Tupungato) Photo portfolio",
+        license: "CC BY 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:045_Replacing_car_headlight_bulb_-_HIR2_type_12V_halogen_lightbulb_for_Toyota_Auris.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Household Mains Wiring: All wall outlets and ceiling lights in a house are wired in parallel across 120V (or 230V) AC mains. Turning off a bedroom lamp does not turn off the kitchen refrigerator.',
     'Current Shunt Resistor Arrays: High-power current sensing applications place several low-value precision resistors (e.g. four 0.01 Ω 2512 SMD resistors) in parallel to reduce equivalent resistance to 0.0025 Ω while increasing power rating 4×.'

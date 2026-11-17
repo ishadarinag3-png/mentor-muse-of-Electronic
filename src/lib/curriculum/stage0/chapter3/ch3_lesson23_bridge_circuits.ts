@@ -128,6 +128,57 @@ export const ch3_lesson23_bridge_circuits: CurriculumLesson = {
       commonMistake: 'Attempting to measure Node B to ground with a single-ended ADC rather than measuring the true differential voltage (V_C - V_B).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l23-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The sensor inside the bridge: a strain gauge",
+      caption: "This foil gauge's resistance changes by fractions of an ohm as the surface beneath it strains — far too small a change to measure directly. The bridge circuit of this lesson exists to turn such whispers into readable voltages.",
+      photo: {
+        src: "/photos/ch3-l23-strain-gauge.jpg",
+        alt: "The sensor inside the bridge: a strain gauge",
+        fileName: "Strain gauge -.jpg",
+        credit: "Cristian V.",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Strain_gauge_-.jpg",
+      },
+    },
+    {
+      id: "ch3-l23-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The Wheatstone bridge",
+      caption: "Four arms form a diamond: a 10 V excitation across one diagonal, a detector across the other, reading the difference between two divider midpoints. With the sensor arm strained, the midpoints sit at 4.99 V and 5.01 V, and the detector sees their 20 mV difference.",
+      primary: true,
+      diagramId: "ch3-d-wheatstone-bridge",
+    },
+    {
+      id: "ch3-l23-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Excite, detect, null, compute",
+      caption: "The bridge ritual: apply the excitation, read the detector, trim the reference arm until the detector nulls, then compute the unknown from the ratio. At null the detector draws no current, so its own resistance cannot corrupt the measurement.",
+      diagramId: "ch3-p-bridge-balance",
+    },
+    {
+      id: "ch3-l23-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A bridge in a box: a load-cell weighing module",
+      caption: "Inside this weighing module, four strain gauges are wired as a complete bridge — one in each arm — so temperature effects cancel and the signal quadruples. Every digital scale you have ever stood on trusts this lesson's circuit.",
+      photo: {
+        src: "/photos/ch3-l23-load-cell.jpg",
+        alt: "A bridge in a box: a load-cell weighing module",
+        fileName: "Load Cell Sensor Module from a Digital Weighing Scale 02.jpg",
+        credit: "Gannu03",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Load_Cell_Sensor_Module_from_a_Digital_Weighing_Scale_02.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Digital Weighing Scale Load Cells: Industrial floor scales and bathroom scales use a 4-gauge aluminum binocular load cell wired in a full Wheatstone bridge with a 24-bit HX711 ADC.',
     'PT100 RTD Precision Thermometry: High-precision RTD temperature probes use a 3-wire or 4-wire Wheatstone bridge to cancel out lead wire resistance errors over long cable runs.'

@@ -114,6 +114,56 @@ export const ch3_lesson3_circuit_diagrams_schematics: CurriculumLesson = {
       commonMistake: 'Reversing LED polarity in the schematic (connecting Cathode to +9V rail), which prevents current flow.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l03-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Schematics in the wild: an electrical installation drawing",
+      caption: "Before a single wire is run, the installation exists as drawings like this one — standard symbols placed on a plan so any trained reader can rebuild the design. This lesson teaches you to read and write that shared language.",
+      photo: {
+        src: "/photos/ch3-l03-electrical-design.jpg",
+        alt: "Schematics in the wild: an electrical installation drawing",
+        fileName: "Otapete Ilesha Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Ground Floor Plan Electrical Installation Design 004.jpg",
+        credit: "Onafowokan Michael Olutusen",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Otapete_Ilesha_Methodist_Church_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Electrical_Installation_Design_004.jpg",
+      },
+    },
+    {
+      id: "ch3-l03-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The symbol alphabet",
+      caption: "Nine symbols cover most of this course: battery, resistor, capacitor, switch, ground, lamp, diode, ammeter and voltmeter. The two meter symbols are twins — the letter inside is the only difference, because their placement (series versus parallel) does the rest.",
+      primary: true,
+      diagramId: "ch3-d-symbol-gallery",
+    },
+    {
+      id: "ch3-l03-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "From bench to paper",
+      caption: "Translation is mechanical: identify each physical part, replace it with its symbol, and keep the connections identical. If two points are joined by wire on the bench, they are joined on paper — the schematic is the circuit with the clutter removed.",
+      diagramId: "ch3-p-bench-to-paper",
+    },
+    {
+      id: "ch3-l03-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Reading schematics at work",
+      caption: "Repair technicians navigate boards with the schematic as their map: it names every node and component so a measurement can be compared against the design. Fluency in this diagram language is what turns guessing into diagnosis.",
+      photo: {
+        src: "/photos/ch3-l03-navy-repair.jpg",
+        alt: "Reading schematics at work",
+        fileName: "US Navy 070129-N-3038W-073 Electronics Technician 3rd Class Christopher Ralph makes repairs with a soldering iron on a circuit board in the micro-miniature electronics repair shop.jpg",
+        credit: "U.S. Navy photo by Mass Communication Specialist Seaman John Wagner",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:US_Navy_070129-N-3038W-073_Electronics_Technician_3rd_Class_Christopher_Ralph_makes_repairs_with_a_soldering_iron_on_a_circuit_board_in_the_micro-miniature_electronics_repair_shop.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Reference Designator Standards (IEEE 315 / ASME Y14.44): Resistors are R, Capacitors are C, Inductors are L, Diodes are D, Transistors are Q, Integrated Circuits are U or IC, Switches are SW or S, Fuses are F, Connectors are J or P.',
     'Net Labels in Complex Multi-Sheet Schematics: Instead of drawing long tangled wires across 10 pages, CAD tools use named Net Labels (e.g. "SPI_MISO", "+3V3_MCU"). Any two wires with the identical net name are automatically connected electrically in the netlist.'

@@ -90,6 +90,57 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Connecting the voltmeter across the power supply terminals instead of across the resistor leads.'
       }
     },
+    visuals: [
+      {
+        id: "ch7-l01-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The lab, ready to run",
+        caption: "Multimeter probes already on the breadboard: this is the whole apparatus of Lab 1 — supply, resistor, two meters. Everything you record flows from the voltmeter across the resistor and the ammeter in series with it.",
+        photo: {
+          src: "/photos/ch7-l01-breadboard-lab.jpg",
+          alt: "The lab, ready to run",
+          fileName: "Multimeter probes on breadboard.jpg",
+          credit: "Zeroping",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Multimeter_probes_on_breadboard.jpg",
+        },
+      },
+      {
+        id: "ch7-l01-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The lab wired up",
+        caption: "Supply, fused ammeter in series, 100 Ω test resistor, voltmeter across the resistor alone — the exact topology of Chapter 5's verification experiment, now in your hands. Step the supply 1 V at a time to 9 V and log each pair.",
+        primary: true,
+        diagramId: "ch7-d-lab1-setup",
+      },
+      {
+        id: "ch7-l01-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "What success looks like",
+        caption: "Nine honest points on a straight line through the origin, slope about 99.8 Ω against a 100 Ω ±5% nominal: PASS. If your points curve upward at high voltage, the resistor is heating and its value is drifting — real physics, worth a note in your lab book.",
+        diagramId: "ch7-p-lab1-plot",
+      },
+      {
+        id: "ch7-l01-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "This lab, in real labs",
+        caption: "An electronics teaching laboratory: rows of benches where this exact experiment runs every semester. Ohm's law verification is the first measurement most engineers ever make — and the first plot most of them ever draw.",
+        photo: {
+          src: "/photos/ch7-l01-lab-student.jpg",
+          alt: "This lab, in real labs",
+          fileName: "Electronics Lab of SRMS Engineering College Lucknow.jpg",
+          credit: "Anant 69",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Electronics_Lab_of_SRMS_Engineering_College_Lucknow.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Ammeter Burden Avoidance: By placing the voltmeter after the ammeter (directly across the resistor), the ammeter’s internal burden voltage does not corrupt the resistor voltage measurement.',
       'Thermal Settling: Allow 2 seconds after adjusting the supply knob before recording data to allow the ADC to settle.'
@@ -249,6 +300,57 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Assuming a voltage divider maintains its calculated ratio regardless of the load connected to it.'
       }
     },
+    visuals: [
+      {
+        id: "ch7-l02-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The divider, built",
+        caption: "A potentiometer standing on a breadboard: a divider you can adjust with a fingertip. This lab fixes the ratio at exactly half — two 10 kΩ resistors — and then asks what a load does to the promise of 6.00 V.",
+        photo: {
+          src: "/photos/ch7-l02-pot-breadboard.jpg",
+          alt: "The divider, built",
+          fileName: "Potentiometer in breadboard.JPG",
+          credit: "Kszapsza",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Potentiometer_in_breadboard.JPG",
+        },
+      },
+      {
+        id: "ch7-l02-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Predict the collapse before you clip",
+        caption: "Open-circuit the tap reads 6.00 V, but the divider's Thévenin resistance is R₁ in parallel with R₂ = 5 kΩ. Clip on a 1 kΩ load and the divider equation predicts 6.00 × 1/(5+1) = 1.00 V — then the DMM confirms it.",
+        primary: true,
+        diagramId: "ch7-d-loaded-divider",
+      },
+      {
+        id: "ch7-l02-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "The four-measurement method",
+        caption: "Measure V_oc with no load; measure R_th with power off; predict the loaded voltage on paper; then clip the load on and verify. Four steps that turn Thévenin's theorem from algebra into a bench skill.",
+        diagramId: "ch7-p-thevenin-method",
+      },
+      {
+        id: "ch7-l02-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Sensor dividers everywhere",
+        caption: "A photoresistor: pair it with a fixed resistor and light becomes a voltage — the classic sensor divider. Whatever reads that voltage (an ADC pin, a comparator) loads it, exactly as this lab's 1 kΩ load did.",
+        photo: {
+          src: "/photos/ch7-l02-sensor-module.jpg",
+          alt: "Sensor dividers everywhere",
+          fileName: "Photoresistor with orange background-7536.jpg",
+          credit: "Raimond Spekking",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Photoresistor_with_orange_background-7536.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'The 10x Rule of Thumb: For a voltage divider to maintain < 10% voltage sag when loaded, the load resistance must be at least 10 times larger than the bottom resistor ($R_L \\ge 10 \\cdot R_2$).',
       'Active Op-Amp Buffering: To deliver a stable reference voltage to any load, place a unity-gain operational amplifier buffer between the divider output and the load.'
@@ -405,6 +507,57 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Treating all points labeled "Ground" as identical 0V nodes in high-current wiring harnesses.'
       }
     },
+    visuals: [
+      {
+        id: "ch7-l03-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The crime scene: an engine bay",
+        caption: "Heat, vibration, oil and road salt attack every splice in a wiring harness like this one. The case study's fault hides in a ground splice that looks — and ohmmeter-tests — perfectly fine.",
+        photo: {
+          src: "/photos/ch7-l03-engine-bay.jpg",
+          alt: "The crime scene: an engine bay",
+          fileName: "1938 Packard Six opera coupe - engine compartment 01.jpg",
+          credit: "Joe Mabel",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:1938_Packard_Six_opera_coupe_-_engine_compartment_01.jpg",
+        },
+      },
+      {
+        id: "ch7-l03-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The shared ground, drawn honestly",
+        caption: "The sensor's return and the fan's 20 A return share one corroded segment of 0.025 Ω. Ohm's law does the rest: 20 A × 0.025 Ω lifts the sensor's 'ground' by +0.50 V whenever the fan runs, and every sensor reading shifts with it.",
+        primary: true,
+        diagramId: "ch7-d-shared-ground",
+      },
+      {
+        id: "ch7-l03-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Find it, split it, prove it",
+        caption: "Voltage-drop testing under load exposes the 0.50 V that a power-off ohmmeter swore did not exist. The fix is a star ground — separate return wires meeting only at the battery — and the same loaded test then reads 0.01 V.",
+        diagramId: "ch7-p-star-fix",
+      },
+      {
+        id: "ch7-l03-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "The harness itself",
+        caption: "An automotive instrument-cluster wiring harness on the bench: dozens of splices and grounds, any of which can become the shared, corroded segment of this case study. Loaded voltage-drop testing is how technicians interrogate exactly this object.",
+        photo: {
+          src: "/photos/ch7-l03-harness.jpg",
+          alt: "The harness itself",
+          fileName: "2008-04-17 Geo Storm instrument cluster wiring harness.jpg",
+          credit: "Ildar Sagdejev (Specious)",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:2008-04-17_Geo_Storm_instrument_cluster_wiring_harness.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Differential ADC Inputs: For mission-critical automotive sensors, use 3-wire differential signaling ($V_{\\text{sig+}}, V_{\\text{sig-}}$) where the ADC measures the true difference between sensor signal and sensor ground pin, rejecting common-mode ground bounce entirely.',
       'PCB Ground Planes: On circuit boards, separate "Analog Ground (AGND)" and "Digital/Power Ground (DGND)", joining them at a single point (Star Point) right at the power supply input.'

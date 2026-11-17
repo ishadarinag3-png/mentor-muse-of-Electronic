@@ -187,6 +187,53 @@ export interface BookReferenceLink {
   verificationStatus?: ReferenceVerificationStatus;
 }
 
+/**
+ * Visual-First Teaching Standard (docs/VISUAL-FIRST-TEACHING-STANDARD.md):
+ * every lesson may carry a `visuals` list. This is THE shared mechanism for
+ * all chapters — future chapters add visuals by filling this field, with no
+ * renderer changes.
+ * - PHOTO: a real photograph (Wikimedia Commons only), stored as base64 text
+ *   in photos-src/ and decoded to /photos/<file> at build time
+ *   (scripts/decode-photos.mjs). `credit`, `license` and `sourceUrl` are
+ *   mandatory and are printed under the photo in the reader.
+ * - DIAGRAM / PROCESS: an original SVG drawn in code, referenced by
+ *   `diagramId` and resolved through the diagram registry in
+ *   src/components/study/diagrams/ (never a copied book figure).
+ * - placement decides which reader step shows the visual:
+ *   INTRO -> step 1, THEORY -> step 2, MECHANISM -> step 4, APPLICATION -> step 5.
+ * - primary: at most one visual per lesson; it becomes the lesson's MAIN
+ *   visual in step 4 and replaces the legacy ASCII schematic card there
+ *   (used when the ASCII diagram was judged weak/generic for that lesson).
+ */
+export type LessonVisualKind = 'PHOTO' | 'DIAGRAM' | 'PROCESS';
+export type LessonVisualPlacement = 'INTRO' | 'THEORY' | 'MECHANISM' | 'APPLICATION';
+
+export interface LessonVisual {
+  id: string;
+  kind: LessonVisualKind;
+  placement: LessonVisualPlacement;
+  title: string;
+  /** 1–3 sentences tying the visual to the concept: what to notice, part by part. */
+  caption: string;
+  primary?: boolean;
+  photo?: {
+    /** Served path, e.g. '/photos/ch1-l01-lightning.jpg' (decoded at build time). */
+    src: string;
+    alt: string;
+    /** Original file name on Wikimedia Commons, e.g. 'Lightning Strike new.jpg'. */
+    fileName: string;
+    /** Photographer / author as credited on the Commons file page. */
+    credit: string;
+    /** e.g. 'CC BY-SA 4.0', 'CC0', 'Public domain'. */
+    license: string;
+    licenseUrl?: string;
+    /** The Commons file description page URL. */
+    sourceUrl: string;
+  };
+  /** Key into LESSON_DIAGRAM_COMPONENTS (src/components/study/diagrams). */
+  diagramId?: string;
+}
+
 export interface CurriculumLesson {
   id: string;
   stageId?: string;
@@ -254,6 +301,8 @@ export interface CurriculumLesson {
   }[];
 
   circuitDiagram: StructuredCircuitSchematic;
+  /** Visual-First visuals (photos + original SVG diagrams). See LessonVisual. */
+  visuals?: LessonVisual[];
   circuitAnalysis?: {
     schematic?: StructuredCircuitSchematic;
     meshNodalEquations?: string[];

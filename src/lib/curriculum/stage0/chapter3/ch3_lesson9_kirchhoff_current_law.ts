@@ -114,6 +114,57 @@ export const ch3_lesson9_kirchhoff_current_law: CurriculumLesson = {
       commonMistake: 'Writing KCL equations with mismatched sign conventions (e.g. treating both entering and exiting currents as positive numbers on the same side of the equation).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l09-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Flows that merge: two rivers become one",
+      caption: "Where the Inn meets the Salzach, the flows simply add — water is neither created nor destroyed at the junction. Charge at an electrical node obeys the same bookkeeping, and Kirchhoff's current law is that bookkeeping written as an equation.",
+      photo: {
+        src: "/photos/ch3-l09-confluence.jpg",
+        alt: "Flows that merge: two rivers become one",
+        fileName: "Aerial image of the confluence of the Inn and Salzach (view from the west).jpg",
+        credit: "Carsten Steger",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_confluence_of_the_Inn_and_Salzach_(view_from_the_west).jpg",
+      },
+    },
+    {
+      id: "ch3-l09-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "One node, balanced books",
+      caption: "The source pushes 5.00 A into node A; the three resistors carry 2.40 A, 1.20 A and 1.40 A away to ground. In equals out to the last milliampere, because a node cannot store charge — whatever arrives must leave.",
+      primary: true,
+      diagramId: "ch3-d-kcl-node",
+    },
+    {
+      id: "ch3-l09-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The KCL routine",
+      caption: "Pick a node, mark its currents with a consistent sign convention, write ΣI = 0, and solve for the node voltage. Repeated at every essential node, this routine — nodal analysis — solves most of the circuits in this chapter.",
+      diagramId: "ch3-p-kcl-method",
+    },
+    {
+      id: "ch3-l09-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "KCL behind the panel: a distribution board",
+      caption: "One feed enters this board and a dozen branch circuits leave it. The main breaker's current is, at every instant, the sum of the branch currents — KCL enforced by copper. It is also why the board is where electricians go to find where current is going.",
+      photo: {
+        src: "/photos/ch3-l09-distribution-board.jpg",
+        alt: "KCL behind the panel: a distribution board",
+        fileName: "Distribution board in Slovakia 05.jpg",
+        credit: "Oto Zapletal",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Distribution_board_in_Slovakia_05.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Residual Current Devices (RCD / GFCI): A Ground Fault Circuit Interrupter continuously monitors KCL on the Live and Neutral AC wires. If I_live - I_neutral ≠ 0 (even a 5 mA leak to human earth), KCL is violated and the breaker trips in <25 milliseconds to prevent electrocution.',
     'DC-DC Converter Output Node Summation: In multi-phase VRMs powering CPU cores, 8 to 16 buck converter phases sum their currents at the Vcore power plane node to deliver 200A of ripple-free current.'

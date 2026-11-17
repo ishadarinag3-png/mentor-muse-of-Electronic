@@ -112,6 +112,56 @@ export const ch3_lesson8_current_division: CurriculumLesson = {
       commonMistake: 'Accidentally putting R_meter in the numerator, which would calculate I_shunt instead of I_meter.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l08-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A resistor built to carry the flood: a 50 A shunt",
+      caption: "This heavy shunt resistor is designed to sit in series with a big current and drop a tiny, precisely known voltage. Measuring that drop lets a delicate meter gauge currents that would vaporise it — the current-division trick of this lesson.",
+      photo: {
+        src: "/photos/ch3-l08-shunt-50a.jpg",
+        alt: "A resistor built to carry the flood: a 50 A shunt",
+        fileName: "Shuntresistor50A.jpg",
+        credit: "Redecke~commonswiki",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Shuntresistor50A.jpg",
+      },
+    },
+    {
+      id: "ch3-l08-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The meter sips, the shunt swallows",
+      caption: "Of the 10.0 A arriving, the 50 Ω meter coil takes exactly 1.0 mA and the 5 mΩ shunt takes the other 9.999 A, because both branches share one voltage and current divides in inverse proportion to resistance. The meter's scale is simply labelled 10 000 times larger.",
+      primary: true,
+      diagramId: "ch3-d-current-shunt",
+    },
+    {
+      id: "ch3-l08-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Why the shares are upside-down",
+      caption: "The divider formula contains a swap: a branch's current is proportional to the OTHER branch's resistance. A big resistance opposite means a big share for you — which is why the nearly-zero-resistance shunt ends up carrying nearly everything.",
+      diagramId: "ch3-p-inverse-proportion",
+    },
+    {
+      id: "ch3-l08-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Shunts at work: a panel ammeter",
+      caption: "Panel ammeters like this one are a millivolt-sensitive movement married to a shunt: the movement never sees more than its tiny share, yet the dial reads the full line current. Current division is what makes heavy-current measurement safe and cheap.",
+      photo: {
+        src: "/photos/ch3-l08-vintage-ammeter.jpg",
+        alt: "Shunts at work: a panel ammeter",
+        fileName: "Vintage ammeter.JPG",
+        credit: "Altoscroll",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Vintage_ammeter.JPG",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Kelvin 4-Wire Current Shunt Sensing: In battery management systems (BMS), 4-terminal current shunt resistors (e.g. 1 mΩ) separate high-current power connections from sensitive voltage measurement sense traces to eliminate contact resistance errors.',
     'Paralleled MOSFET Current Sharing: When paralleling power MOSFETs to handle 100A motor currents, engineers place small series source resistors (e.g. 10 mΩ) to force equal current division and prevent thermal runaway.'

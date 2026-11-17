@@ -118,6 +118,56 @@ export const ch3_lesson6_series_parallel_reduction: CurriculumLesson = {
       commonMistake: 'Misidentifying R1 and R5 as parallel; they do not share both nodes.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l06-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Networks you can touch: resistors on a breadboard",
+      caption: "Real resistor networks rarely line up as pure series or pure parallel — they nest, like the parts on this breadboard. The skill of this lesson is spotting the inner groups and collapsing them one stage at a time.",
+      photo: {
+        src: "/photos/ch3-l06-breadboard-resistors.jpg",
+        alt: "Networks you can touch: resistors on a breadboard",
+        fileName: "Breadboard and resistors.jpg",
+        credit: "Toluaj",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Breadboard_and_resistors.jpg",
+      },
+    },
+    {
+      id: "ch3-l06-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "A nested network, with its node voltages",
+      caption: "From node B, current can dive through R5 alone or through the R2–R3 parallel pair and then R4 — two routes in parallel, fed through R1 in series. The marked node voltages (18.95 V and 7.58 V) are what the staged reduction predicts, and they are how you would check the circuit with a meter.",
+      primary: true,
+      diagramId: "ch3-d-series-parallel-network",
+    },
+    {
+      id: "ch3-l06-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Four moves, far end first",
+      caption: "The order is the method: combine the parallel pair (24 Ω), add the series tail (40 Ω), parallel that against R5 (13.3 Ω), then add R1 for the total (25.3 Ω). Always collapse the group furthest from the source first.",
+      diagramId: "ch3-p-reduction-steps",
+    },
+    {
+      id: "ch3-l06-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A series-parallel network you can hear",
+      caption: "This loudspeaker crossover kit — coils, capacitors and resistors — is a series-parallel network that sorts frequencies between woofer and tweeter. Its designer reduced and solved exactly the kind of nested network in this lesson, just with frequency-dependent parts.",
+      photo: {
+        src: "/photos/ch3-l06-crossover-kit.jpg",
+        alt: "A series-parallel network you can hear",
+        fileName: "Kit-componente focal.jpg",
+        credit: "Matias.Reccius at Portuguese Wikipedia",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Kit-componente_focal.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'R-2R Ladder in DACs: Precision Digital-to-Analog Converters use an R-2R series-parallel ladder. At every bit stage, the impedance looking rightward is exactly 2R, causing binary current division (I/2, I/4, I/8, I/16...) with laser-trimmed identical resistors.',
     'Multi-Tap Voltage Dividers in Multimeters: DMM input range attenuators use series-parallel precision resistor dividers to divide 1000V, 100V, 10V, and 1V ranges down to a standard 0.2V ADC input.'

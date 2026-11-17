@@ -118,6 +118,57 @@ export const ch3_lesson2_nodes_branches_loops: CurriculumLesson = {
       commonMistake: 'Treating every corner of a drawn wire box as a distinct node, resulting in redundant trivial equations (e.g. V_corner1 = V_corner2).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l02-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A city of junctions: circuit board traces",
+      caption: "Every place these copper traces meet a component leg is a node, and every trace between two nodes is a branch. Reading a board topologically — nodes, branches, loops — is the first move of every circuit analysis in this chapter.",
+      photo: {
+        src: "/photos/ch3-l02-pcb-closeup.jpg",
+        alt: "A city of junctions: circuit board traces",
+        fileName: "Close-up of a VHS Player Circuit Board 2.jpg",
+        credit: "DiscoA340",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Close-up_of_a_VHS_Player_Circuit_Board_2.jpg",
+      },
+    },
+    {
+      id: "ch3-l02-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Nodes, branches and loops, marked",
+      caption: "Three junctions on the top rail are essential nodes; the whole bottom rail is a fourth, because a perfect conductor is all at one potential. Five branches join them, and the two window loops plus the outer loop are the three closed paths KVL will walk.",
+      primary: true,
+      diagramId: "ch3-d-nodes-branches",
+    },
+    {
+      id: "ch3-l02-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Count like an engineer",
+      caption: "The routine never changes: mark the nodes first (a whole rail counts once), count the branches between them, then trace the window loops plus the outer loop. Getting these three numbers right tells you how many equations a circuit needs.",
+      diagramId: "ch3-p-counting-method",
+    },
+    {
+      id: "ch3-l02-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Nodes in the wall: a wiring junction box",
+      caption: "This junction box is a physical node: several cables meet, and every ampere that flows in through one cable must leave through the others. Electricians and circuit theorists are applying the same conservation idea at different scales.",
+      photo: {
+        src: "/photos/ch3-l02-junction-box.jpg",
+        alt: "Nodes in the wall: a wiring junction box",
+        fileName: "Junction box with wire nuts.JPG",
+        credit: "Dmitry G",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Junction_box_with_wire_nuts.JPG",
+      },
+    },
+  ],
   practicalInterpretation: [
     'SPICE Netlist Node Numbering: In SPICE simulators, the reference ground node MUST always be assigned number 0. All other nodes are assigned alphanumeric names or positive integers (1, 2, 3...).',
     'PCB Ground Planes as Massive Nodes: A copper ground plane on Layer 2 of a 4-layer PCB represents a single distributed electrical node providing low-inductance return paths for thousands of component pins.'

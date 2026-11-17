@@ -118,6 +118,56 @@ export const ch3_lesson24_fault_finding_workshop: CurriculumLesson = {
       commonMistake: 'Replacing the unpowered relay coil R4 because it reads 0V, without checking the voltage drop across the upstream feeding resistor R3.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l24-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Fault-finding as a trade: field electrical repairs",
+      caption: "This technician's work is the lesson in uniform: a dead system, a meter, and a method. Fault-finding is not inspiration — it is the disciplined application of everything this chapter has taught, used in the order this lesson sets out.",
+      photo: {
+        src: "/photos/ch3-l24-field-repairs.jpg",
+        alt: "Fault-finding as a trade: field electrical repairs",
+        fileName: "Camp Margarita Electrical Repairs 140524-M-EP759-020.jpg",
+        credit: "Sgt. Luis Vega",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Camp_Margarita_Electrical_Repairs_140524-M-EP759-020.jpg",
+      },
+    },
+    {
+      id: "ch3-l24-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The workshop board, diagnosed",
+      caption: "The rail is live — Node A reads 24 V — yet R1 drops nothing, so no branch is drawing current: the relay branch proves healthy parts exist, the dark LED's branch is suspect, and R3 stands with the full 24 V across it and no current, the signature of an open component.",
+      primary: true,
+      diagramId: "ch3-d-faulty-board",
+    },
+    {
+      id: "ch3-l24-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Half-split: search by halving",
+      caption: "Measure at the midpoint of the suspect chain and a single reading discards half the suspects; repeat, and a sixteen-stage chain surrenders in about four measurements. Half-splitting is binary search performed with a multimeter.",
+      diagramId: "ch3-p-half-split",
+    },
+    {
+      id: "ch3-l24-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Where faults hide: a power station's control panels",
+      caption: "Panels like these concentrate hundreds of terminations, any one of which can open, short or corrode. The technicians who keep such plants running work exactly as this lesson teaches: symptoms first, midpoint measurements, prove the part, then repair.",
+      photo: {
+        src: "/photos/ch3-l24-control-panels.jpg",
+        alt: "Where faults hide: a power station's control panels",
+        fileName: "Electrical control panels in the Peenemünde Power Station.jpg",
+        credit: "Siarhei Besarab",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrical_control_panels_in_the_Peenem%C3%BCnde_Power_Station.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Automotive Fuse and Wiring Harness Debugging: An automotive mechanic tests a dead headlight by probing voltage on both test tabs of the fuse; 12V on one side and 0V on the other proves the fuse is blown open without removing it.',
     'PCB Short-Circuit Localization with Thermal Camera: When a VDD power rail is shorted to ground (0.01 Ω), injecting 1.0 A of current from a bench supply causes the shorted MLCC capacitor to heat up to 60 °C, glowing instantly on a FLIR thermal camera.'

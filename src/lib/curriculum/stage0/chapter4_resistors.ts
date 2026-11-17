@@ -90,6 +90,56 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Connecting an LED directly between supply and ground without a limiting resistor, causing instantaneous thermal destruction.'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l01-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Resistors by the thousand: tape-and-reel stock",
+        caption: "Axial resistors ship on banded tape by the thousand — and over 60% of all components on a modern board are resistors. This chapter is about choosing and using the hardest-working simple part in electronics.",
+        photo: {
+          src: "/photos/ch4-l01-resistors.jpg",
+          alt: "Resistors by the thousand: tape-and-reel stock",
+          fileName: "Resistors on tape.jpg",
+          credit: "Inductiveload",
+          license: "Public domain",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Resistors_on_tape.jpg",
+        },
+      },
+      {
+        id: "ch4-l01-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Two archetypal roles",
+        caption: "Left: a series resistor sets the LED's current — (3.3 − 3.0) V across 150 Ω gives exactly 2.0 mA. Right: a pull-up resistor gives an open-drain bus its HIGH state; without it the line floats and logic fails.",
+        primary: true,
+        diagramId: "ch4-d-two-roles",
+      },
+      {
+        id: "ch4-l01-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Choose the role first",
+        caption: "Every resistor in a schematic is doing one of a handful of jobs: limiting current, dividing voltage, holding a logic state, biasing a stage, terminating a line, or sensing current. Name the job before you compute the value.",
+        diagramId: "ch4-p-role-picker",
+      },
+      {
+        id: "ch4-l01-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Current limiting at work",
+        caption: "A green LED glowing on a breadboard, fed from a bench supply at a gentle 0.01 A. Between the supply and that LED sits a series resistor doing the oldest job in this chapter: deciding how much current is allowed to flow.",
+        photo: {
+          src: "/photos/ch4-l01-led-circuit.jpg",
+          alt: "Current limiting at work",
+          fileName: "Steckplatine (grüne LED).jpg",
+          credit: "Rhetos",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Steckplatine_%28gr%C3%BCne_LED%29.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Pull-Up Resistor Trade-Off: Strong pull-up (e.g. 1.0 kΩ) yields fast rising edges (low RC time constant) but wastes power ($P = V^2 / R = 10.9\\text{ mW}$) when pulled LOW. Weak pull-up (e.g. 100 kΩ) saves power but produces slow, sluggish rising edges susceptible to EMI noise.',
       'Base Bias Resistor: A series base resistor $R_B = (V_{\\text{in}} - 0.7) / I_B$ limits base current into an NPN transistor, preventing destructive junction breakdown.'
@@ -238,6 +288,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Assuming SMD chip resistors are solid blocks of carbon rather than microscopic ceramic substrate layers.'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l02-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "A metal-film resistor, life-size",
+        caption: "The blue body and neat bands mark a metal-film part: a sub-micron nickel-chromium film on a ceramic rod. This construction — not carbon — is why modern resistors hold ±1% and drift only tens of ppm per degree.",
+        photo: {
+          src: "/photos/ch4-l02-metal-film.jpg",
+          alt: "A metal-film resistor, life-size",
+          fileName: "Resistor metal film 0.5W 1% 82R.jpg",
+          credit: "J nestor",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Resistor_metal_film_0.5W_1%25_82R.jpg",
+        },
+      },
+      {
+        id: "ch4-l02-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Anatomy of a metal-film resistor",
+        caption: "Cut one open and the value-making secret is a spiral: the laser-cut helical groove forces current along a long thin path in the NiCr film. The ceramic core insulates and spreads heat; the epoxy coat keeps the world out.",
+        primary: true,
+        diagramId: "ch4-d-metal-film-cutaway",
+      },
+      {
+        id: "ch4-l02-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "How the value is manufactured",
+        caption: "Films are deposited deliberately LOW in resistance, measured, then a laser spirals a groove that narrows the path until the meter reads the exact target. Trimming only raises R — which is why the process starts low.",
+        diagramId: "ch4-p-laser-trim",
+      },
+      {
+        id: "ch4-l02-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Chip resistors ship in tape",
+        caption: "Surface-mount resistors and capacitors arrive in punched carrier tape, thousands per reel, ready for pick-and-place machines. The film technologies of this lesson are inside every one of these pockets.",
+        photo: {
+          src: "/photos/ch4-l02-smd-reel.jpg",
+          alt: "Chip resistors ship in tape",
+          fileName: "SMD capacitors in tape.jpg",
+          credit: "Filip Wahlberg",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:SMD_capacitors_in_tape.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Current Noise (1/f Flicker Noise): Carbon composition resistors generate high excess noise when DC current flows due to micro-arcs across carbon grain boundaries. For low-noise microphone preamplifiers and sensitive sensor inputs, metal film or thin-film resistors are mandatory.',
       'Pulse & Surge Withstand: In lightning surge or high-voltage capacitive discharge circuits, thin-film elements vaporize instantly. Carbon composition or ceramic composition resistors survive because energy is absorbed throughout the entire volume of the solid rod.'
@@ -387,6 +488,56 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Reading the color bands backward starting from the tolerance band (e.g. reading Gold as the first band).'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l03-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The value is printed — in colour",
+        caption: "This 100 Ω axial resistor carries no digits at all: its bands are the datasheet. Four bands give two digits, a multiplier and a tolerance; five bands add a third digit for precision parts.",
+        photo: {
+          src: "/photos/ch4-l03-color-bands.jpg",
+          alt: "The value is printed — in colour",
+          fileName: "100 ohms 5% axial resistor.jpg",
+          credit: "oomlout",
+          license: "CC BY-SA 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:100_ohms_5%25_axial_resistor.jpg",
+        },
+      },
+      {
+        id: "ch4-l03-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Decoding 47 kΩ",
+        caption: "Yellow (4), violet (7), orange (×1,000), gold (±5%): 47 × 1,000 = 47 kΩ, and the real part may sit anywhere from 44.65 to 49.35 kΩ. Read from the end opposite the widely-spaced tolerance band.",
+        diagramId: "ch4-d-color-bands",
+      },
+      {
+        id: "ch4-l03-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Five bands, finer values",
+        caption: "Precision parts need three significant digits: brown-black-black-red-brown decodes as 100 × 100 = 10.0 kΩ ±1%. That extra digit is what separates E24 stock from E96 precision stock.",
+        diagramId: "ch4-p-five-band-decode",
+      },
+      {
+        id: "ch4-l03-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Trust, but verify with an ohmmeter",
+        caption: "Colour codes tell you the nominal value; an ohmmeter tells you the truth about the part in your hand. Vintage instruments like this bakelite ohmmeter did the same job today's DMM resistance range does.",
+        photo: {
+          src: "/photos/ch4-l03-measuring-resistor.jpg",
+          alt: "Trust, but verify with an ohmmeter",
+          fileName: "Vintage Ohmmeter Bakelite case.jpg",
+          credit: "Mister rf",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Vintage_Ohmmeter_Bakelite_case.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Orientation Identification: The first band is located closest to the edge of the resistor body, while the tolerance band (Gold/Silver/Brown) is offset by a wider spacing. If a band is Gold or Silver, it can NEVER be the first band.',
       'BOM Optimization: Standardize analog designs around E24 (5%) or E96 (1%) values. Using 10 kΩ, 4.7 kΩ, 1.0 kΩ, 100 Ω, and 2.2 kΩ across multiple circuit blocks allows high-volume reel purchasing discounts.'
@@ -543,6 +694,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Confusing Imperial 0603 ($1.6 \\times 0.8\\text{ mm}$) with Metric 0603 ($0.6 \\times 0.3\\text{ mm}$, which is Imperial 0201).'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l04-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Chips on a real board",
+        caption: "Soldered SMD chips at macro range: ceramic-bodied parts a few millimetres long, one showing its printed code. At this scale there is no room for colour bands — the value is compressed into digits and letters.",
+        photo: {
+          src: "/photos/ch4-l04-smd-chips.jpg",
+          alt: "Chips on a real board",
+          fileName: "Smd chip.jpg",
+          credit: "WizardTim",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Smd_chip.jpg",
+        },
+      },
+      {
+        id: "ch4-l04-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Four codes, one idea",
+        caption: "103, 1002, 01C and R010 all say the same kind of thing: significant digits times a power of ten. The R in R010 is a decimal point — that part is a 10 mΩ current-sense shunt, not a broken label.",
+        primary: true,
+        diagramId: "ch4-d-smd-markings",
+      },
+      {
+        id: "ch4-l04-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Size is a power rating",
+        caption: "The package ladder is drawn to scale: an 0402 is 1.0 mm long and rated 1/16 W; a 2512 is 6.3 mm and rated 1 W. Heat leaves through the pads, so footprint area — not the film — sets the wattage.",
+        diagramId: "ch4-p-package-ladder",
+      },
+      {
+        id: "ch4-l04-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Machines place what hands cannot",
+        caption: "A pick-and-place machine setting chips at tens of thousands per hour. The standard footprints in this lesson exist so that this machine, its nozzles and its solder-paste stencils can all agree on geometry.",
+        photo: {
+          src: "/photos/ch4-l04-pick-place.jpg",
+          alt: "Machines place what hands cannot",
+          fileName: "Juki KE-2080L by Megger.jpg",
+          credit: "Megger Ltd.",
+          license: "CC BY 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Juki_KE-2080L_by_Megger.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Zero-Ohm Jumpers: Widely used to select hardware options (e.g. 3.3V vs 5V logic selection) or route a trace over another trace on single-layer or double-layer PCB designs without requiring extra vias.',
       'Solder Fillet Inspection: For 0603 and 0805 packages, proper solder paste volume forms a concave meniscus fillet up the side metal termination. Tombstoning (component standing up vertically during reflow) occurs if pad thermal masses are uneven.'
@@ -700,6 +902,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Assuming a 1-Watt resistor can dissipate 1 Watt inside a 100°C automotive enclosure.'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l05-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "A resistor built to get hot",
+        caption: "An aluminium-housed power resistor: the metal case is a heatsink interface, bolted down so the film's heat has somewhere to go. Power resistors are thermal devices first and electrical devices second.",
+        photo: {
+          src: "/photos/ch4-l05-power-resistor.jpg",
+          alt: "A resistor built to get hot",
+          fileName: "Arcol High Power Resistor.jpg",
+          credit: "Harke",
+          license: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Arcol_High_Power_Resistor.jpg",
+        },
+      },
+      {
+        id: "ch4-l05-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The derating curve",
+        caption: "Full rated power is only promised up to the 70 °C knee; beyond it, allowed power falls in a straight line to zero at 155 °C. The worked example's 0.50 W part at 85 °C may only dissipate 0.41 W — and the job needs 0.72 W.",
+        primary: true,
+        diagramId: "ch4-d-derating-curve",
+      },
+      {
+        id: "ch4-l05-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Heat obeys an Ohm's law too",
+        caption: "Joule heat is born in the film, then flows through body, leads, board and air — each stage resisting like a resistor. Temperature rise equals power times thermal resistance: ΔT = P × θ.",
+        diagramId: "ch4-p-heat-path",
+      },
+      {
+        id: "ch4-l05-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Braking resistors dump megajoules",
+        caption: "The resistor grid of a modern light-rail train: when the motors brake, their kinetic energy becomes electricity that must be burned off as heat. This is derating physics at city scale — airflow is the heatsink.",
+        photo: {
+          src: "/photos/ch4-l05-heatsink.jpg",
+          alt: "Braking resistors dump megajoules",
+          fileName: "LRT-1 Mitsubishi-CAF 4th Gen resistor 2024-05-31.jpg",
+          credit: "LMP 2001",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:LRT-1_Mitsubishi-CAF_4th_Gen_resistor_2024-05-31.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'PCB Copper Pour Heat Sinking: SMD power resistors shed heat primarily through their solder pads into PCB copper traces. Expanding copper pour area and adding thermal vias to an inner ground plane reduces $R_{\\theta JA}$ by up to 60%, significantly lowering operating temperature.',
       'Solder Joint Fatigue: Continuous thermal cycling ($25^\\circ\\text{C} \\leftrightarrow 100^\\circ\\text{C}$) causes differential thermal expansion between ceramic chip bodies and FR4 PCBs, fracturing solder joints over time if resistors run hot.'
@@ -846,6 +1099,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Using wirewound resistors in RF matching networks or high-speed digital terminations.'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l06-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The inductor in disguise",
+        caption: "Wirewound power resistors are literally coils of resistance wire on a ceramic former — superb at watts, terrible at megahertz. Every turn that gives them power handling also gives them series inductance.",
+        photo: {
+          src: "/photos/ch4-l06-wirewound.jpg",
+          alt: "The inductor in disguise",
+          fileName: "BPR56 5W wirewound resistors.jpg",
+          credit: "Retired electrician",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:BPR56_5W_wirewound_resistors.jpg",
+        },
+      },
+      {
+        id: "ch4-l06-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The lumped RF model",
+        caption: "At high frequency a resistor is a small network: the ideal R₀ in series with lead/winding inductance L_s, all shunted by terminal capacitance C_p of a fraction of a picofarad. Your schematic symbol hides all three.",
+        primary: true,
+        diagramId: "ch4-d-rf-model",
+      },
+      {
+        id: "ch4-l06-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Impedance wanders with frequency",
+        caption: "Raise the frequency and the wirewound part's impedance climbs away with L_s, while an SMD film part stays flat for decades before C_p starts bypassing it. The lesson's shunt example shows the cost: a 1.0 V inductive error spike on a 100 mV signal.",
+        diagramId: "ch4-p-z-vs-freq",
+      },
+      {
+        id: "ch4-l06-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "A real microwave board",
+        caption: "Inside a radar and microwave module, every resistor is a low-inductance chip placed millimetres from its neighbours. At these frequencies the layout and the package parasitics of this lesson are part of the circuit design.",
+        photo: {
+          src: "/photos/ch4-l06-rf-board.jpg",
+          alt: "A real microwave board",
+          fileName: "Wavetec Radar Solutions WTC LP - board - RFbeam Microwave K-MC1 LP-6140.jpg",
+          credit: "Raimond Spekking",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Wavetec_Radar_Solutions_WTC_LP_-_board_-_RFbeam_Microwave_K-MC1_LP-6140.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'RF Termination Resistors: 50 Ω coaxial line terminations must remain strictly $50\\ \\Omega + j0$ over broad bandwidths. Thin-film planar chip resistors with wrap-around terminations are mandatory for RF and microwave designs.',
       'High-Energy Pulse Resistors: In electric vehicle pre-charge circuits, energy pulses of several hundred Joules are dumped into resistors. Wirewound or bulk ceramic resistors are chosen because their large thermal mass absorbs pulse energy without exceeding melting points.'
@@ -999,6 +1303,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Assuming a failed resistor will short out and blow upstream supply fuses.'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l07-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Failure, autopsied",
+        caption: "A burnt resistor, cut open after failure. Resistors almost never fail short — over 99% of catastrophic failures end open-circuit, usually after heat has carbonised or cracked the element.",
+        photo: {
+          src: "/photos/ch4-l07-burnt-resistor.jpg",
+          alt: "Failure, autopsied",
+          fileName: "Defective (burnt) resistor (14476109731).jpg",
+          credit: "Mercado Viagens from Brasil",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Defective_%28burnt%29_resistor_%2814476109731%29.jpg",
+        },
+      },
+      {
+        id: "ch4-l07-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The noise every resistor makes",
+        caption: "Model any resistor as a noiseless R in series with a noise source V_n = √(4kTRΔf). The worked example: 1 MΩ in 10 kHz at 300 K generates 12.9 µV rms — a real signal in a medical preamplifier.",
+        primary: true,
+        diagramId: "ch4-d-noise-circuit",
+      },
+      {
+        id: "ch4-l07-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Sulfuration: the slow open circuit",
+        caption: "Sulfur gases from rubber and paper seep past the epoxy edge, convert the silver termination to insulating Ag₂S, and the growing crystal cracks the glaze. The resistor reads fine for months — then reads infinite.",
+        diagramId: "ch4-p-sulfur-failure",
+      },
+      {
+        id: "ch4-l07-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Rework: replacing the failed part",
+        caption: "Hand-soldering a replacement 0805 chip. Good failure analysis ends here: identify why the original died — overload, sulfur, surge — or the new part inherits the same death sentence.",
+        photo: {
+          src: "/photos/ch4-l07-repair.jpg",
+          alt: "Rework: replacing the failed part",
+          fileName: "Soldering a 0805.jpg",
+          credit: "Aisart",
+          license: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Soldering_a_0805.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Anti-Sulfur Resistors: In harsh automotive or industrial applications, standard silver-paste terminations are replaced with gold-doped, palladium-silver, or sulfur-resistant barrier layers (ASTM B809-95 tested) to ensure 20-year field reliability.',
       'Failsafe Fusible Resistors: Designed intentionally to open cleanly within seconds without flaming or emitting hazardous soot when continuous overload occurs (used on AC line inputs).'
@@ -1151,6 +1506,57 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Selecting a resistor based purely on wattage ($P = V^2/R$) while ignoring package maximum working voltage ($V_{\\text{max}}$).'
       }
     },
+    visuals: [
+      {
+        id: "ch4-l08-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The selection shelf",
+        caption: "An assortment of real components — the engineer's actual starting point. Selection is never about ohms alone: tolerance, TCR, power, voltage rating, inductance and surge energy all vote at once.",
+        photo: {
+          src: "/photos/ch4-l08-component-collection.jpg",
+          alt: "The selection shelf",
+          fileName: "A healthy assortment of components (437341128).jpg",
+          credit: "Windell Oskay from Sunnyvale, CA, USA",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:A_healthy_assortment_of_components_%28437341128%29.jpg",
+        },
+      },
+      {
+        id: "ch4-l08-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Divide the stress",
+        caption: "Four 250 kΩ parts in series share a 400 V bus: 100 V and 40 mW each, comfortably inside a 150 V / 125 mW rating that a single 0805 would violate on both counts at once.",
+        primary: true,
+        diagramId: "ch4-d-hv-string",
+      },
+      {
+        id: "ch4-l08-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Start from the stress",
+        caption: "Ask what will stress the part — precision drift, raw power, fast edges, or high voltage — and the technology shortlist writes itself. Only then do you reach for the value.",
+        diagramId: "ch4-p-selection-flow",
+      },
+      {
+        id: "ch4-l08-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "High-voltage supply internals",
+        caption: "Inside a high-voltage power supply, bleeder and divider resistors work at kilovolts. Strings of standard parts, generous creepage and conservative derating are how engineers survive these voltages.",
+        photo: {
+          src: "/photos/ch4-l08-high-voltage.jpg",
+          alt: "High-voltage supply internals",
+          fileName: "Offline High Voltage AC Power Supply (7832030982).jpg",
+          credit: "Dilshan Jayakody from Maharagama, Sri Lanka",
+          license: "CC BY-SA 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Offline_High_Voltage_AC_Power_Supply_%287832030982%29.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Creepage and Clearance Distances: High-voltage PCB traces require minimum physical spacing (e.g. > 2.5 mm for 400V per IEC 60950/62368). Splitting a high-voltage divider into 4 series SMD resistors provides the physical distance needed to prevent PCB surface arcing.',
       'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking.'

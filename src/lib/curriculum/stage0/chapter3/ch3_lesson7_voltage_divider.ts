@@ -121,6 +121,57 @@ export const ch3_lesson7_voltage_divider: CurriculumLesson = {
       commonMistake: 'Inverting the formula and using R1/(R1+R2), which calculates the voltage drop across R1 rather than the potential at the output node relative to ground.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l07-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The divider as a component: a potentiometer",
+      caption: "This rotary potentiometer is a voltage divider in a can: a resistive track with a wiper that taps off any fraction of the input. The fixed two-resistor divider of this lesson is the same idea frozen at one setting.",
+      photo: {
+        src: "/photos/ch3-l07-potentiometer.jpg",
+        alt: "The divider as a component: a potentiometer",
+        fileName: "Potentiometer.jpg",
+        credit: "Iainf",
+        license: "CC BY 2.5",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.5",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Potentiometer.jpg",
+      },
+    },
+    {
+      id: "ch3-l07-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Two resistors, one tap",
+      caption: "With 12 kΩ above and 3.0 kΩ below, the output node sits at the R2 share of the input: 12 V × 3/15 = 2.4 V. Only the ratio matters — double both resistors and V_out is unchanged, though the divider current halves.",
+      primary: true,
+      diagramId: "ch3-d-voltage-divider",
+    },
+    {
+      id: "ch3-l07-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Sliding the tap",
+      caption: "As the wiper travels the track, the resistance below it grows from zero to the full track, and V_out sweeps smoothly from 0 V to V_in. Every fixed divider is one frozen frame of this motion — choose the frame by choosing the ratio.",
+      diagramId: "ch3-p-wiper-sweep",
+    },
+    {
+      id: "ch3-l07-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The divider you turn every day",
+      caption: "This amplifier's volume knob is a potentiometer divider between the source and the power stage: turn it and you re-ratio the divider, feeding a smaller or larger fraction of the signal onward. Audio pots use a tapered track, but the dividing principle is identical.",
+      photo: {
+        src: "/photos/ch3-l07-volume-knob.jpg",
+        alt: "The divider you turn every day",
+        fileName: "Volume control knob and rec out selector knob on Denon PMA-980R audio stereo amplifier (cropped).jpg",
+        credit: "Pittigrilli",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Volume_control_knob_and_rec_out_selector_knob_on_Denon_PMA-980R_audio_stereo_amplifier_(cropped).jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Ambient Light Sensor (LDR) Interface: Connect a 10 kΩ Light Dependent Resistor (LDR) as R1 and a fixed 10 kΩ resistor as R2. In bright light (LDR drops to 1 kΩ), V_out rises to 91% of V_cc. In darkness (LDR rises to 100 kΩ), V_out drops to 9% of V_cc.',
     'Potentiometer Volume Controls: An audio volume pot connects Terminal 1 to audio input, Terminal 3 to ground, and the center wiper (Terminal 2) to the amplifier input, allowing continuous adjustment of the signal level from 0% to 100%.'

@@ -95,6 +95,57 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Switching the rotary dial from Volts to Amps without physically moving the red probe lead from the V jack to the A jack.'
       }
     },
+    visuals: [
+      {
+        id: "ch6-l01-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Anatomy you can hold",
+        caption: "A handheld digital multimeter: rotary mode switch, four jacks, fused current ranges. This lesson takes the covers off — every block inside this case exists to turn a raw voltage, current or resistance into trustworthy counts.",
+        photo: {
+          src: "/photos/ch6-l01-dmm.jpg",
+          alt: "Anatomy you can hold",
+          fileName: "2017 Cyfrowy miernik uniwersalny.jpg",
+          credit: "Jacek Halicki",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:2017_Cyfrowy_miernik_uniwersalny.jpg",
+        },
+      },
+      {
+        id: "ch6-l01-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The five-block signal path",
+        caption: "Jacks feed protection first, then the range network scales the signal, the dual-slope ADC converts it, and the controller drives the display. The rotary switch you turn reconfigures the entire front end — which is why the selected mode matters more than the display.",
+        primary: true,
+        diagramId: "ch6-d-dmm-architecture",
+      },
+      {
+        id: "ch6-l01-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "How a DMM actually measures",
+        caption: "Dual-slope conversion integrates your signal for a fixed 100 ms — exactly five 50 Hz mains cycles, so hum averages to zero — then times the discharge against a reference. Resistor and capacitor tolerances cancel, which is why inexpensive meters are accurate.",
+        diagramId: "ch6-p-dual-slope",
+      },
+      {
+        id: "ch6-l01-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Where meters earn their living",
+        caption: "A tram electrical switchboard: distribution gear like this is where multimeters actually work. The architecture of this lesson — protection, scaling, isolation — exists because a probe can land on anything from a sensor wire to a busbar.",
+        photo: {
+          src: "/photos/ch6-l01-electrician-panel.jpg",
+          alt: "Where meters earn their living",
+          fileName: "STCP - Electrical Switchboard.jpg",
+          credit: "Photograph: wdwd",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:STCP_-_Electrical_Switchboard.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Input Impedance in Voltage Mode: Standard handheld DMMs have an input impedance of exactly 10.0 MΩ across all DC voltage ranges. Benchtop 6.5-digit DMMs offer a selectable "> 10 GΩ" mode on low ranges (100mV, 1V, 10V) to eliminate loading errors completely on high-impedance circuits.',
       'Auto-Ranging Speed: Manual ranging is faster than auto-ranging when taking repetitive measurements because it prevents the DMM from hunting through internal relay ranges on every probe touch.'
@@ -250,6 +301,57 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Trusting DC voltage readings on mega-ohm sensor nodes without compensating for meter loading.'
       }
     },
+    visuals: [
+      {
+        id: "ch6-l02-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Probing a live board",
+        caption: "A multimeter measuring voltage during a flyback-converter test: two probes, one node — the simplest measurement in electronics, and the one this lesson proves can lie by 33%. What the meter does to the circuit while it measures is the whole subject.",
+        photo: {
+          src: "/photos/ch6-l02-voltage-probe.jpg",
+          alt: "Probing a live board",
+          fileName: "Flyback converter testing with two resistors in parallel and multimeter for measuring voltage.jpg",
+          credit: "Brihaspati",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Flyback_converter_testing_with_two_resistors_in_parallel_and_multimeter_for_measuring_voltage.jpg",
+        },
+      },
+      {
+        id: "ch6-l02-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The meter joins the circuit",
+        caption: "A 10 MΩ meter across the lower leg of a 10 MΩ + 10 MΩ divider parallels it down to 5 MΩ, and the 50.0 V node collapses to 33.3 V. The meter is flawless; the circuit it created is different from the circuit you designed.",
+        primary: true,
+        diagramId: "ch6-d-loading-circuit",
+      },
+      {
+        id: "ch6-l02-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Which 'voltage' do you mean?",
+        caption: "On a 10%-duty PWM waveform a true-RMS meter reads 3.16 V while an average-responding meter — calibrated with the 1.11 sine form factor — displays 1.11 V. Same probes, same waveform, a 65% disagreement about reality.",
+        diagramId: "ch6-p-rms-vs-average",
+      },
+      {
+        id: "ch6-l02-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Probing with an oscilloscope",
+        caption: "Testing an amplifier stage with a scope probe: the probe's 10 MΩ in parallel with a few picofarads is the same loading bargain as the DMM's, plus capacitance. At high-impedance nodes, the act of looking changes the thing looked at.",
+        photo: {
+          src: "/photos/ch6-l02-scope-probing.jpg",
+          alt: "Probing with an oscilloscope",
+          fileName: "Testing an amplifier for gain.JPG",
+          credit: "Jstapko",
+          license: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Testing_an_amplifier_for_gain.JPG",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Buffer Amplifiers for High-Impedance Probing: When measuring pH probes, glass electrodes, or piezo transducers ($R_s > 100\\text{ M}\\Omega$), insert a unity-gain JFET or CMOS operational amplifier buffer ($R_{\\text{in}} > 10^{12}\\ \\Omega$) before the multimeter.',
       'Crest Factor Derating: Crest Factor ($CF = V_{\\text{peak}} / V_{\\text{rms}}$). For pure sine waves, $CF = \\sqrt{2} \\approx 1.414$. For narrow motor drive pulses, $CF > 3.0$. Ensure your True-RMS meter is rated for $CF \\ge 3.0$ at full scale.'
@@ -409,6 +511,57 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Connecting ammeter probes in parallel across a component or power rail, causing an instantaneous short circuit.'
       }
     },
+    visuals: [
+      {
+        id: "ch6-l03-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "A source with a hidden resistor",
+        caption: "A CR2032 coin cell: 3 V with tens of ohms of internal resistance hiding inside. Small sources like this make burden impossible to ignore — connect an ammeter and the cell, the leads and the meter all share the same small voltage.",
+        photo: {
+          src: "/photos/ch6-l03-coin-cell.jpg",
+          alt: "A source with a hidden resistor",
+          fileName: "Coin cell CR2032 H by Hitachi Maxell-7730.jpg",
+          credit: "Raimond Spekking",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Coin_cell_CR2032_H_by_Hitachi_Maxell-7730.jpg",
+        },
+      },
+      {
+        id: "ch6-l03-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The burden, drawn",
+        caption: "On its 200 mA range this meter inserts about 15 Ω into the loop. The 100 Ω load's current falls from a true 30.0 mA to a measured 26.1 mA, and 0.39 V of the 3.0 V supply never reaches the load at all.",
+        primary: true,
+        diagramId: "ch6-d-burden-circuit",
+      },
+      {
+        id: "ch6-l03-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "The mistake this prevents",
+        caption: "Clip an ammeter across a 12 V car battery and its near-zero resistance demands 12 V / 0.01 Ω = 1200 A. Only the meter's HRC fuse stands between that arithmetic and a fire. Series. Always.",
+        diagramId: "ch6-p-parallel-disaster",
+      },
+      {
+        id: "ch6-l03-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "The shunt: how big currents are measured",
+        caption: "A 2500 A, 60 mV shunt resistor: pass the current through a known milliohm slab and read the millivolts across it. Every ammeter in this chapter is this idea miniaturised — including the burden it creates.",
+        photo: {
+          src: "/photos/ch6-l03-shunt.jpg",
+          alt: "The shunt: how big currents are measured",
+          fileName: "Shunt resistor 2500A 60mV.JPG",
+          credit: "Tambo",
+          license: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Shunt_resistor_2500A_60mV.JPG",
+        },
+      },
+    ],
     practicalInterpretation: [
       'The "μCurrent" Solution: To eliminate burden voltage in microamp IoT testing, active op-amp feedback virtual-ground current-to-voltage converters (transimpedance amplifiers) are used, reducing effective burden voltage to < 10 μV.',
       '10A Range for Inrush: When measuring inductive loads (motors, relays) or power supplies with large input capacitors, start on the 10A jack to absorb initial inrush current before switching down to the sensitive mA range.'
@@ -566,6 +719,57 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Attempting to measure resistance in a live powered circuit, which destroys the DMM ohmmeter current source.'
       }
     },
+    visuals: [
+      {
+        id: "ch6-l04-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "A Kelvin clip: force and sense in one jaw",
+        caption: "This spring test clip is half of a four-wire pair: current is forced through one contact while a separate sense contact touches the same point. Milliohms become measurable when the leads stop voting.",
+        photo: {
+          src: "/photos/ch6-l04-kelvin.jpg",
+          alt: "A Kelvin clip: force and sense in one jaw",
+          fileName: "Test Clip- Spring wire grabber.JPG",
+          credit: "Jullit31",
+          license: "CC BY 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Test_Clip-_Spring_wire_grabber.JPG",
+        },
+      },
+      {
+        id: "ch6-l04-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Four-wire Kelvin sensing",
+        caption: "The force leads carry 1.000 A and may drop whatever they like; the sense leads clip inside the force points and carry about 10 nA, so their drops vanish. The meter reads the device alone: 100.0 mV across a true 0.100 Ω.",
+        primary: true,
+        diagramId: "ch6-d-kelvin-setup",
+      },
+      {
+        id: "ch6-l04-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Why two wires fail below 10 Ω",
+        caption: "In two-wire ohms the test current and the voltage sensing share the leads, so lead resistance adds directly: 0.22 + 0.100 + 0.22 = 0.540 Ω displayed for a 0.100 Ω part — a +440% error no calibration can remove.",
+        diagramId: "ch6-p-two-wire-error",
+      },
+      {
+        id: "ch6-l04-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "A milliohm meter earning its keep",
+        caption: "Four-wire milliohm measurement in industry: motor windings, busbar joints, battery straps and shunt resistors all live below 1 Ω, where two-wire readings are fiction. Kelvin clips are how the real values are audited.",
+        photo: {
+          src: "/photos/ch6-l04-milliohm.jpg",
+          alt: "A milliohm meter earning its keep",
+          fileName: "1974 HIOKI Resistance Meter IR-305.jpg",
+          credit: "HIOKI E.E. Corporation",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:1974_HIOKI_Resistance_Meter_IR-305.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Gold-Plated Kelvin Clips: Laboratory Kelvin clips have split jaws insulated with Teflon. One jaw half connects to Force (+) and the other jaw half connects to Sense (+), ensuring true 4-point contact at the exact component lead boundary.',
       'In-Circuit Resistance Probing: When probing a resistor soldered on a PCB, other components wired in parallel will lower the measured resistance ($R_{\\text{meas}} = R_x \\parallel R_{\\text{circuit}}$). To obtain an unambiguous measurement, at least one lead of the resistor must be de-soldered and lifted.'
@@ -728,6 +932,56 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Using a cheap $10 automotive/hobby multimeter (CAT I or unrated) to probe 240V/480V electrical service panels.'
       }
     },
+    visuals: [
+      {
+        id: "ch6-l05-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Safety is worn, not just rated",
+        caption: "Insulated electrician's gloves, voltage-rated like the meter itself. CAT categories describe the instrument; PPE protects the person. This lesson covers the instrument half of a safety system that only works complete.",
+        photo: {
+          src: "/photos/ch6-l05-ppe.jpg",
+          alt: "Safety is worn, not just rated",
+          fileName: "Electrician Gloves Klein Tools.png",
+          credit: "Klein Tools",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrician_Gloves_Klein_Tools.png",
+        },
+      },
+      {
+        id: "ch6-l05-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The category chain",
+        caption: "From the CAT IV origin of the installation to CAT I electronics benches, available fault energy and transient size fall as you move downstream. A meter may always work below its category — never above it.",
+        diagramId: "ch6-d-cat-chain",
+      },
+      {
+        id: "ch6-l05-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "How a surge reaches your hands",
+        caption: "A lightning strike or a big load switching couples a kilovolt spike onto the grid; it propagates along the wiring and arrives at your probes riding on the mains. The meter's clearances, creepage and HRC fuse are the last line of defence.",
+        diagramId: "ch6-p-surge-journey",
+      },
+      {
+        id: "ch6-l05-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "CAT IV territory",
+        caption: "A residential service entrance: meters, main breakers, the origin of the installation. This is CAT IV ground — the highest-energy measurement location in a building, and the reason category ratings exist.",
+        photo: {
+          src: "/photos/ch6-l05-service-entrance.jpg",
+          alt: "CAT IV territory",
+          fileName: "Residential service entrance with multiple meters and a smart panel.jpg",
+          credit: "Rsparks3",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Residential_service_entrance_with_multiple_meters_and_a_smart_panel.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'The "One-Hand Rule": When measuring high-voltage circuits (> 50V), keep one hand in your pocket or behind your back. This ensures that an accidental shock path cannot travel across your chest and through your heart.',
       'Probe Tip Shrouds: CAT III/IV test probes have retractable probe tip shields leaving only 2mm to 4mm of exposed metal. This prevents the probe tip from accidentally bridging adjacent busbars and causing an arc flash short circuit.'

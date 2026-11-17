@@ -132,6 +132,57 @@ export const ch3_lesson22_delta_wye_transformations: CurriculumLesson = {
       commonMistake: 'Forgetting which resistors are adjacent when computing the numerator for R_A, R_B, or R_C.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l22-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A delta you can touch: a slip-ring motor",
+      caption: "The three windings inside motors like this one are connected in delta or in star (wye), and converting between the two arrangements is a working skill, not a textbook ornament. This lesson derives the conversion and verifies it terminal by terminal.",
+      photo: {
+        src: "/photos/ch3-l22-induction-motor.jpg",
+        alt: "A delta you can touch: a slip-ring motor",
+        fileName: "Slip ring induction motor.jpg",
+        credit: "Oliver Wallscheid",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Slip_ring_induction_motor.jpg",
+      },
+    },
+    {
+      id: "ch3-l22-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Delta becomes Wye",
+      caption: "The delta's arms — 50, 30 and 20 Ω, summing to 100 — become star arms of 15, 10 and 6 Ω, each one the product of the two delta arms at its corner divided by the sum. Between any two terminals, the two networks measure exactly the same.",
+      primary: true,
+      diagramId: "ch3-d-delta-wye",
+    },
+    {
+      id: "ch3-l22-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The conversion recipe",
+      caption: "Sum the three delta arms; then at each corner multiply the two arms that meet there and divide by the sum. A balanced delta — three equal arms — converts to a star of exactly one third each, the case that motor and power work meets every day.",
+      diagramId: "ch3-p-delta-wye-steps",
+    },
+    {
+      id: "ch3-l22-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Stars and deltas at grid scale: a substation transformer",
+      caption: "The windings inside transformers like this one are connected in delta and wye combinations, chosen for their voltage ratios and harmonic behaviour. The conversion formulas of this lesson are how engineers move between those two worlds on paper.",
+      photo: {
+        src: "/photos/ch3-l22-power-transformer.jpg",
+        alt: "Stars and deltas at grid scale: a substation transformer",
+        fileName: "Substation Power Transformer 1.jpg",
+        credit: "Yoshieslunchbox",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Substation_Power_Transformer_1.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     '3-Phase AC Motor Stator Windings: Industrial 3-phase induction motors are wired in either Delta (Δ) for high starting torque or Wye (Y) for reduced inrush current (Star-Delta starters).',
     'RF Attenuator Pads (Pi vs Tee Pads): RF engineers switch between Pi (Delta) and Tee (Wye) attenuator resistor configurations to match characteristic transmission line impedances (50 Ω or 75 Ω).'

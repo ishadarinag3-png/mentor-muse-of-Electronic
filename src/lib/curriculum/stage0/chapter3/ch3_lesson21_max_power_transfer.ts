@@ -120,6 +120,57 @@ export const ch3_lesson21_max_power_transfer: CurriculumLesson = {
       commonMistake: 'Confusing Maximum Power Transfer (50% efficiency) with Maximum Efficiency (which occurs as R_L approaches infinity).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l21-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Matching in miniature: a solar charge controller",
+      caption: "This controller's real job is matching: it continuously adjusts the operating point so the solar panel delivers the maximum power it can. The theorem behind that hunt — load resistance equal to source resistance — is this lesson's subject.",
+      photo: {
+        src: "/photos/ch3-l21-charge-controller.jpg",
+        alt: "Matching in miniature: a solar charge controller",
+        fileName: "Solar charge controller 5 amp.jpg",
+        credit: "Aksharenter2",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Solar_charge_controller_5_amp.jpg",
+      },
+    },
+    {
+      id: "ch3-l21-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The maximum power curve",
+      caption: "Sweep the load from 10 Ω to 400 Ω against a 40 V source behind 50 Ω and the power rises, peaks at exactly 8.00 W when R_L = R_th = 50 Ω, then falls away. Every power below the peak occurs at two different load values, one on each side of the match.",
+      primary: true,
+      diagramId: "ch3-d-max-power-curve",
+    },
+    {
+      id: "ch3-l21-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The matching rule, with its warning",
+      caption: "Reduce the source to its Thévenin form, set R_L = R_th, and the peak power is V_th squared over 4·R_th. But efficiency at the match is only 50 percent — half the power heats the source itself — so matching serves signals and sensors, never power delivery.",
+      diagramId: "ch3-p-max-power-recipe",
+    },
+    {
+      id: "ch3-l21-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Matching at full scale: a radio transmitter",
+      caption: "A transmitter like this one is matched to its aerial so the greatest possible signal power leaves the station instead of reflecting back down the feeder. Antenna matching is maximum power transfer at work: small signals, where 50 percent efficiency is a fair price.",
+      photo: {
+        src: "/photos/ch3-l21-radio-transmitter.jpg",
+        alt: "Matching at full scale: a radio transmitter",
+        fileName: "Radio Transmitter - geograph.org.uk - 338253.jpg",
+        credit: "DAVID JOHN SHERLOCK",
+        license: "CC BY-SA 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Radio_Transmitter_-_geograph.org.uk_-_338253.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'RF Transmission Line Impedance Matching (50 Ω / 75 Ω): In Wi-Fi, cellular base stations, and cable TV, all transmitter outputs, coaxial cables, and antennas are matched to exactly 50.0 Ω (or 75.0 Ω) to maximize transmitted RF power and eliminate damaging reflected wave standing ratios (VSWR = 1.0).',
     'Audio Power Amplifiers to Loudspeakers: Audio power amplifiers are designed with ultra-low output impedance (R_th < 0.05 Ω) driving 8 Ω speakers. This is NOT matched for maximum power transfer, but for MAXIMUM DAMPING FACTOR (DF = 8 / 0.05 = 160) and >90% power efficiency.'

@@ -92,6 +92,57 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Believing electrons move at the speed of light; individual electron drift velocity is less than 1 mm per second!'
       }
     },
+    visuals: [
+      {
+        id: "ch5-l01-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "Copper, cross-sectioned",
+        caption: "A magnet-wire cross-section: nearly pure copper carrying the current, wrapped in enamel insulation. Ohm's law for a real piece of metal starts here — with the geometry and resistivity of this cross-section.",
+        photo: {
+          src: "/photos/ch5-l01-copper-wire.jpg",
+          alt: "Copper, cross-sectioned",
+          fileName: "AWG33 Magnet WIre Cross Section.png",
+          credit: "CopyOfA",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:AWG33_Magnet_WIre_Cross_Section.png",
+        },
+      },
+      {
+        id: "ch5-l01-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Two zoom levels, one law",
+        caption: "Inside the metal, an electric field E = V/L drags electrons into a slow drift against a lattice of ions. Averaged over billions of collisions, the same physics becomes the tidy macroscopic law I = V/R with R = ρL/A.",
+        primary: true,
+        diagramId: "ch5-d-drift-to-circuit",
+      },
+      {
+        id: "ch5-l01-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Why the current is steady",
+        caption: "Apply a voltage and the field accelerates electrons; collisions with lattice ions cap their speed almost instantly. That balance — acceleration versus collision — is resistance itself, and it is why current settles to a constant V/R.",
+        diagramId: "ch5-p-field-chain",
+      },
+      {
+        id: "ch5-l01-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "Traces are resistors too",
+        caption: "The copper tracks on this board are the worked example made real: 150 mm of 0.5 mm × 35 µm trace is 0.144 Ω, dropping 0.36 V and dissipating 0.90 W at 2.5 A. Layout engineers budget for traces exactly like components.",
+        photo: {
+          src: "/photos/ch5-l01-pcb-traces.jpg",
+          alt: "Traces are resistors too",
+          fileName: "Copper Traces Image.jpg",
+          credit: "MentorMAD",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Copper_Traces_Image.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Brownout Prevention: High-current power rails (e.g. 1.2V core rails on FPGAs drawing 20A) require milliohm-level trace resistances ($R < 1\\text{ m}\\Omega$) to keep Ohm’s Law $I \\cdot R$ drops under 20 mV.',
       'Ohm’s Law Scaling: Tripling voltage triples current in an ohmic resistor, but increases thermal power dissipation by $3^2 = 9\\text{x}$ ($P = V^2 / R$).'
@@ -246,6 +297,57 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Confusing the static ratio $V/I$ with the dynamic tangent slope $dv/di$ on a curved characteristic.'
       }
     },
+    visuals: [
+      {
+        id: "ch5-l02-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The instrument that draws this lesson",
+        caption: "A Tektronix transistor curve tracer: it sweeps voltage, measures current, and paints the V–I characteristic directly on its screen. Everything in this lesson is a picture this machine draws.",
+        photo: {
+          src: "/photos/ch5-l02-curve-tracer.jpg",
+          alt: "The instrument that draws this lesson",
+          fileName: "Transistor curve tracer detail1.jpg",
+          credit: "Vincent de Groot - http://www.videgro.net",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Transistor_curve_tracer_detail1.jpg",
+        },
+      },
+      {
+        id: "ch5-l02-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Reading the V–I plane",
+        caption: "A resistor is a straight line through the origin with slope 1/R, living only in the passive quadrants. A diode bends away exponentially after its 0.7 V knee. The shape of the curve is the device's identity card.",
+        primary: true,
+        diagramId: "ch5-d-vi-quadrants",
+      },
+      {
+        id: "ch5-l02-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Static versus dynamic resistance",
+        caption: "On the Zener's breakdown curve, static resistance V/I falls from 1120 Ω to 229 Ω between the two measured points, while the dynamic slope ΔV/ΔI between them is only 6 Ω. Small signals feel the slope, not the ratio.",
+        diagramId: "ch5-p-static-vs-dynamic",
+      },
+      {
+        id: "ch5-l02-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "A Zener diode, up close",
+        caption: "This precision Zener is the device behind the worked example: biased in reverse breakdown, its steep curve holds voltage nearly constant while current swings — regulation bought with a 6 Ω dynamic impedance.",
+        photo: {
+          src: "/photos/ch5-l02-zener-led.jpg",
+          alt: "A Zener diode, up close",
+          fileName: "1N829 Zener Diode.jpg",
+          credit: "Mister rf",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:1N829_Zener_Diode.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Zener Voltage Regulators: A Zener diode in reverse breakdown has a very steep $I-V$ curve ($dI/dV$ is huge), meaning its dynamic resistance $r_z = dv/di$ is tiny (typically 2 Ω to 10 Ω). This allows the Zener to absorb large current swings while maintaining a nearly rock-solid reference voltage.',
       'Small-Signal Transistor Modeling: In amplifier design, transistors are biased at a DC $Q$-point, and dynamic resistance $r_e = 26\\text{ mV} / I_E$ determines input impedance and AC gain.'
@@ -405,6 +507,57 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Attempting to calculate LED current by simply dividing supply voltage by a fixed resistance value.'
       }
     },
+    visuals: [
+      {
+        id: "ch5-l03-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The original non-ohmic device",
+        caption: "A tungsten filament glowing white-hot. Cold, it measures 18 Ω; at full brightness its resistance has climbed to 240 Ω. The lamp on your ceiling breaks Ohm's law every time you switch it on.",
+        photo: {
+          src: "/photos/ch5-l03-filament.jpg",
+          alt: "The original non-ohmic device",
+          fileName: "Close-up light bulb filament 2.JPG",
+          credit: "domdomegg",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Close-up_light_bulb_filament_2.JPG",
+        },
+      },
+      {
+        id: "ch5-l03-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "Four curves that bend",
+        caption: "Filament, diode, varistor and NTC thermistor: each has a characteristic that no single resistance can describe. Tungsten's slope falls as it heats; the diode's explodes after 0.7 V; the MOV clamps symmetrically; the NTC collapses with temperature.",
+        primary: true,
+        diagramId: "ch5-d-nonohmic-curves",
+      },
+      {
+        id: "ch5-l03-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Anatomy of an inrush",
+        caption: "At switch-on the cold 18 Ω filament draws 6.7 A; within a fraction of a second it heats, its resistance rises thirteen-fold, and current settles to 0.50 A. Switches, fuses and dimmers are all designed around this brief violence.",
+        diagramId: "ch5-p-inrush-timeline",
+      },
+      {
+        id: "ch5-l03-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "A varistor waiting for a surge",
+        caption: "This blue disc is a metal-oxide varistor: near-invisible in normal operation, it turns sharply conductive when voltage exceeds its clamp level, eating lightning and switching surges to protect everything downstream.",
+        photo: {
+          src: "/photos/ch5-l03-varistor.jpg",
+          alt: "A varistor waiting for a surge",
+          fileName: "Varistor S14K385 photo.jpg",
+          credit: "Michael Schmid",
+          license: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Varistor_S14K385_photo.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'NTC Inrush Limiters: Placed in series with AC mains inputs of switch-mode power supplies. When cold (25°C), high resistance (e.g. 10 Ω) limits capacitor charging surge current. Within seconds, continuous operating current heats the NTC to 120°C, dropping its resistance to 0.2 Ω and restoring high efficiency.',
       'MOV Surge Suppressors: Connected across 120V/230V AC lines. In normal operation ($V < 300\\text{V}$), MOV resistance is > 10 MΩ (draws < 10 μA). During a 2,000V lightning spike, MOV resistance collapses to < 1 Ω in nanoseconds, clamping voltage safely and absorbing the surge energy.'
@@ -562,6 +715,57 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         commonMistake: 'Placing the voltmeter before the ammeter, which causes the voltmeter to measure resistor voltage PLUS ammeter burden voltage.'
       }
     },
+    visuals: [
+      {
+        id: "ch5-l04-v1",
+        kind: "PHOTO",
+        placement: "INTRO",
+        title: "The verification bench",
+        caption: "A bench power supply: the variable voltage source for the experiment. Five honest voltage settings and two multimeters are all it takes to put Ohm's law itself on trial.",
+        photo: {
+          src: "/photos/ch5-l04-bench-supply.jpg",
+          alt: "The verification bench",
+          fileName: "Bench power supply.jpg",
+          credit: "Derrick Parker",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Bench_power_supply.jpg",
+        },
+      },
+      {
+        id: "ch5-l04-v2",
+        kind: "DIAGRAM",
+        placement: "THEORY",
+        title: "The measurement topology",
+        caption: "The ammeter sits in series; the voltmeter clips directly across the test resistor's own leads, so the ammeter's burden voltage never contaminates the reading. Topology, not instrument price, is what makes the data trustworthy.",
+        primary: true,
+        diagramId: "ch5-d-bench-setup",
+      },
+      {
+        id: "ch5-l04-v3",
+        kind: "PROCESS",
+        placement: "MECHANISM",
+        title: "Regression renders the verdict",
+        caption: "The five measured pairs (2 V, 4.25 mA) … (10 V, 21.28 mA) fall on a straight line through the origin whose slope is 470 Ω. A constant slope is Ohm's law verified — and 470 Ω is a standard 1% E96 value.",
+        diagramId: "ch5-p-regression-plot",
+      },
+      {
+        id: "ch5-l04-v4",
+        kind: "PHOTO",
+        placement: "APPLICATION",
+        title: "The reference: a resistance decade box",
+        caption: "A decade resistance box dials up known ohms in switched steps — the laboratory's reference resistor. Student measurements of unknown parts are judged against instruments like this, and against the regression line of the lesson.",
+        photo: {
+          src: "/photos/ch5-l04-decade-box.jpg",
+          alt: "The reference: a resistance decade box",
+          fileName: "Odporová dekáda KURBELWIDERSTAND (A).jpg",
+          credit: "Qwertz0451",
+          license: "CC0",
+          licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Odporov%C3%A1_dek%C3%A1da_KURBELWIDERSTAND_%28A%29.jpg",
+        },
+      },
+    ],
     practicalInterpretation: [
       'Meter Loading Compensation: Modern digital voltmeters have an internal input resistance of 10.0 MΩ ($10^7\\ \\Omega$). When measuring a 100 kΩ resistor, the meter creates a parallel path of $100\\text{ k}\\Omega \\parallel 10\\text{ M}\\Omega = 99.01\\text{ k}\\Omega$ (a -0.99% loading error). For precision verification, keep test resistors below 10 kΩ.',
       'Thermal Stabilization: High current causes self-heating ($P = I^2 R$), which bends the regression line upward for positive TCR materials. Keep dissipation below 50 mW during data logging.'

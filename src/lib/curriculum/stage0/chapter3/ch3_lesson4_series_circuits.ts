@@ -131,6 +131,56 @@ export const ch3_lesson4_series_circuits: CurriculumLesson = {
       commonMistake: 'Selecting a standard 1/4W (0.25W) resistor for R3, which will overheat because R3 dissipates 300 mW (must use a 1/2W rated resistor).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l04-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "One string, one path: a miniature series lamp",
+      caption: "In traditional series-wired lamp strings every bulb carries the same current along the single path — which is why one failed bulb can darken the whole string. This lesson makes that behaviour quantitative: one current, voltage shared.",
+      photo: {
+        src: "/photos/ch3-l04-mini-light.jpg",
+        alt: "One string, one path: a miniature series lamp",
+        fileName: "Closeup of mini-light.JPG",
+        credit: "Juliancolton",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Closeup_of_mini-light.JPG",
+      },
+    },
+    {
+      id: "ch3-l04-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "One current, three shares of voltage",
+      caption: "The 24 V source drives 25.3 mA through 150 Ω, 330 Ω and 470 Ω in turn. Each resistor drops voltage in proportion to its resistance — 3.79 V, 8.34 V, 11.87 V — and the three drops rebuild the full 24 V exactly.",
+      primary: true,
+      diagramId: "ch3-d-series-circuit",
+    },
+    {
+      id: "ch3-l04-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Collapse the chain",
+      caption: "Series reduction is bookkeeping: add the resistances, divide the source voltage by the total to get the one current, then hand the voltage back out resistor by resistor with Ohm's law. The final check — drops summing to the source — catches most slips.",
+      diagramId: "ch3-p-series-reduction",
+    },
+    {
+      id: "ch3-l04-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Series works both ways: cells in a holder",
+      caption: "These six AA cells are wired in series, so their voltages add to about 9 V while the same current flows through each. Series connection shares current and adds voltage — for sources exactly as for resistors, with the roles reversed.",
+      photo: {
+        src: "/photos/ch3-l04-battery-holder.jpg",
+        alt: "Series works both ways: cells in a holder",
+        fileName: "6x AA battery holder with DC plug.jpg",
+        credit: "Limor from New York CIty, USA",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:6x_AA_battery_holder_with_DC_plug.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Lithium Battery String Stacking: In electric vehicles and laptop batteries, individual 3.7V lithium-ion cells are wired in series strings (e.g. 96S for 355V nominal) to achieve high voltage while keeping current low, reducing I²R cable heating.',
     'LED String Current Limiting: Modern LED backlights wire 10 LEDs in series with a single constant-current driver, ensuring every LED emits identical luminous intensity because they all experience the exact same current.'
