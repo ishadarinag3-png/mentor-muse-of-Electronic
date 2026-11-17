@@ -4,13 +4,103 @@
 @import "katex/dist/katex.min.css";
 
 @layer base {
+  /*
+   * REDESIGN (B+C Hybrid) — "Textbook Paper" base × "Circuit Trace" identity.
+   * The LIGHT theme is now the designed default: warm paper canvas, warm-stone
+   * ink, PCB deep-green + copper brand, one signal colour per section.
+   * The slate ramp is role-mapped (950 = canvas … 100 = primary ink), exactly
+   * as the dark/knight themes always did, so components keep working untouched.
+   * `:root` carries the paper palette so first paint (before JS applies the
+   * stored theme) is already the default look.
+   */
   :root,
-  html[data-theme="dark"] {
+  html[data-theme="light"] {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-serif: 'Source Serif 4', Georgia, Cambria, serif;
     --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
 
-    /* Default Dark Mode Slate Palette */
+    /* Textbook Paper — warm stone ramp (role-mapped slate) */
+    --color-slate-950: #faf7f0; /* canvas / paper */
+    --color-slate-900: #ffffff; /* surface / cards */
+    --color-slate-800: #eae1cf; /* lines, raised chips */
+    --color-slate-700: #d8ccaf; /* strong lines, hover surface */
+    --color-slate-600: #97865f;
+    --color-slate-500: #7d6f52;
+    --color-slate-400: #655a43; /* muted text */
+    --color-slate-300: #463d2e; /* secondary text */
+    --color-slate-200: #2e2a24;
+    --color-slate-100: #1c1917; /* primary ink */
+    --color-white: #1c1917;
+
+    /* Brand: PCB deep green + copper (copper rides the amber ramp, which the
+       components already use for every primary action / accent) */
+    --brand-green: #14532d;
+    --brand-green-deep: #0c2e1b;
+    --brand-copper: #b85c28;
+    --color-amber-50: #fbf2ea;
+    --color-amber-100: #f6e2ce;
+    --color-amber-200: #efc9a4;
+    --color-amber-300: #ce7f3a;
+    --color-amber-400: #b85c28;
+    --color-amber-500: #a8561f;
+    --color-amber-600: #8f4519;
+    --color-amber-700: #753714;
+    --color-amber-800: #5f2d12;
+    --color-amber-900: #4a2410;
+    --color-amber-950: #2a1307;
+
+    /* Print-contrast remap: on paper, the 300/400 shades of the accent
+       families are re-pointed at their 600/700 values so coloured text,
+       badges and icons stay legible in daylight. Fills at 500+ are unchanged. */
+    --color-emerald-300: #059669;
+    --color-emerald-400: #047857;
+    --color-teal-300: #0d9488;
+    --color-teal-400: #0f766e;
+    --color-sky-300: #0284c7;
+    --color-sky-400: #0369a1;
+    --color-rose-300: #e11d48;
+    --color-rose-400: #be123c;
+    --color-indigo-300: #4f46e5;
+    --color-indigo-400: #4338ca;
+    --color-violet-300: #7c3aed;
+    --color-violet-400: #6d28d9;
+    --color-fuchsia-300: #c026d3;
+    --color-fuchsia-400: #a21caf;
+    --color-blue-300: #2563eb;
+    --color-blue-400: #1d4ed8;
+    --color-orange-300: #ea580c;
+    --color-orange-400: #c2410c;
+    --color-red-300: #dc2626;
+    --color-red-400: #b91c1c;
+    --color-cyan-300: #0891b2;
+    --color-cyan-400: #0e7490;
+    --color-purple-300: #9333ea;
+    --color-purple-400: #7e22ce;
+    --color-green-300: #16a34a;
+    --color-green-400: #15803d;
+    --color-yellow-300: #ca8a04;
+    --color-yellow-400: #a16207;
+    --color-lime-300: #65a30d;
+    --color-lime-400: #4d7c0f;
+    --color-pink-300: #db2777;
+    --color-pink-400: #be185d;
+
+    /* Circuit Trace — one signal colour per section (paper values) */
+    --signal-overview: #b85c28;
+    --signal-syllabus: #0f766e;
+    --signal-curriculum: #15803d;
+    --signal-components: #7c3aed;
+    --signal-books: #4338ca;
+    --signal-mentor: #be185d;
+    --signal-research: #a21caf;
+    --signal-calculator: #1d4ed8;
+    --signal-workbench: #0369a1;
+
+    color-scheme: light;
+  }
+
+  /* Dark Mode (Slate Lab) — unchanged palette, gains the signal assignment */
+  html[data-theme="dark"] {
     --color-slate-950: #020617;
     --color-slate-900: #0f172a;
     --color-slate-800: #1e293b;
@@ -22,10 +112,25 @@
     --color-slate-200: #e2e8f0;
     --color-slate-100: #f1f5f9;
     --color-white: #ffffff;
+
+    --brand-green: #22c55e;
+    --brand-green-deep: #0c2e1b;
+    --brand-copper: #f59e0b;
+
+    --signal-overview: #fbbf24;
+    --signal-syllabus: #2dd4bf;
+    --signal-curriculum: #4ade80;
+    --signal-components: #a78bfa;
+    --signal-books: #818cf8;
+    --signal-mentor: #fb7185;
+    --signal-research: #e879f9;
+    --signal-calculator: #60a5fa;
+    --signal-workbench: #38bdf8;
+
     color-scheme: dark;
   }
 
-  /* Knight Mode (Warm Obsidian & Gold Eye-Safe Night Shield) */
+  /* Knight Mode (Warm Obsidian & Gold Eye-Safe Night Shield) — unchanged */
   html[data-theme="knight"] {
     --color-slate-950: #050402;
     --color-slate-900: #0e0a06;
@@ -38,23 +143,22 @@
     --color-slate-200: #efe0c6;
     --color-slate-100: #f9f1e3;
     --color-white: #fff8eb;
-    color-scheme: dark;
-  }
 
-  /* Light Mode (Crisp Daylight Laboratory Paper & Slate Ink) */
-  html[data-theme="light"] {
-    --color-slate-950: #f1f5f9;
-    --color-slate-900: #ffffff;
-    --color-slate-800: #e2e8f0;
-    --color-slate-700: #cbd5e1;
-    --color-slate-600: #94a3b8;
-    --color-slate-500: #64748b;
-    --color-slate-400: #475569;
-    --color-slate-300: #334155;
-    --color-slate-200: #1e293b;
-    --color-slate-100: #0f172a;
-    --color-white: #0f172a;
-    color-scheme: light;
+    --brand-green: #8fa98f;
+    --brand-green-deep: #0c2e1b;
+    --brand-copper: #f59e0b;
+
+    --signal-overview: #fbbf24;
+    --signal-syllabus: #2dd4bf;
+    --signal-curriculum: #4ade80;
+    --signal-components: #a78bfa;
+    --signal-books: #818cf8;
+    --signal-mentor: #fb7185;
+    --signal-research: #e879f9;
+    --signal-calculator: #60a5fa;
+    --signal-workbench: #38bdf8;
+
+    color-scheme: dark;
   }
 
   /* Screen Adjustment Scale Modes */
@@ -149,12 +253,12 @@ input[type="range"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: color-mix(in srgb, var(--color-slate-500) 35%, transparent);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: color-mix(in srgb, var(--color-slate-500) 55%, transparent);
 }
 
 /* Hide horizontal scroll */
@@ -166,38 +270,82 @@ input[type="range"] {
   scrollbar-width: none;
 }
 
-/* Textbook Study Typography */
+/*
+ * Card rule (redesign): panels/heroes rounded-3xl, cards rounded-2xl,
+ * controls rounded-lg/xl; the border carries the structure and shadows stay
+ * soft (shadow-sm/md in content, larger only on overlays/modals).
+ *
+ * "Bench panel": the deliberate dark inset used for artwork that was drawn
+ * for dark panels — lesson diagrams, photo mattes and chart viewports sit on
+ * a deep PCB-green panel inside the paper page, like a board on the desk.
+ * It is theme-independent: the inset is dark in every theme by design.
+ */
+.bench-panel {
+  background: linear-gradient(155deg, #0e2a1e 0%, #071410 92%);
+  border: 1px solid #1e4634;
+  box-shadow:
+    inset 0 1px 0 rgba(74, 222, 128, 0.1),
+    0 1px 2px rgba(28, 25, 23, 0.25);
+  color: #e6f2ea;
+}
+
+/* Active navigation item tinted with its section's signal colour.
+   The component sets --nav-accent from the --signal-* tokens. */
+.nav-signal-active {
+  color: var(--nav-accent);
+  border-color: color-mix(in srgb, var(--nav-accent) 45%, transparent);
+  background-color: color-mix(in srgb, var(--nav-accent) 12%, transparent);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+}
+
+/* Textbook Study Typography — serif-led, theme-variable ink (was hardcoded
+   light colours in every theme). Source Serif 4 at ~19px / 1.8 is the
+   app-wide reading spec for lesson prose. */
 .prose-study {
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  line-height: 1.75;
-  color: #334155;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.8;
+  color: var(--color-slate-300);
 }
 
 .prose-study h1 {
+  font-family: var(--font-serif);
   font-size: 1.875rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
-  color: #0f172a;
+  color: var(--color-slate-100);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
 }
 
 .prose-study h2 {
+  font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #0f172a;
+  color: var(--color-slate-100);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
 }
 
 .prose-study h3 {
+  font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--color-slate-200);
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
+}
+
+/* Lesson reader reading surface: body paragraphs and list items inside the
+   reader render in the reading serif with generous leading, in every theme.
+   Mono/display elements (formulas, values, badges) are not p/li and keep
+   their own faces. Scoped rule (0,1,1) intentionally outranks the per-element
+   font-sans utilities (0,1,0) on those two element kinds only. */
+.lesson-content p,
+.lesson-content li {
+  font-family: var(--font-serif);
+  line-height: 1.8;
 }
 
 .prose-study p {

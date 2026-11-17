@@ -386,8 +386,8 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0"
               id="brand-logo-btn"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#14532d] to-[#0c2e1b] border border-[#1e4634] p-0.5 shadow-lg shadow-emerald-900/20 group-hover:scale-105 transition-transform">
+                <div className="w-full h-full bg-[#071410] rounded-[10px] flex items-center justify-center">
                   <Zap className="w-5 h-5 text-amber-400 fill-amber-400/20" />
                 </div>
               </div>
@@ -422,13 +422,18 @@ export const Header: React.FC<HeaderProps> = ({
                   key={item.id}
                   id={`nav-btn-${item.id}`}
                   onClick={() => onSelectTab(item.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-all whitespace-nowrap ${
+                  style={
                     isActive
-                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-sm'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                      ? ({ '--nav-accent': `var(--signal-${item.id})` } as React.CSSProperties)
+                      : undefined
+                  }
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-all whitespace-nowrap border ${
+                    isActive
+                      ? 'nav-signal-active border-transparent'
+                      : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 ${isActive ? 'text-amber-400' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 ${isActive ? '' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                   {item.id === 'books' && (
                     <span className="ml-0.5 px-1.5 py-0.2 text-[9px] font-bold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
@@ -968,11 +973,16 @@ export const Header: React.FC<HeaderProps> = ({
               key={item.id}
               id={`mobile-nav-btn-${item.id}`}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-medium shrink-0 transition-colors ${
-                isActive ? 'text-amber-400 font-semibold bg-amber-500/10' : 'text-slate-400 hover:text-slate-200'
+              style={
+                isActive
+                  ? ({ '--nav-accent': `var(--signal-${item.id})` } as React.CSSProperties)
+                  : undefined
+              }
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-medium shrink-0 transition-colors border border-transparent ${
+                isActive ? 'nav-signal-active font-semibold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Icon className={`w-4 h-4 mb-0.5 ${isActive ? 'text-amber-400' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 mb-0.5 ${isActive ? '' : 'text-slate-400'}`} />
               <span className="whitespace-nowrap">{item.label}</span>
             </button>
           );

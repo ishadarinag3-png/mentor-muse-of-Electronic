@@ -222,10 +222,10 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider hidden sm:inline">
+              <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider hidden sm:inline">
                 {activeLesson.moduleTitle}
               </span>
-              <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded-full">
+              <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 rounded-full">
                 Step {currentStep} of {totalSteps}
               </span>
               {activeLesson.contentStatus && (
@@ -412,7 +412,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                       <div>
                         <h4 className="text-sm font-bold text-amber-300">Recommended Prerequisites</h4>
                         <p className="text-xs text-slate-300 mt-0.5">
-                          This lesson builds on prior concepts: <strong className="text-amber-200">{prereqStatus.missingPrereqs.join(', ')}</strong>. You can study this lesson now or review prerequisites first.
+                          This lesson builds on prior concepts: <strong className="text-amber-400">{prereqStatus.missingPrereqs.join(', ')}</strong>. You can study this lesson now or review prerequisites first.
                         </p>
                       </div>
                     </div>
@@ -527,7 +527,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                     <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-2">
                       <span>ਪੰਜਾਬੀ ਸੰਖੇਪ (Punjabi Conceptual Summary)</span>
                     </div>
-                    <p className="text-base text-emerald-200/90 leading-relaxed font-sans">
+                    <p className="text-base text-emerald-400 leading-relaxed font-sans">
                       {sanitizeLessonText(activeLesson.punjabiSummary)}
                     </p>
                   </div>
@@ -806,7 +806,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                           <AlertTriangle className="w-4 h-4" />
                           <span>Critical Safety Warnings</span>
                         </div>
-                        <ul className="list-disc pl-5 text-xs sm:text-sm text-red-200/90 space-y-1">
+                        <ul className="list-disc pl-5 text-xs sm:text-sm text-red-400 space-y-1">
                           {activeLesson.measurementProcedure.safetyPrecautions.map((safe, idx) => (
                             <li key={idx}>{sanitizeLessonText(safe)}</li>
                           ))}
@@ -876,7 +876,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                           Diagnostic Check: <span className="text-slate-200">{sanitizeLessonText(tc.diagnosticCheck)}</span>
                         </div>
                         <div className="text-emerald-400 font-semibold">
-                          Remedy: <span className="text-emerald-200">{sanitizeLessonText(tc.remedy)}</span>
+                          Remedy: <span className="text-emerald-400">{sanitizeLessonText(tc.remedy)}</span>
                         </div>
                       </div>
                     ))}
@@ -936,9 +936,9 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                             let optStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700';
                             if (hasAnswered) {
                               if (optIdx === q.correctOptionIndex) {
-                                optStyle = 'bg-emerald-950/50 border-emerald-500 text-emerald-200 font-semibold';
+                                optStyle = 'bg-emerald-500/15 border-emerald-500 text-emerald-400 font-semibold';
                               } else if (optIdx === selected) {
-                                optStyle = 'bg-red-950/50 border-red-500 text-red-200';
+                                optStyle = 'bg-red-500/10 border-red-500 text-red-400';
                               }
                             }
 
@@ -1102,7 +1102,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
               key={idx}
               className={`h-2 rounded-full transition-all duration-300 ${
                 currentStep === idx + 1
-                  ? 'w-6 bg-amber-400'
+                  ? 'w-6 bg-emerald-500'
                   : currentStep > idx + 1
                   ? 'w-2 bg-emerald-500'
                   : 'w-2 bg-slate-700'

@@ -36,14 +36,20 @@ export const VisualCard: React.FC<{ visual: LessonVisual }> = ({ visual }) => {
         <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-slate-500">{Meta.label}</span>
       </div>
       {visual.kind === 'PHOTO' && visual.photo ? (
-        <img
-          src={visual.photo.src}
-          alt={visual.photo.alt}
-          loading="lazy"
-          className="w-full h-auto rounded-xl border border-slate-800"
-        />
+        /* Photo matte: the photograph sits in a dark bench-panel frame so it
+           reads as a deliberate inset on the paper reading surface. */
+        <div className="bench-panel rounded-xl p-2 sm:p-2.5">
+          <img
+            src={visual.photo.src}
+            alt={visual.photo.alt}
+            loading="lazy"
+            className="w-full h-auto rounded-lg"
+          />
+        </div>
       ) : Diagram ? (
-        <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-2">
+        /* Diagrams were drawn with dark-panel hexes: they keep a deliberate
+           deep-green "PCB on the desk" inset instead of being redrawn. */
+        <div className="bench-panel rounded-xl p-2 sm:p-3">
           <Diagram />
         </div>
       ) : null}

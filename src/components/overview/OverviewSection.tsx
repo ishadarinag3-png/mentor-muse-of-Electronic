@@ -51,14 +51,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       
       {/* 1. Main Welcome Hero */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/10 border border-slate-800 border-t-2 border-t-amber-500/70 rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
             <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
             <span>Electronics Engineering Mentor v5.0 — Full-Screen Study & AI Book Reader</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-bold font-serif text-white tracking-tight leading-tight">
             Rigorous Circuit Theory, Textbooks & Live Simulation
           </h1>
 
@@ -202,20 +202,20 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         {/* Calculator Feature Card */}
         <div 
           onClick={() => onSelectTab('calculator')}
-          className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-amber-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
+          className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-blue-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
         >
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
+          <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
             <Calculator className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+            <h3 className="text-xl font-bold text-white group-hover:text-blue-300 transition-colors">
               Engineering Calculator
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
               Deterministic calculations across 13 domains with SI unit normalization, mathematical derivations, and Punjabi summaries.
             </p>
           </div>
-          <div className="flex items-center gap-1 text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform">
+          <div className="flex items-center gap-1 text-xs font-bold text-blue-400 group-hover:translate-x-1 transition-transform">
             <span>Launch Calculator</span>
             <ChevronRight className="w-4 h-4" />
           </div>

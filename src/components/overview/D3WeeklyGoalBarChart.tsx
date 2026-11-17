@@ -230,7 +230,7 @@ export const D3WeeklyGoalBarChart: React.FC<D3WeeklyGoalBarChartProps> = ({
 
       {/* 2. D3 SVG Bar Chart Canvas */}
       <div className="bg-slate-950 border border-slate-800/90 rounded-2xl p-4 sm:p-6 space-y-4">
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto bench-panel rounded-xl px-2 py-3">
           <svg
             ref={svgRef}
             id="d3-seven-day-study-svg"

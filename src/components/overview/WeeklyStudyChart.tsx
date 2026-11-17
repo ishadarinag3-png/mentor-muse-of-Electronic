@@ -370,8 +370,8 @@ export const WeeklyStudyChart: React.FC<WeeklyStudyChartProps> = ({
           </div>
         </div>
 
-        {/* Chart Viewport */}
-        <div className="w-full h-64 sm:h-72">
+        {/* Chart Viewport — deliberate dark "oscilloscope" inset on the page */}
+        <div className="w-full h-64 sm:h-72 bench-panel rounded-xl p-2">
           <ResponsiveContainer width="100%" height="100%">
             {viewMode === 'minutes' ? (
               <BarChart

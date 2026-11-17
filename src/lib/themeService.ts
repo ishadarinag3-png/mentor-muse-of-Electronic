@@ -43,7 +43,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
     swatches: {
       canvas: '#020617',
       surface: '#0f172a',
-      accent: '#38bdf8',
+      accent: '#f59e0b',
       text: '#f8fafc',
     },
   },
@@ -62,15 +62,15 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   },
   {
     id: 'light',
-    label: 'Light Mode',
-    shortLabel: 'Light',
-    badge: 'Daylight Paper',
-    description: 'High-contrast daylight textbook paper with crisp technical slate ink.',
+    label: 'Textbook Paper',
+    shortLabel: 'Paper',
+    badge: 'Paper & Circuit',
+    description: 'Warm textbook paper with PCB-green and copper accents, serif reading type, and a signal colour per section. The default look.',
     swatches: {
-      canvas: '#f1f5f9',
+      canvas: '#faf7f0',
       surface: '#ffffff',
-      accent: '#0284c7',
-      text: '#0f172a',
+      accent: '#b85c28',
+      text: '#1c1917',
     },
   },
 ];
@@ -113,14 +113,14 @@ export function isValidThemeMode(value: unknown): value is ThemeMode {
 
 export function getStoredThemeMode(): ThemeMode {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return 'dark';
+    if (typeof window === 'undefined' || !window.localStorage) return 'light';
     const raw = window.localStorage.getItem(STORAGE_KEYS.THEME);
     if (isValidThemeMode(raw)) {
       return raw;
     }
-    return 'dark';
+    return 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -180,7 +180,7 @@ export function applyDisplayPreferencesToDOM(prefs: DisplayPreferences): void {
 }
 
 export function setThemeMode(theme: ThemeMode): DisplayPreferences {
-  const validatedTheme: ThemeMode = isValidThemeMode(theme) ? theme : 'dark';
+  const validatedTheme: ThemeMode = isValidThemeMode(theme) ? theme : 'light';
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.setItem(STORAGE_KEYS.THEME, validatedTheme);
@@ -199,7 +199,7 @@ export function setThemeMode(theme: ThemeMode): DisplayPreferences {
 
 export function cycleThemeMode(current?: ThemeMode): ThemeMode {
   const active = current || getStoredThemeMode();
-  const order: ThemeMode[] = ['dark', 'knight', 'light'];
+  const order: ThemeMode[] = ['light', 'dark', 'knight'];
   const next = order[(order.indexOf(active) + 1) % order.length];
   setThemeMode(next);
   return next;
