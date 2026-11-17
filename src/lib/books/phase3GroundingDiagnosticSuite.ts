@@ -116,9 +116,9 @@ export async function runGroundingDiagnosticSuite(): Promise<GroundingDiagnostic
   try {
     const selectedExcerpt = 'Cutoff frequency fc = 1 / (2 * pi * R * C).';
     const context: Partial<ReaderAIContext> = {
-      bookId: 'art_of_electronics_3e',
-      documentId: 'doc_art_of_electronics_3e',
-      title: 'The Art of Electronics',
+      bookId: 'sedra_smith_8e',
+      documentId: 'doc_sedra_smith_8e',
+      title: 'Microelectronic Circuits',
       currentPage: 50,
       totalPages: 1100,
       pageText: `General filters chapter. ${selectedExcerpt} Bandwidth depends on Q.`,
@@ -417,7 +417,7 @@ export async function runGroundingDiagnosticSuite(): Promise<GroundingDiagnostic
   // TEST 12: Scanned/empty page does not fabricate text
   try {
     const context: Partial<ReaderAIContext> = {
-      bookId: 'art_of_electronics_3e',
+      bookId: 'sedra_smith_8e',
       currentPage: 99,
       pageText: '   ' // empty scanned page
     };

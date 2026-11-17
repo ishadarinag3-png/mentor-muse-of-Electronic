@@ -38,7 +38,7 @@ export interface SourceEvidencePack {
 /**
  * Retrieve live Gemini File Search evidence for a topic.
  */
-export async function retrieveTextbookEvidence(topic: string, bookId: string = 'practical-electronics-inventors'): Promise<SourceEvidencePack[]> {
+export async function retrieveTextbookEvidence(topic: string, bookId: string = 'electric-circuits-nilsson'): Promise<SourceEvidencePack[]> {
   try {
     const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/retrieval-test`, {
       method: 'POST',
@@ -50,8 +50,8 @@ export async function retrieveTextbookEvidence(topic: string, bookId: string = '
       const data = await res.json();
       if (data.success && data.groundedContent) {
         return [{
-          bookTitle: 'Practical Electronics for Inventors',
-          author: 'Paul Scherz & Simon Monk',
+          bookTitle: 'Electric Circuits',
+          author: 'James W. Nilsson & Susan A. Riedel',
           chapter: `Topic Analysis: ${topic}`,
           keyPrinciples: [data.groundedContent.substring(0, 300)],
           suggestedFormulas: [],

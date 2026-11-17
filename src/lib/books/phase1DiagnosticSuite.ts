@@ -39,7 +39,7 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case B: Metadata-Only Book
   try {
-    const status = await verifyBookServerStatus('art-of-electronics');
+    const status = await verifyBookServerStatus('microelectronic-circuits-sedra');
     const identity = status.identity;
     const passed = identity !== null && (status.verificationState === 'NOT_CONFIGURED' || status.verificationState === 'CONFIGURED_UNTESTED') && (status.verificationState as string) !== 'RETRIEVAL_VERIFIED';
     cases.push({
@@ -96,8 +96,8 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case D: Upload In Progress
   try {
-    updateBookDocumentIdentity('practical-electronics-inventors', { indexingStatus: 'UPLOADING' });
-    const identity = getBookDocumentIdentity('practical-electronics-inventors');
+    updateBookDocumentIdentity('electric-circuits-nilsson', { indexingStatus: 'UPLOADING' });
+    const identity = getBookDocumentIdentity('electric-circuits-nilsson');
     const passed = identity?.indexingStatus === 'UPLOADING';
     cases.push({
       code: 'CASE_D_UPLOAD_IN_PROGRESS',
@@ -120,8 +120,8 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case E: Indexing In Progress
   try {
-    updateBookDocumentIdentity('practical-electronics-inventors', { indexingStatus: 'INDEXING' });
-    const identity = getBookDocumentIdentity('practical-electronics-inventors');
+    updateBookDocumentIdentity('electric-circuits-nilsson', { indexingStatus: 'INDEXING' });
+    const identity = getBookDocumentIdentity('electric-circuits-nilsson');
     const passed = identity?.indexingStatus === 'INDEXING';
     cases.push({
       code: 'CASE_E_INDEXING_IN_PROGRESS',
@@ -144,8 +144,8 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case F: Indexing Complete
   try {
-    updateBookDocumentIdentity('practical-electronics-inventors', { indexingStatus: 'READY' });
-    const identity = getBookDocumentIdentity('practical-electronics-inventors');
+    updateBookDocumentIdentity('electric-circuits-nilsson', { indexingStatus: 'READY' });
+    const identity = getBookDocumentIdentity('electric-circuits-nilsson');
     const passed = identity?.indexingStatus === 'READY';
     cases.push({
       code: 'CASE_F_INDEXING_COMPLETE',
@@ -288,7 +288,7 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case L: Nonexistent Page Citation Validation
   try {
-    const report = verifyCitationTruth('practical-electronics-inventors', 999);
+    const report = verifyCitationTruth('electric-circuits-nilsson', 999);
     const passed = report.citationStatus === 'UNVERIFIED' && !report.isPageWithinBounds;
     cases.push({
       code: 'CASE_L_NONEXISTENT_PAGE_CITATION',
@@ -334,10 +334,10 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
 
   // Case N: Fabricated Store ID Verification
   try {
-    updateBookDocumentIdentity('practical-electronics-inventors', { 
+    updateBookDocumentIdentity('electric-circuits-nilsson', { 
       fileSearchStoreId: 'fileSearchStores/fake-store-id-does-not-exist-999' 
     });
-    const status = await verifyBookServerStatus('practical-electronics-inventors');
+    const status = await verifyBookServerStatus('electric-circuits-nilsson');
     const passed = status.verificationState === 'NOT_FOUND';
     cases.push({
       code: 'CASE_N_FABRICATED_STORE_ID',

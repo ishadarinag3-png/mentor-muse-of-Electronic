@@ -63,25 +63,25 @@ startxref
 export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticReport> {
   const results: Phase5aTestCaseResult[] = [];
 
-  // TEST 1: Catalog-only identification (Art of Electronics)
+  // TEST 1: Catalog-only identification (Microelectronic Circuits)
   try {
     const report = await reconcileDocumentRegistry(BOOKS_LIBRARY);
-    const aoe = report.reconciledRegistry.find(b => b.bookId === 'art-of-electronics');
-    const passed = !!aoe && 
-      (aoe.reconciliationClassification === 'CATALOG_ONLY' || aoe.reconciliationClassification === 'LOCAL_ONLY') &&
-      (aoe.readerAvailabilityStatus === 'ATTACH_REQUIRED' || !!aoe.hasLocalPdf);
+    const sedra = report.reconciledRegistry.find(b => b.bookId === 'microelectronic-circuits-sedra');
+    const passed = !!sedra && 
+      (sedra.reconciliationClassification === 'CATALOG_ONLY' || sedra.reconciliationClassification === 'LOCAL_ONLY') &&
+      (sedra.readerAvailabilityStatus === 'ATTACH_REQUIRED' || !!sedra.hasLocalPdf);
 
     results.push({
       testId: 'P5A_01_CATALOG_ONLY_IDENTIFICATION',
-      name: 'Art of Electronics Catalog-Only Classification',
+      name: 'Microelectronic Circuits Catalog-Only Classification',
       passed,
       expected: 'Classification = CATALOG_ONLY with ATTACH_REQUIRED (or LOCAL_ONLY if attached)',
-      actual: `classification=${aoe?.reconciliationClassification}, readerAvailability=${aoe?.readerAvailabilityStatus}`
+      actual: `classification=${sedra?.reconciliationClassification}, readerAvailability=${sedra?.readerAvailabilityStatus}`
     });
   } catch (err: any) {
     results.push({
       testId: 'P5A_01_CATALOG_ONLY_IDENTIFICATION',
-      name: 'Art of Electronics Catalog-Only Classification',
+      name: 'Microelectronic Circuits Catalog-Only Classification',
       passed: false,
       expected: 'Classification = CATALOG_ONLY with ATTACH_REQUIRED',
       actual: `Exception: ${err.message}`
@@ -158,7 +158,7 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
       arrayBuffer: async () => new ArrayBuffer(10)
     } as unknown as File;
 
-    const attachRes = await attachBookPDF('art-of-electronics', oversizedFile, BOOKS_LIBRARY);
+    const attachRes = await attachBookPDF('microelectronic-circuits-sedra', oversizedFile, BOOKS_LIBRARY);
     const passed = !attachRes.success && attachRes.errorCode === 'FILE_SIZE_EXCEEDED';
 
     results.push({
@@ -390,16 +390,16 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
   // TEST 12: RAG Status Truthfulness
   try {
     const report = await reconcileDocumentRegistry(BOOKS_LIBRARY);
-    // Art of Electronics must NOT falsely claim RAG indexed
-    const aoe = report.reconciledRegistry.find(b => b.bookId === 'art-of-electronics');
-    const passed = aoe?.ragStatus === 'UNAVAILABLE' && aoe?.fileSearchResource.status === 'NOT_INDEXED';
+    // Microelectronic Circuits must NOT falsely claim RAG indexed
+    const sedra = report.reconciledRegistry.find(b => b.bookId === 'microelectronic-circuits-sedra');
+    const passed = sedra?.ragStatus === 'UNAVAILABLE' && sedra?.fileSearchResource.status === 'NOT_INDEXED';
 
     results.push({
       testId: 'P5A_12_RAG_STATUS_TRUTHFULNESS',
       name: 'Anti-Hallucination: RAG Status Never Falsely Claims Indexed',
       passed: !!passed,
       expected: 'ragStatus === UNAVAILABLE, fileSearchResource.status === NOT_INDEXED',
-      actual: `ragStatus: ${aoe?.ragStatus}, fileSearchResource.status: ${aoe?.fileSearchResource.status}`
+      actual: `ragStatus: ${sedra?.ragStatus}, fileSearchResource.status: ${sedra?.fileSearchResource.status}`
     });
   } catch (err: any) {
     results.push({
@@ -411,14 +411,14 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
     });
   }
 
-  // TEST 13: Attach PDF Recovery Workflow (Resolves the Art of Electronics Bug)
+  // TEST 13: Attach PDF Recovery Workflow
   try {
-    const recoveryBuf = createMinimalPdfBuffer('Art of Electronics Recovery Content');
+    const recoveryBuf = createMinimalPdfBuffer('Microelectronic Circuits Recovery Content');
     const recoveryBlob = new Blob([recoveryBuf], { type: 'application/pdf' });
-    const recoveryFile = new File([recoveryBlob], 'art-of-electronics.pdf', { type: 'application/pdf' });
+    const recoveryFile = new File([recoveryBlob], 'microelectronic-circuits.pdf', { type: 'application/pdf' });
 
     // Execute attach workflow
-    const attachResult = await attachBookPDF('art-of-electronics', recoveryFile, BOOKS_LIBRARY);
+    const attachResult = await attachBookPDF('microelectronic-circuits-sedra', recoveryFile, BOOKS_LIBRARY);
     const passed = attachResult.success && 
       attachResult.record?.readerStatus === 'READY' &&
       attachResult.record?.readerAvailabilityStatus === 'LOCAL_ONLY' &&
@@ -426,12 +426,12 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
 
     // Verify resolveBookForReading now succeeds
     if (attachResult.success && attachResult.record) {
-      const readResolve = await resolveBookForReading('art-of-electronics', [attachResult.record]);
+      const readResolve = await resolveBookForReading('microelectronic-circuits-sedra', [attachResult.record]);
       const canRead = readResolve.success && readResolve.pdfSource.type === 'ARRAY_BUFFER';
 
       results.push({
         testId: 'P5A_13_ATTACH_PDF_RECOVERY_WORKFLOW',
-        name: 'Attach PDF Recovery Workflow (Art of Electronics)',
+        name: 'Attach PDF Recovery Workflow (Microelectronic Circuits)',
         passed: passed && canRead,
         expected: 'Attach succeeds, record transitions to READY / LOCAL_ONLY, Reader resolves PDF',
         actual: `attachSuccess: ${attachResult.success}, readerStatus: ${attachResult.record?.readerStatus}, readerResolves: ${canRead}`
@@ -439,7 +439,7 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
     } else {
       results.push({
         testId: 'P5A_13_ATTACH_PDF_RECOVERY_WORKFLOW',
-        name: 'Attach PDF Recovery Workflow (Art of Electronics)',
+        name: 'Attach PDF Recovery Workflow (Microelectronic Circuits)',
         passed: false,
         expected: 'Attach succeeds',
         actual: `attachSuccess: ${attachResult.success}, error: ${attachResult.errorMessage}`
@@ -448,7 +448,7 @@ export async function runPhase5aBookSyncTestSuite(): Promise<Phase5aDiagnosticRe
   } catch (err: any) {
     results.push({
       testId: 'P5A_13_ATTACH_PDF_RECOVERY_WORKFLOW',
-      name: 'Attach PDF Recovery Workflow (Art of Electronics)',
+      name: 'Attach PDF Recovery Workflow (Microelectronic Circuits)',
       passed: false,
       expected: 'Workflow succeeds without exception',
       actual: `Exception: ${err.message}`

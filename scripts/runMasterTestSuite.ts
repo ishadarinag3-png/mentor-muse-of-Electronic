@@ -590,10 +590,10 @@ async function main() {
     assert.ok(ohmSearch.formulas.length > 0, 'Global search for "Ohm" must return matching calculator formulas');
     log(`Global search "Ohm" matched ${ohmSearch.lessons.length} lessons, ${ohmSearch.chapters.length} chapters, and ${ohmSearch.formulas.length} formulas`);
 
-    const mosfetSearch = searchGlobalCatalog('MOSFET');
-    assert.ok(mosfetSearch.lessons.length > 0, 'Global search for "MOSFET" must return matching lessons');
-    assert.ok(mosfetSearch.chapters.length > 0, 'Global search for "MOSFET" must return matching chapters');
-    log(`Global search "MOSFET" matched ${mosfetSearch.lessons.length} lessons and ${mosfetSearch.chapters.length} textbook chapters`);
+    const filterSearch = searchGlobalCatalog('Filter');
+    assert.ok(filterSearch.lessons.length > 0, 'Global search for "Filter" must return matching lessons');
+    assert.ok(filterSearch.chapters.length > 0, 'Global search for "Filter" must return matching chapters');
+    log(`Global search "Filter" matched ${filterSearch.lessons.length} lessons and ${filterSearch.chapters.length} textbook chapters`);
 
     // 2. Verify Dedicated Back Buttons in all Lesson, Chapter, Lab, Project, and Header components
     const syllabusLessonModalSrc = fs.readFileSync(
