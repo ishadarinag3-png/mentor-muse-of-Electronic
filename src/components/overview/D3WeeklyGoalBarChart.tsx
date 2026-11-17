@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import * as d3 from 'd3';
+// FA-001: `selection.transition()` comes from d3-transition, which works by
+// registering `.transition` on the d3-selection prototype as a side effect.
+// The `d3` barrel package is marked `sideEffects: false`, so in the production
+// Rollup build the unused `transition` re-export — and with it the prototype
+// registration — is tree-shaken away, and the effect below throws
+// ".transition is not a function" (invisible in dev, where Vite serves the
+// full d3 package). Importing d3-transition directly (it declares
+// `sideEffects: true`) guarantees the registration lands in this chunk.
+import 'd3-transition';
 import {
   BarChart3,
   Target,
@@ -132,6 +141,11 @@ export const D3WeeklyGoalBarChart: React.FC<D3WeeklyGoalBarChartProps> = ({
       .selectAll<SVGRectElement, unknown>('.d3-study-bar')
       .each(function (_, i) {
         const el = d3.select(this);
+        // FA-001 defence-in-depth: if the transition registration is ever
+        // missing again (future bundling change), skip the animation and
+        // leave the bars at the final geometry React already rendered,
+        // instead of throwing and unmounting the app.
+        if (typeof el.transition !== 'function') return;
         const finalY = Number(el.attr('data-final-y') || 0);
         const finalH = Number(el.attr('data-final-height') || 0);
         el.attr('y', innerHeight)

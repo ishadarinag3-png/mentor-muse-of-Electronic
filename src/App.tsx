@@ -78,6 +78,82 @@ interface NavigationSnapshot {
   label: string;
 }
 
+// FA-002: localStorage values are untrusted input. A value that is valid JSON
+// but the wrong shape (written by an older app version, an extension, or a
+// manual edit) used to flow straight into state and crash the app on every
+// load (`new Set(...)` / iteration over a non-array). These loaders validate
+// the parsed shape, keep any salvageable valid entries, and fall back to an
+// empty state for anything corrupt or wrong-typed.
+type BookNote = { id: string; page: number; text: string; date: string; quote?: string };
+
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const parseStoredJson = (key: string): unknown => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const loadCompletedLessonIds = (): string[] => {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem('elec_completed_lessons');
+  } catch {
+    return [];
+  }
+  if (!saved) return ['ohm-dc-fundamentals']; // first run — historical default
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id): id is string => typeof id === 'string');
+  } catch {
+    return [];
+  }
+};
+
+const loadBookBookmarks = (): Record<string, number[]> => {
+  const parsed = parseStoredJson('elec_book_bookmarks');
+  if (!isPlainRecord(parsed)) return {};
+  const out: Record<string, number[]> = {};
+  for (const [bookId, pages] of Object.entries(parsed)) {
+    if (Array.isArray(pages)) {
+      out[bookId] = pages.filter(
+        (p): p is number => typeof p === 'number' && Number.isFinite(p)
+      );
+    }
+  }
+  return out;
+};
+
+const loadLastReadPages = (): Record<string, number> => {
+  const parsed = parseStoredJson('elec_last_read_pages');
+  if (!isPlainRecord(parsed)) return {};
+  const out: Record<string, number> = {};
+  for (const [bookId, page] of Object.entries(parsed)) {
+    if (typeof page === 'number' && Number.isFinite(page)) out[bookId] = page;
+  }
+  return out;
+};
+
+const loadBookNotes = (): Record<string, BookNote[]> => {
+  const parsed = parseStoredJson('elec_book_notes');
+  if (!isPlainRecord(parsed)) return {};
+  const out: Record<string, BookNote[]> = {};
+  for (const [bookId, notes] of Object.entries(parsed)) {
+    if (Array.isArray(notes)) {
+      out[bookId] = notes.filter(
+        (n): n is BookNote =>
+          isPlainRecord(n) && typeof n.id === 'string' && typeof n.text === 'string'
+      );
+    }
+  }
+  return out;
+};
+
 export const App: React.FC = () => {
   // Navigation & Hierarchy State
   const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
@@ -238,42 +314,16 @@ export const App: React.FC = () => {
   const latestHistoryItem = navHistory.length > 0 ? navHistory[navHistory.length - 1] : null;
   const backButtonLabel = latestHistoryItem?.label || (activeTab !== 'overview' ? 'Back to Overview' : 'Back');
 
-  // Persistence (LocalStorage)
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('elec_completed_lessons');
-      return saved ? JSON.parse(saved) : ['ohm-dc-fundamentals'];
-    } catch {
-      return ['ohm-dc-fundamentals'];
-    }
-  });
+  // Persistence (LocalStorage) — FA-002: all four stores load through the
+  // shape-validating loaders defined above; a corrupt or wrong-type stored
+  // value recovers to an empty state instead of crashing every load.
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(loadCompletedLessonIds);
 
-  const [bookmarks, setBookmarks] = useState<Record<string, number[]>>(() => {
-    try {
-      const saved = localStorage.getItem('elec_book_bookmarks');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [bookmarks, setBookmarks] = useState<Record<string, number[]>>(loadBookBookmarks);
 
-  const [lastReadPages, setLastReadPages] = useState<Record<string, number>>(() => {
-    try {
-      const saved = localStorage.getItem('elec_last_read_pages');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [lastReadPages, setLastReadPages] = useState<Record<string, number>>(loadLastReadPages);
 
-  const [notes, setNotes] = useState<Record<string, { id: string; page: number; text: string; date: string; quote?: string }[]>>(() => {
-    try {
-      const saved = localStorage.getItem('elec_book_notes');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [notes, setNotes] = useState<Record<string, BookNote[]>>(loadBookNotes);
 
   // Save changes to LocalStorage
   useEffect(() => {
@@ -967,13 +1017,15 @@ export const App: React.FC = () => {
         />
 
         {activeTab === 'overview' && (
-          <OverviewSection
-            onSelectTab={handleSelectTabWithHistory}
-            onOpenBook={handleOpenBook}
-            onStartLesson={handleStartLessonById}
-            completedLessonIds={completedLessonIds}
-            studyStreak={studyStreak}
-          />
+          <SectionErrorBoundary sectionName="Overview">
+            <OverviewSection
+              onSelectTab={handleSelectTabWithHistory}
+              onOpenBook={handleOpenBook}
+              onStartLesson={handleStartLessonById}
+              completedLessonIds={completedLessonIds}
+              studyStreak={studyStreak}
+            />
+          </SectionErrorBoundary>
         )}
 
         {activeTab !== 'overview' && (
