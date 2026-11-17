@@ -134,6 +134,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   Current through R_lead3 and R_lead4 is 0.000 μA -> Voltage drop across sense leads is exactly 0.000 V!
   V_measured = I * R_x.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f17-v-kelvin-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two wires lie, four wires tell the truth',
+                        caption: 'The lesson’s own shunt measured both ways. In 2-wire mode the same leads carry the test current and sense the voltage, so R_lead + contact ≈ 0.15 Ω per side adds ≈ 0.30 Ω and the meter reads 0.35 Ω for a 0.05 Ω shunt — the lesson’s 600% error. In 4-wire Kelvin mode the outer FORCE leads carry 1.000 A while the inner SENSE leads feed a voltmeter with R_in > 10 GΩ, so I_sense < 100 pA and the sense-lead drop is under 0.1 nV: V_sense = 50.0 mV gives R = 0.0500 Ω, the true value.',
+                        primary: true,
+                        diagramId: 'syl-f17-d-kelvin-compare'
+                      },
+                      {
+                        id: 'syl-f17-v-kelvin-error',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The fixed lead error, drawn to scale',
+                        caption: 'Why the error is catastrophic only for small resistors: the leads add roughly the same ≈ 0.30 Ω (leads run 0.2–0.5 Ω) whatever you measure, so against a 0.05 Ω shunt the error is six times the signal. The panel also carries the lesson’s two bench checks — wiggle the FORCE leads and the 4-wire reading does not move; a drifting reading means self-heating (P = I²R = 0.05 W here, safe) or Seebeck EMFs ≈ 3 µV/°C, cancelled by current reversal: V_true = (V_forward − V_reverse) / 2.',
+                        diagramId: 'syl-f17-p-kelvin-error'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Precision Shunt Resistor', value: '0.1 Ω 1% 5W' },
@@ -339,6 +358,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                |                                                                                             |
                +---------------------[ Sensor Feedback (Encoder / IMU) ]<------------------------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f18-v-pid-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The PID loop: present, past and future in one controller',
+                        caption: 'The closed loop drawn as the lesson defines it: setpoint r (150 RPM in Measure It) minus encoder feedback y gives the error e(t) = r − y, and the controller output is the sum of three views of that error — P, Kp·e, reacts to the PRESENT error; I, Ki·∫e dt, accumulates the PAST and ramps until the offset is zero; D, Kd·de/dt, anticipates the FUTURE and brakes the approach. In the s-domain C(s) = Kp + Ki/s + Kd·s. The Build It loop runs it digitally (integral += e·dt, derivative = (e − e_last)/dt) with the integral clamped — the lesson’s anti-windup safety note.',
+                        primary: true,
+                        diagramId: 'syl-f18-d-pid-loop'
+                      },
+                      {
+                        id: 'syl-f18-v-pid-step',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One step, three controllers',
+                        caption: 'The Lab’s tuning story as three step responses to the same 0 → 150 RPM step. Kp alone (Lab step 2) rises fast but droops — a permanent steady-state offset. Adding Ki drives that offset to exactly zero (Measure It: 0 RPM error even under thumb load) but the accumulated push overshoots. Adding Kd brakes the approach for the critically damped settle the lesson targets: rise time < 150 ms, overshoot < 5%, settling time < 250 ms. The failure signatures are the lesson’s own: violent vibration means Kd is amplifying sensor noise; slow hunting means Ki is too large.',
+                        diagramId: 'syl-f18-p-pid-step'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller', value: 'Arduino Uno or ESP32' },
@@ -535,6 +573,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   Output FF2 (Q2) -----------------------------------|_______________________
                                                        (Solid, glitch-free Logic 0!)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f19-v-cdc-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two flip-flops between chaos and the state machine',
+                        caption: 'The FPGA synchronizer drawn for THIS lesson’s framing (not the 74HC74 bench of Folder 08): an asynchronous input — a button, or a signal from another domain such as the 100 MHz memory clock crossing into the 50 MHz system clock — enters FF1 on the receiving clock and may leave it metastable, balanced at the bistable saddle point with Q1 hovering at Vdd/2 ≈ 1.65 V. FF2 samples one whole clock period later, after FF1 has resolved, so the state machine only sees the clean Q2. The Verilog is the lesson’s own: sync_1 <= async_input; sync_2 <= sync_1; safe = sync_2.',
+                        primary: true,
+                        diagramId: 'syl-f19-d-cdc-synchronizer'
+                      },
+                      {
+                        id: 'syl-f19-v-cdc-timing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The clock edge that catches the change mid-flight',
+                        caption: 'The timing view of the same failure: the async input changes INSIDE the setup/hold aperture at a 50 MHz clock edge, so Q1 hesitates in metastable limbo — the ghostly plateaus at Vdd/2 that Measure It captures on a persistence display — then resolves before the next edge, and Q2 comes out 100% clean and clock-aligned. Why one extra flop is enough is exponential: MTBF = e^(tr/τ) / (T0 · f_clk · f_data) with tr = T_clk − t_setup, so a whole extra period of resolution time stretches the MTBF from seconds to thousands of years. The warning stands: never sync a multi-bit bus bit-by-bit (0x0F corrupts to 0x1E) — use an asynchronous FIFO.',
+                        diagramId: 'syl-f19-p-cdc-timing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'FPGA Development Board', value: 'Lattice iCE40 or Artix-7' },
@@ -739,6 +796,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   Reconstructed False Alias:   \_______________/^^^^^^^^^^^^^^^\_______
   The computer sees a 1 kHz tone (f_alias = |10 kHz - 9 kHz| = 1 kHz)!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f20-v-nyquist-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: '9 kHz in, 1 kHz out: aliasing drawn point by point',
+                        caption: 'The lesson’s own demo drawn exactly: the true 9 kHz sine (dashed) sampled at fs = 10 kHz. Every sample dot lies honestly on the true wave, but each lands 9/10 of a cycle after the previous one, so joining the same dots reconstructs a false 1 kHz sine — f_alias = |fs − f| = |10 kHz − 9 kHz| = 1 kHz. Nyquist–Shannon demands fs > 2·f_max; at fs = 10 kHz only signals below 5 kHz are safe. The cure panel is the Build It bench: an RC low-pass (1 kΩ + 100 nF, fc = 1.59 kHz) before the ADC attenuates the 9 kHz tone by more than 15 dB and the false 1 kHz vanishes.',
+                        primary: true,
+                        diagramId: 'syl-f20-d-nyquist-sampling'
+                      },
+                      {
+                        id: 'syl-f20-v-nyquist-spectrum',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Over the fold: how 9 kHz comes back as 1 kHz',
+                        caption: 'The frequency-domain view of the same event: sampling mirrors the spectrum around fs/2 = 5 kHz, so the true 9 kHz tone folds back across the fold and re-enters the baseband at 1 kHz, indistinguishable from a genuine 1 kHz signal — which is why no algorithm can remove an alias after digitising. The lesson’s guard numbers ride along: human hearing to 20 kHz is why CD audio samples at 44.1 kHz, and the quantisation floor SQNR = 6.02·N + 1.76 dB gives the 10-bit practice ADC its 61.96 dB.',
+                        diagramId: 'syl-f20-p-nyquist-spectrum'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller with ADC', value: 'Arduino or STM32' },
@@ -945,6 +1021,41 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   
   C_f stabilizes the circuit: f_pole = 1 / (2 * π * R_f * C_f).`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f21-v-bpw34-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The lesson’s photodiode, real: a BPW34',
+                        caption: 'A real BPW34 PIN photodiode — the exact part this lesson builds with. The clear epoxy package lets light reach the large dark square active area in the middle, where photons with h·ν ≥ Eg free the electron-hole pairs that become Iph. The + and − marks printed beside the legs in the photograph identify the terminals: in this lesson the cathode goes to the op-amp’s inverting input and the anode to GND. Silicon responsivity at 850 nm is ≈ 0.6 A/W (Go Deeper), so the currents are microamps at best — hence the amplifier that follows.',
+                        photo: {
+                          src: '/photos/syl-f21-bpw34.jpg',
+                          alt: 'A real BPW34 photodiode in a clear square epoxy package showing the dark active area in the centre and plus and minus terminal markings at its two legs',
+                          fileName: 'Bpw34frp.jpg',
+                          credit: 'Dantor',
+                          license: 'CC BY-SA 3.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bpw34frp.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f21-v-tia-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The TIA circuit: light in, voltage out, diode held at zero',
+                        caption: 'The lesson’s circuit drawn properly: BPW34 cathode to the TL072 inverting input (Pin 2), anode to GND, non-inverting input grounded, and Rf = 1 MΩ in parallel with Cf = 5 pF between output (Pin 6) and Pin 2. The op-amp holds Pin 2 at virtual ground — 0.000 V on the meter — so the diode never develops its own voltage and the response stays linear over 6 orders of magnitude. Gain is one resistor: Vout = −Iph·Rf, and with Rf = 1 MΩ the Lab’s rule is 1 µA in → 1 V out; Cf sets the pole f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Bench magnitudes (Measure It): dark < 5 mV, flashlight ≈ +3.50 V.',
+                        primary: true,
+                        diagramId: 'syl-f21-d-tia-circuit'
+                      },
+                      {
+                        id: 'syl-f21-v-tia-stability',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Why the 5 pF capacitor is not optional',
+                        caption: 'The Lab’s two scope traces, before and after. Without Cf, a 10 kHz pulsed LED makes the output ring — the BPW34’s junction capacitance (Cj ≈ 20–70 pF) forms a pole with Rf in the feedback path, the 90° phase lag destroys the phase margin, and the amplifier oscillates (Measure It puts the singing at ≈ 500 kHz). With Cf = 5 pF in parallel with Rf, the phase-lead zero restores the margin and the pulses come out clean with zero overshoot. If it still sings, the lesson’s fix is to raise Cf toward 10 pF.',
+                        diagramId: 'syl-f21-p-tia-stability'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'PIN Photodiode', value: 'BPW34' },

@@ -129,6 +129,39 @@ import {
 import {
   TheveninDividerDiagram, LoadingSagDiagram,
 } from './syllabusDiagramsF03';
+import {
+  MosfetSwitchDiagram, MosfetThresholdDiagram, CeAmplifierDiagram, CeWaveformDiagram,
+} from './syllabusDiagramsF04';
+import {
+  OpAmpInvertingDiagram, OpAmpFeedbackDiagram, SchmittCircuitDiagram, SchmittHysteresisDiagram,
+} from './syllabusDiagramsF05';
+import {
+  RcLowpassDiagram, RcBodeDiagram, SallenKeyDiagram, SallenKeyBodeDiagram,
+} from './syllabusDiagramsF06';
+import {
+  FloatingPullupDiagram, FloatingWanderDiagram, SrLatchDiagram, BounceDebounceDiagram,
+} from './syllabusDiagramsF07';
+import {
+  TristateBusDiagram, BusTimingDiagram, SynchronizerDiagram, MetastabilityTimingDiagram,
+} from './syllabusDiagramsF08';
+import {
+  BuckConverterDiagram, BuckWaveformsDiagram, BoostConverterDiagram, BoostWaveformsDiagram,
+} from './syllabusDiagramsF10';
+import {
+  FlybackSnubberDiagram, FlybackSpikeDiagram, ImpedanceMatchingDiagram, ReflectionTdrDiagram,
+  SuperhetDiagram, SuperhetMixingDiagram, PnJunctionDiagram, PnBarrierBiasDiagram,
+  CmosSizingDiagram, CmosEdgesDiagram, ReturnCurrentDiagram, ReturnDensityDiagram,
+} from './syllabusDiagramsF11to16';
+import {
+  KelvinCompareDiagram, KelvinErrorDiagram, PidLoopDiagram, PidStepDiagram,
+  CdcSynchronizerDiagram, CdcTimingDiagram, NyquistSamplingDiagram, NyquistSpectrumDiagram,
+  TiaCircuitDiagram, TiaStabilityDiagram,
+} from './syllabusDiagramsF17to21';
+import {
+  TvsClampDiagram, TvsThresholdDiagram, MlccBiasDiagram, MlccDomainsDiagram,
+  GanHemtDiagram, GanBandDiagram, PowerTreeDiagram, PowerEfficiencyDiagram,
+  ProbeGroundingDiagram, ProbeResonanceDiagram,
+} from './syllabusDiagramsF22to26';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -329,4 +362,60 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'syl-f02-d-diode-bridge': DiodeBridgeDiagram,
   'syl-f03-d-thevenin-divider': TheveninDividerDiagram,
   'syl-f03-p-loading-sag': LoadingSagDiagram,
+  'syl-f04-d-mosfet-switch': MosfetSwitchDiagram,
+  'syl-f04-p-mosfet-threshold': MosfetThresholdDiagram,
+  'syl-f04-d-bjt-ce-amp': CeAmplifierDiagram,
+  'syl-f04-p-ce-waveform': CeWaveformDiagram,
+  'syl-f05-d-opamp-inverting': OpAmpInvertingDiagram,
+  'syl-f05-p-feedback-loop': OpAmpFeedbackDiagram,
+  'syl-f05-d-schmitt-trigger': SchmittCircuitDiagram,
+  'syl-f05-p-schmitt-hysteresis': SchmittHysteresisDiagram,
+  'syl-f06-d-rc-lowpass': RcLowpassDiagram,
+  'syl-f06-p-rc-bode': RcBodeDiagram,
+  'syl-f06-d-sallen-key': SallenKeyDiagram,
+  'syl-f06-p-sallen-bode': SallenKeyBodeDiagram,
+  'syl-f07-d-floating-pullup': FloatingPullupDiagram,
+  'syl-f07-p-floating-wander': FloatingWanderDiagram,
+  'syl-f07-d-sr-latch': SrLatchDiagram,
+  'syl-f07-p-bounce-debounce': BounceDebounceDiagram,
+  'syl-f08-d-tristate-bus': TristateBusDiagram,
+  'syl-f08-p-bus-timing': BusTimingDiagram,
+  'syl-f08-d-synchronizer': SynchronizerDiagram,
+  'syl-f08-p-metastability-timing': MetastabilityTimingDiagram,
+  'syl-f10-d-buck-converter': BuckConverterDiagram,
+  'syl-f10-p-buck-waveforms': BuckWaveformsDiagram,
+  'syl-f10-d-boost-converter': BoostConverterDiagram,
+  'syl-f10-p-boost-waveforms': BoostWaveformsDiagram,
+  'syl-f11-d-flyback-snubber': FlybackSnubberDiagram,
+  'syl-f11-p-flyback-spike': FlybackSpikeDiagram,
+  'syl-f12-d-impedance-matching': ImpedanceMatchingDiagram,
+  'syl-f12-p-reflection-tdr': ReflectionTdrDiagram,
+  'syl-f13-d-superheterodyne': SuperhetDiagram,
+  'syl-f13-p-superhet-mixing': SuperhetMixingDiagram,
+  'syl-f14-d-pn-junction': PnJunctionDiagram,
+  'syl-f14-p-pn-barrier-bias': PnBarrierBiasDiagram,
+  'syl-f15-d-cmos-sizing': CmosSizingDiagram,
+  'syl-f15-p-cmos-edges': CmosEdgesDiagram,
+  'syl-f16-d-return-current': ReturnCurrentDiagram,
+  'syl-f16-p-return-density': ReturnDensityDiagram,
+  'syl-f17-d-kelvin-compare': KelvinCompareDiagram,
+  'syl-f17-p-kelvin-error': KelvinErrorDiagram,
+  'syl-f18-d-pid-loop': PidLoopDiagram,
+  'syl-f18-p-pid-step': PidStepDiagram,
+  'syl-f19-d-cdc-synchronizer': CdcSynchronizerDiagram,
+  'syl-f19-p-cdc-timing': CdcTimingDiagram,
+  'syl-f20-d-nyquist-sampling': NyquistSamplingDiagram,
+  'syl-f20-p-nyquist-spectrum': NyquistSpectrumDiagram,
+  'syl-f21-d-tia-circuit': TiaCircuitDiagram,
+  'syl-f21-p-tia-stability': TiaStabilityDiagram,
+  'syl-f22-d-tvs-clamp': TvsClampDiagram,
+  'syl-f22-p-tvs-thresholds': TvsThresholdDiagram,
+  'syl-f23-d-mlcc-bias': MlccBiasDiagram,
+  'syl-f23-p-mlcc-domains': MlccDomainsDiagram,
+  'syl-f24-d-gan-hemt': GanHemtDiagram,
+  'syl-f24-p-gan-band': GanBandDiagram,
+  'syl-f25-d-power-tree': PowerTreeDiagram,
+  'syl-f25-p-power-efficiency': PowerEfficiencyDiagram,
+  'syl-f26-d-probe-grounding': ProbeGroundingDiagram,
+  'syl-f26-p-probe-resonance': ProbeResonanceDiagram,
 };

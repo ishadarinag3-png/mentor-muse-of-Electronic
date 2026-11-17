@@ -141,6 +141,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   fc = 1 / (2 * π * 1000 * 100e-9) = 1.59 kHz.
   At 1.59 kHz, output is down by -3 dB (70.7% amplitude, 45° phase lag).`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f06-v-rc-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'RC low-pass filter: R, C and the output node',
+                        caption: 'The lesson’s bench filter drawn properly: the signal passes through R = 1.6 kΩ to the output node, and C = 100 nF shunts that node to GND. The divider is frequency-dependent because Xc = 1/(2πfC) falls as frequency rises — at low frequencies Xc is huge and almost nothing is lost, at high frequencies Xc collapses and the noise is shorted to ground. At fc ≈ 1.0 kHz, Xc ≈ R and the output is 0.707 Vpp of the 1.0 Vpp input, lagging by −45°.',
+                        primary: true,
+                        diagramId: 'syl-f06-d-rc-lowpass'
+                      },
+                      {
+                        id: 'syl-f06-v-rc-bode',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The Bode plot: magnitude and phase against frequency',
+                        caption: 'The same filter seen in the frequency domain. Magnitude stays at 0 dB until fc ≈ 1.0 kHz, passes the −3 dB point there (0.707 Vpp), then falls at −20 dB/decade to 0.10 Vpp (−20 dB) at 10 kHz; phase slides from ≈ 0° through exactly −45° at fc toward −90°. The three marked points on each curve are the lesson’s Measure It readings — the curves between them are the lesson’s own formulas, |H| = 1/√(1 + (f/fc)²) and θ = −arctan(f/fc), plotted.',
+                        diagramId: 'syl-f06-p-rc-bode'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'R Resistor', value: '1.6 kΩ 1%' },
@@ -291,6 +310,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                           +---------------------------------+ (Unity Gain Feedback)
   Butterworth response (Q = 0.707): Flat response up to 1 kHz, then steep -40 dB/dec roll-off.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f06-v-sallen-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Sallen-Key low-pass: R1, R2, C1, C2 and the TL072 buffer',
+                        caption: 'The lesson’s filter drawn properly: Vin reaches Pin 3 (+) of the TL072 through R1 = R2 = 16 kΩ, C2 = 10 nF shunts Pin 3 to GND, and C1 = 20 nF returns from the R1–R2 node (node A) to the output — the bootstrap that keeps the passband flat near fc. Pin 1 is tied straight back to Pin 2, so the op-amp is a unity-gain buffer: the second RC stage can no longer load the first, the failure of two cascaded passive filters. With C1 = 2 × C2 the alignment is Butterworth (Q = 0.707) at the lesson’s fc = 1.0 kHz.',
+                        primary: true,
+                        diagramId: 'syl-f06-d-sallen-key'
+                      },
+                      {
+                        id: 'syl-f06-v-sallen-bode',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Two poles vs one: the Bode comparison',
+                        caption: 'Why the second pole matters, on the lesson’s own numbers: the Sallen-Key and the previous lesson’s RC filter agree at 100 Hz (1.00 Vpp) and at fc = 1.0 kHz (0.707 Vpp, −3 dB) — but one decade higher the RC still passes 0.10 Vpp (−20 dB) while the Sallen-Key passes only 0.010 Vpp (−40 dB), ten times less noise, because its magnitude falls at −40 dB/decade. Its phase at fc is exactly −90°, −45° from each pole.',
+                        diagramId: 'syl-f06-p-sallen-bode'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Dual Low-Noise Op-Amp', value: 'TL072 or OPA2134' },
@@ -499,6 +537,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   Switch OPEN:  Input = +5V (Logic HIGH). Current = 0 μA.
   Switch CLOSED: Input = 0V (Logic LOW). Current = 5V / 10k = 0.5 mA.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f07-v-floating-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Pull-up resistor: holding the input at a defined level',
+                        caption: 'The lesson’s bench circuit drawn properly: the 10 kΩ pull-up ties Pin 1 of the 74HC04 to +5 V, the pushbutton pulls Pin 1 to GND when pressed, and Pin 2 drives the green LED through 330 Ω. Switch open, Pin 1 sits at 5.00 V (HIGH) and the pull-up carries 0 µA; switch closed, Pin 1 is 0.00 V (LOW) and the resistor carries 5 V / 10 kΩ = 0.5 mA — so the LED is solidly OFF, then solidly ON.',
+                        primary: true,
+                        diagramId: 'syl-f07-d-floating-pullup'
+                      },
+                      {
+                        id: 'syl-f07-v-floating-wander',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Floating vs held: the pin voltage wanders, then it cannot',
+                        caption: 'What the Measure It section reports, drawn: with nothing connected, Pin 1 drifts erratically between 1.2 V and 3.5 V — inside the forbidden zone between VIL = 1.35 V and VIH = 3.15 V (the lesson’s 74HC thresholds quoted at 4.5 V), passing the ≈ 2.5 V mid-rail where both transistors conduct and shoot-through current heats the chip. With the pull-up fitted, the same pin shows only the two measured levels: 5.00 V rock-solid HIGH and 0.00 V rock-solid LOW.',
+                        diagramId: 'syl-f07-p-floating-wander'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '74HC04 or 74HC14 Inverter IC', value: 'DIP-14' },
@@ -653,6 +710,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                        +------------------|      |---------> Output ~Q
                                           +------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f07-v-latch-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Cross-coupled NAND SR latch with SPDT switch',
+                        caption: 'The lesson’s debouncer drawn properly: two NAND gates of the 74HC00 cross-coupled — Pin 3 (Q) feeds Pin 5, and Pin 6 (~Q) feeds Pin 2 — with a 10 kΩ pull-up on each active-low input, Pin 1 (~S) and Pin 4 (~R). The grounded SPDT wiper pulls one input LOW at a time; because the switch is break-before-make, in mid-air both inputs are pulled HIGH (~S = 1, ~R = 1), which is the latch’s HOLD state.',
+                        primary: true,
+                        diagramId: 'syl-f07-d-sr-latch'
+                      },
+                      {
+                        id: 'syl-f07-v-latch-bounce',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Contact bounce in, one clean step out',
+                        caption: 'The lesson’s scope check, drawn: the raw contact bursts with 10 to 30 erratic pulses between 0 V and 5 V over a 12 ms window, inside the lesson’s 5–20 ms bounce range — enough for an undebounced counter to advance 3–15 counts on a single press. The latch output Q steps exactly once, at the very first touch, because every later bounce leaves both inputs HIGH in the HOLD state.',
+                        diagramId: 'syl-f07-p-bounce-debounce'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '74HC00 Quad 2-Input NAND IC', value: 'DIP-14' },
@@ -850,6 +926,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   
   Only ONE device has ~OE active LOW at any given clock cycle!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f08-v-tristate-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Tri-state bus: three drivers, one shared wire',
+                        caption: 'The lesson’s bus drawn properly: RAM, ROM and ALU outputs each reach the shared data bus through a tri-state buffer (triangle + ~OE enable pin). ~OE_RAM = 0 (active LOW) so the RAM alone drives the bus; ~OE_ROM = 1 and ~OE_ALU = 1 put those drivers in Hi-Z — both totem-pole transistors off, over 10 MΩ, effectively unplugged. Below are the lesson’s Measure It bus readings (5.00 V active HIGH, 0.02 V active LOW, 0.00 V in Hi-Z with the 10 kΩ pull-down) and its bus-settling formula, t_settle = R_pullup · C_bus · ln(V_OH / V_IH) with C_bus ≈ 1 pF/inch of trace plus ≈ 5 pF per receiver pin.',
+                        primary: true,
+                        diagramId: 'syl-f08-d-tristate-bus'
+                      },
+                      {
+                        id: 'syl-f08-v-tristate-timing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One driver at a time — and the dead-time gap',
+                        caption: 'The enable timing that keeps the bus safe, as the lesson’s Troubleshoot It prescribes: ~OE_RAM goes LOW while ~OE_ROM stays HIGH, then both are HIGH in a dead-time gap where nobody drives and the 10 kΩ pull-down holds the bus at 0.00 V, then ~OE_ROM goes LOW and the ROM takes its turn. The red panel shows the failure the timing prevents — both enables LOW together: one driver forcing 5 V against another forcing 0 V, the bus stuck at ≈ 2.5 V with the chips heating (bus contention).',
+                        diagramId: 'syl-f08-p-bus-timing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '74HC244 or 74HC245 Octal Buffer', value: 'DIP-20' },
@@ -999,6 +1094,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   
   MTBF increases from seconds (single FF) to thousands of years (dual-stage synchronizer)!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f08-v-sync-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two-flop synchronizer: the 74HC74 airlock',
+                        caption: 'The lesson’s Build It circuit drawn as proper D flip-flop blocks with every pin the wiring steps name: the asynchronous input enters D1 on Pin 2, Q1 on Pin 5 feeds D2 on Pin 12, the 1.0 MHz system clock drives Pin 3 and Pin 11 together, and Q2 on Pin 9 delivers the synchronized output to the core logic. Power is Pin 14 → +5 V and Pin 7 → GND with the 100 nF bypass across them, and the Preset/Clear pins (1, 4, 10, 13) are tied to +5 V. FF1 may hang at 2.3 V for 8 to 25 ns (Measure It); FF2 gives it a full clock period to resolve, so Q2 is 100% clean — and the MTBF formula panel shows why that one extra period exponentiates reliability from seconds to thousands of years.',
+                        primary: true,
+                        diagramId: 'syl-f08-d-synchronizer'
+                      },
+                      {
+                        id: 'syl-f08-v-sync-timing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Inside the window: Q1 hangs, Q2 stays clean',
+                        caption: 'The timing story behind the circuit (drawn schematically — the aperture window is widened and the nanosecond hang is stretched so both can be seen at all): D_async changes inside the setup/hold aperture (the lesson: typically < 3 ns) around a rising clock edge, so Q1 climbs only to the 2.3 V metastable plateau and hangs there for 8 to 25 ns before resolving, exactly as Measure It describes. FF2 samples Q1 a full period later, after it has resolved, so Q2 makes one clean delayed transition with no plateau. The red panel carries the lesson’s multi-bit warning: never synchronize a bus bit by bit — 0111 → 1000 can be sampled as 1111 or 0000; use Gray code or an asynchronous FIFO.',
+                        diagramId: 'syl-f08-p-metastability-timing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Dual D Flip-Flop IC', value: '74HC74 DIP-14' },
@@ -1633,6 +1747,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   Duty Cycle D = Ton / T = Vout / Vin = 5V / 12V = 41.7%.
   Average Vout = D * Vin.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f10-v-buck-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Buck converter: switch, diode, inductor and the two current paths',
+                        caption: 'The lesson’s bench converter drawn properly: Vin = 12 V reaches the output through the IRLZ44N MOSFET switch and L = 100 µH, C = 470 µF (25 V low-ESR) smooths Vout = 5 V, and the 1N5822 Schottky sits with its cathode at the switching node and anode at GND. Switch ON (D = 41.7%), current flows Vin → switch → L → load and VL = Vin − Vout = +7 V ramps iL up; switch OFF, the same current freewheels through the diode under VL = −5 V. Volt-second balance gives Vout = D · Vin, and the lesson’s ripple formula gives ΔIL ≈ 0.58 A at 50 kHz. The red panel is the Build It warning: without the diode the kickback exceeds 80 V and destroys the MOSFET.',
+                        primary: true,
+                        diagramId: 'syl-f10-d-buck-converter'
+                      },
+                      {
+                        id: 'syl-f10-v-buck-waveforms',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One period of iL, and Vout as a straight line in D',
+                        caption: 'What the switch does inside one 20 µs period at 50 kHz: the gate is ON for 41.7% of the period, iL ramps up under +7 V and down under −5 V with ΔIL ≈ 0.58 A peak-to-peak, and it never reaches zero — that unbroken triangle is Continuous Conduction Mode. Below, the transfer law drawn: Vout = D · Vin is a straight line of slope Vin, passing through this lesson’s operating point (12 V in, D = 41.7%, 5.0 V out); the formula panel checks the practice question (24 V in, D = 0.25 → 6.0 V) against the same law.',
+                        diagramId: 'syl-f10-p-buck-waveforms'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'N-Channel MOSFET', value: 'IRLZ44N' },
@@ -1781,6 +1914,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   When Switch S is ON: Inductor current ramps up, storing energy 1/2 L I^2.
   When Switch S is OFF: Inductor reverses polarity: Vout = Vin + V_inductor = Vin / (1 - D).`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f10-v-boost-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Boost converter: the inductor kick, added in series with Vin',
+                        caption: 'The lesson’s bench converter drawn properly: Vin = 5 V feeds L = 100 µH (3 A toroid) into the switching node, the IRLZ44N MOSFET pulls that node to GND, and the 1N5822 Schottky passes it to Vout = 12 V with C = 470 µF (35 V low-ESR). Switch ON (D = 58%), VL = +5 V ramps iL up and stores E = ½·L·I² while the capacitor alone feeds the load; switch OFF, VL = Vin − Vout = −7 V and the inductor’s kick adds in series with Vin through the diode. Volt-second balance gives Vout = Vin / (1 − D) = 5 / 0.417 = 12.0 V, ΔIL ≈ 0.58 A at 50 kHz, and Measure It’s 12.4 V OFF-state node is Vout plus the diode drop. The red panel is the safety rule: never run a boost open-loop with no load — Vout can exceed 100 V.',
+                        primary: true,
+                        diagramId: 'syl-f10-d-boost-converter'
+                      },
+                      {
+                        id: 'syl-f10-v-boost-waveforms',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One period of iL, and Vout as a hyperbola in D',
+                        caption: 'Inside one 20 µs period at 50 kHz the gate is ON for 58% of the time: iL ramps up gently under +5 V, then falls steeply under −7 V in the shorter OFF interval — the two volt-second areas balance, with ΔIL ≈ 0.58 A peak-to-peak. Below, why boost gain explodes: Vout = Vin / (1 − D) is a hyperbola, passing 10.0 V at D = 0.5, this lesson’s 12.0 V at D = 58%, and the practice question’s 12.5 V at D = 0.60, then racing toward infinity in theory while real losses limit practical gain to about 5× (Go Deeper).',
+                        diagramId: 'syl-f10-p-boost-waveforms'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'N-Channel Logic MOSFET', value: 'IRLZ44N or STP55NF06L' },

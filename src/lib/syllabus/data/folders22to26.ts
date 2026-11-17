@@ -137,6 +137,40 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
   GND       o-------+-----------------o GND
                       `
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f22-v-tvs-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'Real TVS diodes: built to swallow a surge',
+                        caption: 'Real TVS (Transil) diodes — the 1.5KE axial family, photographed next to a matchstick for scale. The lesson\'s point is visible: these are diodes built with a large junction area to divert massive short surge currents, and the silver band at one end of the top part is the cathode mark — in this lesson the cathode goes to the signal line. The bench part in Build It (PESD3V3L1BA) is the same avalanche device shrunk into a tiny SMD package for a 3.3 V pin.',
+                        photo: {
+                          src: '/photos/syl-f22-tvs-transils.jpg',
+                          alt: 'Axial TVS Transil diodes with black cylindrical bodies and long leads on a tape strip, the top one showing its silver cathode band, with a matchstick for scale',
+                          fileName: 'Transils-01.jpeg',
+                          credit: 'Movzx',
+                          license: 'Public domain',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Transils-01.jpeg'
+                        }
+                      },
+                      {
+                        id: 'syl-f22-v-tvs-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The TVS spillway: idle at 3.3 V, clamps below 7 V',
+                        caption: 'The Build It circuit drawn properly: connector pin to Node X, the PESD3V3L1BA unidirectional TVS at Node X — cathode to the signal line, anode on the widest trace straight to chassis ground — then the 100 Ω series resistor to the MCU GPIO pin. In normal 3.3 V operation the TVS is off (leakage < 1 µA); an ESD strike of 2,000–8,000 V in 1 ns avalanches to ground in under a nanosecond, so Measure It sees > 50 V at the connector but the protected node clamped flat below 7 V. The panel carries the real ceiling: V_peak = V_br + I_pp·R_dyn + L_trace·(di/dt), and 5 nH at 30 A / 1 ns alone induces 150 V — which is why the TVS lives at the connector, never near the IC.',
+                        primary: true,
+                        diagramId: 'syl-f22-d-tvs-clamp'
+                      },
+                      {
+                        id: 'syl-f22-v-tvs-thresholds',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Three voltages decide every TVS choice',
+                        caption: 'The selection thresholds from Go Deeper on one axis: below Vrwm (which must exceed the maximum working voltage) the TVS is off with leakage < 1 µA; at Vbr — specified at 1 mA, across a field of ≈ 300 kV/cm — avalanche starts; at the peak pulse current Ipp the device clamps at Vc, below 7 V on this bench and safely under the 10–20 V region where CMOS gate oxides rupture. The second trap is capacitance: 50 pF of Cj on 480 Mbps USB 2.0 causes the packet loss in Troubleshoot It, fixed by an ultra-low-capacitance array < 0.5 pF; a 1N4007 is no substitute (µs-slow, Cj ≈ 15 pF).',
+                        diagramId: 'syl-f22-p-tvs-thresholds'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller GPIO input pin', value: '3.3V logic' },
@@ -342,6 +376,41 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
        0V       50%      100% rated
                       `
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f23-v-mlcc-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The part itself: an MLCC soldered on a board',
+                        caption: 'A real multi-layer ceramic capacitor under magnification, soldered at board position C125: a plain brown ceramic brick between two silver end terminations, with no value printed on it — MLCCs are normally unmarked, so the only promise you have is the reel label. Everything this lesson warns about happens inside that brick: hundreds of thin barium-titanate layers whose capacitance quietly collapses under DC bias.',
+                        photo: {
+                          src: '/photos/syl-f23-mlcc-macro.jpg',
+                          alt: 'Macro photograph of a brown SMD ceramic capacitor soldered to a green PCB at position C125, showing its two silver end terminations',
+                          fileName: 'Big SMD capacitor 2.jpg',
+                          credit: 'Phiarc',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Big_SMD_capacitor_2.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f23-v-mlcc-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Capacitance vs DC bias: the label is true only at 0 V',
+                        caption: 'The lesson\'s curve drawn with its own measured points. C0G/NP0 stays flat at 100% at every voltage. X7R falls steeply: the Build It 10 µF 16 V 0805 measures 9.8–10.2 µF at 0 V but only 2.8–3.5 µF under 12 V bias (Measure It) — over 65% gone. X5R/Y5V fall further, which is how a 22 µF 16 V 0603 X5R on a 12 V rail delivers only ≈ 4.5 µF and starves a regulator. The worked panel does the design maths the lesson demands: needing 22 µF at 12 V means C_nominal ≥ 22 µF / 0.35 ≈ 63 µF — three 22 µF parts in parallel — or a bigger case (1206/1210) or a higher voltage rating.',
+                        primary: true,
+                        diagramId: 'syl-f23-d-mlcc-bias'
+                      },
+                      {
+                        id: 'syl-f23-v-mlcc-domains',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Inside the dielectric: free dipoles store charge',
+                        caption: 'Why the curve falls — the lesson\'s physical picture. Barium titanate is ferroelectric: at 0 V its dipoles point in random directions and can still rotate to store charge, so the part delivers its labelled capacitance. A strong DC field (12 V across a 1 µm layer is 120,000 V/cm) locks the dipoles into alignment; saturated polarisation means dD/dE collapses and almost nothing is left to respond to a small AC signal. C0G/NP0 has no ferroelectric domains to lock, which is why it stays at 100% — and above the BaTiO3 Curie point (≈ 125 °C) the spontaneous polarisation vanishes entirely.',
+                        diagramId: 'syl-f23-p-mlcc-domains'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'X7R MLCC', value: '10 µF 16V 0805' },
@@ -541,6 +610,25 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                 |  \\_____________________  GaN Buffer
                       `
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f24-v-gan-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'AlGaN/GaN HEMT: the 2DEG lives at the interface',
+                        caption: 'The device drawn as a cross-section: source, gate and drain contacts on the AlGaN barrier (Al0.25Ga0.75N), and directly beneath the barrier — at the top of the undoped GaN buffer — the dashed 2DEG channel with sheet density n_s ≈ 1×10¹³ /cm² carrying current from source to drain. Because the channel holds no dopants there is no ionised-impurity scattering: mobility ≈ 1,500–2,200 cm²/V·s against silicon\'s ≈ 600–800, sheet resistance < 400 Ω/sq, and Qrr = 0. The red panel is the Build It discipline: 5.0 V gate drive, never above the 6.0 V absolute maximum, gate loop < 5 mm² (< 1 nH) with a Kelvin source return, and dead-time ≥ 15 ns.',
+                        primary: true,
+                        diagramId: 'syl-f24-d-gan-hemt'
+                      },
+                      {
+                        id: 'syl-f24-v-gan-band',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The triangular well: Ec dips below Ef at the interface',
+                        caption: 'The band view of the same device — the lesson\'s own visualDiagram, drawn properly. In the AlGaN the conduction band Ec sits above the Fermi level Ef, but the fixed positive polarisation sheet charge (+σ) at the heterointerface pulls Ec below Ef, forming the triangular quantum well where the 2DEG electrons collect. No donor doping creates them: spontaneous plus piezoelectric polarisation (the 2.4% lattice-mismatch strain) does, giving n_s ≈ 1×10¹³ /cm² for Al0.25Ga0.75N. On the bench this is the 1.5 ns switch-node rise with < 5% ringing that Measure It looks for.',
+                        diagramId: 'syl-f24-p-gan-band'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'GaN Power Transistor', value: 'EPC2001C (100V, 25A)' },
@@ -769,6 +857,25 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     +--> [Buck 1.0V Core @ 4A] ---> FPGA / Microprocessor Core
                       `
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f25-v-powertree-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The power tree: one 12 V input, four jobs, no shared noise',
+                        caption: 'The lesson\'s tree drawn as an architecture: the 12 V input feeds a 5 V buck (3 A, 92% efficient) for USB ports and relays, whose rail cascades through an ultra-low-noise LDO to the precision 24-bit ADC; a 3.3 V buck (2 A, TPS563200 on the bench) serves MCU I/O, flash and LEDs; and a 1.0 V core buck (4 A) feeds the FPGA/processor core. A TPS3808 supervisor watches the sequencing — V_IO (3.3 V) and V_CORE (1.0 V) must ramp within Δt < 10 ms — and the LDO heat rule rides along: P_loss = (Vin − Vout) × I_load. Note the bench cascade in Build It runs 3.3 V digital → TPS7A4700 → 3.0 V analog; the tree and the bench are the same pattern at different rails.',
+                        primary: true,
+                        diagramId: 'syl-f25-d-power-tree'
+                      },
+                      {
+                        id: 'syl-f25-v-powertree-efficiency',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Cascade or direct? The efficiency maths decides',
+                        caption: 'Go Deeper\'s worked comparison, drawn to scale. Cascading 12 V → 5 V buck (η1 = 90%) → 3.3 V LDO (η2 = Vout/Vin = 66%) multiplies out to η_branch = 59.4% — an LDO\'s efficiency is only its voltage ratio, the drop is burned as heat. A dedicated synchronous buck straight from 12 V to 3.3 V achieves η ≈ 89–92% and cuts the wasted heat by over 50%. Yet the ADC still gets its LDO, for the reason in Measure It: the buck rail carries 15–30 mV of ripple at 500 kHz, while the LDO analog rail sits below a 0.5 mV noise floor.',
+                        diagramId: 'syl-f25-p-power-efficiency'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Main Buck Converter', value: 'TPS563200 (12V to 3.3V 3A)' },
@@ -977,6 +1084,41 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
   --+
                       `
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f26-v-probe-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The accused, in person: a 10× probe and its ground lead',
+                        caption: 'A real 10× oscilloscope probe (note the ×10 marking on the barrel and the BNC connector) with the black alligator ground lead looped beside it — that loose loop of wire is the villain of this lesson. The black sleeve below is the removable probe tip hat: take it off, fit the short ground spring to the exposed barrel, and the return path shrinks from 15 cm to under 5 mm. Everything on the scope screen changes with that one swap.',
+                        photo: {
+                          src: '/photos/syl-f26-probe-10x.jpg',
+                          alt: 'A 10x oscilloscope probe with BNC connector and its black alligator ground lead looped beside it, with the removable probe tip hat lying below',
+                          fileName: 'Oszilloskop Tastkopf 10x IMGP3769 smial wp.jpg',
+                          credit: 'Smial',
+                          license: 'Free Art License',
+                          licenseUrl: 'http://artlibre.org/licence/lal/en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Oszilloskop_Tastkopf_10x_IMGP3769_smial_wp.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f26-v-probe-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two ground returns, two different waveforms',
+                        caption: 'The Build It experiment drawn side by side. With the standard 15 cm alligator lead, tip and ground wire form a large loop — an illustrative ≈ 150 nH at ~1 nH/mm — that acts as an antenna and rings with the probe capacitance: the screen shows > 20–30% overshoot and false ringing on a pin that is actually clean. Swap to the ground spring, touching a ground pad < 5 mm away, and the same pin measures < 5% overshoot with a monotonic edge. The resonance is the lesson\'s own model: f_res = 1/(2π√(L·C)) ≈ 106 MHz for L ≈ 150 nH and C_in ≈ 15 pF — the ~100 MHz ringing of the practice case.',
+                        primary: true,
+                        diagramId: 'syl-f26-d-probe-grounding'
+                      },
+                      {
+                        id: 'syl-f26-v-probe-resonance',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The resonance, calculated: 150 nH meets 15 pF',
+                        caption: 'The ringing decoded: one ring period is ≈ 9.4 ns, the reciprocal of the ≈ 106 MHz resonance the ground lead forms with the probe\'s ≈ 15 pF input capacitance — which is why a 24 MHz clock in the practice question shows ~100 MHz ringing with 40% overshoot, and why shrinking the loop area by a factor of > 20 cuts induced pickup by over 26 dB (Faraday: EMF = −dΦ/dt). The panel also carries the honest limit of any measurement: t_meas = √(t_sig² + t_scope² + t_probe²), and a 100 MHz scope alone contributes 3.5 ns. The trace is drawn from the lesson\'s lumped model, not a bench capture.',
+                        diagramId: 'syl-f26-p-probe-resonance'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Square Wave Signal', value: '1 MHz CMOS Oscillator or Microcontroller pin' },

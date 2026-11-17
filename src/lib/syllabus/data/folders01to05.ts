@@ -1560,6 +1560,41 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                                        |
                                                      (GND)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f04-v-mosfet-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The switch itself: an IRFZ44N in its TO-220 package',
+                        caption: 'A real IRFZ44N N-channel power MOSFET \u2014 the power device named in this lesson\u2019s key components. The metal tab with its mounting hole bolts to a heatsink (the tab is also the Drain connection), and the three legs are, left to right with the face toward you: Gate, Drain, Source. All that metal exists because a fully-enhanced switch still turns I\u00b2 \u00d7 R_DS(on) into heat \u2014 and a half-on one turns far more.',
+                        photo: {
+                          src: '/photos/syl-f04-mosfet-to220.jpg',
+                          alt: 'A single IRFZ44N power MOSFET in a TO-220 package on a white background, showing its metal heatsink tab with mounting hole and three straight legs',
+                          fileName: 'IRFZ44N N-Channel power MOSFET transistor (4).jpg',
+                          credit: 'Suyash Dwivedi',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:IRFZ44N_N-Channel_power_MOSFET_transistor_(4).jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f04-v-mosfet-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Low-side switch: load, flyback diode, gate network',
+                        caption: 'The lesson\u2019s build, drawn properly: the IRLZ44N sits between the 12 V load and ground \u2014 Drain to the load, Source to GND \u2014 with the 1N4007 across the load (stripe to +12 V) to catch the inductive kick at switch-off. The gate is driven through 100 \u03a9 and held down by 10 k\u03a9 so it can never float. Fully on, V_DS is under 0.05 V; the formula panel shows why a barely-on gate (3.3 V on a part specified at 10 V) turns 1.8 W of loss into 30 W.',
+                        primary: true,
+                        diagramId: 'syl-f04-d-mosfet-switch'
+                      },
+                      {
+                        id: 'syl-f04-v-mosfet-threshold',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The threshold trap: waking up is not turning on',
+                        caption: 'The practice question as a picture. The datasheet\u2019s V_GS(th) = 2.0\u20134.0 V band is only where 250 \u00b5A begins to flow \u2014 a 3.3 V microcontroller pin lands inside that band, leaving the MOSFET half-on with V_DS of 2\u20134 V and P = V_DS \u00d7 I_D heating it. The promise that matters is R_DS(on) = 18 m\u03a9, and it is only guaranteed at V_GS = 10 V: always verify R_DS(on) at the gate voltage you actually have.',
+                        diagramId: 'syl-f04-p-mosfet-threshold'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'N-Channel Logic-Level MOSFET', value: 'IRLZ44N or 2N7000' },
@@ -1722,6 +1757,41 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         |
                        GND (0V)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f04-v-bjt-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The amplifier\u2019s transistor: a 2N3904 in TO-92',
+                        caption: 'A real 2N3904 \u2014 the exact transistor this lesson builds with \u2014 in its TO-92 package: a small black body with one flat face, the part number printed on it, and three legs. The Build It pinout rule starts from this flat face: held toward you with the legs down, the pins are Emitter (1), Base (2), Collector (3). Every voltage in the schematic visual was measured on a transistor that looks exactly like this.',
+                        photo: {
+                          src: '/photos/syl-f04-bjt-2n3904.jpg',
+                          alt: 'A single 2N3904 transistor in a black TO-92 package with its flat face and printed 2N 3904 marking visible and three long metal legs',
+                          fileName: '2N3904 NPN Transistor.jpg',
+                          credit: 'WaxPhilosophic',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:2N3904_NPN_Transistor.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f04-v-bjt-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The four-resistor common-emitter amplifier, fully labelled',
+                        caption: 'The lesson\u2019s amplifier with every DC voltage the Measure It table expects: the 47 k\u03a9 / 10 k\u03a9 divider pins the base at Vb \u2248 2.10 V, the 1 k\u03a9 emitter resistor holds Ve \u2248 1.45 V and feeds back against thermal drift, and the 4.7 k\u03a9 collector resistor drops the collector to Vc \u2248 5.2 V \u2014 the mid-rail Q-point. Gain is set by resistors, not by the transistor: Av \u2248 \u2212Rc/Re = \u22124.7, rising toward \u2212Rc/re when the 47 \u00b5F bypass capacitor shorts Re for AC.',
+                        primary: true,
+                        diagramId: 'syl-f04-d-bjt-ce-amp'
+                      },
+                      {
+                        id: 'syl-f04-v-bjt-waveform',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'What the oscilloscope shows: bigger, inverted, centred',
+                        caption: 'The Build It test drawn out: 100 mV peak-to-peak at 1 kHz into the base comes out of the collector at about 470 mV peak-to-peak \u2014 and upside-down, because Av \u2248 \u22124.7 and the minus sign is a 180\u00b0 inversion. Under both waves sits the reason it works: with no signal, the collector rests at Vc \u2248 5.2\u20136.5 V, near Vcc/2, so the wave has equal room to swing up and down before it clips.',
+                        diagramId: 'syl-f04-p-ce-waveform'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '2N3904 NPN BJT', value: 'TO-92' },
@@ -1946,6 +2016,41 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   Pin (-) is a VIRTUAL GROUND (0.00V)! |
   Current I = Vin / Rin flows entirely through Rf into Output.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f05-v-opamp-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The chip itself: an LM358 soldered on a real board',
+                        caption: 'A real Texas Instruments LM358 — the dual op-amp this lesson builds with — soldered onto a working board, its name printed on the 8-pin body. This one is the surface-mount version; your Build It uses the same chip in a DIP-8 package for the breadboard, with the same pin functions: Pin 1 output, Pin 2 (−), Pin 3 (+), Pin 4 GND, Pin 8 +12 V. Two amplifiers share this one chip — that is what “Dual” means.',
+                        photo: {
+                          src: '/photos/syl-f05-opamp-lm358.jpg',
+                          alt: 'Close-up of a Texas Instruments LM358 dual op-amp in an 8-pin surface-mount package soldered on a green circuit board, the LM358 marking legible on its body',
+                          fileName: 'Auerswald COMfort 2000 Base - controller - Texas Instruments LM358-0252.jpg',
+                          credit: 'Raimond Spekking',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Auerswald_COMfort_2000_Base_-_controller_-_Texas_Instruments_LM358-0252.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f05-v-opamp-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Inverting amplifier: Rin, Rf and the virtual ground',
+                        caption: 'The lesson’s amplifier drawn properly: Vin drives Pin 2 (−) through Rin = 10 kΩ, Rf = 100 kΩ feeds the output back to the same pin, and Pin 3 (+) is grounded — so negative feedback holds Pin 2 at 0.00 V ± 2 mV, a virtual ground that no wire creates. Rule 1 sends all of the input current through Rf, and the gain is pure resistor ratio: Av = −Rf/Rin = −10, so +0.5 V in gives −5.0 V out.',
+                        primary: true,
+                        diagramId: 'syl-f05-d-opamp-inverting'
+                      },
+                      {
+                        id: 'syl-f05-v-opamp-feedback',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'How negative feedback holds the balance — and the follower',
+                        caption: 'The golden rules as a working loop: if Pin 2 drifts, the output swings the other way and Rf drags it back until Pin 2 = Pin 3 again — and if the output hits the rail, that balance fails, which is exactly the Measure It fault check. Underneath, the same rules at work in Lab 5.1’s voltage follower: a weak 100 kΩ + 100 kΩ divider makes 5.0 V, and because Pin 3 draws ~0 current while Pin 1 drives the load, the output holds 5.00 V even into a heavy 1 kΩ load.',
+                        diagramId: 'syl-f05-p-feedback-loop'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'LM358 Dual Op-Amp IC', value: 'DIP-8' },
@@ -2104,6 +2209,25 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                        +---[ Rf = 100 kΩ ]--+
                                         Positive Feedback!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f05-v-schmitt-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Non-inverting Schmitt trigger: reference, input, positive feedback',
+                        caption: 'The lesson’s build drawn properly: two 10 kΩ resistors divide the 12 V rail to set Vref = 6.0 V at Pin 2 (−); the sensor signal reaches Pin 3 (+) through Rin = 10 kΩ; and Rf = 100 kΩ feeds the output back to Pin 3 — positive feedback, the opposite pin from the golden-rules amplifier. That feedback moves the threshold with the output state: HIGH lifts the trip point to UTP = 6.55 V, LOW drops it to LTP = 5.45 V.',
+                        primary: true,
+                        diagramId: 'syl-f05-d-schmitt-trigger'
+                      },
+                      {
+                        id: 'syl-f05-v-schmitt-hysteresis',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Noisy signal in, clean square wave out — and the memory loop',
+                        caption: 'Why the two thresholds matter: the noisy sensor signal wiggles across the 6.0 V reference again and again, which would make a plain comparator chatter hundreds of times — but the Schmitt output switches only once, at UTP = 6.55 V on the way up, and once back at LTP = 5.45 V on the way down. The transfer curve underneath shows the same memory as a loop: the 1.10 V gap between the thresholds is the hysteresis band, and noise smaller than it cannot retrigger the output.',
+                        diagramId: 'syl-f05-p-schmitt-hysteresis'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Dual Op-Amp / Comparator', value: 'LM358 or LM393' },

@@ -138,6 +138,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                                                         |
                                                       (GND)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f11-v-flyback-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Flyback primary with its RCD clamp, drawn properly',
+                        caption: 'The lesson’s primary side drawn properly: the +320 V rail feeds the primary winding down to the 600 V MOSFET’s drain, and the snubber branch — UF4007 (1000 V, 1 A, 75 ns) in series with R_snub = 68 kΩ 2 W in parallel with C_snub = 2.2 nF 1 kV — returns from that same drain node to the rail. With the MOSFET ON the diode is reverse-biased and the snubber does nothing; at turn-OFF the leakage current (L_leak ≈ 2–5% of Lp) is forced up through the diode, charges C_snub, and bleeds away in R_snub instead of spiking the drain. The 320 V side is simulation-only in this course — the learner build is the isolated 24 V SELV demonstrator.',
+                        primary: true,
+                        diagramId: 'syl-f11-d-flyback-snubber'
+                      },
+                      {
+                        id: 'syl-f11-v-flyback-spike',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The drain spike, with and without the clamp',
+                        caption: 'What the differential probe sees at turn-off. Without a snubber, V = L_leak·(di/dt) throws the drain past 500 V in nanoseconds and the MOSFET dies. With the RCD clamp the drain rises only to a clean flat-topped V_snub plateau; Measure It’s rule is to keep that peak below 80% of V_DS(max), retuning R_snub/C_snub if it creeps higher. A smoking R_snub means C_snub is too large (shrink 10 nF toward 2.2 nF) or leakage exceeds 5% — and modern active-clamp designs recover 85–95% of this energy instead of burning it.',
+                        diagramId: 'syl-f11-p-flyback-spike'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Ultra-Fast Diode', value: 'UF4007 (1000V 1A 75ns)' },
@@ -344,6 +363,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   Case 2: ZL = Short (0 Ω) -> Γ = -1.0 (Full out-of-phase reflection flips polarity!)
   Case 3: ZL = 50 Ω Match  -> Γ =  0.0 (Zero reflection: 100% of wave energy absorbed!)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f12-v-matching-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'One line, three endings: open, short, matched',
+                        caption: 'The lesson’s line drawn properly: a 50 Ω source launches a wave down a 50 Ω RG58 cable (Z0 = √(L/C)), and only the load decides what comes back. Γ = (ZL − Z0)/(ZL + Z0): an open gives Γ = +1.0 and the voltages add (1 V becomes 2 V at the end), a short gives Γ = −1.0 and the echo returns inverted, and ZL = 50 Ω gives Γ = 0.0 — 100% of the wave energy absorbed, nothing reflected. Delivered power follows P_trans = P_inc·(1 − |Γ|²), and the practice load checks out: 150 Ω on this line gives Γ = +0.50.',
+                        primary: true,
+                        diagramId: 'syl-f12-d-impedance-matching'
+                      },
+                      {
+                        id: 'syl-f12-v-reflection-tdr',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'TDR: timing the echo on 10 m of RG58',
+                        caption: 'The Build It bench as a scope trace. The incident step is 1.00 V; in RG58 (εr ≈ 2.25) the wave runs at ≈ 20 cm/ns, so the 10 m trip takes ≈ 50 ns and the echo returns at ≈ 100 ns. Open far end: a +1.00 V echo steps the trace up to 2.00 V total. Short: the inverted echo cancels it to zero. The 50 Ω terminator: 0.00 V reflected — a clean flat top. If a reflection survives the terminator, Measure It blames a drifted terminator or a kinked, crushed cable.',
+                        diagramId: 'syl-f12-p-reflection-tdr'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '50 Ω BNC Coaxial Cable', value: '10 meters RG58' },
@@ -558,6 +596,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                                                                 v
                                                    [ Audio / Baseband Out ]`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f13-v-superhet-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The superhet chain: only the oscillator tunes',
+                        caption: 'Armstrong’s architecture drawn as one chain: antenna → preselector → RF amp → SA612 mixer → FIXED high-Q IF filter → IF amp → detector → audio. The block that tunes is the local oscillator feeding the mixer, never the filter. The lesson bench runs it in numbers: RF = 10.000 MHz into Pin 1, LO = 10.455 MHz into Pin 6, and Pin 4 delivers f_IF = |10.455 − 10.000| = 455 kHz through the ceramic filter. FM radios play the same trick at scale — the whole 88–108 MHz band lands on one fixed 10.7 MHz IF with constant 200 kHz bandwidth.',
+                        primary: true,
+                        diagramId: 'syl-f13-d-superheterodyne'
+                      },
+                      {
+                        id: 'syl-f13-v-superhet-mixing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Mixing makes sum and difference — and an image',
+                        caption: 'Mixing is multiplication: cos(ω₁t)·cos(ω₂t) = ½[cos((ω₁−ω₂)t) + cos((ω₁+ω₂)t)]. On the bench frequencies that is a difference at 455 kHz (kept by the IF filter) and a sum at 20.455 MHz (discarded). The flaw is drawn too: any signal at f_image = f_RF + 2·f_IF — 10.910 MHz on the bench, 1910 kHz in the AM practice question (1000 kHz station, 1455 kHz LO) — lands on the same IF, and only the preselector before the mixer can reject it.',
+                        diagramId: 'syl-f13-p-superhet-mixing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Gilbert Cell Mixer IC', value: 'SA612 / NE602' },
@@ -774,6 +831,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   
   Forward Bias (+ on P, - on N) compresses depletion width and flattens the barrier!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f14-v-pn-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The junction itself: ions, field and the bent bands',
+                        caption: 'Why 0.7 V exists, drawn two ways. Top: where P meets N, diffused carriers recombine and leave fixed negative acceptor ions on the P side and fixed positive donor ions on the N side of a carrier-free depletion region; their field points from N to P and its built-in potential is V0 ≈ 0.7 V in silicon. Bottom: the same fact as band bending — the conduction band steps up by q·V0 across the junction, so N-side electrons face an uphill climb thermal energy almost never makes. V0 = (kT/q)·ln(Na·Nd/ni²) with ni ≈ 1.5×10¹⁰ cm⁻³ and Vt = kT/q ≈ 25.85 mV at 300 K.',
+                        primary: true,
+                        diagramId: 'syl-f14-d-pn-junction'
+                      },
+                      {
+                        id: 'syl-f14-v-pn-bias',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Forward bias flattens the hill — then current explodes',
+                        caption: 'Apply + to P and − to N and the barrier falls to q·(V0 − Vd) while the depletion width narrows by W = √([2ε_si/q]·[1/Na + 1/Nd]·(V0 − V_bias)): current floods across. From there the Shockley law I = Is·(e^(Vd/(n·Vt)) − 1), Is ≈ 10⁻¹⁴ A, rules — every extra 60 mV multiplies current tenfold. The DMM table is the same wall at bench scale: silicon 0.62–0.68 V, Schottky 0.28–0.34 V, germanium ≈ 0.25 V at ~1 mA; a 1.1 V reading at high current is bulk resistance (Vf = V_junction + I·R_bulk), not a taller wall.',
+                        diagramId: 'syl-f14-p-pn-barrier-bias'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Silicon Diode', value: '1N4148' },
@@ -974,6 +1050,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                                       |
   (GND Rail) -------------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f15-v-cmos-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The inverter layout: one gate, two widths',
+                        caption: 'The lesson’s SkyWater 130 nm layout pass drawn properly: the PMOS sits in its 2.0 µm × 2.0 µm N-well with P-diffusion width Wp = 1.0 µm, the NMOS sits on the P-substrate with N-diffusion width Wn = 0.42 µm — a ratio of ≈ 2.4 — and one continuous polysilicon gate of length L = 0.15 µm crosses both. The width pays a physics debt: μn ≈ 1400 cm²/(V·s) against μp ≈ 450 cm²/(V·s), so equal channel resistance R_ch = 1/[μ·Cox·(W/L)·(Vgs − Vth)] demands (W/L)p = (μn/μp)·(W/L)n. The lesson’s simplified sketch states the same rule as Wp = 2 µm vs Wn = 1 µm.',
+                        primary: true,
+                        diagramId: 'syl-f15-d-cmos-sizing'
+                      },
+                      {
+                        id: 'syl-f15-v-cmos-edges',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'What the width buys: rise and fall in step',
+                        caption: 'The payoff, in the lesson’s own simulation numbers. Sized PMOS: rise ≈ 35 ps, fall ≈ 34 ps — symmetric, with the switching threshold at Vdd/2 and both noise margins equal (the folder lab’s extraction reads ≈ 35 ps / ≈ 28 ps under a 10 fF load). Undersized PMOS: the lesson’s abnormal reading — a ≈ 90 ps rise against a ≈ 30 ps fall — which drags the threshold below Vdd/2, skews duty cycles and degrades noise margin. Delay itself scales as tp = 0.69·R_eff·C_load; width is how R_eff is bought down.',
+                        diagramId: 'syl-f15-p-cmos-edges'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'SkyWater 130nm Open PDK', value: 'PDK files' },
@@ -1179,6 +1274,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   IF YOU CUT THE PLANE:
   Return current must detour miles around the cut: Loop area explodes, creating a slot antenna!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f16-v-return-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The return hugs the trace — until you cut its plane',
+                        caption: 'The golden rule drawn twice. Cross-section: above ~100 kHz the return current in the Layer-2 ground plane crowds directly underneath the signal trace, so the loop is only the 0.1 mm dielectric height tall and radiates virtually nothing. Plan view: route that same trace across a split and the return cannot cross — it detours around the slot, the loop area explodes, and the board becomes a slot antenna. The enabling stackup is Build It’s: L1 signals, L2 continuous GND (never route on it), L3 power, L4 slow signals, with a GND via beside any signal via that changes layer.',
+                        primary: true,
+                        diagramId: 'syl-f16-d-return-current'
+                      },
+                      {
+                        id: 'syl-f16-v-return-density',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Where the return flows: 80% within a 3h strip',
+                        caption: 'The return is not spread over the plane: its density follows J(x) = (I_total/π)·[h/(h² + x²)], so roughly 80% of it flows within a strip of width 3h centred under the trace — the distribution that minimises stored magnetic energy. Folder Lab 16.1 measures the same physics as ground bounce: eight 74AC244 outputs switching together through long wires bounce a quiet line by 1.2 V (V = L·di/dt in the shared return); a solid plane plus a 100 nF capacitor across the supply pins drops it below 100 mV. Measure It’s emissions agree: under −60 dBm over solid plane, +25 dB over a split.',
+                        diagramId: 'syl-f16-p-return-density'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'KiCad EDA PCB Design Software', value: 'v7 or v8' },
