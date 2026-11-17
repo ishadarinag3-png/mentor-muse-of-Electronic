@@ -4,6 +4,10 @@ dist/
 dist-ssr/
 *.local
 
+# Decoded lesson photos — regenerated from photos-src/*.b64 by
+# scripts/decode-photos.mjs on every build; the .b64 files are the source.
+public/photos/
+
 # Test fixtures (binary PDFs for diagnostics only — never served, never committed;
 # the GitHub snapshot push cannot carry binary files)
 test-fixtures/
