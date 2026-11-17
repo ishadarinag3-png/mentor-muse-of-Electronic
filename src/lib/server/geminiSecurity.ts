@@ -173,12 +173,14 @@ export function createRateLimiter(options: {
 
   return function rateLimitMiddleware(req: Request, res: Response, next: NextFunction) {
     const now = Date.now();
-    const forwardedFor = req.headers['x-forwarded-for'];
-    const clientIp =
-      (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0].trim() : '') ||
-      req.ip ||
-      req.socket?.remoteAddress ||
-      'unknown';
+    // FA-020: key buckets on req.ip only. Express is configured with
+    // `trust proxy = 1` (Render is exactly one proxy hop), so req.ip is the
+    // client address asserted by that trusted proxy (the rightmost,
+    // proxy-appended X-Forwarded-For entry). The raw X-Forwarded-For header
+    // is never read here: its leftmost entries are client-controlled and
+    // were previously used as the bucket key, letting any caller mint a
+    // fresh bucket per request by rotating a forged header value.
+    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
 
     const bucketKey = `${options.endpointLabel}:${clientIp}`;
     const bucket = buckets.get(bucketKey) || { timestamps: [] };
@@ -215,9 +217,27 @@ export function securityHeadersAndCorsMiddleware(req: Request, res: Response, ne
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  // FA-023: headers previously claimed in SECURITY.md but never set.
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()'
+  );
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; frame-ancestors 'self' https://*.google.com https://*.run.app https://*.googleusercontent.com;"
+    // FA-022 (completed in Group 8 with FA-018): script-src carries neither
+    // 'unsafe-eval' (dropped in Group 3 — no eval/new Function in src/) nor
+    // 'unsafe-inline'. The two inline blocks that once needed it are gone:
+    // the MathJax config block was deleted with MathJax itself (FA-018), and
+    // the HMR shield block was externalised to /hmr-shield.js. index.html now
+    // contains zero inline <script> elements, and the built app was verified
+    // with zero CSP-violation console errors. jsdelivr origins were dropped
+    // from script/style/font-src at the same time (nothing loads from there
+    // any more). style-src keeps 'unsafe-inline' for component inline styles
+    // — that is a separate, still-needed allowance, not part of FA-022's
+    // script-src remainder.
+    "default-src 'self'; script-src 'self' https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; frame-ancestors 'self' https://*.google.com https://*.run.app https://*.googleusercontent.com; object-src 'none'; base-uri 'self';"
   );
 
   if (req.path.startsWith('/api/')) {
@@ -297,7 +317,7 @@ export function securityHeadersAndCorsMiddleware(req: Request, res: Response, ne
 /**
  * Validates and sanitizes incoming /api/ai/generate requests.
  */
-export function validateAiGenerateRequest(body: any): {
+export function validateAiGenerateRequest(body: unknown): {
   valid: boolean;
   errorCode?: string;
   errorMessage?: string;
@@ -313,7 +333,7 @@ export function validateAiGenerateRequest(body: any): {
     return { valid: false, errorCode: 'INVALID_BODY', errorMessage: 'Request body must be a JSON object.' };
   }
 
-  const { prompt, systemInstruction, provider, model, context } = body;
+  const { prompt, systemInstruction, provider, model, context } = body as Record<string, unknown>;
 
   if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
     return { valid: false, errorCode: 'INVALID_PROMPT', errorMessage: 'A non-empty string prompt is required.' };
@@ -345,8 +365,9 @@ export function validateAiGenerateRequest(body: any): {
     const bounded = context.slice(-MAX_CONTEXT_MESSAGES);
     for (const item of bounded) {
       if (item && typeof item === 'object') {
-        const role = item.role === 'assistant' ? 'assistant' : 'user';
-        const rawContent = typeof item.content === 'string' ? item.content : JSON.stringify(item.content ?? '');
+        const rec = item as Record<string, unknown>;
+        const role = rec.role === 'assistant' ? 'assistant' : 'user';
+        const rawContent = typeof rec.content === 'string' ? rec.content : JSON.stringify(rec.content ?? '');
         safeContext.push({
           role,
           content: rawContent.slice(0, MAX_CONTEXT_ITEM_LENGTH)
@@ -373,13 +394,13 @@ export function validateAiGenerateRequest(body: any): {
 /**
  * Validates and sanitizes incoming /api/ai/research requests.
  */
-export function validateAiResearchRequest(body: any): {
+export function validateAiResearchRequest(body: unknown): {
   valid: boolean;
   errorCode?: string;
   errorMessage?: string;
   sanitized?: {
     query: string;
-    context?: any[];
+    context?: unknown[];
     userOperatingConditions?: {
       currentA?: number;
       voltageV?: number;
@@ -392,7 +413,7 @@ export function validateAiResearchRequest(body: any): {
     return { valid: false, errorCode: 'INVALID_BODY', errorMessage: 'Request body must be a JSON object.' };
   }
 
-  const { query, context, userOperatingConditions } = body;
+  const { query, context, userOperatingConditions } = body as Record<string, unknown>;
   if (!query || typeof query !== 'string' || !query.trim()) {
     return { valid: false, errorCode: 'QUERY_REQUIRED', errorMessage: 'A non-empty research query is required.' };
   }
@@ -417,17 +438,18 @@ export function validateAiResearchRequest(body: any): {
     | undefined;
 
   if (userOperatingConditions && typeof userOperatingConditions === 'object') {
-    const clampNum = (val: any, min: number, max: number): number | undefined => {
+    const conditions = userOperatingConditions as Record<string, unknown>;
+    const clampNum = (val: unknown, min: number, max: number): number | undefined => {
       const n = Number(val);
       if (!Number.isFinite(n)) return undefined;
       return Math.min(max, Math.max(min, n));
     };
 
     safeConditions = {
-      currentA: clampNum(userOperatingConditions.currentA, 0, 10000),
-      voltageV: clampNum(userOperatingConditions.voltageV, 0, 100000),
-      ambientTempC: clampNum(userOperatingConditions.ambientTempC, -273.15, 500),
-      frequencyHz: clampNum(userOperatingConditions.frequencyHz, 0, 1e12)
+      currentA: clampNum(conditions.currentA, 0, 10000),
+      voltageV: clampNum(conditions.voltageV, 0, 100000),
+      ambientTempC: clampNum(conditions.ambientTempC, -273.15, 500),
+      frequencyHz: clampNum(conditions.frequencyHz, 0, 1e12)
     };
   }
 

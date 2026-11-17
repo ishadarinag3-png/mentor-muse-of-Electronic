@@ -112,10 +112,23 @@ export function parseEngineeringValue(input: string | number, defaultDimension?:
       multiplier = 1e3;
       dimension = 'RESISTANCE';
       unit = 'kΩ';
-    } else if (letter === 'M' || letter === 'm' && defaultDimension === 'RESISTANCE') {
+    } else if (letter === 'M') {
+      // FA-031: mega — capital M only. (Previously `letter === 'M' ||
+      // letter === 'm' && …` let plain 'm' take this branch too, because
+      // && binds tighter than ||, so 4m7 became 4.7 MΩ in every dimension.)
       multiplier = 1e6;
       dimension = 'RESISTANCE';
       unit = 'MΩ';
+    } else if (letter === 'm') {
+      // FA-031: milli — explicit 1e-3 branch, dimension keyed by the
+      // caller's defaultDimension (4m7 = 4.7 mΩ / 4.7 mF / 4.7 mH …).
+      multiplier = 1e-3;
+      dimension = defaultDimension || 'RESISTANCE';
+      const milliUnits: Partial<Record<UnitDimension, string>> = {
+        RESISTANCE: 'mΩ', CAPACITANCE: 'mF', INDUCTANCE: 'mH',
+        VOLTAGE: 'mV', CURRENT: 'mA', POWER: 'mW', TIME: 'ms', FREQUENCY: 'mHz'
+      };
+      unit = milliUnits[dimension] || 'mΩ';
     } else if (letter === 'n' || letter === 'N') {
       multiplier = 1e-9;
       dimension = defaultDimension || 'CAPACITANCE';
@@ -234,6 +247,7 @@ export function solveOhmsLawDeterministic(params: {
         result: formatEngineeringSI(p, 'W')
       });
     } else if (p !== undefined && v !== undefined) {
+      if (p <= 0) throw new Error("Power must be greater than zero when solving Ohm's law from power."); // FA-032
       if (v === 0) throw new Error("Voltage cannot be zero when calculating resistance from power.");
       i = p / v;
       r = (v * v) / p;
@@ -252,6 +266,7 @@ export function solveOhmsLawDeterministic(params: {
         result: formatEngineeringSI(r, 'Ω')
       });
     } else if (p !== undefined && i !== undefined) {
+      if (p <= 0) throw new Error("Power must be greater than zero when solving Ohm's law from power."); // FA-032
       if (i === 0) throw new Error("Current cannot be zero when calculating voltage from power.");
       v = p / i;
       r = p / (i * i);
@@ -270,6 +285,7 @@ export function solveOhmsLawDeterministic(params: {
         result: formatEngineeringSI(r, 'Ω')
       });
     } else if (p !== undefined && r !== undefined) {
+      if (p <= 0) throw new Error("Power must be greater than zero when solving Ohm's law from power."); // FA-032
       if (r <= 0) throw new Error("Resistance must be greater than zero.");
       v = Math.sqrt(p * r);
       i = Math.sqrt(p / r);
@@ -287,6 +303,12 @@ export function solveOhmsLawDeterministic(params: {
         substitution: `I = √(${p} W / ${r} Ω)`,
         result: formatEngineeringSI(i, 'A')
       });
+    }
+
+    // FA-032: final finite sweep — never return isValid:true with
+    // NaN / ±∞ outputs (e.g. from any unguarded branch combination).
+    if ([v, i, r, p].some((x) => x === undefined || !Number.isFinite(x))) {
+      throw new Error("Calculation produced a non-finite result (NaN or infinity); check the input values.");
     }
 
     // Safety checks
@@ -408,7 +430,8 @@ export function solveVoltageDividerDeterministic(params: {
       voutActual = vin * (r2Effective / (r1 + r2Effective));
       iLoad = voutActual / rLoad;
       pLoad = voutActual * iLoad;
-      loadedSagPercent = ((voutUnloaded - voutActual) / voutUnloaded) * 100;
+      // FA-034: guard Vin = 0 (voutUnloaded = 0) — sag is 0, not NaN.
+      loadedSagPercent = voutUnloaded !== 0 ? ((voutUnloaded - voutActual) / voutUnloaded) * 100 : 0;
 
       steps.push({
         description: 'Calculate Effective Lower Arm Resistance (R2 || R_load)',
@@ -491,7 +514,9 @@ export function solveVoltageDividerDeterministic(params: {
 
 /**
  * 3. DETERMINISTIC RESISTOR NETWORK REDUCTIONS
- * Solves series, parallel, and delta-wye network transformations.
+ * Solves series and parallel resistor network reductions.
+ * (FA-065: no delta-wye transformation exists in this engine — the
+ * topology parameter accepts only 'SERIES' | 'PARALLEL'.)
  */
 export function solveEquivalentResistanceDeterministic(
   resistors: (number | string)[],
@@ -972,11 +997,17 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
       if (op1 === '+') numerator = val1 + val2;
       else if (op1 === '-') numerator = val1 - val2;
       else if (op1 === '*') numerator = val1 * val2;
-      else if (op1 === '/') numerator = val1 / val2;
+      else if (op1 === '/') {
+        if (val2 === 0) throw new Error("Division by zero in expression."); // FA-033
+        numerator = val1 / val2;
+      }
 
       let resultSI = 0;
       let resultUnit = '';
       if (op2 === '/') {
+        // FA-033: the parenthesised path previously lacked the
+        // division-by-zero guard the binary path below has.
+        if (val3.valueSI === 0) throw new Error("Division by zero in expression.");
         resultSI = numerator / val3.valueSI;
         if (val3.dimension === 'CURRENT') {
           resultUnit = 'Ω';
@@ -988,6 +1019,7 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
         resultUnit = 'W';
       }
 
+      if (!Number.isFinite(resultSI)) throw new Error("Expression produced a non-finite result."); // FA-033
       const formattedRes = resultUnit ? formatEngineeringSI(resultSI, resultUnit as any) : String(resultSI);
 
       steps.push({
@@ -1054,6 +1086,7 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
         }
       }
 
+      if (!Number.isFinite(resVal)) throw new Error("Expression produced a non-finite result."); // FA-033
       const formattedRes = outUnit ? formatEngineeringSI(resVal, outUnit as any) : String(resVal);
 
       steps.push({

@@ -344,7 +344,10 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     latexEquation: "\\tau = \\frac{L}{R}",
     plainEquation: "tau = L / R",
     outputDimension: 'TIME',
-    defaultOutputUnit: 'us',
+    // FA-067d: 'µs' — the calculator parser now accepts µ-prefixed
+    // units (units.ts UNIT_FACTORS), aligning this output-unit string
+    // with the µ spelling the formatter emits.
+    defaultOutputUnit: 'µs',
     variables: [
       { symbol: 'L', name: 'Inductance', dimension: 'INDUCTANCE', defaultUnit: 'mH', acceptedUnits: ['H', 'mH', 'uH', 'nH'], description: 'Inductor value' },
       { symbol: 'R', name: 'Total Series Resistance', dimension: 'RESISTANCE', defaultUnit: 'ohm', acceptedUnits: ['ohm', 'kOhm', 'MOhm'], description: 'Total loop resistance including inductor DCR' }

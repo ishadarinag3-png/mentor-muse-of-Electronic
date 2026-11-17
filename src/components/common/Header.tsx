@@ -35,10 +35,11 @@ import {
 import { NavigationTab } from '../../types';
 import { useNetwork } from './NetworkProvider';
 import { User } from '../../lib/firebase';
-import { 
-  DailyStudyStreakData, 
-  loadAndRecordDailyStreak, 
-  getLast7DaysActivity 
+import { prefetchStudyModal } from '../../lib/prefetchStudyModal';
+import {
+  DailyStudyStreakData,
+  loadDailyStreak,
+  getLast7DaysActivity
 } from '../../lib/studyStreak';
 import type {
   GlobalSearchCategory,
@@ -100,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
   onGoBack
 }) => {
   const { status: networkStatus } = useNetwork();
-  const [localStreak, setLocalStreak] = useState<DailyStudyStreakData>(() => loadAndRecordDailyStreak());
+  const [localStreak, setLocalStreak] = useState<DailyStudyStreakData>(() => loadDailyStreak());
   const [isStreakOpen, setIsStreakOpen] = useState(false);
   const streakDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -254,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const handleStorageChange = () => {
-      setLocalStreak(loadAndRecordDailyStreak());
+      setLocalStreak(loadDailyStreak());
       setDisplayPrefs(getDisplayPreferences());
     };
     const handleDisplayPrefsEvent = (e: Event) => {
@@ -377,7 +378,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={onOpenSidePanel}
                 title="Course menu — topics, progress & theme"
                 aria-label="Open course menu with topic tree"
-                className="p-2 -ml-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700 shrink-0"
+                className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center -ml-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700 shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -396,9 +397,11 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <div 
-              onClick={() => onSelectTab('overview')} 
-              className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0"
+            <button
+              type="button"
+              onClick={() => onSelectTab('overview')}
+              aria-label="Electronics Mentor — go to Overview"
+              className="flex items-center gap-2.5 min-h-[40px] cursor-pointer select-none group shrink-0 text-left bg-transparent border-0 p-0"
               id="brand-logo-btn"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#14532d] to-[#0c2e1b] border border-[#1e4634] p-0.5 shadow-lg shadow-emerald-900/20 group-hover:scale-105 transition-transform">
@@ -406,25 +409,25 @@ export const Header: React.FC<HeaderProps> = ({
                   <Zap className="w-5 h-5 text-amber-400 fill-amber-400/20" />
                 </div>
               </div>
-              <div>
+              <div className="hidden sm:block">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-sm sm:text-base tracking-tight text-white group-hover:text-amber-400 transition-colors">
                     Electronics Mentor
                   </span>
                 {networkStatus === 'OFFLINE' ? (
-                  <span className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-full">
+                  <span className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-full">
                     <WifiOff className="w-3 h-3" />
                     OFFLINE
                   </span>
                 ) : (
-                  <span className="hidden 2xl:inline-block px-2 py-0.5 text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full">
+                  <span className="hidden 2xl:inline-block px-2 py-0.5 text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full">
                     v5.0
                   </span>
                 )}
               </div>
               <p className="hidden xl:block text-[11px] text-slate-400">Engineering Learning & Circuit Analysis</p>
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Navigation Items (Desktop) */}
@@ -451,7 +454,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 ${isActive ? '' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                   {item.id === 'books' && (
-                    <span className="ml-0.5 px-1.5 py-0.2 text-[9px] font-bold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
+                    <span className="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
                       RAG
                     </span>
                   )}
@@ -464,7 +467,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 flex-1 lg:flex-initial justify-end">
             
             {/* Global Search Bar */}
-            <div className="relative flex-1 max-w-xs sm:max-w-sm lg:w-60 xl:w-72" ref={searchContainerRef}>
+            <div className="relative flex-1 min-w-0 max-w-xs sm:max-w-sm lg:w-60 xl:w-72" ref={searchContainerRef}>
               <div className="relative flex items-center">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
                 <input
@@ -496,7 +499,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <kbd className="hidden sm:inline-block absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-900 border border-slate-700 rounded pointer-events-none">
+                  <kbd className="hidden sm:inline-block absolute right-2 px-1.5 py-0.5 text-[11px] font-mono text-slate-400 bg-slate-900 border border-slate-700 rounded pointer-events-none">
                     ⌘K
                   </kbd>
                 )}
@@ -531,7 +534,7 @@ export const Header: React.FC<HeaderProps> = ({
                         >
                           <span>{tab.label}</span>
                           {searchQuery.trim() !== '' && (
-                            <span className="text-[10px] opacity-80">({tab.count})</span>
+                            <span className="text-[11px] opacity-80">({tab.count})</span>
                           )}
                         </button>
                       ))}
@@ -579,7 +582,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {(searchCategoryFilter === 'all' || searchCategoryFilter === 'lesson') &&
                           searchResults.lessons.length > 0 && (
                             <div className="px-2 py-1">
-                              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                              <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                                 <GraduationCap className="w-3.5 h-3.5" />
                                 <span>Lessons ({searchResults.lessons.length})</span>
                               </div>
@@ -593,7 +596,8 @@ export const Header: React.FC<HeaderProps> = ({
                                     key={lesson.id}
                                     type="button"
                                     onClick={() => handleActivateResult(lesson)}
-                                    onMouseEnter={() => setHighlightedIndex(itemIdx)}
+                                    onMouseEnter={() => { setHighlightedIndex(itemIdx); prefetchStudyModal(); }}
+                                    onTouchStart={prefetchStudyModal}
                                     className={`w-full text-left px-2.5 py-2 rounded-lg flex items-start justify-between gap-2 transition-colors ${
                                       isHighlighted ? 'bg-slate-800/90 text-white' : 'hover:bg-slate-800/50 text-slate-200'
                                     }`}
@@ -606,7 +610,7 @@ export const Header: React.FC<HeaderProps> = ({
                                         {lesson.subtitle}
                                       </div>
                                     </div>
-                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                       {lesson.badge}
                                     </span>
                                   </button>
@@ -619,7 +623,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {(searchCategoryFilter === 'all' || searchCategoryFilter === 'chapter') &&
                           searchResults.chapters.length > 0 && (
                             <div className="px-2 py-1">
-                              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                              <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
                                 <BookOpen className="w-3.5 h-3.5" />
                                 <span>Textbook Chapters ({searchResults.chapters.length})</span>
                               </div>
@@ -646,7 +650,7 @@ export const Header: React.FC<HeaderProps> = ({
                                         {chapter.bookTitle} ({chapter.bookAuthor})
                                       </div>
                                     </div>
-                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                                       p.{chapter.startPage}
                                     </span>
                                   </button>
@@ -659,7 +663,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {(searchCategoryFilter === 'all' || searchCategoryFilter === 'formula') &&
                           searchResults.formulas.length > 0 && (
                             <div className="px-2 py-1">
-                              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                              <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                                 <Calculator className="w-3.5 h-3.5" />
                                 <span>Calculator Formulas ({searchResults.formulas.length})</span>
                               </div>
@@ -686,7 +690,7 @@ export const Header: React.FC<HeaderProps> = ({
                                         {formula.description}
                                       </div>
                                     </div>
-                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                       {formula.plainEquation}
                                     </span>
                                   </button>
@@ -699,7 +703,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {/* Footer hint */}
-                  <div className="px-3 py-1.5 bg-slate-950/90 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+                  <div className="px-3 py-1.5 bg-slate-950/90 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
                     <span>Use ↑↓ arrows and Enter to jump</span>
                     <span className="flex items-center gap-1">
                       ESC to close <ArrowRight className="w-2.5 h-2.5" />
@@ -752,7 +756,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Trophy className="w-3.5 h-3.5" />
                         <span>Best: {effectiveStreak.longestStreak}d</span>
                       </div>
-                      <span className="text-[10px] text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
+                      <span className="text-[11px] text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
                         <CheckCircle2 className="w-3 h-3" /> Active Today
                       </span>
                     </div>
@@ -765,7 +769,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Calendar className="w-3 h-3 text-slate-400" />
                         Last 7 Days Activity
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[11px] text-slate-500">
                         {effectiveStreak.activeDates.length} total days
                       </span>
                     </div>
@@ -776,7 +780,7 @@ export const Header: React.FC<HeaderProps> = ({
                           title={`${day.dateKey}: ${day.isActive ? 'Studied' : 'No activity'}`}
                           className="flex flex-col items-center gap-1"
                         >
-                          <span className={`text-[10px] font-semibold ${day.isToday ? 'text-amber-400' : 'text-slate-400'}`}>
+                          <span className={`text-[11px] font-semibold ${day.isToday ? 'text-amber-400' : 'text-slate-400'}`}>
                             {day.dayLabel}
                           </span>
                           <div
@@ -800,14 +804,19 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            <PWAInstallButton />
+            {/* FA-012: action cluster — header on lg+, SidePanel below lg.
+                Each element hides itself below lg (no wrapper, so the
+                desktop flex layout is byte-identical to before). */}
+            <span className="hidden lg:block shrink-0">
+              <PWAInstallButton />
+            </span>
 
             {currentUser ? (
               <button
                 id="user-signout-btn"
                 onClick={onSignOut}
                 title={`Signed in as ${currentUser.email || currentUser.displayName || 'User'} — Click to sign out`}
-                className="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium border border-slate-800 hover:border-slate-700 shrink-0"
+                className="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors hidden lg:flex items-center gap-1.5 text-xs font-medium border border-slate-800 hover:border-slate-700 shrink-0"
               >
                 <UserIcon className="w-3.5 h-3.5 text-amber-400" />
                 <span className="hidden xl:inline max-w-[100px] truncate">
@@ -820,8 +829,8 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   id="user-signin-btn"
                   onClick={onSignIn}
-                  title="Sign in with Google to sync study progress across devices"
-                  className="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium border border-slate-800 hover:border-slate-700 shrink-0"
+                  title="Sign in with Google — progress is stored on this device; sign-in does not yet sync across devices"
+                  className="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors hidden lg:flex items-center gap-1.5 text-xs font-medium border border-slate-800 hover:border-slate-700 shrink-0"
                 >
                   <LogIn className="w-3.5 h-3.5 text-amber-400" />
                   <span className="hidden xl:inline">Sign In</span>
@@ -830,7 +839,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
             
             {/* Theme Mode (Dark / Knight / Light) & Screen Adjustment Selector */}
-            <div className="relative shrink-0" ref={themeDropdownRef}>
+            <div className="relative shrink-0 hidden lg:block" ref={themeDropdownRef}>
               <button
                 id="theme-display-menu-btn"
                 type="button"
@@ -861,7 +870,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Sun className="w-3.5 h-3.5 text-amber-400" />
                         <span>Theme Mode</span>
                       </span>
-                      <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">
+                      <span className="text-[11px] font-mono text-amber-400 uppercase font-bold">
                         {displayPrefs.theme} mode
                       </span>
                     </div>
@@ -898,7 +907,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Monitor className="w-3.5 h-3.5 text-sky-400" />
                         <span>Screen Adjustment</span>
                       </span>
-                      <span className="text-[10px] font-mono text-sky-400 font-bold">
+                      <span className="text-[11px] font-mono text-sky-400 font-bold">
                         {SCREEN_SCALE_OPTIONS.find((s) => s.id === displayPrefs.screenScale)?.zoomPercent}
                       </span>
                     </div>
@@ -919,7 +928,7 @@ export const Header: React.FC<HeaderProps> = ({
                             }`}
                           >
                             <span className="text-[11px]">{scaleOpt.label}</span>
-                            <span className="text-[10px] font-mono opacity-80">{scaleOpt.zoomPercent}</span>
+                            <span className="text-[11px] font-mono opacity-80">{scaleOpt.zoomPercent}</span>
                           </button>
                         );
                       })}
@@ -933,7 +942,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Lock className="w-3.5 h-3.5 text-emerald-400" />
                         <span>Lock Screen Drift</span>
                       </span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-400 mt-0.5">
                         Prevents screen wobble while dragging sliders
                       </p>
                     </div>
@@ -959,7 +968,7 @@ export const Header: React.FC<HeaderProps> = ({
               id="storage-mgmt-btn"
               onClick={onOpenStorage}
               title="Book Library Storage & Offline Cache"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium border border-transparent hover:border-slate-700 shrink-0"
+              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors hidden lg:flex items-center gap-1.5 text-xs font-medium border border-transparent hover:border-slate-700 shrink-0"
             >
               <HardDrive className="w-4 h-4 text-emerald-400" />
               <span className="hidden xl:inline text-slate-300">Storage</span>
@@ -969,7 +978,7 @@ export const Header: React.FC<HeaderProps> = ({
               id="settings-modal-btn"
               onClick={onOpenSettings}
               title="Settings & AI Providers"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700 shrink-0"
+              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700 shrink-0 hidden lg:block"
             >
               <SettingsIcon className="w-4 h-4" />
             </button>
@@ -993,7 +1002,7 @@ export const Header: React.FC<HeaderProps> = ({
                   ? ({ '--nav-accent': `var(--signal-${item.id})` } as React.CSSProperties)
                   : undefined
               }
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-medium shrink-0 transition-colors border border-transparent ${
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[11px] font-medium shrink-0 transition-colors border border-transparent ${
                 isActive ? 'nav-signal-active font-semibold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >

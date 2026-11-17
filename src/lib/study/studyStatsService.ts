@@ -1,6 +1,6 @@
 import { CURRICULUM_LESSON_INDEX } from '../curriculum/curriculumIndex';
 import { CurriculumLevel } from '../curriculum/types';
-import { formatLocalDateKey, loadAndRecordDailyStreak, DailyStudyStreakData } from '../studyStreak';
+import { formatLocalDateKey, loadDailyStreak, DailyStudyStreakData } from '../studyStreak';
 
 export const STUDY_STATS_KEYS = {
   TOTAL_STUDY_TIME_SECONDS: 'elec_total_study_time_seconds',
@@ -44,10 +44,14 @@ const LEVEL_TITLES: Record<string, string> = {
 
 /**
  * Retrieves the stored study time in seconds from localStorage.
- * If none has been recorded yet, initializes a truthful baseline
- * derived from completed lessons (e.g. 18 minutes per completed lesson).
+ * FA-025c: real tracked time starts at 0. The previous version invented
+ * `completedCount × 18 min` on first read and PERSISTED the invention, so
+ * a brand-new user with one phantom lesson showed "18m" of study time.
+ * This getter never writes and never estimates; time appears only when
+ * addStudyTime() records real elapsed/study seconds.
  */
 export function getStoredStudyTime(completedCount: number = 0): number {
+  void completedCount; // accepted for call-site compatibility; no longer used to fabricate time
   try {
     const saved = localStorage.getItem(STUDY_STATS_KEYS.TOTAL_STUDY_TIME_SECONDS);
     if (saved !== null) {
@@ -56,14 +60,9 @@ export function getStoredStudyTime(completedCount: number = 0): number {
         return parsed;
       }
     }
-    // Truthful baseline estimate based on completed lessons if user has completed work
-    const baseline = completedCount * 18 * 60; // 18 mins per completed lesson
-    if (baseline > 0) {
-      localStorage.setItem(STUDY_STATS_KEYS.TOTAL_STUDY_TIME_SECONDS, String(baseline));
-    }
-    return baseline;
+    return 0;
   } catch {
-    return completedCount * 18 * 60;
+    return 0;
   }
 }
 
@@ -116,42 +115,17 @@ export function addStudyTime(secondsToAdd: number): number {
 }
 
 /**
- * Records activity for today and calculates the consecutive daily study streak.
+ * FA-026a: the UTC streak pair (`elec_study_streak_days` /
+ * `elec_last_active_date`) is RETIRED. There is exactly one streak engine —
+ * studyStreak.ts (`elec_daily_study_streak`, local dates) — and this
+ * function now simply delegates to it (pure read, no writes). The legacy
+ * UTC keys are left untouched on disk (they remain part of backups) but
+ * are never read or written again; a value stored only there cannot be
+ * faithfully migrated (it has no active-dates history), so no migration
+ * is attempted.
  */
 export function updateAndGetStudyStreak(): number {
-  try {
-    const todayStr = new Date().toISOString().split('T')[0];
-    const lastActive = localStorage.getItem(STUDY_STATS_KEYS.LAST_ACTIVE_DATE);
-    const savedStreak = parseInt(localStorage.getItem(STUDY_STATS_KEYS.STUDY_STREAK_DAYS) || '1', 10);
-
-    if (!lastActive) {
-      localStorage.setItem(STUDY_STATS_KEYS.LAST_ACTIVE_DATE, todayStr);
-      localStorage.setItem(STUDY_STATS_KEYS.STUDY_STREAK_DAYS, '1');
-      return 1;
-    }
-
-    if (lastActive === todayStr) {
-      return Math.max(savedStreak, 1);
-    }
-
-    const lastDate = new Date(lastActive);
-    const todayDate = new Date(todayStr);
-    const diffTime = Math.abs(todayDate.getTime() - lastDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    let newStreak = savedStreak;
-    if (diffDays === 1) {
-      newStreak = savedStreak + 1;
-    } else if (diffDays > 1) {
-      newStreak = 1;
-    }
-
-    localStorage.setItem(STUDY_STATS_KEYS.LAST_ACTIVE_DATE, todayStr);
-    localStorage.setItem(STUDY_STATS_KEYS.STUDY_STREAK_DAYS, String(newStreak));
-    return newStreak;
-  } catch {
-    return 1;
-  }
+  return loadDailyStreak().currentStreak;
 }
 
 /**
@@ -165,7 +139,8 @@ export function formatStudyDuration(totalSeconds: number): string {
   if (hours > 0) {
     return `${hours}h ${minutes}m`;
   }
-  return `${Math.max(minutes, 1)}m`;
+  // FA-025: 0 seconds must display as "0m", not a fabricated "1m".
+  return `${minutes}m`;
 }
 
 /**
@@ -295,7 +270,7 @@ export function getPastWeekStudyData(
   streakOverride?: DailyStudyStreakData
 ): WeeklyStudySummary {
   const dailyMap = getDailyStudySecondsMap();
-  const streak = streakOverride || loadAndRecordDailyStreak();
+  const streak = streakOverride || loadDailyStreak();
   const activeSet = new Set(streak.activeDates || []);
   const streakMinutesMap = streak.dailyMinutes || {};
   const today = new Date();
@@ -312,8 +287,8 @@ export function getPastWeekStudyData(
   let peakMinutes = 0;
   let peakDayLabel = 'None';
   let activeDaysCount = 0;
-  const currentStreakLen = Math.max(1, streak.currentStreak || 1);
-  const longestStreakLen = Math.max(currentStreakLen, streak.longestStreak || 1);
+  const currentStreakLen = Math.max(0, streak.currentStreak || 0);
+  const longestStreakLen = Math.max(currentStreakLen, streak.longestStreak || 0);
 
   for (let offset = 6; offset >= 0; offset--) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
@@ -328,16 +303,8 @@ export function getPastWeekStudyData(
     }
     const isActiveInStreak = activeSet.has(key) || (isToday && streak.lastActiveDate === key);
 
-    // If no seconds recorded yet for an active day in the user's streak, derive a realistic minute count
-    if (seconds === 0 && isActiveInStreak) {
-      const totalStored = getStoredStudyTime(completedCount);
-      if (totalStored > 0) {
-        const pseudoVariance = ((d.getDate() * 7 + d.getDay() * 13) % 25) + 25; // 25-49 mins
-        seconds = Math.min(pseudoVariance * 60, totalStored);
-      } else {
-        seconds = 25 * 60; // 25 mins baseline for active streak day
-      }
-    }
+    // FA-025: no invented minutes for active days — only seconds that were
+    // actually recorded (daily map / streak dailyMinutes) are shown.
 
     // Step-wise progress representation leading up to current completed count
     const stepRatio = (7 - offset) / 7;

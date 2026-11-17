@@ -165,7 +165,13 @@ export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Rec
     aliases: {
       '°C': 1,
       'C': 1,
-      'K': 1 // conversion with offset handled separately if needed
+      // FA-037: NO Kelvin offset conversion exists in this engine —
+      // 'K' is treated 1:1 with the °C base, and temperature quantities
+      // are not used by any solver (the diode solver takes a plain °C
+      // number). Bare 'K' resolves to TEMPERATURE only when the caller
+      // explicitly requests the TEMPERATURE dimension (see
+      // parseQuantityString); elsewhere 'K'/'k' is the kilo prefix.
+      'K': 1
     }
   },
   RATIO: {
@@ -285,7 +291,8 @@ export function formatEngineeringSI(
   ];
 
   for (const { prefix, factor } of prefixes) {
-    if (abs >= factor * 0.999) {
+    // FA-061: no 0.999 fudge — 999 V stays "999 V", 1000 V becomes "1 kV".
+    if (abs >= factor) {
       const scaled = abs / factor;
       return `${sign}${Number(scaled.toPrecision(sigFigs))} ${prefix}${baseUnit}`;
     }
@@ -331,22 +338,25 @@ export function parseQuantityString(
     };
   }
 
-  // Match against known dimension units
-  for (const [dimKey, dimData] of Object.entries(DIMENSION_UNITS)) {
-    const dim = dimKey as UnitDimension;
-    // Direct match with base or alias
-    if (unitPart === dimData.base || dimData.aliases[unitPart] !== undefined) {
-      const siVal = toSIValue(rawValue, unitPart, dim);
+  // FA-037: honour the caller's requested dimension FIRST. Previously
+  // the global alias scan ran first, so '10K' matched TEMPERATURE's 'K'
+  // alias even when RESISTANCE was requested (10 K instead of 10 kΩ).
+  if (defaultDimension) {
+    const requested = DIMENSION_UNITS[defaultDimension];
+    if (requested && (unitPart === requested.base || requested.aliases[unitPart] !== undefined)) {
       return {
-        valueSI: siVal,
+        valueSI: toSIValue(rawValue, unitPart, defaultDimension),
         unit: unitPart,
         rawValue,
-        dimension: dim
+        dimension: defaultDimension
       };
     }
   }
 
-  // Check prefix + bare multiplier without full unit (e.g. "10k" where k means 1000 with default dimension)
+  // FA-037: a bare prefix letter ('k', 'K', 'M', 'm', …) is a multiplier
+  // on the default dimension's base unit — checked BEFORE the global
+  // alias scan so bare 'K' is kilo (10K = 10 kΩ), not Kelvin. Kelvin is
+  // reached only via the explicit-TEMPERATURE branch above.
   if (PREFIX_MULTIPLIERS[unitPart] !== undefined) {
     const mult = PREFIX_MULTIPLIERS[unitPart];
     const dim = defaultDimension || 'RESISTANCE';
@@ -357,6 +367,21 @@ export function parseQuantityString(
       rawValue,
       dimension: dim
     };
+  }
+
+  // Match against known dimension units (full unit strings like
+  // 'V', 'Ω', '°C'). Bare 'K' never reaches here (prefix check above).
+  for (const [dimKey, dimData] of Object.entries(DIMENSION_UNITS)) {
+    const dim = dimKey as UnitDimension;
+    if (unitPart === dimData.base || dimData.aliases[unitPart] !== undefined) {
+      const siVal = toSIValue(rawValue, unitPart, dim);
+      return {
+        valueSI: siVal,
+        unit: unitPart,
+        rawValue,
+        dimension: dim
+      };
+    }
   }
 
   // Check prefix + unit letter (e.g., "uF", "mA", "kV", "mW")

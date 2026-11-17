@@ -101,30 +101,134 @@ export function computeUpdatedStreak(
   };
 }
 
-/**
- * Reads current streak data from localStorage and records today's study activity
- */
-export function loadAndRecordDailyStreak(today: Date = new Date()): DailyStudyStreakData {
-  const todayKey = formatLocalDateKey(today);
+export const EMPTY_STREAK: DailyStudyStreakData = {
+  currentStreak: 0,
+  longestStreak: 0,
+  lastActiveDate: '',
+  activeDates: [],
+  dailyMinutes: {}
+};
+
+function parseStoredStreak(raw: string | null): Partial<DailyStudyStreakData> | null {
+  if (!raw) return null;
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return computeUpdatedStreak(null, todayKey);
-    }
-    const raw = window.localStorage.getItem(STUDY_STREAK_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    const updated = computeUpdatedStreak(parsed, todayKey);
-    window.localStorage.setItem(STUDY_STREAK_STORAGE_KEY, JSON.stringify(updated));
-    return updated;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+    return parsed as Partial<DailyStudyStreakData>;
   } catch {
-    return computeUpdatedStreak(null, todayKey);
+    return null;
   }
 }
 
 /**
- * Records study minutes spent on a given day into the streak storage
+ * Pure read of the stored streak (FA-025d / FA-026a). NEVER writes and NEVER
+ * records activity: under Knight's streak ruling a streak day counts only
+ * when a lesson is completed that day — merely opening the app (or reading
+ * the streak for display) must not create one.
+ *
+ * The returned currentStreak is the *effective* streak for display: a stored
+ * streak whose last active day is neither today nor yesterday has lapsed
+ * and reads as 0 (longestStreak is preserved).
+ */
+export function loadDailyStreak(today: Date = new Date()): DailyStudyStreakData {
+  const todayKey = formatLocalDateKey(today);
+  let stored: Partial<DailyStudyStreakData> | null = null;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      stored = parseStoredStreak(window.localStorage.getItem(STUDY_STREAK_STORAGE_KEY));
+    }
+  } catch {
+    stored = null;
+  }
+  if (!stored) return { ...EMPTY_STREAK, dailyMinutes: {} };
+
+  const rawDates = Array.isArray(stored.activeDates) ? stored.activeDates : [];
+  const activeDates = Array.from(
+    new Set(rawDates.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
+  ).sort();
+  const lastActiveDate =
+    typeof stored.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(stored.lastActiveDate)
+      ? stored.lastActiveDate
+      : activeDates.length > 0
+        ? activeDates[activeDates.length - 1]
+        : '';
+  const storedCurrent =
+    typeof stored.currentStreak === 'number' && stored.currentStreak > 0 ? stored.currentStreak : 0;
+  const longestStreak = Math.max(
+    typeof stored.longestStreak === 'number' && stored.longestStreak > 0 ? stored.longestStreak : 0,
+    storedCurrent
+  );
+  const dailyMinutes =
+    stored.dailyMinutes && typeof stored.dailyMinutes === 'object' ? { ...stored.dailyMinutes } : {};
+
+  let currentStreak = 0;
+  if (lastActiveDate) {
+    const diff = getDayDifference(lastActiveDate, todayKey);
+    if (diff === 0 || diff === 1) {
+      // Active today, or yesterday (streak still alive until today ends).
+      currentStreak = Math.max(storedCurrent, activeDates.length > 0 ? 1 : 0);
+    }
+  }
+
+  return { currentStreak, longestStreak, lastActiveDate, activeDates, dailyMinutes };
+}
+
+/**
+ * @deprecated Kept for call-site compatibility. This used to record a
+ * streak day on every read (FA-025d); it is now exactly the pure
+ * `loadDailyStreak()` read. Recording happens only in
+ * `recordLessonCompletionToStreak()`.
+ */
+export function loadAndRecordDailyStreak(today: Date = new Date()): DailyStudyStreakData {
+  return loadDailyStreak(today);
+}
+
+function persistStreak(data: DailyStudyStreakData): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STUDY_STREAK_STORAGE_KEY, JSON.stringify(data));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/**
+ * THE streak-recording path (FA-025d): called only when a lesson is
+ * completed. Marks today as an active streak day and adds the lesson's
+ * study minutes.
+ */
+export function recordLessonCompletionToStreak(
+  minutesToAdd: number = 0,
+  today: Date = new Date()
+): DailyStudyStreakData {
+  const todayKey = formatLocalDateKey(today);
+  let stored: Partial<DailyStudyStreakData> | null = null;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      stored = parseStoredStreak(window.localStorage.getItem(STUDY_STREAK_STORAGE_KEY));
+    }
+  } catch {
+    stored = null;
+  }
+  const recorded = computeUpdatedStreak(stored, todayKey);
+  const dailyMinutes = { ...(recorded.dailyMinutes || {}) };
+  if (minutesToAdd > 0) {
+    const current = typeof dailyMinutes[todayKey] === 'number' ? dailyMinutes[todayKey] : 0;
+    dailyMinutes[todayKey] = Math.max(0, Math.round(current + minutesToAdd));
+  }
+  const updated: DailyStudyStreakData = { ...recorded, dailyMinutes };
+  persistStreak(updated);
+  return updated;
+}
+
+/**
+ * Adds study minutes to today's total WITHOUT recording a streak day
+ * (FA-025d): minutes are telemetry; a streak day is earned only by
+ * completing a lesson (`recordLessonCompletionToStreak`).
  */
 export function recordStudyMinutesToStreak(minutesToAdd: number, today: Date = new Date()): DailyStudyStreakData {
-  const streak = loadAndRecordDailyStreak(today);
+  const streak = loadDailyStreak(today);
   const todayKey = formatLocalDateKey(today);
   const dailyMinutes = { ...(streak.dailyMinutes || {}) };
   const current = typeof dailyMinutes[todayKey] === 'number' ? dailyMinutes[todayKey] : 0;
@@ -134,15 +238,7 @@ export function recordStudyMinutesToStreak(minutesToAdd: number, today: Date = n
     ...streak,
     dailyMinutes
   };
-
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(STUDY_STREAK_STORAGE_KEY, JSON.stringify(updated));
-    }
-  } catch {
-    // ignore storage errors
-  }
-
+  persistStreak(updated);
   return updated;
 }
 
@@ -180,7 +276,7 @@ export function getWeeklyStreakActivity(
   today: Date = new Date(),
   completedLessonsCount: number = 0
 ): WeeklyStreakActivityDay[] {
-  const activeStreak = streakData || loadAndRecordDailyStreak(today);
+  const activeStreak = streakData || loadDailyStreak(today);
   const activeSet = new Set(activeStreak.activeDates || []);
   const streakMinutesMap = activeStreak.dailyMinutes || {};
 
@@ -218,12 +314,10 @@ export function getWeeklyStreakActivity(
       minutes = Math.max(1, Math.round(telemetrySecondsMap[key] / 60));
     }
 
-    if (minutes === 0 && isActive) {
-      // Derive deterministic study minutes for active streak days when only date activity was stored
-      const baseMinutes = completedLessonsCount > 0 ? Math.min(60, 20 + completedLessonsCount * 5) : 25;
-      const dayVariance = ((d.getDate() * 7 + d.getDay() * 11) % 18) - 6;
-      minutes = Math.max(15, baseMinutes + dayVariance);
-    }
+    // FA-025: no derived/invented minutes. A day shows only the minutes
+    // that were actually recorded for it (lesson completions and explicit
+    // minute logs); an active day without recorded minutes shows 0.
+    void completedLessonsCount;
 
     days.push({
       dateKey: key,

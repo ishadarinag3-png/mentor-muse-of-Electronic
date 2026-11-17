@@ -8,6 +8,8 @@
  *      no white screen (#root populated, visible text present).
  *   2. Every main section (header nav) opens without a page error or a
  *      white screen.
+ *   2b. FA-019 lesson journey: from the Course tab, open a lesson in the
+ *      full-screen reader, advance one step, and close back to the list.
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -153,11 +155,26 @@ async function main() {
       wireErrors(page, errors);
       await gotoAndSettle(page, `${base}/`);
       const obs = await observe(page);
-      const hasChart = await page.evaluate(
-        () => !!document.getElementById('d3-weekly-goal-barchart-section')
-      );
       assertRendered('landing renders (desktop 1280x800)', obs, errors);
-      record('weekly-goal D3 chart present on landing', hasChart, hasChart ? '' : 'chart section missing');
+      // FA-017 (Group 8): both Overview charts are deferred until they
+      // approach the viewport, so the D3 chart is intentionally NOT mounted
+      // on first paint. The FA-001 regression intent of this check — the D3
+      // chart mounts in the production build without crashing the app — is
+      // preserved by scrolling it into view and then asserting its presence
+      // plus a still-rendered, error-free page.
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      let hasChart = false;
+      for (let attempt = 0; attempt < 10 && !hasChart; attempt++) {
+        await new Promise((r) => setTimeout(r, 700));
+        hasChart = await page.evaluate(
+          () => !!document.getElementById('d3-weekly-goal-barchart-section')
+        );
+      }
+      record(
+        'weekly-goal D3 chart mounts when scrolled into view (FA-017 deferred)',
+        hasChart && errors.filter((e) => e.startsWith('PAGEERROR')).length === 0,
+        hasChart ? '' : 'chart section missing after scroll'
+      );
       if (screenshotDir) {
         mkdirSync(screenshotDir, { recursive: true });
         await page.screenshot({ path: join(screenshotDir, 'smoke-landing-desktop.png') });
@@ -217,6 +234,216 @@ async function main() {
         await new Promise((r) => setTimeout(r, 2200));
         const obs = await observe(page);
         assertRendered(`section opens: ${label}`, obs, errors.slice(before));
+      }
+      await ctx.close();
+    }
+
+    // 2b) FA-019 lesson journey — Course tab → full-screen reader → step → close.
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 1280, height: 800 });
+      const errors = [];
+      wireErrors(page, errors);
+      await gotoAndSettle(page, `${base}/`);
+
+      const stepLabel = () =>
+        page.evaluate(() => {
+          const c = document.getElementById('full-screen-study-container');
+          if (!c) return null;
+          const badge = Array.from(c.querySelectorAll('span')).find((s) =>
+            /Step \d+ of \d+/.test(s.textContent || '')
+          );
+          return {
+            textLen: c.innerText.trim().length,
+            step: badge ? badge.textContent.trim() : null,
+            title: c.querySelector('h1, h2') ? c.querySelector('h1, h2').textContent.trim() : null,
+          };
+        });
+
+      try {
+        // Open the Course tab and wait for lesson cards with start buttons.
+        const navClicked = await page.evaluate(() => {
+          const btns = Array.from(document.querySelectorAll('header button, header a'));
+          const btn = btns.find(
+            (b) => b.textContent && b.textContent.trim().includes('Circuit Theory Course') &&
+              b.getBoundingClientRect().width > 0
+          );
+          if (btn) { btn.click(); return true; }
+          return false;
+        });
+        let startCount = 0;
+        if (navClicked) {
+          for (let i = 0; i < 30 && startCount === 0; i++) {
+            startCount = await page.evaluate(
+              () => document.querySelectorAll('[id^="start-lesson-"]').length
+            );
+            if (startCount === 0) await new Promise((r) => setTimeout(r, 500));
+          }
+        }
+        const listErrors = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'lesson journey: Course tab lists startable lessons',
+          navClicked && startCount > 0 && listErrors.length === 0,
+          listErrors.length > 0
+            ? `page error: ${listErrors[0].slice(0, 180)}`
+            : `${startCount} lessons with start buttons`
+        );
+
+        // Open the first lesson in the full-screen reader.
+        let reader = null;
+        if (navClicked && startCount > 0) {
+          await page.evaluate(() => {
+            const btns = Array.from(document.querySelectorAll('[id^="start-lesson-"]'));
+            const btn = btns.find((b) => b.getBoundingClientRect().width > 0) || btns[0];
+            if (btn) btn.click();
+          });
+          try {
+            await page.waitForFunction(
+              () => !!document.getElementById('full-screen-study-container'),
+              { timeout: 30000 }
+            );
+          } catch { /* reader state asserted below */ }
+          await new Promise((r) => setTimeout(r, 1500));
+          reader = await stepLabel();
+        }
+        const openErrors = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'lesson journey: reader opens with content (Step 1 of 6)',
+          !!reader && reader.textLen > 200 && reader.step === 'Step 1 of 6' && openErrors.length === 0,
+          openErrors.length > 0
+            ? `page error: ${openErrors[0].slice(0, 180)}`
+            : reader
+              ? `"${(reader.title || '').slice(0, 60)}", text=${reader.textLen} chars, ${reader.step}`
+              : 'reader did not mount'
+        );
+
+        // Advance one step inside the reader.
+        let stepped = null;
+        if (reader) {
+          const nextEnabled = await page.evaluate(() => {
+            const btn = document.getElementById('study-next-btn');
+            if (btn && !btn.disabled) { btn.click(); return true; }
+            return false;
+          });
+          if (nextEnabled) {
+            await new Promise((r) => setTimeout(r, 1200));
+            stepped = await stepLabel();
+          }
+        }
+        const stepErrors = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'lesson journey: advancing one step works (Step 2 of 6)',
+          !!stepped && stepped.step === 'Step 2 of 6' && stepped.textLen > 200 && stepErrors.length === 0,
+          stepErrors.length > 0
+            ? `page error: ${stepErrors[0].slice(0, 180)}`
+            : stepped
+              ? `${stepped.step}, text=${stepped.textLen} chars`
+              : 'could not advance (Next button missing/disabled or reader closed)'
+        );
+
+        // Close the reader back to the lesson list.
+        let closed = null;
+        if (reader) {
+          await page.evaluate(() => {
+            const btn = document.getElementById('back-to-curriculum-btn');
+            if (btn) btn.click();
+          });
+          await new Promise((r) => setTimeout(r, 1500));
+          closed = await page.evaluate(() => ({
+            readerGone: !document.getElementById('full-screen-study-container'),
+            startCount: document.querySelectorAll('[id^="start-lesson-"]').length,
+          }));
+        }
+        const closeErrors = errors.filter((e) => e.startsWith('PAGEERROR'));
+        const listObs = await observe(page);
+        record(
+          'lesson journey: closing reader returns to lesson list',
+          !!closed && closed.readerGone && closed.startCount > 0 && listObs.rootChildren > 0 && closeErrors.length === 0,
+          closeErrors.length > 0
+            ? `page error: ${closeErrors[0].slice(0, 180)}`
+            : closed
+              ? `reader closed, ${closed.startCount} lessons listed again`
+              : 'reader was never open'
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-lesson-list-after-journey.png') });
+        }
+      } catch (err) {
+        record('lesson journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2c) FA-005/FA-006/FA-007 navigation foundation — the URL reflects
+    // the active tab, a refresh preserves it, and browser Back/Forward
+    // move between tabs inside the app (never ejecting the user).
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 1280, height: 800 });
+      const errors = [];
+      wireErrors(page, errors);
+      await gotoAndSettle(page, `${base}/`);
+      const clickTab = (label) =>
+        page.evaluate((text) => {
+          const btns = Array.from(document.querySelectorAll('header button, header a'));
+          const btn = btns.find(
+            (b) => b.textContent && b.textContent.trim().includes(text) &&
+              b.getBoundingClientRect().width > 0
+          );
+          if (btn) { btn.click(); return true; }
+          return false;
+        }, label);
+      const urlTab = () =>
+        page.evaluate(() => new URLSearchParams(window.location.search).get('tab'));
+      try {
+        await clickTab('Circuit Theory Course');
+        await new Promise((r) => setTimeout(r, 2200));
+        await clickTab('Calculator');
+        await new Promise((r) => setTimeout(r, 2200));
+        const tabAfterClicks = await urlTab();
+        const clickErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'navigation: URL reflects the active tab',
+          tabAfterClicks === 'calculator' && clickErrs.length === 0,
+          clickErrs.length > 0 ? `page error: ${clickErrs[0].slice(0, 180)}` : `?tab=${tabAfterClicks}`
+        );
+
+        await page.reload({ waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 3000));
+        const tabAfterReload = await urlTab();
+        const stillCalculator = await page.evaluate(() =>
+          document.body.innerText.includes('Electronics Engineering Calculator')
+        );
+        const reloadObs = await observe(page);
+        record(
+          'navigation: refresh preserves the tab',
+          tabAfterReload === 'calculator' && stillCalculator && reloadObs.rootChildren > 0,
+          `?tab=${tabAfterReload}, calculator breadcrumb=${stillCalculator}`
+        );
+
+        await page.goBack().catch(() => {});
+        await new Promise((r) => setTimeout(r, 2200));
+        const tabAfterBack = await urlTab();
+        const backObs = await observe(page);
+        record(
+          'navigation: browser Back returns to the previous tab',
+          tabAfterBack === 'curriculum' && backObs.rootChildren > 0,
+          `?tab=${tabAfterBack}`
+        );
+
+        await page.goForward().catch(() => {});
+        await new Promise((r) => setTimeout(r, 2200));
+        const tabAfterForward = await urlTab();
+        const navErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'navigation: browser Forward re-applies the tab',
+          tabAfterForward === 'calculator' && navErrs.length === 0,
+          navErrs.length > 0 ? `page error: ${navErrs[0].slice(0, 180)}` : `?tab=${tabAfterForward}`
+        );
+      } catch (err) {
+        record('navigation: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

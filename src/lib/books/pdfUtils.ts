@@ -30,9 +30,12 @@ export interface PDFDocumentRef {
   destroy: () => Promise<void>;
 }
 
+/** The exact TextContent type pdf.js returns from page.getTextContent(). */
+type PdfTextContent = Awaited<ReturnType<pdfjsLib.PDFPageProxy['getTextContent']>>;
+
 interface SinglePageTextCacheEntry {
   pageNumber: number;
-  textContent: any;
+  textContent: PdfTextContent;
   pageText: string;
 }
 
@@ -54,12 +57,17 @@ export function clearPDFDocumentCache(pdfDoc?: pdfjsLib.PDFDocumentProxy | null)
 /**
  * Converts a PDF.js TextContent structure into normalized plain text in a single pass.
  */
-export function formatTextContentToPlainText(textContent: any): string {
+export function formatTextContentToPlainText(
+  textContent: { items?: unknown } | null | undefined
+): string {
   if (!textContent || !Array.isArray(textContent.items)) {
     return '';
   }
   return textContent.items
-    .map((item: any) => item?.str || '')
+    .map((item: unknown) => {
+      const str = (item as { str?: unknown } | null | undefined)?.str;
+      return str ? String(str) : '';
+    })
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -173,8 +181,8 @@ export async function loadPDFDocument(
 
 interface ActiveCanvasRender {
   generation: number;
-  task: any;
-  promise: Promise<any>;
+  task: pdfjsLib.RenderTask;
+  promise: Promise<void>;
   textLayer?: { cancel?: () => void } | null;
   page?: pdfjsLib.PDFPageProxy | null;
 }
@@ -222,9 +230,22 @@ export interface RenderPDFPageResult {
   width: number;
   height: number;
   page?: pdfjsLib.PDFPageProxy;
-  viewport?: any;
+  viewport?: pdfjsLib.PageViewport;
   pageText: string;
   cancelled?: boolean;
+}
+
+/**
+ * True when a caught PDF.js error is a render-cancellation (the expected
+ * outcome of navigating away mid-render), as opposed to a real failure.
+ */
+function isRenderCancelledError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: unknown; message?: unknown };
+  return (
+    e.name === 'RenderingCancelledException' ||
+    (typeof e.message === 'string' && e.message.includes('cancelled'))
+  );
 }
 
 /**
@@ -322,14 +343,14 @@ export async function renderPDFPageToCanvas(
           });
           activeEntry.textLayer = textLayer;
           await textLayer.render();
-        } catch (textErr: any) {
-          if (textErr?.name !== 'RenderingCancelledException' && !textErr?.message?.includes('cancelled')) {
+        } catch (textErr: unknown) {
+          if (!isRenderCancelledError(textErr)) {
             console.warn('TextLayer rendering warning:', textErr);
           }
         }
       }
-    } catch (extractErr: any) {
-      if (extractErr?.name !== 'RenderingCancelledException' && !extractErr?.message?.includes('cancelled')) {
+    } catch (extractErr: unknown) {
+      if (!isRenderCancelledError(extractErr)) {
         console.warn(`Error extracting text during page ${pageNumber} render:`, extractErr);
       }
     }
@@ -342,8 +363,8 @@ export async function renderPDFPageToCanvas(
       pageText,
       cancelled: getCanvasGeneration(canvas) !== renderGeneration
     };
-  } catch (err: any) {
-    if (err?.name === 'RenderingCancelledException' || err?.message?.includes('cancelled')) {
+  } catch (err: unknown) {
+    if (isRenderCancelledError(err)) {
       return {
         width: viewport.width,
         height: viewport.height,

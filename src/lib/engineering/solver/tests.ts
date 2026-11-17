@@ -30,7 +30,11 @@ export function runDeterministicTests() {
     'R': { name: 'R', value: 10, unit: 'kOhm' },
     'C': { name: 'C', value: 100, unit: 'uF' }
   });
-  assert(rcTime.record?.result === 1, "RC Time Constant: 10kΩ * 100µF = 1s");
+  // Tolerance comparison (same pattern as the AC impedance case below):
+  // 100 µF normalises to 100 × 1e-6, which is not exact in binary floating
+  // point, so the engine correctly returns 0.9999999999999999 s — strict
+  // equality against 1 could never hold. The expected value is unchanged.
+  assert(Math.abs((rcTime.record?.result || 0) - 1) < 1e-9, "RC Time Constant: 10kΩ * 100µF = 1s");
 
   // 3. Voltage Divider
   const vDivider = registry['voltage_divider'].func({

@@ -3,7 +3,7 @@ import {
   DailyStudyStreakData,
   WeeklyStreakActivityDay,
   getWeeklyStreakActivity,
-  loadAndRecordDailyStreak
+  loadDailyStreak
 } from '../studyStreak';
 
 export const DAILY_GOAL_KEYS = {
@@ -87,7 +87,7 @@ export function getDailyMinutesGoalStatus(
       ? Math.min(Math.max(5, Math.round(overrideTargetMinutes)), 240)
       : getDailyTargetMinutes();
 
-  const activeStreak = streakData || loadAndRecordDailyStreak();
+  const activeStreak = streakData || loadDailyStreak();
   const todayKey = formatLocalDateKey();
   const rawWeek = getWeeklyStreakActivity(activeStreak, new Date(), completedLessonIds.length);
 
@@ -123,8 +123,10 @@ export function getDailyMinutesGoalStatus(
     isGoalMet,
     remainingMinutes,
     dateKey: todayKey,
-    currentStreak: Math.max(1, activeStreak.currentStreak || 1),
-    longestStreak: Math.max(1, activeStreak.longestStreak || activeStreak.currentStreak || 1),
+    // FA-025: report the real streak — a brand-new user has 0, not a
+    // fabricated minimum of 1.
+    currentStreak: Math.max(0, activeStreak.currentStreak || 0),
+    longestStreak: Math.max(0, activeStreak.longestStreak || activeStreak.currentStreak || 0),
     weeklyDays,
     weeklyGoalMetCount,
     weeklyTotalMinutes
@@ -199,23 +201,17 @@ export function recordLessonCompletedToday(lessonId: string): void {
  * Computes the real-time daily goal status.
  */
 export function getDailyGoalStatus(completedLessonIds: string[] = []): DailyGoalStatus {
+  // FA-025b: this getter is PURE — it never writes. The previous version
+  // backfilled the most recent completed lesson as "completed today" on
+  // every read, giving brand-new and returning users phantom daily-goal
+  // progress. Today counts only lessons actually recorded for today via
+  // recordLessonCompletedToday(). `completedLessonIds` is accepted for
+  // call-site compatibility and intentionally unused.
+  void completedLessonIds;
   const targetLessons = getDailyTargetLessons();
   const todayKey = formatLocalDateKey();
   const map = getDailyCompletedLessonsMap();
-  let todayLessonIds = Array.isArray(map[todayKey]) ? map[todayKey] : [];
-
-  // Consistency synchronization: If user has completed lessons but map for today is empty,
-  // sync the most recent completed lesson to today so progress is never arbitrarily zero
-  if (todayLessonIds.length === 0 && completedLessonIds.length > 0) {
-    const latestLesson = completedLessonIds[completedLessonIds.length - 1];
-    todayLessonIds = [latestLesson];
-    map[todayKey] = todayLessonIds;
-    try {
-      localStorage.setItem(DAILY_GOAL_KEYS.COMPLETED_LESSONS_MAP, JSON.stringify(map));
-    } catch {
-      // ignore
-    }
-  }
+  const todayLessonIds = Array.isArray(map[todayKey]) ? map[todayKey] : [];
 
   const completedTodayCount = todayLessonIds.length;
   const isGoalMet = completedTodayCount >= targetLessons;

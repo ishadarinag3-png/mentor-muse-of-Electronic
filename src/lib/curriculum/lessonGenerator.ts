@@ -2,6 +2,7 @@ import { CurriculumLesson, DepthClassification, LessonEquation } from './types';
 import { auditLessonIntegrity, LessonValidationReport } from './validationEngine';
 import { queryMentorAI } from '../ai/aiClient';
 import { LessonCache } from './lessonCache';
+import { getAuthIdToken } from '../firebase';
 
 export interface GenerationStepState {
   step: 'IDLE' | 'RETRIEVING_SOURCES' | 'BUILDING_EVIDENCE' | 'TEACHING' | 'CHECKING_CONSISTENCY' | 'RENDERING' | 'READY' | 'ERROR';
@@ -40,9 +41,19 @@ export interface SourceEvidencePack {
  */
 export async function retrieveTextbookEvidence(topic: string, bookId: string = 'electric-circuits-nilsson'): Promise<SourceEvidencePack[]> {
   try {
+    // FA-004: the retrieval-test route requires auth unconditionally.
+    // Attach the ID token when signed in; anonymous calls receive 401 and
+    // fall through to the existing SOURCE_UNAVAILABLE result below.
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const idToken = await getAuthIdToken();
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+    } catch {
+      // Proceed without a token; the server will reject with 401.
+    }
     const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/retrieval-test`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ query: `Find key technical principles, derivations, and formulas for: ${topic}` })
     });
 

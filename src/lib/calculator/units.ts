@@ -6,12 +6,14 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'V': 1,
   'mV': 1e-3,
   'uV': 1e-6,
+  'µV': 1e-6,
   'kV': 1e3,
 
   // Current (Base: A)
   'A': 1,
   'mA': 1e-3,
   'uA': 1e-6,
+  'µA': 1e-6,
   'nA': 1e-9,
   'pA': 1e-12,
 
@@ -26,6 +28,7 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'F': 1,
   'mF': 1e-3,
   'uF': 1e-6,
+  'µF': 1e-6,
   'nF': 1e-9,
   'pF': 1e-12,
 
@@ -33,6 +36,7 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'H': 1,
   'mH': 1e-3,
   'uH': 1e-6,
+  'µH': 1e-6,
   'nH': 1e-9,
 
   // Frequency (Base: Hz)
@@ -46,6 +50,7 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   's': 1,
   'ms': 1e-3,
   'us': 1e-6,
+  'µs': 1e-6,
   'ns': 1e-9,
   'h': 3600,
 
@@ -53,12 +58,14 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'W': 1,
   'mW': 1e-3,
   'uW': 1e-6,
+  'µW': 1e-6,
   'kW': 1e3,
 
   // Energy (Base: J)
   'J': 1,
   'mJ': 1e-3,
   'uJ': 1e-6,
+  'µJ': 1e-6,
   'Wh': 3600,
   'mWh': 3.6,
 
@@ -66,6 +73,7 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'C': 1,
   'mC': 1e-3,
   'uC': 1e-6,
+  'µC': 1e-6,
   'Ah': 3600,
   'mAh': 3.6,
 
@@ -73,6 +81,7 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'S': 1,
   'mS': 1e-3,
   'uS': 1e-6,
+  'µS': 1e-6,
 
   // Dimensionless
   'ratio': 1,
@@ -91,17 +100,17 @@ export const UNIT_FACTORS: Record<Unit, number> = {
 };
 
 export const UNIT_DIMENSIONS: Record<Unit, Dimension> = {
-  'V': 'VOLTAGE', 'mV': 'VOLTAGE', 'uV': 'VOLTAGE', 'kV': 'VOLTAGE',
-  'A': 'CURRENT', 'mA': 'CURRENT', 'uA': 'CURRENT', 'nA': 'CURRENT', 'pA': 'CURRENT',
+  'V': 'VOLTAGE', 'mV': 'VOLTAGE', 'uV': 'VOLTAGE', 'µV': 'VOLTAGE', 'kV': 'VOLTAGE',
+  'A': 'CURRENT', 'mA': 'CURRENT', 'uA': 'CURRENT', 'µA': 'CURRENT', 'nA': 'CURRENT', 'pA': 'CURRENT',
   'ohm': 'RESISTANCE', 'kOhm': 'RESISTANCE', 'MOhm': 'RESISTANCE', 'mOhm': 'RESISTANCE', 'Gohm': 'RESISTANCE',
-  'F': 'CAPACITANCE', 'mF': 'CAPACITANCE', 'uF': 'CAPACITANCE', 'nF': 'CAPACITANCE', 'pF': 'CAPACITANCE',
-  'H': 'INDUCTANCE', 'mH': 'INDUCTANCE', 'uH': 'INDUCTANCE', 'nH': 'INDUCTANCE',
+  'F': 'CAPACITANCE', 'mF': 'CAPACITANCE', 'uF': 'CAPACITANCE', 'µF': 'CAPACITANCE', 'nF': 'CAPACITANCE', 'pF': 'CAPACITANCE',
+  'H': 'INDUCTANCE', 'mH': 'INDUCTANCE', 'uH': 'INDUCTANCE', 'µH': 'INDUCTANCE', 'nH': 'INDUCTANCE',
   'Hz': 'FREQUENCY', 'kHz': 'FREQUENCY', 'MHz': 'FREQUENCY', 'GHz': 'FREQUENCY', 'rad/s': 'FREQUENCY',
-  's': 'TIME', 'ms': 'TIME', 'us': 'TIME', 'ns': 'TIME', 'h': 'TIME',
-  'W': 'POWER', 'mW': 'POWER', 'uW': 'POWER', 'kW': 'POWER',
-  'J': 'ENERGY', 'mJ': 'ENERGY', 'uJ': 'ENERGY', 'Wh': 'ENERGY', 'mWh': 'ENERGY',
-  'C': 'CHARGE', 'mC': 'CHARGE', 'uC': 'CHARGE', 'Ah': 'CHARGE', 'mAh': 'CHARGE',
-  'S': 'CONDUCTANCE', 'mS': 'CONDUCTANCE', 'uS': 'CONDUCTANCE',
+  's': 'TIME', 'ms': 'TIME', 'us': 'TIME', 'µs': 'TIME', 'ns': 'TIME', 'h': 'TIME',
+  'W': 'POWER', 'mW': 'POWER', 'uW': 'POWER', 'µW': 'POWER', 'kW': 'POWER',
+  'J': 'ENERGY', 'mJ': 'ENERGY', 'uJ': 'ENERGY', 'µJ': 'ENERGY', 'Wh': 'ENERGY', 'mWh': 'ENERGY',
+  'C': 'CHARGE', 'mC': 'CHARGE', 'uC': 'CHARGE', 'µC': 'CHARGE', 'Ah': 'CHARGE', 'mAh': 'CHARGE',
+  'S': 'CONDUCTANCE', 'mS': 'CONDUCTANCE', 'uS': 'CONDUCTANCE', 'µS': 'CONDUCTANCE',
   'ratio': 'DIMENSIONLESS', '%': 'DIMENSIONLESS', 'dB': 'DIMENSIONLESS', 'bits': 'DIMENSIONLESS', 'code': 'DIMENSIONLESS',
   'm': 'LENGTH', 'mm': 'LENGTH', 'm2': 'AREA', 'mm2': 'AREA', 'ohm*m': 'RESISTIVITY',
   'DIMENSIONLESS': 'DIMENSIONLESS'
@@ -113,8 +122,22 @@ export function normalize(value: number, unit: Unit): number {
 }
 
 export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): string {
+  // FA-067c: resolve the display root BEFORE the zero special-case, so
+  // formatEngineering(0, 'ohm') renders "0 Ω" like every non-zero value
+  // (previously it returned the raw "0 ohm").
+  let unitRoot: string = baseUnit;
+  if (['V', 'mV', 'uV', 'µV', 'kV'].includes(baseUnit)) unitRoot = 'V';
+  else if (['A', 'mA', 'uA', 'µA', 'nA', 'pA'].includes(baseUnit)) unitRoot = 'A';
+  else if (['ohm', 'kOhm', 'MOhm', 'mOhm', 'Gohm'].includes(baseUnit)) unitRoot = 'Ω';
+  else if (['F', 'mF', 'uF', 'µF', 'nF', 'pF'].includes(baseUnit)) unitRoot = 'F';
+  else if (['H', 'mH', 'uH', 'µH', 'nH'].includes(baseUnit)) unitRoot = 'H';
+  else if (['Hz', 'kHz', 'MHz', 'GHz'].includes(baseUnit)) unitRoot = 'Hz';
+  else if (['s', 'ms', 'us', 'µs', 'ns'].includes(baseUnit)) unitRoot = 's';
+  else if (['W', 'mW', 'uW', 'µW', 'kW'].includes(baseUnit)) unitRoot = 'W';
+  else if (['J', 'mJ', 'uJ', 'µJ'].includes(baseUnit)) unitRoot = 'J';
+
   if (val === 0 || !isFinite(val) || isNaN(val)) {
-    return `0 ${baseUnit}`;
+    return `0 ${unitRoot}`;
   }
 
   if (baseUnit === 'dB' || baseUnit === 'Wh' || baseUnit === 'h') {
@@ -124,17 +147,6 @@ export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): str
 
   const absVal = Math.abs(val);
   const sign = val < 0 ? '-' : '';
-
-  let unitRoot: string = baseUnit;
-  if (['V', 'mV', 'uV', 'kV'].includes(baseUnit)) unitRoot = 'V';
-  else if (['A', 'mA', 'uA', 'nA', 'pA'].includes(baseUnit)) unitRoot = 'A';
-  else if (['ohm', 'kOhm', 'MOhm', 'mOhm', 'Gohm'].includes(baseUnit)) unitRoot = 'Ω';
-  else if (['F', 'mF', 'uF', 'nF', 'pF'].includes(baseUnit)) unitRoot = 'F';
-  else if (['H', 'mH', 'uH', 'nH'].includes(baseUnit)) unitRoot = 'H';
-  else if (['Hz', 'kHz', 'MHz', 'GHz'].includes(baseUnit)) unitRoot = 'Hz';
-  else if (['s', 'ms', 'us', 'ns'].includes(baseUnit)) unitRoot = 's';
-  else if (['W', 'mW', 'uW', 'kW'].includes(baseUnit)) unitRoot = 'W';
-  else if (['J', 'mJ', 'uJ'].includes(baseUnit)) unitRoot = 'J';
 
   const prefixes: [number, string][] = [
     [1e9, 'G'],
@@ -148,7 +160,8 @@ export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): str
   ];
 
   for (const [mult, pfx] of prefixes) {
-    if (absVal >= mult * 0.999) {
+    // FA-061: no 0.999 fudge — 999 V stays "999 V", 1000 V becomes "1 kV".
+    if (absVal >= mult) {
       const scaled = absVal / mult;
       const rounded = Number(scaled.toPrecision(sigFigs));
       return `${sign}${rounded} ${pfx}${unitRoot}`;

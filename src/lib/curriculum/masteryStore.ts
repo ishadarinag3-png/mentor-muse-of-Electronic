@@ -1,4 +1,5 @@
 import { ConceptMasteryLevel, ConceptMasteryRecord } from './types';
+import { safeSetItem } from '../safeStorage';
 
 export type { ConceptMasteryLevel, ConceptMasteryRecord };
 
@@ -28,23 +29,13 @@ function loadFromStorage(): Record<string, ConceptMasteryRecord> {
 
 function persistToStorage(): void {
   if (typeof window === 'undefined' || !inMemoryCache) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryCache));
-  } catch (err) {
-    console.warn('Failed to persist concept mastery to storage:', err);
-  }
+  // FA-029: failures surface via the shared safe-storage notice, not a
+  // silent console.warn.
+  safeSetItem(STORAGE_KEY, JSON.stringify(inMemoryCache));
 }
 
-/**
- * Retrieve mastery record for a specific concept
- */
-export function getConceptMastery(conceptId: string, conceptName?: string): ConceptMasteryRecord {
-  const store = loadFromStorage();
-  if (store[conceptId]) {
-    return store[conceptId];
-  }
-
-  const initialRecord: ConceptMasteryRecord = {
+function transientDefault(conceptId: string, conceptName?: string): ConceptMasteryRecord {
+  return {
     conceptId,
     conceptName: conceptName || conceptId.replace(/[-_]/g, ' '),
     level: 'NOT_STARTED',
@@ -56,10 +47,22 @@ export function getConceptMastery(conceptId: string, conceptName?: string): Conc
     hintUsage: 0,
     lastTestedAt: undefined
   };
+}
 
-  store[conceptId] = initialRecord;
-  persistToStorage();
-  return initialRecord;
+/**
+ * Retrieve mastery record for a specific concept.
+ * FA-027: this getter is PURE. It used to create AND persist a NOT_STARTED
+ * record for every unknown id — and it is called during render, so merely
+ * viewing the course wrote ~85 fake records. Unknown ids now return a
+ * transient default; records are persisted only by recordConceptAttempt /
+ * setConceptMasteryLevel.
+ */
+export function getConceptMastery(conceptId: string, conceptName?: string): ConceptMasteryRecord {
+  const store = loadFromStorage();
+  if (store[conceptId]) {
+    return store[conceptId];
+  }
+  return transientDefault(conceptId, conceptName);
 }
 
 /**
@@ -80,7 +83,7 @@ export function recordConceptAttempt(
   usedHint: boolean = false
 ): ConceptMasteryRecord {
   const store = loadFromStorage();
-  const current = getConceptMastery(conceptId, conceptName);
+  const current = store[conceptId] || transientDefault(conceptId, conceptName);
 
   const attempts = current.attempts + 1;
   const correctAnswers = current.correctAnswers + (isCorrect ? 1 : 0);
@@ -130,7 +133,7 @@ export function setConceptMasteryLevel(
   level: ConceptMasteryLevel
 ): ConceptMasteryRecord {
   const store = loadFromStorage();
-  const current = getConceptMastery(conceptId, conceptName);
+  const current = store[conceptId] || transientDefault(conceptId, conceptName);
 
   const updated: ConceptMasteryRecord = {
     ...current,

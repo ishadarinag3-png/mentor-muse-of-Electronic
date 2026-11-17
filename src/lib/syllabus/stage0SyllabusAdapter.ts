@@ -28,6 +28,20 @@ export function convertCurriculumLessonToSyllabusNode(
     ? cl.troubleshootingMatrix[0]
     : undefined;
 
+  // FA-053: keyComponents is derived from THIS lesson's own schematic
+  // explanation (diagramExplanation.keyParts — the labelled parts of the
+  // lesson's own diagram), never a shared hardcoded list. 81 of the 85
+  // canonical lessons carry keyParts; for the rest the field is omitted
+  // (SyllabusLessonNode.keyComponents is optional and SyllabusLessonModal
+  // renders the section only when the list is non-empty).
+  const derivedKeyComponents = Array.from(
+    new Set(
+      (cl.circuitDiagram?.diagramExplanation?.keyParts || [])
+        .map(part => (typeof part === 'string' ? part.trim() : ''))
+        .filter(part => part.length > 0)
+    )
+  );
+
   return {
     id: cl.id,
     topicId,
@@ -40,9 +54,14 @@ export function convertCurriculumLessonToSyllabusNode(
     status: 'PUBLISHED',
     estimatedMinutes: cl.estimatedMinutes || 25,
     prerequisites: cl.prerequisites || [],
-    keyComponents: ['Precision Resistors', 'Digital Multimeter (DMM)', 'DC Bench Supply', 'Breadboard'],
+    keyComponents: derivedKeyComponents.length > 0 ? derivedKeyComponents : undefined,
     whatIsIt: cl.formalDefinition || cl.shortDescription,
-    whyDoWeNeedIt: cl.whyItMatters || 'Fundamental engineering principle required for reliable circuit design and analysis.',
+    // FA-053: the lesson's own motivation text; falls back to its own
+    // simple explanation / short description — never a generic sentence
+    // shared by every lesson. (All 85 canonical lessons carry at least
+    // shortDescription, so the field stays populated with lesson-specific
+    // text; the syllabus suite requires it non-empty.)
+    whyDoWeNeedIt: cl.whyItMatters || cl.simpleExplanation || cl.shortDescription,
     physicalIntuition: cl.microscopicPhysics || cl.intuitionAnalogy,
     realWorldAnalogy: cl.intuitionAnalogy,
     realWorldApplication: cl.hardwareApplication || (cl.practicalInterpretation ? cl.practicalInterpretation.join(' ') : ''),
@@ -63,6 +82,11 @@ export function convertCurriculumLessonToSyllabusNode(
       description: cl.circuitDiagram.diagramExplanation?.whatItRepresents || cl.shortDescription,
       asciiArt: cl.circuitDiagram.asciiDiagram
     } : undefined,
+    // The lesson's Visual-First visuals ride along on the node so the
+    // syllabus renderer can show the same new SVG diagrams / photos as the
+    // Course reader (SyllabusLessonModal prefers these over the legacy
+    // ASCII in visualDiagram / buildIt.schematicAscii when present).
+    curriculumVisuals: cl.visuals && cl.visuals.length > 0 ? cl.visuals : undefined,
     buildIt: {
       components: [
         { name: 'Test Circuit Elements', value: 'See Worked Example & Schematic' },

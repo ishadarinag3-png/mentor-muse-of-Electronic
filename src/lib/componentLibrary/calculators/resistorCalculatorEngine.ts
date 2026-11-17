@@ -749,10 +749,12 @@ export function decodeResistorColorCode(
   const steps: CalculatorStepOutput[] = [];
   const { bandCount, bands } = input;
 
-  if (bands.length < bandCount) {
+  // FA-064: guard a missing band array — previously this threw a raw
+  // TypeError instead of the standard {valid:false, errorMessage}.
+  if (!Array.isArray(bands) || bands.length < bandCount) {
     return {
       valid: false,
-      errorMessage: `Expected ${bandCount} colour bands, received ${bands.length}.`,
+      errorMessage: `Expected ${bandCount} colour bands, received ${Array.isArray(bands) ? bands.length : 0}.`,
       warnings,
       steps,
     };

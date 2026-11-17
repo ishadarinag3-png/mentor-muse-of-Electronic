@@ -5,15 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "node scripts/decode-photos.mjs && vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs",
+    "build": "node scripts/decode-photos.mjs && vite build && node scripts/compress-dist.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test": "tsx scripts/runMasterTestSuite.ts",
     "start": "node dist-server/server.cjs",
-    "test:smoke": "node scripts/runProdSmokeCheck.mjs"
+    "test:smoke": "node scripts/runProdSmokeCheck.mjs",
+    "test:engineering": "tsx scripts/runEngineeringTests.ts",
+    "test:workbench": "tsx scripts/runWorkbenchTests.ts",
+    "test:books:phase3": "tsx scripts/runBookPhase3Tests.ts",
+    "test:books:phase5a": "tsx scripts/runBookPhase5aTests.ts",
+    "test:pdf": "tsx scripts/runRelease1PdfTests.ts",
+    "test:all": "node scripts/runAllTests.mjs",
+    "verify": "npm run lint && npm run test:all && npm run test:smoke"
   },
   "dependencies": {
-    "@google/genai": "*",
+    "@google/genai": "^2.22.0",
     "@tailwindcss/vite": "^4.0.0",
     "@types/d3": "^7.4.3",
     "@types/jsdom": "^30.0.0",

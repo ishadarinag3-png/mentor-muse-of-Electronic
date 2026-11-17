@@ -43,10 +43,30 @@ function computeCurriculumRevision(): string {
 
 const CURRICULUM_REVISION = computeCurriculumRevision();
 
+/**
+ * FA-018: ship KaTeX fonts as WOFF2 only. The bundled katex.min.css declares
+ * TTF + WOFF + WOFF2 sources for every face (59 files, 1,072,948 B); every
+ * supported browser takes the WOFF2 source first, so the other two formats
+ * (~817 KB) are dead weight in dist/ and in the PWA precache. This hook
+ * drops the non-WOFF2 font assets from the emitted bundle — no new
+ * dependencies, and the CSS @font-face fallbacks simply go unused.
+ */
+const katexWoff2OnlyPlugin = {
+  name: 'eem-katex-woff2-only',
+  generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+    for (const fileName of Object.keys(bundle)) {
+      if (/KaTeX_[^/]*\.(woff|ttf)$/.test(fileName)) {
+        delete bundle[fileName];
+      }
+    }
+  },
+};
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    katexWoff2OnlyPlugin,
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
@@ -95,10 +115,25 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,mjs}'],
+        // FA-016: precache = app shell ONLY (entry JS/CSS, index.html,
+        // registerSW, manifest, icons, the externalised HMR shield). Content
+        // chunks (curriculum/syllabus/component), PDF chunks, KaTeX fonts and
+        // photos are runtime-cached on first use instead (see runtimeCaching
+        // below) — install no longer downloads ~9 MB in the background.
+        globPatterns: [
+          'index.html',
+          'assets/index-*.js',
+          'assets/index-*.css',
+          'registerSW.js',
+          'manifest.webmanifest',
+          'icon.svg',
+          'hmr-shield.js',
+        ],
         globIgnores: ['**/assets/aistudio/**', '**/books/*.pdf'],
         dontCacheBustURLsMatching: /\-[0-9a-fA-F]{8,}\.(js|css|mjs|woff2?)$/,
-        maximumFileSizeToCacheInBytes: 60 * 1024 * 1024,
+        // FA-016: ~3 MB ceiling so an oversize file is excluded loudly at
+        // build time instead of silently precached (was 60 MB).
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/books\//],
         manifestTransforms: [
@@ -133,6 +168,42 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
+            // FA-016: every non-entry /assets file — curriculum, syllabus and
+            // component content chunks, lazy section/modal chunks, the chart
+            // chunks, the PDF.js chunks + worker, and the KaTeX WOFF2 fonts —
+            // is cached on first use, not on install.
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+              sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'eem-asset-chunks-v1',
+              expiration: {
+                maxEntries: 120,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            // FA-016/FA-049: lesson photos (JPG + WebP variants) cached on
+            // first view so a visited lesson also renders offline.
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+              sameOrigin && url.pathname.startsWith('/photos/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'eem-photos-v1',
+              expiration: {
+                maxEntries: 220,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
             urlPattern: ({ url }) =>
               /\/(curriculum|syllabus|lessons)\//i.test(url.pathname) ||
               url.pathname.endsWith('.json'),
@@ -163,20 +234,8 @@ export default defineConfig({
               },
             },
           },
-          {
-            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'jsdelivr-math-engine-cache',
-              expiration: {
-                maxEntries: 30,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
+          // FA-018: the former jsdelivr runtime cache was removed with the
+          // CDN maths tags — nothing is fetched from jsdelivr any more.
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',

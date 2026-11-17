@@ -27,7 +27,8 @@ import {
   redactSensitiveInfo,
   getSafeClientErrorMessage
 } from './src/lib/server/geminiSecurity';
-import { requireAuth, optionalAuth, AuthRequest } from './src/middleware/auth.ts';
+import { requireAuth, AuthRequest } from './src/middleware/auth.ts';
+import { adminAuth } from './src/lib/firebase-admin.ts';
 import {
   getOrCreateUser,
   getUserStudyStateByUid,
@@ -40,6 +41,12 @@ const PORT = Number(process.env.PORT) || 3000;
 
 // Disable X-Powered-By header to avoid fingerprinting
 app.disable('x-powered-by');
+
+// FA-020: Render fronts this server with exactly one proxy hop. Trusting
+// that one hop makes req.ip the client address asserted by the proxy (the
+// rightmost X-Forwarded-For entry it appended) instead of the raw,
+// client-controlled header the rate limiter previously keyed on.
+app.set('trust proxy', 1);
 
 // 1. Apply Security Headers & Trusted Origin CORS Protection
 app.use(securityHeadersAndCorsMiddleware);
@@ -322,6 +329,68 @@ function getEffectiveProvider(requestedProvider?: string): string {
   return 'local';
 }
 
+// FA-004: true when ANY external AI provider is configured on the server.
+// Anonymous learners may only ever reach the free local deterministic
+// engine; the moment a paid provider key exists, /api/ai/* must require a
+// verified Firebase ID token so the routes cannot become an open anonymous
+// proxy to a paid account. Checked per request so an env change takes
+// effect without code changes.
+function hasExternalProviderConfigured(): boolean {
+  if (isGeminiConfiguredOnServer()) return true;
+  const keys = [
+    'ANTHROPIC_API_KEY',
+    'DEEPSEEK_API_KEY',
+    'OPENROUTER_API_KEY',
+    'NVIDIA_API_KEY',
+    'GLM_API_KEY',
+    'ZAI_API_KEY',
+    'HUGGINGFACE_API_KEY',
+    'HF_TOKEN',
+    'OPENAI_API_KEY'
+  ];
+  return keys.some((name) => {
+    const v = process.env[name]?.trim();
+    return !!v && v.length > 0 && !v.includes('YOUR_') && !v.includes('PLACEHOLDER');
+  });
+}
+
+// Auth gate for /api/ai/*: passes anonymous requests through while only
+// the local engine can answer; delegates to requireAuth as soon as any
+// external provider is configured. Runs before any provider call.
+const requireAuthWhenExternalProviderConfigured = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!hasExternalProviderConfigured()) {
+    return next();
+  }
+  return requireAuth(req, res, next);
+};
+
+// FA-075: true when the request carries a valid Firebase ID token. Used to
+// decide how much provider detail a status response may include; never
+// rejects the request.
+async function hasValidAuthToken(req: Request): Promise<boolean> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  try {
+    await adminAuth.verifyIdToken(authHeader.slice('Bearer '.length));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// FA-075: the public (unauthenticated) provider shape. The status UI
+// renders id/name/category/status/diagnostic and the active-provider id;
+// default model names are internal detail and are only included for
+// authenticated callers.
+function toPublicProvider(p: ProviderHealth) {
+  const { defaultModel: _defaultModel, ...rest } = p;
+  return rest;
+}
+
 // Optional Anthropic Claude adapter
 async function generateWithAnthropic(prompt: string, systemInstruction?: string, model = 'claude-3-5-sonnet-20241022', context: any[] = []): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
@@ -434,23 +503,41 @@ async function generateWithOpenAICompatible(endpoint: string, apiKey: string, pr
 }
 
 // Health check endpoint (never exposes keys or sensitive environment details)
-app.get('/api/health', (_req: Request, res: Response) => {
+app.get('/api/health', async (req: Request, res: Response) => {
   const providers = getProviderRegistry();
   const configuredCount = providers.filter(p => p.isConfigured && p.category !== 'builtin').length;
   const activeProvider = getEffectiveProvider();
+
+  // FA-075: unauthenticated callers get the fields the UI renders (status,
+  // diagnostic, active provider) without per-provider default model names.
+  const authed = await hasValidAuthToken(req);
 
   res.json({
     status: 'ok',
     activeProvider,
     configuredExternalProviders: configuredCount,
     hasGeminiKey: isGeminiConfiguredOnServer(),
-    providers,
+    providers: authed ? providers : providers.map(toPublicProvider),
     timestamp: new Date().toISOString()
   });
 });
 
+// FA-048: /api/system-health performs live Firestore + Gemini + GCS probes
+// (~500 ms). The result changes slowly, so it is cached in memory for 45 s:
+// repeat calls inside the TTL are served from the cache (<50 ms) instead of
+// re-probing. The cached payload is the post-Group-3 shape (FA-074/FA-075:
+// no project IDs, no default model names for anonymous callers — this route
+// never carried them).
+const SYSTEM_HEALTH_CACHE_TTL_MS = 45_000;
+let systemHealthCache: { expiresAt: number; payload: unknown } | null = null;
+
 // System Health Dashboard Endpoint: Probes Firestore, Gemini API, and GCS with ping latency (ms)
 app.get('/api/system-health', async (_req: Request, res: Response) => {
+  if (systemHealthCache && Date.now() < systemHealthCache.expiresAt) {
+    res.setHeader('X-System-Health-Cache', 'HIT');
+    return res.json(systemHealthCache.payload);
+  }
+  res.setHeader('X-System-Health-Cache', 'MISS');
   // Phase 4: no hardcoded GCP project identifiers as fallbacks. Values come
   // from the environment or from firebase-applet-config.json (loaded below);
   // if neither is present the probes below degrade gracefully to OFFLINE /
@@ -489,12 +576,13 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
       const latencyMs = Math.max(1, Math.round(performance.now() - t0));
 
       // HTTP 200, 404 (doc not found), or 401/403 (security rules enforced) confirm the Firestore endpoint is reachable
+      // FA-074: no `target` field is returned — it broadcast the GCP project
+      // ID to unauthenticated callers. Service/status/latency/detail only.
       if (response.status === 200 || response.status === 404 || response.status === 403 || response.status === 401) {
         return {
           service: 'Firestore',
           status: 'CONNECTED' as const,
           latencyMs,
-          target: `projects/${firebaseProjectId}/databases/(default)`,
           detail:
             response.status === 403 || response.status === 401
               ? 'Firestore reachable (Security Rules active)'
@@ -506,7 +594,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Firestore',
         status: 'DEGRADED' as const,
         latencyMs,
-        target: `projects/${firebaseProjectId}`,
         detail: `Firestore endpoint responded with HTTP ${response.status}`
       };
     } catch (err: any) {
@@ -515,7 +602,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Firestore',
         status: 'OFFLINE' as const,
         latencyMs,
-        target: `projects/${firebaseProjectId}`,
         detail: redactSensitiveInfo(err?.message || 'Firestore probe timed out or network unreachable')
       };
     }
@@ -538,7 +624,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
           service: 'Gemini API',
           status: 'CONNECTED' as const,
           latencyMs,
-          target: DEFAULT_GEMINI_MODEL,
           detail: `Server-side Gemini API authenticated & verified (${DEFAULT_GEMINI_MODEL})`
         };
       }
@@ -554,7 +639,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Gemini API',
         status: hasKey ? ('CONNECTED' as const) : ('FALLBACK' as const),
         latencyMs,
-        target: hasKey ? DEFAULT_GEMINI_MODEL : 'deterministic-rule-v2 (Fallback)',
         detail: hasKey
           ? `Gemini gateway reachable (HTTP ${discRes.status}) — ${DEFAULT_GEMINI_MODEL}`
           : 'GEMINI_API_KEY not set; Deterministic Local Physics Engine active'
@@ -565,7 +649,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Gemini API',
         status: hasKey ? ('DEGRADED' as const) : ('FALLBACK' as const),
         latencyMs,
-        target: DEFAULT_GEMINI_MODEL,
         detail: hasKey
           ? 'Gemini API probe timed out; automatic fallback engine ready'
           : 'Deterministic Local Physics Engine active'
@@ -605,7 +688,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
           service: 'Google Cloud Storage (GCS)',
           status: 'CONNECTED' as const,
           latencyMs,
-          target: `gs://${cleanBucket}`,
           detail: `${
             hasDedicatedGcsEnv ? 'GCS bucket connected' : 'Firebase Storage endpoint reachable'
           } • ${localPdfCount} local textbook PDF(s) mounted`
@@ -616,7 +698,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Google Cloud Storage (GCS)',
         status: 'FALLBACK' as const,
         latencyMs,
-        target: `gs://${cleanBucket}`,
         detail: `Cloud bucket returned HTTP ${response.status} • Local storage active (${localPdfCount} PDFs)`
       };
     } catch {
@@ -625,7 +706,6 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
         service: 'Google Cloud Storage (GCS)',
         status: 'FALLBACK' as const,
         latencyMs,
-        target: 'public/books (Local)',
         detail: `GCS endpoint unreachable; serving from local book storage (${localPdfCount} PDFs)`
       };
     }
@@ -637,7 +717,7 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
     probeGcs()
   ]);
 
-  res.json({
+  const payload = {
     status: 'ok',
     timestamp: new Date().toISOString(),
     services: {
@@ -645,17 +725,21 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
       gemini: geminiHealth,
       gcs: gcsHealth
     }
-  });
+  };
+  systemHealthCache = { expiresAt: Date.now() + SYSTEM_HEALTH_CACHE_TTL_MS, payload };
+  res.json(payload);
 });
 
 
 // Dedicated Provider Registry Endpoint
-app.get('/api/ai/providers', (_req: Request, res: Response) => {
+app.get('/api/ai/providers', async (req: Request, res: Response) => {
   const providers = getProviderRegistry();
   const activeProvider = getEffectiveProvider();
+  // FA-075: same public shaping as /api/health for unauthenticated callers.
+  const authed = await hasValidAuthToken(req);
   res.json({
     activeProvider,
-    providers
+    providers: authed ? providers : providers.map(toPublicProvider)
   });
 });
 
@@ -669,33 +753,50 @@ app.get('/api/books/registry', (_req: Request, res: Response) => {
   });
 });
 
-// Phase 1: Run Executable Diagnostic Suite (Cases A - N)
-app.get('/api/books/diagnostics/run', async (_req: Request, res: Response) => {
-  try {
-    const report = await runPhase1DiagnosticSuite();
-    res.json(report);
-  } catch (err: any) {
-    res.status(500).json({
-      success: false,
-      error: 'DIAGNOSTIC_RUN_FAILED',
-      message: getSafeClientErrorMessage(err, 'Diagnostic suite execution failed.')
-    });
-  }
-});
+// FA-021: the server-side diagnostic suites are development-only, matching
+// the client-side DEV gating of their UI surfaces. They are registered
+// only outside production; in production these paths fall through to the
+// SPA/404 handling (verified: 404-class response, suites never execute).
+if (process.env.NODE_ENV !== 'production') {
+  // Phase 1: Run Executable Diagnostic Suite (Cases A - N)
+  app.get('/api/books/diagnostics/run', async (_req: Request, res: Response) => {
+    try {
+      const report = await runPhase1DiagnosticSuite();
+      res.json(report);
+    } catch (err: any) {
+      res.status(500).json({
+        success: false,
+        error: 'DIAGNOSTIC_RUN_FAILED',
+        message: getSafeClientErrorMessage(err, 'Diagnostic suite execution failed.')
+      });
+    }
+  });
 
-// Phase 2: Run Executable Diagnostic Suite (Negative & Positive Grounding Cases)
-app.get('/api/books/diagnostics/phase2/run', async (_req: Request, res: Response) => {
-  try {
-    const report = await runPhase2DiagnosticSuite();
-    res.json(report);
-  } catch (err: any) {
-    res.status(500).json({
+  // Phase 2: Run Executable Diagnostic Suite (Negative & Positive Grounding Cases)
+  app.get('/api/books/diagnostics/phase2/run', async (_req: Request, res: Response) => {
+    try {
+      const report = await runPhase2DiagnosticSuite();
+      res.json(report);
+    } catch (err: any) {
+      res.status(500).json({
+        success: false,
+        error: 'PHASE2_DIAGNOSTIC_RUN_FAILED',
+        message: getSafeClientErrorMessage(err, 'Phase 2 diagnostic suite execution failed.')
+      });
+    }
+  });
+} else {
+  // Production: explicit 404 for the diagnostic paths (without these stubs
+  // they would fall through to the SPA catch-all and return 200 HTML).
+  const diagnosticNotFound = (_req: Request, res: Response) =>
+    res.status(404).json({
       success: false,
-      error: 'PHASE2_DIAGNOSTIC_RUN_FAILED',
-      message: getSafeClientErrorMessage(err, 'Phase 2 diagnostic suite execution failed.')
+      error: 'NOT_FOUND',
+      message: 'Diagnostic suites are not available in production.'
     });
-  }
-});
+  app.get('/api/books/diagnostics/run', diagnosticNotFound);
+  app.get('/api/books/diagnostics/phase2/run', diagnosticNotFound);
+}
 
 // Phase 1: Server-Verified Status for a Book
 app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
@@ -709,6 +810,20 @@ app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
       });
     }
     const status = await verifyBookServerStatus(rawBookId);
+    // FA-078: a book the server does not know is a real 404 with the
+    // standard error envelope, not a 200 carrying NOT_FOUND. The client
+    // caller (fetchBookRAGStatus) maps this 404 back to a NOT_FOUND
+    // verification state, so UI behaviour is unchanged.
+    if (status.verificationState === 'NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: status.message,
+        bookId: status.bookId,
+        verificationState: 'NOT_FOUND',
+        identity: status.identity
+      });
+    }
     res.json(status);
   } catch (err: any) {
     res.status(500).json({
@@ -720,7 +835,9 @@ app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
 });
 
 // Phase 1: Server Live Retrieval Test (Rate Limited)
-app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, async (req: Request, res: Response) => {
+// FA-004: this is a diagnostic, not a learner feature — it always requires
+// a verified Firebase ID token, regardless of provider configuration.
+app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, requireAuth, async (req: Request, res: Response) => {
   try {
     const rawBookId = String(req.params.bookId || '').trim().slice(0, 120);
     if (!rawBookId || !/^[a-zA-Z0-9._-]+$/.test(rawBookId)) {
@@ -804,7 +921,11 @@ function resolveSafeBookPath(booksDir: string, filename: string): string {
 }
 
 // Document Upload Endpoint (Binary Stream, up to 100 MB, Rate Limited)
-app.post('/api/books/upload-stream', uploadRateLimiter, optionalAuth, (req: AuthRequest, res: Response) => {
+// FA-003: uploading textbooks is an operator action, not a learner feature.
+// requireAuth closes the confirmed anonymous-upload hole (files land in a
+// publicly served directory). Signed-in uploads keep working: the client
+// upload service attaches the Firebase ID token.
+app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
   const MAX_BYTES = 100 * 1024 * 1024; // Exactly 100 MB limit (104,857,600 bytes)
 
   const rawFilename = (req.headers['x-filename'] as string) || 'document.pdf';
@@ -996,7 +1117,8 @@ app.post('/api/books/upload-stream', uploadRateLimiter, optionalAuth, (req: Auth
 });
 
 // Legacy Base64 JSON Upload Endpoint (for small files, Rate Limited & Magic-Header Verified)
-app.post('/api/books/upload', uploadRateLimiter, optionalAuth, (req: AuthRequest, res: Response) => {
+// FA-003: requireAuth, same as the streaming upload route above.
+app.post('/api/books/upload', uploadRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const { filename, base64Data } = req.body || {};
     if (!filename || typeof filename !== 'string' || !base64Data || typeof base64Data !== 'string') {
@@ -1094,7 +1216,9 @@ app.post('/api/books/upload', uploadRateLimiter, optionalAuth, (req: AuthRequest
 });
 
 // API Route: Real Research & Datasheet Intelligence Engine (Validated & Rate Limited)
-app.post('/api/ai/research', aiRateLimiter, async (req: Request, res: Response) => {
+// FA-004: config-aware auth gate — anonymous while only the local engine
+// can answer; requireAuth once any external provider is configured.
+app.post('/api/ai/research', aiRateLimiter, requireAuthWhenExternalProviderConfigured, async (req: Request, res: Response) => {
   try {
     const validation = validateAiResearchRequest(req.body);
     if (!validation.valid || !validation.sanitized) {
@@ -1118,7 +1242,8 @@ app.post('/api/ai/research', aiRateLimiter, async (req: Request, res: Response) 
 });
 
 // API Route: AI Generation (Validated, Rate Limited, Token Capped, Server-Only Credentials)
-app.post('/api/ai/generate', aiRateLimiter, async (req: Request, res: Response) => {
+// FA-004: config-aware auth gate — see /api/ai/research above.
+app.post('/api/ai/generate', aiRateLimiter, requireAuthWhenExternalProviderConfigured, async (req: Request, res: Response) => {
   try {
     const validation = validateAiGenerateRequest(req.body);
     if (!validation.valid || !validation.sanitized) {
@@ -1278,6 +1403,22 @@ app.post('/api/ai/generate', aiRateLimiter, async (req: Request, res: Response) 
       }
     }
 
+    // FA-056: distinguish "a book/page context was supplied but its text
+    // could not be extracted" (keep the grounding warning — it is honest
+    // and by design there) from "no book context at all" (an ordinary
+    // mentor question — the PAGE_CONTEXT_UNAVAILABLE boilerplate must not
+    // precede the answer). Book contexts arrive via the grounding prompt
+    // built by buildSecureGroundingPrompt, which carries the canonical
+    // book identifier block / page-text markers; a parsed real page number
+    // or book title is the same signal.
+    const hasBookContext = !!systemInstruction && (
+      systemInstruction.includes('CANONICAL BOOK IDENTIFIER') ||
+      systemInstruction.includes('UNTRUSTED_PDF_PAGE_TEXT') ||
+      systemInstruction.includes('PAGE_TEXT_UNAVAILABLE') ||
+      pageNumber !== 'N/A' ||
+      bookTitle !== 'Textbook'
+    );
+
     const isPunjabiReq = (systemInstruction && systemInstruction.toLowerCase().includes('punjabi')) || prompt.toLowerCase().includes('punjabi');
     const punjabiSection = isPunjabiReq ? `\n\n**ਪੰਜਾਬੀ ਵਿੱਚ ਵਿਆਖਿਆ (Engineering Explanation in Punjabi):**\n- **ਅੰਗਰੇਜ਼ੀ ਸੰਕਲਪ:** Transistor / Engineering Concept\n- **ਸਰਲ ਅਰਥ:** ਇਹ ਸਰਕਟ ਇਲੈਕਟ੍ਰੋਨਿਕਸ ਦੇ ਮੁੱਖ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਕੰਮ ਕਰਦਾ ਹੈ।\n- **ਵਿਆਖਿਆ:** $V = I \\cdot R$ ਮੁਤਾਬਕ ਵੋਲਟੇਜ ਅਤੇ ਕਰੰਟ ਦਾ ਆਪਸੀ ਸੰਬੰਧ ਬਣਿਆ ਰਹਿੰਦਾ ਹੈ।` : '';
 
@@ -1297,7 +1438,7 @@ app.post('/api/ai/generate', aiRateLimiter, async (req: Request, res: Response) 
 - **Offline Physics Rules:** Under fundamental circuit laws ($V = I \\times R$, $\\sum I = 0$, $P = I^2 R$), these parameters govern signal behavior and operating margins.${punjabiSection}
 
 *(Note: Live cloud AI provider is currently offline or unconfigured. Answer generated via Local Deterministic Physics Engine grounded in Page ${pageNumber} text).*`;
-    } else {
+    } else if (hasBookContext) {
       deterministicText = `### Engineering Analysis for Query: "${prompt}"
 *(Local Offline Deterministic Physics Engine)*
 
@@ -1310,6 +1451,18 @@ The local engine cannot ground its response in this specific page's contents.
 3. **Bench Verification:** Verify signals with an oscilloscope and measure operating points directly on the hardware.${punjabiSection}
 
 *(Note: Live cloud AI provider is offline and page text is unavailable. The response above uses general engineering knowledge only).*`;
+    } else {
+      // FA-056: no book/page context was supplied — an ordinary mentor
+      // question. Start with the answer; no grounding warning.
+      deterministicText = `### Engineering Analysis for Query: "${prompt}"
+*(Local Offline Deterministic Physics Engine)*
+
+**General Engineering Principles:**
+1. **Fundamental Laws:** Circuits obey Ohm's Law ($V = I \\cdot R$), Kirchhoff's Voltage/Current Laws, and Maxwell's equations.
+2. **Design Margins:** Maintain $2\\times$ safety margins for voltage and power dissipation ($P = I^2 R$).
+3. **Bench Verification:** Verify signals with an oscilloscope and measure operating points directly on the hardware.${punjabiSection}
+
+*(Note: Live cloud AI provider is currently offline or unconfigured. Answer generated via the Local Deterministic Physics Engine using general engineering knowledge only).*`;
     }
 
     return res.json({
@@ -1328,6 +1481,20 @@ The local engine cannot ground its response in this specific page's contents.
       message: getSafeClientErrorMessage(err, 'Error occurred during AI generation.')
     });
   }
+});
+
+// FA-009 / FA-078: API 404 handler (all methods). Every /api route is
+// registered above, so anything reaching this handler is an unknown API
+// path — it must answer with the standard JSON error envelope, never fall
+// through to the SPA fallback (which previously returned 200 + HTML for
+// /api/nonexistent) or Express's default non-JSON 404 (POST /api/health
+// previously returned a bare "Cannot POST" page).
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    error: 'NOT_FOUND',
+    message: 'The requested API endpoint does not exist.'
+  });
 });
 
 // Global Express Error Handler — Prevents stack trace or credential leakage on malformed payloads
@@ -1358,6 +1525,15 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 // Serve frontend in production or setup Vite in dev
 async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
+
+  // FA-086: state the serving mode loudly at startup. The audit found
+  // verification repeatedly measured the Vite dev bundle by mistake because
+  // the server silently keyed its mode off NODE_ENV and logged nothing.
+  if (isProduction) {
+    console.log('🔒 [server] Serving mode: PRODUCTION — serving the prebuilt dist/ bundle.');
+  } else {
+    console.warn('⚠️ [server] Serving mode: DEVELOPMENT (Vite dev middleware) — DEV-gated test UIs are ENABLED; do not treat this instance as production.');
+  }
 
   if (process.env.SQL_HOST) {
     void syncRegistryWithDatabase();
@@ -1395,10 +1571,67 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     if (fs.existsSync(distPath)) {
+      // FA-015: serve the build-time pre-compressed (.br/.gz) variants
+      // written by scripts/compress-dist.mjs when the client accepts them.
+      // Scope is deliberately narrow — GET/HEAD, compressible text assets
+      // only — so PDF Range streaming (/books/*.pdf, served by its own
+      // mount above) and photo responses never pass through here.
+      const PRECOMPRESSED_TYPES: Record<string, string> = {
+        '.js': 'text/javascript; charset=utf-8',
+        '.mjs': 'text/javascript; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.html': 'text/html; charset=utf-8',
+        '.svg': 'image/svg+xml',
+        '.json': 'application/json; charset=utf-8',
+        '.webmanifest': 'application/manifest+json; charset=utf-8'
+      };
+      app.use((req: Request, res: Response, next: NextFunction) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        if (req.path.startsWith('/api/') || req.path.startsWith('/books/') || req.path.startsWith('/photos/')) {
+          return next();
+        }
+        const relPath = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+        const ext = path.extname(relPath).toLowerCase();
+        const contentType = PRECOMPRESSED_TYPES[ext];
+        if (!contentType) return next();
+        const plainPath = path.resolve(distPath, relPath);
+        if (!plainPath.startsWith(distPath + path.sep) || !fs.existsSync(plainPath) || !fs.statSync(plainPath).isFile()) {
+          return next();
+        }
+        const cacheControl = req.path.startsWith('/assets/')
+          ? 'public, max-age=31536000, immutable'
+          : 'no-cache';
+        const accept = String(req.headers['accept-encoding'] || '');
+        let variantPath: string | null = null;
+        let encoding: string | null = null;
+        if (/\bbr\b/.test(accept) && fs.existsSync(`${plainPath}.br`)) {
+          variantPath = `${plainPath}.br`;
+          encoding = 'br';
+        } else if (/\bgzip\b/.test(accept) && fs.existsSync(`${plainPath}.gz`)) {
+          variantPath = `${plainPath}.gz`;
+          encoding = 'gzip';
+        }
+        if (!variantPath || !encoding) return next();
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Content-Encoding', encoding);
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Cache-Control', cacheControl);
+        return res.sendFile(variantPath);
+      });
       app.use(
         express.static(distPath, {
           acceptRanges: true,
           setHeaders: (res, filePath) => {
+            // FA-015: content-hashed /assets/* files are immutable for a
+            // year; the shell (index.html, sw.js, registerSW.js) and the
+            // workbox runtime must revalidate every load; photos get a day.
+            if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            } else if (filePath.includes(`${path.sep}photos${path.sep}`)) {
+              res.setHeader('Cache-Control', 'public, max-age=86400');
+            } else {
+              res.setHeader('Cache-Control', 'no-cache');
+            }
             if (filePath.toLowerCase().endsWith('.pdf')) {
               res.setHeader('Accept-Ranges', 'bytes');
               res.setHeader(
@@ -1409,7 +1642,19 @@ async function startServer() {
           }
         })
       );
-      app.get('*', (_req, res) => {
+      // FA-009: the SPA fallback serves the app shell for client-side
+      // paths only. /api paths never reach here (the /api 404 handler
+      // above answers first); the explicit guard keeps that true even if
+      // route registration order changes.
+      app.get('*', (req, res) => {
+        if (req.path.startsWith('/api/') || req.path === '/api') {
+          return res.status(404).json({
+            success: false,
+            error: 'NOT_FOUND',
+            message: 'The requested API endpoint does not exist.'
+          });
+        }
+        res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(path.join(distPath, 'index.html'));
       });
     }

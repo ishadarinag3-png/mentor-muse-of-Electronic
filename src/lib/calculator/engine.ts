@@ -680,9 +680,13 @@ export function calcBatteryEnergy(vInput: CalculationInput, qInput: CalculationI
   const trace: TraceStep[] = [
     { stepNumber: 1, label: 'SI Normalization', description: `Vnom = ${v} V, Charge Q = ${qCoulombs} C (${(qCoulombs / 3600).toPrecision(4)} Ah)` },
     { stepNumber: 2, label: 'Stored Energy Formula', description: 'E = Vnom × Q' },
-    { stepNumber: 3, label: 'Substitution', description: `E = ${v} V × ${qCoulombs} C = ${energyJoules} J (${energyWh.toPrecision(4)} Wh)`, intermediateResult: `${energyWh.toPrecision(4)} Wh (${energyJoules} J)` }
+    { stepNumber: 3, label: 'Substitution', description: `E = ${v} V × ${qCoulombs} C = ${energyJoules} J (${energyWh.toPrecision(4)} Wh)`, intermediateResult: `${energyJoules} J (${energyWh.toPrecision(4)} Wh)` }
   ];
-  return finalizeResult('battery_energy_wh', energyJoules, 'J', `E = ${v} V * ${qCoulombs} C = ${energyWh.toPrecision(4)} Wh`, sigFigs, trace);
+  // FA-067a: the primary result is joules (J) — Wh is stated
+  // secondarily. (The id keeps its historical 'battery_energy_wh'
+  // name, but the headline result, result unit and trace all lead
+  // with J so the value is not misread as Wh, a 3600× error.)
+  return finalizeResult('battery_energy_wh', energyJoules, 'J', `E = ${v} V * ${qCoulombs} C = ${energyJoules} J (${energyWh.toPrecision(4)} Wh)`, sigFigs, trace);
 }
 
 // 30. Battery Runtime (t = Q / Iload)
@@ -831,7 +835,15 @@ export function calcADCResolutionLSB(vrefInput: CalculationInput, nInput: Calcul
   if (err) return { success: false, error: err };
 
   const Vref_val = normalize(vrefInput.value, vrefInput.unit);
-  const N = Math.round(nInput.value);
+  // FA-062: reject fractional bit counts instead of silently rounding
+  // (10.6 previously returned the 11-bit answer with no note).
+  if (!Number.isInteger(nInput.value)) {
+    return {
+      success: false,
+      error: `Bit count N must be a whole number (received ${nInput.value}). ADC resolution is defined only for integer bit counts — try ${Math.round(nInput.value)} bits if that is what you meant.`
+    };
+  }
+  const N = nInput.value;
 
   if (Vref_val <= 0 || N <= 0 || N > 32) {
     return { success: false, error: 'Vref must be positive and bit count N between 1 and 32.' };

@@ -57,7 +57,7 @@ import {
 import { CURRICULUM_LESSONS } from '../src/lib/curriculum/curriculumData';
 import { getAllSyllabusLessonContexts } from '../src/lib/syllabus/syllabusRegistry';
 import { searchGlobalCatalog } from '../src/lib/globalSearch';
-import { renderKaTeXExpression } from '../src/components/common/LaTeXRenderer';
+import { renderKaTeXExpression } from '../src/components/common/MathRenderer';
 import {
   COMPONENT_BOOKMARKS_STORAGE_KEY,
   COMPONENT_COMPLETED_LESSONS_STORAGE_KEY,

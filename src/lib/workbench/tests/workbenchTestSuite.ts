@@ -8,7 +8,12 @@ import { solveInvertingOpAmp, solveNonInvertingOpAmp } from '../circuits/opampSo
 import { solveCircuitMNA } from '../solvers/mnaEngine';
 import { Complex } from '../math/complex';
 import { Matrix, solveLinearSystem } from '../math/matrixSolver';
-import { toSIValue, fromSIValue, formatEngineeringSI } from '../units/unitEngine';
+import { toSIValue, fromSIValue, formatEngineeringSI, parseQuantityString } from '../units/unitEngine';
+import { calcADCResolutionLSB, calcBatteryEnergy } from '../../calculator/engine';
+import { formatEngineering, normalize } from '../../calculator/units';
+import { FORMULA_REGISTRY } from '../../calculator/formulaRegistry';
+import { calculateSeriesCapacitors, calculateParallelCapacitors } from '../../componentLibrary/calculators/capacitorCalculatorEngine';
+import { decodeResistorColorCode } from '../../componentLibrary/calculators/resistorCalculatorEngine';
 import { 
   solveOhmsLawDeterministic, 
   solveVoltageDividerDeterministic, 
@@ -646,6 +651,204 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
       message: `High-power (1.6 PW) powerBalanced=${highPower.validation.powerBalanced}; Multi-scale (1mΩ/10GΩ) V_N3=${multiScale.nodeVoltages['N3'].toFixed(6)}V`,
       expected: 'Both high-power and multi-scale circuits valid',
       actual: `highPower=${highPower.validation.powerBalanced}, multiScale=${multiScale.validation.kclValid}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 24. FIX GROUP 7 REGRESSIONS (FA-031…FA-037, FA-061…FA-064, FA-067)
+  // ----------------------------------------------------
+  test('fa031-r-notation-milli', 'FA-031: R-notation milli branch (4m7 / 2m2 / 4M7)', 'Fix Group 7', () => {
+    const mRes = parseEngineeringValue('4m7', 'RESISTANCE');
+    const m2 = parseEngineeringValue('2m2', 'RESISTANCE');
+    const mega = parseEngineeringValue('4M7', 'RESISTANCE');
+    const mCap = parseEngineeringValue('4m7', 'CAPACITANCE');
+    const passed =
+      Math.abs(mRes.valueSI - 4.7e-3) < 1e-12 && mRes.dimension === 'RESISTANCE' &&
+      Math.abs(m2.valueSI - 2.2e-3) < 1e-12 &&
+      mega.valueSI === 4.7e6 &&
+      Math.abs(mCap.valueSI - 4.7e-3) < 1e-12 && mCap.dimension === 'CAPACITANCE';
+    return {
+      passed,
+      message: `4m7(RES)=${mRes.valueSI}, 2m2=${m2.valueSI}, 4M7=${mega.valueSI}, 4m7(CAP)=${mCap.valueSI} ${mCap.dimension}`,
+      expected: '4.7e-3, 2.2e-3, 4.7e6, 4.7e-3 CAPACITANCE',
+      actual: `${mRes.valueSI}, ${m2.valueSI}, ${mega.valueSI}, ${mCap.valueSI} ${mCap.dimension}`
+    };
+  });
+
+  test('fa032-ohms-power-guards', "FA-032: Ohm's-law power branches reject P ≤ 0", 'Fix Group 7', () => {
+    const negPR = solveOhmsLawDeterministic({ power: -4, resistance: 100 });
+    const zeroPV = solveOhmsLawDeterministic({ voltage: 10, power: 0 });
+    const negPI = solveOhmsLawDeterministic({ power: -4, current: 2 });
+    const okPR = solveOhmsLawDeterministic({ power: 4, resistance: 100 });
+    const passed = !negPR.isValid && !zeroPV.isValid && !negPI.isValid &&
+      okPR.isValid && Math.abs(okPR.numericOutputs.voltage - 20) < 1e-9;
+    return {
+      passed,
+      message: `P=-4/R=100 valid=${negPR.isValid}; V=10/P=0 valid=${zeroPV.isValid}; P=-4/I=2 valid=${negPI.isValid}; P=4/R=100 V=${okPR.numericOutputs.voltage}`,
+      expected: 'invalid, invalid, invalid, V=20 valid',
+      actual: `${negPR.isValid}, ${zeroPV.isValid}, ${negPI.isValid}, V=${okPR.numericOutputs.voltage}`
+    };
+  });
+
+  test('fa033-expression-div-zero', 'FA-033: Parenthesised expression division-by-zero guard', 'Fix Group 7', () => {
+    const paren = evaluateEngineeringExpressionDeterministic('(12V - 2V) / 0A');
+    const binary = evaluateEngineeringExpressionDeterministic('12V / 0A');
+    const valid = evaluateEngineeringExpressionDeterministic('(12V - 2V) / 20mA');
+    const passed = !paren.isValid && !binary.isValid && valid.isValid && Math.abs(valid.numericOutputs.result - 500) < 1e-6;
+    return {
+      passed,
+      message: `paren div0 valid=${paren.isValid} (${paren.errorMessage || ''}); binary valid=${binary.isValid}; valid expr=${valid.outputs['Result']}`,
+      expected: 'invalid, invalid, 500 Ω',
+      actual: `${paren.isValid}, ${binary.isValid}, ${valid.outputs['Result']}`
+    };
+  });
+
+  test('fa034-divider-vin-zero-sag', 'FA-034: Divider loading sag at Vin = 0 is 0%, not NaN', 'Fix Group 7', () => {
+    const res = solveVoltageDividerDeterministic({ vIn: 0, r1: 1000, r2: 1000, rLoad: 1000 });
+    const passed = res.isValid && res.numericOutputs.loadedSagPercent === 0 && res.outputs['Loading Sag'] === '0.00 %';
+    return {
+      passed,
+      message: `Vin=0 sag = ${res.outputs['Loading Sag']}`,
+      expected: '0.00 %',
+      actual: res.outputs['Loading Sag']
+    };
+  });
+
+  test('fa035-opamp-saturation-consistency', 'FA-035: Inverting op-amp saturation telemetry is self-consistent', 'Fix Group 7', () => {
+    const sat = solveInvertingOpAmp({ vin: 2, rIn: 1000, rFeedback: 10000, vSupplyPos: 15, vSupplyNeg: -15 });
+    const iFb = sat.branchCurrents['I_Feedback'];
+    const pRf = sat.powerDissipation['P_Rf'];
+    const vInv = sat.nodeVoltages['V_INV_INPUT'];
+    const lin = solveInvertingOpAmp({ vin: 1, rIn: 10000, rFeedback: 50000, vSupplyPos: 15, vSupplyNeg: -15 });
+    const passed =
+      Math.abs(iFb - (-13.8 / 10000)) < 1e-12 &&
+      Math.abs(pRf - iFb * iFb * 10000) < 1e-12 &&
+      Math.abs(vInv - 0.62) < 1e-9 &&
+      sat.validation.powerBalanced === false && sat.validation.powerError > 0 &&
+      lin.nodeVoltages['V_OUT'] === -5 && lin.nodeVoltages['V_INV_INPUT'] === 0 &&
+      lin.validation.powerBalanced === true && lin.validation.powerError === 0;
+    return {
+      passed,
+      message: `Sat: I_Fb=${(iFb * 1000).toFixed(3)} mA, P_Rf=${(pRf * 1000).toFixed(2)} mW, V-=${vInv.toFixed(3)} V, balanced=${sat.validation.powerBalanced}; Linear unchanged Vout=${lin.nodeVoltages['V_OUT']} V`,
+      expected: 'I_Fb=-1.38 mA, P_Rf=I²Rf=19.04 mW, V-=0.62 V, balanced=false; linear -5 V balanced',
+      actual: `I_Fb=${iFb}, P_Rf=${pRf}, V-=${vInv}, balanced=${sat.validation.powerBalanced}`
+    };
+  });
+
+  test('fa036-basic-ohms-knowns', "FA-036: Basic Ohm's-law solver known-count & consistency handling", 'Fix Group 7', () => {
+    let singleError = '';
+    try { solveOhmsLaw({ voltage: 10 }); } catch (e: any) { singleError = e?.message || String(e); }
+    const inconsistent = solveOhmsLaw({ voltage: 10, current: 1, resistance: 999 });
+    const consistent = solveOhmsLaw({ voltage: 10, current: 2, resistance: 5 });
+    const passed =
+      singleError.includes('INSUFFICIENT_INPUTS') &&
+      inconsistent.validation.powerBalanced === false &&
+      inconsistent.statusNotes.some(n => n.includes('Inconsistent inputs')) &&
+      consistent.validation.powerBalanced === true;
+    return {
+      passed,
+      message: `single-known error="${singleError}"; inconsistent balanced=${inconsistent.validation.powerBalanced}; consistent balanced=${consistent.validation.powerBalanced}`,
+      expected: 'INSUFFICIENT_INPUTS; false; true',
+      actual: `${singleError}; ${inconsistent.validation.powerBalanced}; ${consistent.validation.powerBalanced}`
+    };
+  });
+
+  test('fa037-10k-dimension-priority', "FA-037: '10K' honours the requested dimension", 'Fix Group 7', () => {
+    const resDim = parseQuantityString('10K', 'RESISTANCE');
+    const noDim = parseQuantityString('10K');
+    const temp = parseQuantityString('10K', 'TEMPERATURE');
+    const lower = parseQuantityString('10k');
+    const viaEng = parseEngineeringValue('10K', 'RESISTANCE');
+    const passed =
+      resDim.valueSI === 10000 && resDim.dimension === 'RESISTANCE' &&
+      noDim.valueSI === 10000 &&
+      temp.valueSI === 10 && temp.dimension === 'TEMPERATURE' &&
+      lower.valueSI === 10000 &&
+      viaEng.valueSI === 10000;
+    return {
+      passed,
+      message: `10K(RES)=${resDim.valueSI} ${resDim.dimension}; 10K=${noDim.valueSI}; 10K(TEMP)=${temp.valueSI} ${temp.dimension}; 10k=${lower.valueSI}`,
+      expected: '10000 RESISTANCE; 10000; 10 TEMPERATURE; 10000',
+      actual: `${resDim.valueSI} ${resDim.dimension}; ${noDim.valueSI}; ${temp.valueSI} ${temp.dimension}; ${lower.valueSI}`
+    };
+  });
+
+  test('fa061-formatter-999', 'FA-061: Engineering formatters keep 999 in the lower decade', 'Fix Group 7', () => {
+    const cases: [string, string][] = [
+      [formatEngineering(999, 'V'), '999 V'],
+      [formatEngineering(1000, 'V'), '1 kV'],
+      [formatEngineering(0.000999, 'V'), '999 µV'],
+      [formatEngineering(999000, 'V'), '999 kV'],
+      [formatEngineering(0.999, 'V'), '999 mV'],
+      [formatEngineeringSI(999, 'V'), '999 V'],
+      [formatEngineeringSI(1000, 'V'), '1 kV'],
+      [formatEngineeringSI(0.000999, 'V'), '999 µV']
+    ];
+    const failed = cases.filter(([a, e]) => a !== e);
+    return {
+      passed: failed.length === 0,
+      message: cases.map(([a]) => a).join(' | '),
+      expected: cases.map(([, e]) => e).join(' | '),
+      actual: cases.map(([a]) => a).join(' | ')
+    };
+  });
+
+  test('fa062-adc-fractional-bits', 'FA-062: ADC calculator rejects fractional bit counts', 'Fix Group 7', () => {
+    const frac = calcADCResolutionLSB({ name: 'Vref', value: 3.3, unit: 'V' }, { name: 'N', value: 10.6, unit: 'bits' });
+    const int = calcADCResolutionLSB({ name: 'Vref', value: 3.3, unit: 'V' }, { name: 'N', value: 10, unit: 'bits' });
+    const passed = frac.success === false && !!frac.error && frac.error.includes('whole number') &&
+      int.success === true && Math.abs((int.record?.result || 0) - 3.3 / 1024) < 1e-12;
+    return {
+      passed,
+      message: `N=10.6 success=${frac.success} (${frac.error || ''}); N=10 result=${int.record?.engineeringResult}`,
+      expected: 'error (whole number); 3.223 mV',
+      actual: `${frac.success}; ${int.record?.engineeringResult}`
+    };
+  });
+
+  test('fa063-capacitor-invalid-entry', 'FA-063: Capacitor series/parallel reject invalid entries by name', 'Fix Group 7', () => {
+    const series = calculateSeriesCapacitors({ capacitancesUf: [10, -5, 10], totalVoltageV: 10 });
+    const parallel = calculateParallelCapacitors({ capacitancesUf: [10, -5, 10], appliedVoltageV: 10 });
+    const okSeries = calculateSeriesCapacitors({ capacitancesUf: [10, 10], totalVoltageV: 10 });
+    const passed = series.valid === false && !!series.error && series.error.includes('Entry 2') &&
+      parallel.valid === false && !!parallel.error && parallel.error.includes('Entry 2') &&
+      okSeries.valid === true && okSeries.equivalentCapacitanceUf === 5;
+    return {
+      passed,
+      message: `series: ${series.error || 'valid'}; parallel: ${parallel.error || 'valid'}; [10,10] Ceq=${okSeries.equivalentCapacitanceUf} µF`,
+      expected: 'Entry 2 errors; Ceq 5 µF',
+      actual: `${series.error}; ${parallel.error}; ${okSeries.equivalentCapacitanceUf}`
+    };
+  });
+
+  test('fa064-colorcode-undefined-bands', 'FA-064: Colour-code decoder returns an error result for missing bands', 'Fix Group 7', () => {
+    const res = decodeResistorColorCode({ bandCount: 4, bands: undefined as any });
+    const ok = decodeResistorColorCode({ bandCount: 4, bands: ['brown', 'black', 'red', 'gold'] as any });
+    const passed = res.valid === false && !!res.errorMessage && ok.valid === true && ok.data?.nominalOhms === 1000;
+    return {
+      passed,
+      message: `undefined bands → valid=${res.valid} (${res.errorMessage || ''}); brown-black-red-gold → ${ok.data?.nominalOhms} Ω`,
+      expected: 'valid=false with errorMessage; 1000 Ω',
+      actual: `${res.valid} (${res.errorMessage}); ${ok.data?.nominalOhms}`
+    };
+  });
+
+  test('fa067-unit-labels', 'FA-067: Unit labelling (0 Ω, battery J primary, µ parser, µs output unit)', 'Fix Group 7', () => {
+    const zeroOhm = formatEngineering(0, 'ohm');
+    const tenOhm = formatEngineering(10, 'ohm');
+    const bat = calcBatteryEnergy({ name: 'Vnom', value: 3.7, unit: 'V' }, { name: 'Q', value: 2, unit: 'Ah' });
+    const muSec = normalize(1, 'µs');
+    const rlUnit = FORMULA_REGISTRY['rl_time_constant']?.defaultOutputUnit;
+    const passed =
+      zeroOhm === '0 Ω' && tenOhm === '10 Ω' &&
+      bat.record?.resultUnit === 'J' &&
+      (bat.record?.trace[2]?.intermediateResult || '').startsWith('26640 J') &&
+      muSec === 1e-6 && rlUnit === 'µs';
+    return {
+      passed,
+      message: `0 ohm → "${zeroOhm}"; battery unit=${bat.record?.resultUnit}, trace="${bat.record?.trace[2]?.intermediateResult}"; normalize(1,'µs')=${muSec}; rl defaultOutputUnit=${rlUnit}`,
+      expected: '"0 Ω"; J primary; 1e-6; µs',
+      actual: `${zeroOhm}; ${bat.record?.resultUnit}; ${muSec}; ${rlUnit}`
     };
   });
 

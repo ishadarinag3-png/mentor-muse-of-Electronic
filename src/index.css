@@ -117,6 +117,55 @@
     --brand-green-deep: #0c2e1b;
     --brand-copper: #f59e0b;
 
+    /* FA-039: restore the ORIGINAL Tailwind amber + accent 300/400 ramps.
+       The light block above re-points these shades to their 600/700 values
+       for print contrast on paper; dark/knight surfaces need the bright
+       originals, so they are redeclared here in full. */
+    --color-amber-50: #fffbeb;
+    --color-amber-100: #fef3c7;
+    --color-amber-200: #fde68a;
+    --color-amber-300: #fcd34d;
+    --color-amber-400: #fbbf24;
+    --color-amber-500: #f59e0b;
+    --color-amber-600: #d97706;
+    --color-amber-700: #b45309;
+    --color-amber-800: #92400e;
+    --color-amber-900: #78350f;
+    --color-amber-950: #451a03;
+    --color-emerald-300: #6ee7b7;
+    --color-emerald-400: #34d399;
+    --color-teal-300: #5eead4;
+    --color-teal-400: #2dd4bf;
+    --color-sky-300: #7dd3fc;
+    --color-sky-400: #38bdf8;
+    --color-rose-300: #fda4af;
+    --color-rose-400: #fb7185;
+    --color-indigo-300: #a5b4fc;
+    --color-indigo-400: #818cf8;
+    --color-violet-300: #c4b5fd;
+    --color-violet-400: #a78bfa;
+    --color-fuchsia-300: #f0abfc;
+    --color-fuchsia-400: #e879f9;
+    --color-blue-300: #93c5fd;
+    --color-blue-400: #60a5fa;
+    --color-orange-300: #fdba74;
+    --color-orange-400: #fb923c;
+    --color-red-300: #fca5a5;
+    --color-red-400: #f87171;
+    --color-cyan-300: #67e8f9;
+    --color-cyan-400: #22d3ee;
+    --color-purple-300: #d8b4fe;
+    --color-purple-400: #c084fc;
+    --color-green-300: #86efac;
+    --color-green-400: #4ade80;
+    --color-yellow-300: #fde047;
+    --color-yellow-400: #facc15;
+    --color-lime-300: #bef264;
+    --color-lime-400: #a3e635;
+    --color-pink-300: #f9a8d4;
+    --color-pink-400: #f472b6;
+
+
     --signal-overview: #fbbf24;
     --signal-syllabus: #2dd4bf;
     --signal-curriculum: #4ade80;
@@ -147,6 +196,55 @@
     --brand-green: #8fa98f;
     --brand-green-deep: #0c2e1b;
     --brand-copper: #f59e0b;
+
+    /* FA-039: restore the ORIGINAL Tailwind amber + accent 300/400 ramps.
+       The light block above re-points these shades to their 600/700 values
+       for print contrast on paper; dark/knight surfaces need the bright
+       originals, so they are redeclared here in full. */
+    --color-amber-50: #fffbeb;
+    --color-amber-100: #fef3c7;
+    --color-amber-200: #fde68a;
+    --color-amber-300: #fcd34d;
+    --color-amber-400: #fbbf24;
+    --color-amber-500: #f59e0b;
+    --color-amber-600: #d97706;
+    --color-amber-700: #b45309;
+    --color-amber-800: #92400e;
+    --color-amber-900: #78350f;
+    --color-amber-950: #451a03;
+    --color-emerald-300: #6ee7b7;
+    --color-emerald-400: #34d399;
+    --color-teal-300: #5eead4;
+    --color-teal-400: #2dd4bf;
+    --color-sky-300: #7dd3fc;
+    --color-sky-400: #38bdf8;
+    --color-rose-300: #fda4af;
+    --color-rose-400: #fb7185;
+    --color-indigo-300: #a5b4fc;
+    --color-indigo-400: #818cf8;
+    --color-violet-300: #c4b5fd;
+    --color-violet-400: #a78bfa;
+    --color-fuchsia-300: #f0abfc;
+    --color-fuchsia-400: #e879f9;
+    --color-blue-300: #93c5fd;
+    --color-blue-400: #60a5fa;
+    --color-orange-300: #fdba74;
+    --color-orange-400: #fb923c;
+    --color-red-300: #fca5a5;
+    --color-red-400: #f87171;
+    --color-cyan-300: #67e8f9;
+    --color-cyan-400: #22d3ee;
+    --color-purple-300: #d8b4fe;
+    --color-purple-400: #c084fc;
+    --color-green-300: #86efac;
+    --color-green-400: #4ade80;
+    --color-yellow-300: #fde047;
+    --color-yellow-400: #facc15;
+    --color-lime-300: #bef264;
+    --color-lime-400: #a3e635;
+    --color-pink-300: #f9a8d4;
+    --color-pink-400: #f472b6;
+
 
     --signal-overview: #fbbf24;
     --signal-syllabus: #2dd4bf;
@@ -239,6 +337,18 @@ input[type="range"] {
   .schematic-flow-forward,
   .schematic-flow-reverse {
     animation: none;
+  }
+
+  /* FA-070: one global reduced-motion block — smooth scrolling, the
+     side-panel slide, modal fades, animate-pulse skeletons and hover
+     scale transforms all settle instantly for reduced-motion users. */
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -443,3 +553,50 @@ input[type="range"] {
   position: relative;
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }
+
+/* FA-072: one unmistakable keyboard-focus token for every interactive
+   element. Unlayered on purpose: it must win over the per-component
+   `focus:outline-none` utilities (which keep their border-colour change
+   as well — nothing existing is removed, the ring is added on top for
+   keyboard focus only, via :focus-visible semantics). The accent is the
+   theme-mapped amber ramp: copper #a8561f on paper, bright amber on the
+   dark/knight surfaces. */
+button:focus-visible,
+a[href]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-amber-500);
+  outline-offset: 2px;
+}
+
+/* FA-041: explicit unthemed white for text on saturated colour fills.
+   (In the light theme --color-white flips to ink so text-white works on
+   paper surfaces; on a coloured fill the ink flip breaks contrast.) */
+.text-on-accent {
+  color: #ffffff;
+}
+
+/* FA-040: AA-safe small-text accent utilities. In the light theme these
+   resolve to the 700 shade of the family (copper #8f4519 for amber) so
+   <=14px text on paper/white reaches >=4.5:1; in dark/knight they resolve
+   to the bright 300 shade, which passes on dark surfaces. Icons and large
+   text keep the regular 300/400 classes. */
+:root .text-aa-amber, html[data-theme="light"] .text-aa-amber { color: #8f4519; }
+html[data-theme="dark"] .text-aa-amber, html[data-theme="knight"] .text-aa-amber { color: #fcd34d; }
+:root .text-aa-orange, html[data-theme="light"] .text-aa-orange { color: #c2410c; }
+html[data-theme="dark"] .text-aa-orange, html[data-theme="knight"] .text-aa-orange { color: #fdba74; }
+:root .text-aa-emerald, html[data-theme="light"] .text-aa-emerald { color: #047857; }
+html[data-theme="dark"] .text-aa-emerald, html[data-theme="knight"] .text-aa-emerald { color: #6ee7b7; }
+:root .text-aa-cyan, html[data-theme="light"] .text-aa-cyan { color: #0e7490; }
+html[data-theme="dark"] .text-aa-cyan, html[data-theme="knight"] .text-aa-cyan { color: #67e8f9; }
+:root .text-aa-sky, html[data-theme="light"] .text-aa-sky { color: #0369a1; }
+html[data-theme="dark"] .text-aa-sky, html[data-theme="knight"] .text-aa-sky { color: #7dd3fc; }
+:root .text-aa-indigo, html[data-theme="light"] .text-aa-indigo { color: #4338ca; }
+html[data-theme="dark"] .text-aa-indigo, html[data-theme="knight"] .text-aa-indigo { color: #a5b4fc; }
+:root .text-aa-blue, html[data-theme="light"] .text-aa-blue { color: #1d4ed8; }
+html[data-theme="dark"] .text-aa-blue, html[data-theme="knight"] .text-aa-blue { color: #93c5fd; }

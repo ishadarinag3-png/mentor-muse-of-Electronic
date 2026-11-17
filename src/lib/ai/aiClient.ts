@@ -11,6 +11,7 @@ import {
   buildSecureGroundingPrompt, 
   buildGroundedAnswer 
 } from '../books/evidenceEngine';
+import { getAuthIdToken } from '../firebase';
 
 export interface AskAIMessage {
   role: 'user' | 'assistant' | 'system';
@@ -55,7 +56,9 @@ export interface SystemServiceHealth {
   service: string;
   status: 'CONNECTED' | 'FALLBACK' | 'DEGRADED' | 'OFFLINE';
   latencyMs: number;
-  target: string;
+  // FA-074: the server no longer returns `target` (it broadcast the GCP
+  // project ID / storage bucket). Optional so older payloads still parse.
+  target?: string;
   detail: string;
 }
 
@@ -89,19 +92,20 @@ export async function fetchProviderHealth(): Promise<ProviderHealthResponse | nu
  * Query live system health (Firestore, Gemini API, and GCS) with round-trip and service ping latency
  */
 export async function fetchSystemHealth(): Promise<SystemHealthResponse | null> {
+  // FA-048: a single /api/system-health request. This used to also fire
+  // /api/ping in parallel (duplicating NetworkProvider's connectivity ping)
+  // purely to time the gateway; the health round-trip itself is that timing.
+  // The server caches the probe result for 45 s, so repeat calls are cheap.
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   try {
-    const [pingRes, healthRes] = await Promise.all([
-      fetch('/api/ping').catch(() => null),
-      fetch('/api/system-health')
-    ]);
-    const tPing = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const gatewayPingMs = Math.max(1, Math.round(tPing - t0));
+    const healthRes = await fetch('/api/system-health');
+    const tDone = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const gatewayPingMs = Math.max(1, Math.round(tDone - t0));
 
     if (healthRes.ok) {
       const data = await healthRes.json();
       return {
-        status: data.status || (pingRes?.ok ? 'ok' : 'degraded'),
+        status: data.status || 'ok',
         timestamp: data.timestamp || new Date().toISOString(),
         gatewayPingMs,
         services: data.services
@@ -143,9 +147,20 @@ Follow these absolute engineering principles:
 
   try {
     const endpoint = typeof window !== 'undefined' ? '/api/ai/generate' : 'http://localhost:3000/api/ai/generate';
+    // FA-004: attach the Firebase ID token when signed in. While only the
+    // local engine is configured the server accepts anonymous requests;
+    // once an external provider is configured it requires this token.
+    // Anonymous callers simply send no header and keep the local fallback.
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const idToken = await getAuthIdToken();
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+    } catch {
+      // No signed-in user — proceed anonymously.
+    }
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         prompt,
         systemInstruction: fullSystemPrompt,
@@ -196,6 +211,9 @@ function generateDeterministicResponse(
   const pageNum = context?.currentPage || 1;
   const pageText = context?.pageText?.trim();
   const hasPageText = !!pageText && pageText.length > 0 && pageText !== 'PAGE_TEXT_UNAVAILABLE' && pageText !== 'PAGE_CONTEXT_UNAVAILABLE';
+  // FA-056: the "page text unavailable" disclaimers below belong only to
+  // book-grounded questions (context present). An ordinary mentor question
+  // has no page to ground against, so its answer starts with the answer.
 
   const isPunjabiRequested = mode === 'PUNJABI' || p.includes('punjabi') || p.includes('ਪੰਜਾਬੀ');
 
@@ -208,7 +226,7 @@ function generateDeterministicResponse(
 2. **ਪਾਵਰ (Power Dissipation):** $P = V \\times I = I^2 R$ — ਸਰਕਟ ਵਿੱਚ ਗਰਮੀ ਦੇ ਰੂਪ ਵਿੱਚ ਖਰਚ ਹੋਣ ਵਾਲੀ ਊਰਜਾ।
 3. **ਪ੍ਰੈਕਟੀਕਲ ਸਾਵਧਾਨੀ:** ਕੰਪੋਨੈਂਟਾਂ ਨੂੰ ਸੜਨ ਤੋਂ ਬਚਾਉਣ ਲਈ ਹਮੇਸ਼ਾ ਰੇਟਿੰਗ ਤੋਂ ਦੁੱਗਣੀ ਪਾਵਰ ਵਾਲਾ ਰੇਜ਼ਿਸਟਰ ਚੁਣੋ (50% Derating)।
 
-${hasPageText ? `*(ਗਰਾਊਂਡਿੰਗ: ਇਹ ਵਿਆਖਿਆ ${title} ਦੇ ਪੰਨਾ ${pageNum} ਤੋਂ ਪ੍ਰਾਪਤ ਜਾਣਕਾਰੀ 'ਤੇ ਆਧਾਰਿਤ ਹੈ)*` : `*(ਨੋਟ: ਪੰਨਾ ${pageNum} ਦਾ ਟੈਕਸਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਆਮ ਇੰਜੀਨੀਅਰਿੰਗ ਸਿਧਾਂਤ ਵਰਤੇ ਗਏ ਹਨ)*`}`;
+${hasPageText ? `*(ਗਰਾਊਂਡਿੰਗ: ਇਹ ਵਿਆਖਿਆ ${title} ਦੇ ਪੰਨਾ ${pageNum} ਤੋਂ ਪ੍ਰਾਪਤ ਜਾਣਕਾਰੀ 'ਤੇ ਆਧਾਰਿਤ ਹੈ)*` : context ? `*(ਨੋਟ: ਪੰਨਾ ${pageNum} ਦਾ ਟੈਕਸਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਆਮ ਇੰਜੀਨੀਅਰਿੰਗ ਸਿਧਾਂਤ ਵਰਤੇ ਗਏ ਹਨ)*` : ''}`;
 
     const groundedAnswer = context 
       ? buildGroundedAnswer(punjabiText, context, 'Deterministic Local Physics Engine', 'deterministic-rule-v2', false, [], warnings)
@@ -304,14 +322,23 @@ ${hasPageText ? `*(ਗਰਾਊਂਡਿੰਗ: ਇਹ ਵਿਆਖਿਆ ${titl
     };
   }
 
-  const fallbackText = `I cannot reliably read the current page text, so I cannot claim that the explanation is based on this page.
+  // FA-056: with a book context, keep the honest page-grounding disclaimer;
+  // without one (ordinary mentor question), start with the answer itself.
+  const fallbackText = context
+    ? `I cannot reliably read the current page text, so I cannot claim that the explanation is based on this page.
 
 **General Engineering Principles (Ungrounded):**
 1. **Circuit Laws:** Circuits operate under Ohm's Law ($V = I \\cdot R$) and Kirchhoff's Laws (KVL & KCL).
 2. **Design Safety:** Use a minimum $2\\times$ derating margin for component power and voltage limits.
 3. **Bench Advice:** Verify operating points directly using an oscilloscope and DMM on the hardware.
 
-*(Note: Cloud AI is offline and page text is unavailable. Response uses general engineering principles).*`;
+*(Note: Cloud AI is offline and page text is unavailable. Response uses general engineering principles).*`
+    : `**General Engineering Principles:**
+1. **Circuit Laws:** Circuits operate under Ohm's Law ($V = I \\cdot R$) and Kirchhoff's Laws (KVL & KCL).
+2. **Design Safety:** Use a minimum $2\\times$ derating margin for component power and voltage limits.
+3. **Bench Advice:** Verify operating points directly using an oscilloscope and DMM on the hardware.
+
+*(Note: Cloud AI is offline. Response uses general engineering principles).*`;
 
   const groundedAnswer = context 
     ? buildGroundedAnswer(fallbackText, context, 'Deterministic Local Physics Engine', 'deterministic-rule-v2', false, [], warnings)

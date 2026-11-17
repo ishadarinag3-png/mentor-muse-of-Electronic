@@ -10,7 +10,7 @@ import { Matrix as EngMatrix, solveLinearSystem as solveEngLinearSystem } from '
 import {
   sanitizeMathExpression,
   renderKaTeXExpression
-} from '../src/components/common/LaTeXRenderer';
+} from '../src/components/common/MathRenderer';
 import {
   redactSensitiveInfo,
   validateAiGenerateRequest,

@@ -39,9 +39,42 @@ export function solveInvertingOpAmp(params: {
     statusNotes.push(`Linear Closed-Loop Operation: Vout = ${actualVout.toFixed(3)} V, Virtual Ground at Inverting Input (V- = 0.000 V).`);
   }
 
-  const iInput = vin / rIn;
-  const pRf = Math.pow(actualVout, 2) / rFeedback;
-  const pRin = Math.pow(vin, 2) / rIn;
+  // FA-035: telemetry must stay self-consistent in saturation.
+  // Linear region: virtual ground (V- = 0) — unchanged from before.
+  // Saturation: virtual ground is lost, so the feedback current is
+  // recomputed from the CLIPPED output, I_Feedback = Vout / Rf (the
+  // same expression that reduces to the linear value when V- = 0);
+  // KCL at the inverting node (op-amp input draws no current) then
+  // gives I_In = -I_Feedback, and V- follows from the node equation
+  // across Rin: V- = Vin - I_In · Rin (previously fabricated as
+  // vin × 0.5). P_Rf = I_Feedback² · Rf (= Vout²/Rf) and
+  // P_Rin = I_In² · Rin (= (Vin - V-)²/Rin) match the displayed
+  // currents exactly in both regions.
+  let iInput: number;
+  let iFeedback: number;
+  let vInv: number;
+  let pRf: number;
+  let pRin: number;
+  if (!isSaturated) {
+    iInput = vin / rIn;
+    iFeedback = -iInput;
+    vInv = 0.0;
+    pRf = Math.pow(actualVout, 2) / rFeedback;
+    pRin = Math.pow(vin, 2) / rIn;
+  } else {
+    iFeedback = actualVout / rFeedback;
+    iInput = -iFeedback;
+    vInv = vin - iInput * rIn;
+    pRf = Math.pow(iFeedback, 2) * rFeedback;
+    pRin = Math.pow(iInput, 2) * rIn;
+  }
+  // FA-035: validation from the actual residual, not hard-coded.
+  // Residual = Rf dissipation implied by the actual node voltages,
+  // (Vout - V-)²/Rf, minus the clipped-output model value P_Rf.
+  // Zero in the linear region; non-zero (and powerBalanced:false)
+  // in saturation, where the two models genuinely disagree.
+  const powerError = Math.abs(Math.pow(actualVout - vInv, 2) / rFeedback - pRf);
+  const powerBalanced = powerError <= 1e-12;
 
   const metrics: TelemetryMetric[] = [
     { id: 'gain', label: 'Closed-Loop Voltage Gain (Av)', value: idealGain, unit: 'V/V', formatted: `${idealGain.toFixed(3)} V/V (${(20 * Math.log10(Math.abs(idealGain))).toFixed(2)} dB)`, category: 'RATIO' },
@@ -57,8 +90,8 @@ export function solveInvertingOpAmp(params: {
     modelAssumptions: ['Infinite open-loop gain Aol', 'Infinite input impedance', 'Zero output impedance', 'Virtual ground at V- node'],
     primaryEquation: 'A_v = -\\frac{R_f}{R_{in}}, \\quad V_{out} = -\\frac{R_f}{R_{in}} \\cdot V_{in}',
     substitutedEquation: `V_{out} = -\\frac{${rFeedback} \\text{ }\\Omega}{${rIn} \\text{ }\\Omega} \\times (${vin} \\text{ V}) = ${theoreticalVout.toFixed(3)} \\text{ V}`,
-    nodeVoltages: { 'V_IN': vin, 'V_INV_INPUT': isSaturated ? vin * 0.5 : 0.0, 'V_OUT': actualVout, 'GND': 0 },
-    branchCurrents: { 'I_In': iInput, 'I_Feedback': -iInput },
+    nodeVoltages: { 'V_IN': vin, 'V_INV_INPUT': vInv, 'V_OUT': actualVout, 'GND': 0 },
+    branchCurrents: { 'I_In': iInput, 'I_Feedback': iFeedback },
     powerDissipation: { 'P_Rf': pRf, 'P_Rin': pRin },
     metrics,
     statusNotes,
@@ -66,10 +99,10 @@ export function solveInvertingOpAmp(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
+      powerBalanced,
       powerGenerated: 0,
       powerDissipated: pRf + pRin,
-      powerError: 0
+      powerError
     },
     engineeringInterpretation: `Inverting configuration yields a voltage gain of ${idealGain.toFixed(2)} V/V with an input impedance of ${formatEngineeringSI(rIn, 'Ω')}. Output produces ${actualVout.toFixed(3)} V with 180° phase inversion.`
   };

@@ -21,6 +21,16 @@ export function solveOhmsLaw(params: {
   const safetyNotices: SafetyNotice[] = [];
   const metrics: TelemetryMetric[] = [];
 
+  // FA-036: count knowns explicitly. Previously a single known fell
+  // through every branch and crashed on R!.toPrecision with a raw
+  // TypeError; the file's convention is a coded INSUFFICIENT_INPUTS
+  // error (as the all-undefined branch already threw).
+  const knownCount = [V !== undefined, I !== undefined, R !== undefined].filter(Boolean).length;
+  if (knownCount < 2) {
+    throw new Error('INSUFFICIENT_INPUTS: Provide at least two parameters (V, I, or R)');
+  }
+  const allThreeKnown = knownCount === 3;
+
   // Determine what is provided
   if (V !== undefined && I !== undefined && R === undefined) {
     if (I === 0) throw new Error('CURRENT_CANNOT_BE_ZERO_FOR_RESISTANCE');
@@ -31,13 +41,23 @@ export function solveOhmsLaw(params: {
   } else if (I !== undefined && R !== undefined && V === undefined) {
     if (R < 0) throw new Error('RESISTANCE_CANNOT_BE_NEGATIVE');
     V = I * R;
-  } else if (V === undefined && I === undefined && R === undefined) {
-    throw new Error('INSUFFICIENT_INPUTS: Provide at least two parameters (V, I, or R)');
   }
 
   V = V!;
   I = I!;
   R = R!;
+
+  // FA-036: with all three knowns, verify Ohm's law actually holds.
+  // Previously an inconsistent triple (V=10, I=1, R=999) was silently
+  // accepted while validation.powerBalanced was hard-coded true.
+  const ohmsLawDiscrepancy = Math.abs(V - I * R);
+  const ohmsLawTolerance = 1e-6 * Math.max(1, Math.abs(V), Math.abs(I * R));
+  const inputsInconsistent = allThreeKnown && ohmsLawDiscrepancy > ohmsLawTolerance;
+  if (inputsInconsistent) {
+    statusNotes.push(
+      `Inconsistent inputs: V = ${V} V but I · R = ${(I * R).toPrecision(4)} V (discrepancy ${ohmsLawDiscrepancy.toPrecision(4)} V). The three supplied values do not satisfy Ohm's law; results below use V and I as given.`
+    );
+  }
 
   // Power formulations cross-check
   const P_vi = V * I;
@@ -97,8 +117,11 @@ export function solveOhmsLaw(params: {
     safetyNotices,
     validation: {
       kclValid: true,
-      kvlValid: true,
-      powerBalanced: true,
+      // FA-036: derived from the computed discrepancy, not hard-coded.
+      kvlValid: !inputsInconsistent,
+      powerBalanced:
+        !inputsInconsistent &&
+        Math.abs(P_vi - P_i2r) <= 1e-6 * Math.max(1, Math.abs(P_vi), Math.abs(P_i2r)),
       powerGenerated: P,
       powerDissipated: P,
       powerError: Math.abs(P_vi - P_i2r)

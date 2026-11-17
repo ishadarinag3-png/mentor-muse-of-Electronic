@@ -661,6 +661,22 @@ export function calculateSeriesCapacitors(params: {
     'Without parallel balancing resistors, differences in DC leakage current will force one series capacitor to exceed its rated voltage.',
   ];
 
+  // FA-063: never silently drop an entry — a mistyped value must not
+  // produce a confident answer for a different circuit.
+  const badSeriesIdx = params.capacitancesUf.findIndex((c) => !isPositiveFinite(c));
+  if (badSeriesIdx >= 0) {
+    return {
+      valid: false,
+      error: `Entry ${badSeriesIdx + 1} (${params.capacitancesUf[badSeriesIdx]} µF) is not a positive capacitance — every entry must be a positive finite value.`,
+      warnings,
+      assumptions,
+      limitations,
+      steps: [],
+      equivalentCapacitanceUf: 0,
+      totalChargeMicroC: 0,
+      capacitorVoltages: [],
+    };
+  }
   const validCaps = params.capacitancesUf.filter((c) => isPositiveFinite(c));
   if (validCaps.length < 2) {
     return {
@@ -768,6 +784,21 @@ export function calculateParallelCapacitors(params: {
     'Combining a very low-ESR ceramic capacitor in parallel with a low-ESR tantalum or polymer capacitor of different inductance can create an anti-resonance impedance peak between their individual SRFs.',
   ];
 
+  // FA-063: never silently drop an entry (see series calculator).
+  const badParallelIdx = params.capacitancesUf.findIndex((c) => !isPositiveFinite(c));
+  if (badParallelIdx >= 0) {
+    return {
+      valid: false,
+      error: `Entry ${badParallelIdx + 1} (${params.capacitancesUf[badParallelIdx]} µF) is not a positive capacitance — every entry must be a positive finite value.`,
+      warnings,
+      assumptions,
+      limitations,
+      steps: [],
+      equivalentCapacitanceUf: 0,
+      totalChargeMicroC: 0,
+      totalEnergyJoules: 0,
+    };
+  }
   const validCaps = params.capacitancesUf.filter((c) => isPositiveFinite(c));
   if (validCaps.length < 2) {
     return {

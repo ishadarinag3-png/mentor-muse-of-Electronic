@@ -94,6 +94,18 @@ export async function compileLearningFootprint(params: {
     if (key2) booksMap.set(key2, b);
   }
 
+  // FA-026b: the same book is keyed by `id` in some stores and by `bookId`
+  // in others, so the localStorage and IndexedDB copies of the same
+  // bookmark/note used to merge under two different keys and be listed /
+  // counted twice. Resolve every alias to ONE canonical identity
+  // (bookId || id) and dedupe by stable identity (canonical book + page,
+  // plus note text for notes) so a bookmark or note can never appear twice.
+  const canonicalBookId = (bookId: string): string => {
+    const found = booksMap.get(bookId);
+    if (!found) return bookId;
+    return found.bookId || found.id || bookId;
+  };
+
   const getBookInfo = (bookId: string) => {
     const found = booksMap.get(bookId);
     return {
@@ -106,9 +118,11 @@ export async function compileLearningFootprint(params: {
   const notesByBook: CompiledLearningFootprint['notesByBook'] = {};
   let totalNotesCount = 0;
 
-  // From props / localStorage
-  for (const [bookId, noteList] of Object.entries(localNotes)) {
+  // From props / localStorage (keyed by canonical book identity, deduped
+  // by id and by page+text so the same note is never counted twice)
+  for (const [rawBookId, noteList] of Object.entries(localNotes)) {
     if (!Array.isArray(noteList) || noteList.length === 0) continue;
+    const bookId = canonicalBookId(rawBookId);
     const bookInfo = getBookInfo(bookId);
     if (!notesByBook[bookId]) {
       notesByBook[bookId] = {
@@ -118,6 +132,10 @@ export async function compileLearningFootprint(params: {
       };
     }
     for (const n of noteList) {
+      const exists = notesByBook[bookId].notes.some(
+        (x) => x.id === n.id || (x.page === n.page && x.text === n.text)
+      );
+      if (exists) continue;
       notesByBook[bookId].notes.push({
         id: n.id,
         page: n.page,
@@ -134,7 +152,7 @@ export async function compileLearningFootprint(params: {
   try {
     const idbNotes = await getAllNotes();
     for (const inote of idbNotes) {
-      const bookId = inote.bookId || 'general_notes';
+      const bookId = canonicalBookId(inote.bookId || 'general_notes');
       const bookInfo = getBookInfo(bookId);
       if (!notesByBook[bookId]) {
         notesByBook[bookId] = {
@@ -143,7 +161,7 @@ export async function compileLearningFootprint(params: {
           notes: []
         };
       }
-      // Check if already in list by id or matching text & page
+      // Dedupe by stable identity: same id, or same page + same text
       const exists = notesByBook[bookId].notes.some(
         n => n.id === inote.id || (n.page === inote.pageNumber && n.text === inote.content)
       );
@@ -171,8 +189,9 @@ export async function compileLearningFootprint(params: {
   const bookmarksByBook: CompiledLearningFootprint['bookmarksByBook'] = {};
   let totalBookmarksCount = 0;
 
-  for (const [bookId, pages] of Object.entries(localBookmarks)) {
+  for (const [rawBookId, pages] of Object.entries(localBookmarks)) {
     if (!Array.isArray(pages) || pages.length === 0) continue;
+    const bookId = canonicalBookId(rawBookId);
     const bookInfo = getBookInfo(bookId);
     if (!bookmarksByBook[bookId]) {
       bookmarksByBook[bookId] = {
@@ -197,7 +216,7 @@ export async function compileLearningFootprint(params: {
   try {
     const idbBookmarks = await getAllBookmarks();
     for (const ibm of idbBookmarks) {
-      const bookId = ibm.bookId;
+      const bookId = canonicalBookId(ibm.bookId);
       const bookInfo = getBookInfo(bookId);
       if (!bookmarksByBook[bookId]) {
         bookmarksByBook[bookId] = {
@@ -234,7 +253,7 @@ export async function compileLearningFootprint(params: {
   try {
     const idbHighlights = await getAllHighlights();
     for (const hl of idbHighlights) {
-      const bookId = hl.bookId;
+      const bookId = canonicalBookId(hl.bookId);
       const bookInfo = getBookInfo(bookId);
       if (!highlightsByBook[bookId]) {
         highlightsByBook[bookId] = {
@@ -243,10 +262,16 @@ export async function compileLearningFootprint(params: {
           highlights: []
         };
       }
+      // Dedupe by stable identity (highlight id, or book+page+text)
+      const hlText = hl.selectedText || hl.contextSnippet || '';
+      const exists = highlightsByBook[bookId].highlights.some(
+        (x) => x.id === hl.id || (x.pageNumber === hl.pageNumber && x.text === hlText)
+      );
+      if (exists) continue;
       highlightsByBook[bookId].highlights.push({
         id: hl.id,
         pageNumber: hl.pageNumber,
-        text: hl.selectedText || hl.contextSnippet || '',
+        text: hlText,
         color: hl.color,
         createdAt: hl.createdAt
       });

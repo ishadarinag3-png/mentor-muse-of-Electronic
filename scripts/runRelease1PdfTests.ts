@@ -3,6 +3,8 @@ import { dom } from './setupDom';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import net from 'net';
+import { spawn, execFileSync, type ChildProcess } from 'child_process';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
@@ -503,8 +505,77 @@ async function runTests() {
     const fixtureBytes = fs.readFileSync(fixturePath);
     const totalFileSize = fixtureBytes.byteLength;
 
-    // 1. Verify live server HEAD and Range responses
-    const liveUrl = 'http://127.0.0.1:3000/books/demo-engineering-fixture.pdf';
+    // 1. Verify live server HEAD and Range responses.
+    // FA-055 fix: this leg previously hardcoded a fixture server at
+    // http://127.0.0.1:3000 and died with ECONNREFUSED when nothing
+    // listened there. It now starts the REAL production server bundle
+    // (dist-server/server.cjs with NODE_ENV=production — the same bundle
+    // scripts/runProdSmokeCheck.mjs exercises) on a free port. That
+    // server serves /books from public/books/ with Accept-Ranges; the
+    // fixture's canonical home is test-fixtures/ (Phase 1: never
+    // shipped), so it is copied into public/books/ only for the duration
+    // of this test and always removed afterwards.
+    const projectRoot = process.cwd();
+    if (
+      !fs.existsSync(path.join(projectRoot, 'dist-server', 'server.cjs')) ||
+      !fs.existsSync(path.join(projectRoot, 'dist', 'index.html'))
+    ) {
+      console.log('Production bundle missing — running npm run build…');
+      execFileSync('npm', ['run', 'build'], { cwd: projectRoot, stdio: 'inherit' });
+    }
+    const publicFixturePath = path.join(projectRoot, 'public', 'books', 'demo-engineering-fixture.pdf');
+    const fixturePreExisted = fs.existsSync(publicFixturePath);
+    if (!fixturePreExisted) {
+      fs.mkdirSync(path.dirname(publicFixturePath), { recursive: true });
+      fs.copyFileSync(fixturePath, publicFixturePath);
+    }
+    const removeTempFixture = () => {
+      if (!fixturePreExisted) {
+        try {
+          fs.unlinkSync(publicFixturePath);
+        } catch {
+          /* already gone */
+        }
+      }
+    };
+    process.on('exit', removeTempFixture);
+    const livePort: number = await new Promise((resolve, reject) => {
+      const probe = net.createServer();
+      probe.once('error', reject);
+      probe.listen(0, '127.0.0.1', () => {
+        const p = (probe.address() as { port: number }).port;
+        probe.close(() => resolve(p));
+      });
+    });
+    const prodServer: ChildProcess = spawn('node', [path.join(projectRoot, 'dist-server', 'server.cjs')], {
+      cwd: projectRoot,
+      env: { ...process.env, NODE_ENV: 'production', PORT: String(livePort) },
+      stdio: 'pipe'
+    });
+    prodServer.stderr?.on('data', () => {});
+    process.on('exit', () => {
+      try {
+        prodServer.kill('SIGTERM');
+      } catch {
+        /* already gone */
+      }
+    });
+    let prodServerReady = false;
+    for (let i = 0; i < 90 && !prodServerReady; i++) {
+      try {
+        const healthRes = await fetch(`http://127.0.0.1:${livePort}/api/health`);
+        prodServerReady = healthRes.ok;
+      } catch {
+        /* not up yet */
+      }
+      if (!prodServerReady) await new Promise((r) => setTimeout(r, 500));
+    }
+    if (!prodServerReady) {
+      prodServer.kill('SIGTERM');
+      removeTempFixture();
+      throw new Error('Self-started production server did not become healthy on /api/health');
+    }
+    const liveUrl = `http://127.0.0.1:${livePort}/books/demo-engineering-fixture.pdf`;
     const headRes = await fetch(liveUrl, { method: 'HEAD' });
     const acceptRangesHeader = headRes.headers.get('accept-ranges');
     const contentLengthHeader = Number(headRes.headers.get('content-length') || 0);
@@ -625,6 +696,8 @@ async function runTests() {
       });
     } finally {
       server.close();
+      prodServer.kill('SIGTERM');
+      removeTempFixture();
     }
   }
 

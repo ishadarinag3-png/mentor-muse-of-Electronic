@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { ArrowLeft, BookOpen, GraduationCap } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { ArrowLeft, AlertTriangle, BookOpen, GraduationCap, Home, X } from 'lucide-react';
 import { NavigationTab } from './types';
 import { Header } from './components/common/Header';
 import { SidePanel } from './components/common/SidePanel';
@@ -53,6 +53,8 @@ const SettingsModal = React.lazy(() =>
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import {
   CURRICULUM_LESSON_INDEX,
+  CURRICULUM_LESSON_ID_SET,
+  SYLLABUS_ONLY_LESSON_ID_SET,
   getLightweightLessonHierarchy,
   getLightweightModuleById,
   getLightweightLevelById,
@@ -63,9 +65,36 @@ import { BOOKS_LIBRARY } from './lib/books/libraryData';
 import { CurriculumLesson } from './lib/curriculum/types';
 import { BookMetadata } from './lib/books/types';
 import { auth, signInWithGoogle, signOutUser, onAuthStateChanged, User } from './lib/firebase';
-import { DailyStudyStreakData, loadAndRecordDailyStreak, recordStudyMinutesToStreak } from './lib/studyStreak';
+import { DailyStudyStreakData, loadDailyStreak, recordLessonCompletionToStreak } from './lib/studyStreak';
 import { recordLessonCompletedToday, DAILY_GOAL_KEYS } from './lib/study/dailyGoalService';
+import { safeSetItem, safeRemoveItem, STORAGE_FAILURE_EVENT } from './lib/safeStorage';
 import { getDisplayPreferences, applyDisplayPreferencesToDOM } from './lib/themeService';
+
+// FA-058: map Firebase Auth error codes to short, human reasons for the
+// auth-failure banner. Unknown errors get a plain retry message — the raw
+// code/message is never shown to the learner.
+function humaniseAuthError(err: unknown, action: 'in' | 'out'): string {
+  const code = (err as { code?: string } | null)?.code || '';
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'The Google sign-in window was closed before sign-in finished. Click Sign In to try again.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in window. Allow popups for this site, then click Sign In again.';
+    case 'auth/network-request-failed':
+      return 'A network error stopped it. Check your connection, then try again.';
+    case 'auth/unauthorized-domain':
+      return 'This site is not authorised for Google sign-in. Please try again later.';
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is not enabled for this app right now. Please try again later.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts in a row. Wait a moment, then try again.';
+    default:
+      return action === 'in'
+        ? 'Sign-in did not complete. Click Sign In to try again.'
+        : 'Sign-out did not complete. Please try again.';
+  }
+}
 
 interface NavigationSnapshot {
   tab: NavigationTab;
@@ -105,7 +134,11 @@ const loadCompletedLessonIds = (): string[] => {
   } catch {
     return [];
   }
-  if (!saved) return ['ohm-dc-fundamentals']; // first run — historical default
+  // FA-025a: first run is genuinely empty. The historical default
+  // ['ohm-dc-fundamentals'] gave every brand-new user a phantom completed
+  // lesson (which is not even one of the 85 canonical lessons, so Overview
+  // and Course disagreed about progress).
+  if (!saved) return [];
   try {
     const parsed: unknown = JSON.parse(saved);
     if (!Array.isArray(parsed)) return [];
@@ -154,12 +187,145 @@ const loadBookNotes = (): Record<string, BookNote[]> => {
   return out;
 };
 
+// ---------------------------------------------------------------------------
+// FA-005 / FA-006 / FA-007 / FA-009 — URL scheme & History-API foundation.
+//
+// The app stays a state-driven SPA; the URL is a projection of the existing
+// navigation state, using the audit register's query-param scheme:
+//   /?tab=<tabId>
+//   /?tab=curriculum&lesson=<lessonId>   (an open curriculum lesson)
+//   /?tab=syllabus&folder=<folderId>     (a selected syllabus folder)
+// Plain '/' (Overview, nothing open) keeps working unchanged, so existing
+// bookmarks and the PWA start_url ('/') are unaffected.
+//
+// Browser history and the pre-existing in-app stack (navHistory) are
+// reconciled, not duplicated: a sync effect pushes exactly one browser
+// entry per tab / lesson / folder change (never for a re-click of the
+// active tab), and the popstate listener applies browser Back/Forward
+// through the same state setters the in-app controls use, popping or
+// pushing the in-app stack only for plain tab/folder transitions (lesson
+// open/close never touched the in-app stack, so it is left alone there —
+// except the jump-away-from-a-lesson snapshot, which is consumed when
+// Back lands on that lesson again).
+// ---------------------------------------------------------------------------
+
+const VALID_TABS: readonly NavigationTab[] = [
+  'overview',
+  'syllabus',
+  'curriculum',
+  'components',
+  'books',
+  'calculator',
+  'workbench',
+  'research',
+  'mentor'
+];
+
+interface BrowserNavState {
+  tab: NavigationTab;
+  lessonId: string | null;
+  folderId: string | null;
+  navIndex: number;
+}
+
+interface ParsedNav {
+  tab: NavigationTab;
+  lessonId: string | null;
+  folderId: string | null;
+  isNotFound: boolean;
+  reason: string;
+}
+
+const buildNavUrl = (nav: { tab: NavigationTab; lessonId: string | null; folderId: string | null }): string => {
+  const params = new URLSearchParams();
+  if (nav.lessonId) {
+    params.set('tab', nav.tab);
+    params.set('lesson', nav.lessonId);
+    if (nav.folderId) params.set('folder', nav.folderId);
+  } else if (nav.tab === 'syllabus' && nav.folderId) {
+    params.set('tab', 'syllabus');
+    params.set('folder', nav.folderId);
+  } else if (nav.tab !== 'overview') {
+    params.set('tab', nav.tab);
+  }
+  const qs = params.toString();
+  return qs ? `/?${qs}` : '/';
+};
+
+// Parse the current location once. Unknown pathnames, tabs, lessons and
+// folders are reported (FA-009) instead of silently landing on Overview;
+// unrelated extra query params are ignored.
+const parseUrlNav = (): ParsedNav => {
+  const pathname = window.location.pathname;
+  const params = new URLSearchParams(window.location.search);
+  let isNotFound = false;
+  let reason = '';
+  if (pathname !== '/' && pathname !== '/index.html') {
+    isNotFound = true;
+    reason = `No page exists at ${pathname}`;
+  }
+  const tabParam = params.get('tab');
+  const lessonParam = params.get('lesson');
+  const folderParam = params.get('folder');
+
+  let tab: NavigationTab = 'overview';
+  if (tabParam) {
+    if ((VALID_TABS as readonly string[]).includes(tabParam)) {
+      tab = tabParam as NavigationTab;
+    } else {
+      isNotFound = true;
+      reason = `Unknown section "${tabParam}"`;
+    }
+  }
+
+  let lessonId: string | null = null;
+  if (lessonParam) {
+    if (CURRICULUM_LESSON_ID_SET.has(lessonParam) || SYLLABUS_ONLY_LESSON_ID_SET.has(lessonParam)) {
+      lessonId = lessonParam;
+      if (!tabParam) {
+        tab =
+          SYLLABUS_ONLY_LESSON_ID_SET.has(lessonParam) && !CURRICULUM_LESSON_ID_SET.has(lessonParam)
+            ? 'syllabus'
+            : 'curriculum';
+      }
+    } else {
+      isNotFound = true;
+      reason = `Unknown lesson "${lessonParam}"`;
+    }
+  }
+
+  let folderId: string | null = null;
+  if (folderParam) {
+    const folder = getLightweightSyllabusFolderById(folderParam);
+    if (folder) {
+      // A folder belongs to the syllabus; honour it when the tab is the
+      // syllabus or unspecified, ignore it alongside an explicit other tab.
+      if (!tabParam || tabParam === 'syllabus') {
+        folderId = folder.id;
+        tab = 'syllabus';
+      }
+    } else {
+      isNotFound = true;
+      reason = `Unknown syllabus folder "${folderParam}"`;
+    }
+  }
+
+  return { tab, lessonId, folderId, isNotFound, reason };
+};
+
 export const App: React.FC = () => {
+  // FA-006 / FA-007: the initial location is parsed exactly once and seeds
+  // the navigation state, so a refresh or a shared link restores the tab,
+  // lesson and folder instead of always resetting to Overview.
+  const [initialNav] = useState<ParsedNav>(() => parseUrlNav());
+
   // Navigation & Hierarchy State
-  const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
+  const [activeTab, setActiveTab] = useState<NavigationTab>(initialNav.tab);
   const [selectedCurriculumLevel, setSelectedCurriculumLevel] = useState<string>('ALL');
   const [selectedCurriculumModuleId, setSelectedCurriculumModuleId] = useState<string>('ALL');
-  const [selectedSyllabusFolderId, setSelectedSyllabusFolderId] = useState<string | null>(null);
+  const [selectedSyllabusFolderId, setSelectedSyllabusFolderId] = useState<string | null>(initialNav.folderId);
+  const [isNotFound, setIsNotFound] = useState<boolean>(initialNav.isNotFound);
+  const [notFoundReason] = useState<string>(initialNav.reason);
   const [selectedSyllabusModuleId, setSelectedSyllabusModuleId] = useState<string | null>(null);
   const [selectedSyllabusLevel, setSelectedSyllabusLevel] = useState<number | 'ALL'>('ALL');
   const [syllabusSubTab, setSyllabusSubTab] = useState<'modules' | 'labs' | 'projects' | 'calculators' | 'workbench'>('modules');
@@ -167,8 +333,74 @@ export const App: React.FC = () => {
   const [closeSyllabusModalSignal, setCloseSyllabusModalSignal] = useState<number>(0);
   const [navHistory, setNavHistory] = useState<NavigationSnapshot[]>([]);
 
-  // Daily Study Streak State (LocalStorage backed)
-  const [studyStreak, setStudyStreak] = useState<DailyStudyStreakData>(() => loadAndRecordDailyStreak());
+  // FA-005: browser-history bookkeeping. browserNavRef mirrors the current
+  // browser entry (its navIndex orders Back vs Forward); the two flags keep
+  // the URL-sync effect from re-pushing state that popstate or the initial
+  // deep-link restore is in the middle of applying.
+  const browserNavRef = useRef<BrowserNavState>({
+    tab: initialNav.tab,
+    lessonId: initialNav.lessonId,
+    folderId: initialNav.folderId,
+    navIndex: 0
+  });
+  const isApplyingPopStateRef = useRef(false);
+  const initialRestorePendingRef = useRef<boolean>(Boolean(initialNav.lessonId) && !initialNav.isNotFound);
+
+  // FA-080: scroll position of the lesson list, recorded when a lesson
+  // opens and restored when the reader closes back to the list.
+  const lessonReturnScrollYRef = useRef<number | null>(null);
+  const restoreLessonScroll = useCallback(() => {
+    const y = lessonReturnScrollYRef.current;
+    if (y === null) return;
+    lessonReturnScrollYRef.current = null;
+    // Let the list re-render after the reader unmounts before scrolling.
+    window.setTimeout(() => window.scrollTo(0, y), 80);
+  }, []);
+
+  // Closing the study reader goes through the browser when the reader has
+  // its own history entry, so the in-app Back button and browser Back are
+  // the same action (popstate performs the actual close + scroll restore).
+  const handleCloseStudyModal = useCallback(() => {
+    if (browserNavRef.current.lessonId && browserNavRef.current.navIndex > 0) {
+      window.history.back();
+      return;
+    }
+    setIsStudyModalOpen(false);
+    restoreLessonScroll();
+  }, [restoreLessonScroll]);
+
+  // FA-009: leaving the not-found view for Overview.
+  const handleNotFoundGoHome = useCallback(() => {
+    setIsNotFound(false);
+    setIsStudyModalOpen(false);
+    setIsBookReaderOpen(false);
+    setActiveTab('overview');
+    setSelectedSyllabusFolderId(null);
+    const navIndex = browserNavRef.current.navIndex;
+    browserNavRef.current = { tab: 'overview', lessonId: null, folderId: null, navIndex };
+    window.history.replaceState({ tab: 'overview', lessonId: null, folderId: null, navIndex }, '', '/');
+  }, []);
+
+  // Daily Study Streak State (LocalStorage backed). FA-025d: loading the
+  // streak is a pure read — opening the app no longer records a streak
+  // day. A day is recorded only when a lesson is completed
+  // (handleCompleteLesson → recordLessonCompletionToStreak).
+  const [studyStreak, setStudyStreak] = useState<DailyStudyStreakData>(() => loadDailyStreak());
+
+  // FA-029: one-time storage-failure notice. safeStorage dispatches
+  // STORAGE_FAILURE_EVENT on the first failed write of the session; the
+  // banner is dismissible and never re-appears within the session.
+  const [showStorageNotice, setShowStorageNotice] = useState(false);
+  const storageNoticeShownRef = useRef(false);
+  useEffect(() => {
+    const onFailure = () => {
+      if (storageNoticeShownRef.current) return;
+      storageNoticeShownRef.current = true;
+      setShowStorageNotice(true);
+    };
+    window.addEventListener(STORAGE_FAILURE_EVENT, onFailure);
+    return () => window.removeEventListener(STORAGE_FAILURE_EVENT, onFailure);
+  }, []);
 
   // Authentication State
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -181,25 +413,45 @@ export const App: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
+  // FA-058: sign-in/sign-out failures used to be console-only, leaving the
+  // learner clicking Sign In with zero feedback. They now surface in a
+  // dismissible App-level banner (same pattern as the FA-029 storage
+  // notice) with a humanised reason — never a raw Firebase error code.
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!authNotice) return;
+    const t = setTimeout(() => setAuthNotice(null), 15000);
+    return () => clearTimeout(t);
+  }, [authNotice]);
+
   const handleSignIn = async () => {
+    setAuthNotice(null);
     try {
       await signInWithGoogle();
     } catch (err) {
       console.error('Sign in error:', err);
+      setAuthNotice(`Sign-in failed — ${humaniseAuthError(err, 'in')}`);
     }
   };
 
   const handleSignOut = async () => {
+    setAuthNotice(null);
     try {
       await signOutUser();
     } catch (err) {
       console.error('Sign out error:', err);
+      setAuthNotice(`Sign-out failed — ${humaniseAuthError(err, 'out')}`);
     }
   };
 
   // Study Modal State (Part 5A)
   const [activeLesson, setActiveLesson] = useState<CurriculumLesson | null>(null);
   const [isStudyModalOpen, setIsStudyModalOpen] = useState(false);
+  // FA-079: title of a lesson being opened by ID. The by-ID path must load
+  // the curriculum registry before the lesson object (and with it the
+  // reader's titled Suspense fallback) exists — until then this title
+  // drives a fallback overlay so the wait is never a generic spinner.
+  const [pendingLessonTitle, setPendingLessonTitle] = useState<string | null>(null);
 
   // Book Reader Modal State (Part 5B)
   const [activeBook, setActiveBook] = useState<BookMetadata | null>(null);
@@ -250,12 +502,18 @@ export const App: React.FC = () => {
   }, [activeTab, selectedSyllabusFolderId, isStudyModalOpen, activeLesson, activeSyllabusLessonInfo, isBookReaderOpen, activeBook, targetBookPage]);
 
   const handleSelectTabWithHistory = useCallback((nextTab: NavigationTab) => {
-    if (nextTab === activeTab && !isStudyModalOpen && !isBookReaderOpen) return;
+    // FA-005: re-clicking the already-active tab is a no-op — in
+    // particular it must not create a duplicate browser history entry
+    // (the URL-sync effect also guards on equality). The one exception
+    // is leaving the FA-009 not-found view, where the click is real
+    // navigation even if the underlying tab value is unchanged.
+    if (nextTab === activeTab && !isStudyModalOpen && !isBookReaderOpen && !isNotFound) return;
+    if (isNotFound) setIsNotFound(false);
     pushCurrentStateToHistory();
     setIsStudyModalOpen(false);
     setIsBookReaderOpen(false);
     setActiveTab(nextTab);
-  }, [activeTab, isStudyModalOpen, isBookReaderOpen, pushCurrentStateToHistory]);
+  }, [activeTab, isStudyModalOpen, isBookReaderOpen, isNotFound, pushCurrentStateToHistory]);
 
   const handleSelectSyllabusFolder = useCallback((folderId: string | null) => {
     if (folderId !== selectedSyllabusFolderId) {
@@ -266,7 +524,10 @@ export const App: React.FC = () => {
 
   const handleGlobalGoBack = useCallback(() => {
     if (isStudyModalOpen) {
-      setIsStudyModalOpen(false);
+      // FA-005: identical to browser Back from the reader (see
+      // handleCloseStudyModal) — popstate closes the reader and restores
+      // the list scroll position.
+      handleCloseStudyModal();
       return;
     }
     if (isBookReaderOpen) {
@@ -279,6 +540,20 @@ export const App: React.FC = () => {
     }
     if (navHistory.length > 0) {
       const last = navHistory[navHistory.length - 1];
+      // FA-005: plain tab/folder snapshots are mirrored in browser
+      // history, so go back through the browser and let popstate apply
+      // the state (it also pops this in-app stack). Book and
+      // syllabus-lesson snapshots have no URL form — restore those
+      // in-app exactly as before.
+      if (
+        !last.book &&
+        !last.syllabusLessonId &&
+        !browserNavRef.current.lessonId &&
+        browserNavRef.current.navIndex > 0
+      ) {
+        window.history.back();
+        return;
+      }
       setNavHistory((prev) => prev.slice(0, -1));
       setActiveTab(last.tab);
       setSelectedSyllabusFolderId(last.syllabusFolderId);
@@ -295,13 +570,21 @@ export const App: React.FC = () => {
       return;
     }
     if (activeTab === 'syllabus' && selectedSyllabusFolderId) {
+      if (!browserNavRef.current.lessonId && browserNavRef.current.navIndex > 0) {
+        window.history.back();
+        return;
+      }
       setSelectedSyllabusFolderId(null);
       return;
     }
     if (activeTab !== 'overview') {
+      if (!browserNavRef.current.lessonId && browserNavRef.current.navIndex > 0) {
+        window.history.back();
+        return;
+      }
       setActiveTab('overview');
     }
-  }, [isStudyModalOpen, isBookReaderOpen, activeSyllabusLessonInfo, navHistory, activeTab, selectedSyllabusFolderId]);
+  }, [isStudyModalOpen, isBookReaderOpen, activeSyllabusLessonInfo, navHistory, activeTab, selectedSyllabusFolderId, handleCloseStudyModal]);
 
   const canGoBack =
     isStudyModalOpen ||
@@ -325,26 +608,34 @@ export const App: React.FC = () => {
 
   const [notes, setNotes] = useState<Record<string, BookNote[]>>(loadBookNotes);
 
-  // Save changes to LocalStorage
+  // Save changes to LocalStorage. FA-029: all four effects write through
+  // the shared safe-storage helper — a throwing setItem (quota/blocked)
+  // can no longer crash the effect; the failure surfaces once via the
+  // storage notice banner instead.
   useEffect(() => {
-    localStorage.setItem('elec_completed_lessons', JSON.stringify(completedLessonIds));
-    setStudyStreak(loadAndRecordDailyStreak());
+    safeSetItem('elec_completed_lessons', JSON.stringify(completedLessonIds));
+    setStudyStreak(loadDailyStreak());
   }, [completedLessonIds]);
 
   useEffect(() => {
-    localStorage.setItem('elec_book_bookmarks', JSON.stringify(bookmarks));
+    safeSetItem('elec_book_bookmarks', JSON.stringify(bookmarks));
   }, [bookmarks]);
 
   useEffect(() => {
-    localStorage.setItem('elec_last_read_pages', JSON.stringify(lastReadPages));
+    safeSetItem('elec_last_read_pages', JSON.stringify(lastReadPages));
   }, [lastReadPages]);
 
   useEffect(() => {
-    localStorage.setItem('elec_book_notes', JSON.stringify(notes));
+    safeSetItem('elec_book_notes', JSON.stringify(notes));
   }, [notes]);
 
   // Handlers for Study
   const handleStartLesson = (lesson: CurriculumLesson) => {
+    setPendingLessonTitle(null);
+    // FA-080: remember where the list was scrolled to so closing the
+    // reader can restore it (filters are controlled state and are left
+    // exactly as the learner set them).
+    lessonReturnScrollYRef.current = window.scrollY;
     const hierarchy = getLightweightLessonHierarchy(lesson.id);
     if (hierarchy.level) {
       setSelectedCurriculumLevel(hierarchy.level.id);
@@ -354,7 +645,7 @@ export const App: React.FC = () => {
     }
     setActiveLesson(lesson);
     setIsStudyModalOpen(true);
-    setStudyStreak(loadAndRecordDailyStreak());
+    setStudyStreak(loadDailyStreak());
   };
 
   const handleStartLessonById = async (
@@ -365,7 +656,7 @@ export const App: React.FC = () => {
       pushCurrentStateToHistory();
       setTargetComponentLessonId(lessonId);
       setActiveTab('components');
-      setStudyStreak(loadAndRecordDailyStreak());
+      setStudyStreak(loadDailyStreak());
       return;
     }
 
@@ -378,6 +669,9 @@ export const App: React.FC = () => {
     });
 
     if (resolvedCurriculumId) {
+      // FA-079: show the titled fallback while the registry chunk loads.
+      const pendingEntry = CURRICULUM_LESSON_INDEX.find(l => l.id === resolvedCurriculumId);
+      if (pendingEntry) setPendingLessonTitle(pendingEntry.title);
       try {
         const { CurriculumRegistry } = await import('./lib/curriculum/curriculumRegistry');
         const lesson = CurriculumRegistry.getLesson(resolvedCurriculumId);
@@ -390,10 +684,11 @@ export const App: React.FC = () => {
       }
     }
 
+    setPendingLessonTitle(null);
     pushCurrentStateToHistory();
     setTargetSyllabusLessonId(lessonId);
     setActiveTab('syllabus');
-    setStudyStreak(loadAndRecordDailyStreak());
+    setStudyStreak(loadDailyStreak());
   };
 
   const handleCompleteLesson = (lessonId: string) => {
@@ -401,21 +696,39 @@ export const App: React.FC = () => {
     if (!completedLessonIds.includes(lessonId)) {
       const lessonMeta = CURRICULUM_LESSON_INDEX.find(l => l.id === lessonId);
       const estimatedMinutes = lessonMeta?.estimatedMinutes || 25;
-      setStudyStreak(recordStudyMinutesToStreak(estimatedMinutes));
+      // FA-025d: completing a lesson is the ONLY event that records a
+      // streak day (Knight's streak ruling); it also banks the minutes.
+      setStudyStreak(recordLessonCompletionToStreak(estimatedMinutes));
       setCompletedLessonIds(prev => [...prev, lessonId]);
     }
   };
 
-  // Side Panel "reset progress": clears the canonical completed-lessons store
-  // and the daily-goal completion map derived from it. The study streak is an
-  // activity log (days studied / minutes), not lesson progress, so it is kept.
+  // Side Panel "reset progress" (FA-010): clears ALL lesson-progress
+  // stores — canonical course completions, the daily-goal completion map,
+  // the Component Library trio, and concept mastery. Kept by design (and
+  // stated in the SidePanel confirm copy): the study streak / daily
+  // activity history, book bookmarks / notes / last-read pages, the total
+  // study-time counter, and theme/settings.
   const handleResetProgress = useCallback(() => {
     setCompletedLessonIds([]);
+    safeSetItem('elec_completed_lessons', JSON.stringify([]));
+    safeRemoveItem(DAILY_GOAL_KEYS.COMPLETED_LESSONS_MAP);
+    safeRemoveItem('elec_component_completed_lessons');
+    safeRemoveItem('elec_component_bookmarks');
+    safeRemoveItem('elec_component_notes');
+    safeRemoveItem('eem_concept_mastery_v1');
+    // Clear the mastery module's in-memory cache too (same module
+    // instance the Course tab uses), so cleared records cannot be
+    // re-persisted by a later attempt in this session.
+    void import('./lib/curriculum/masteryStore')
+      .then((m) => m.resetAllConceptMastery())
+      .catch(() => undefined);
+    // If the Component Library is mounted, drop its in-memory copies so
+    // they are not re-saved over the cleared keys.
     try {
-      localStorage.setItem('elec_completed_lessons', JSON.stringify([]));
-      localStorage.removeItem(DAILY_GOAL_KEYS.COMPLETED_LESSONS_MAP);
+      window.dispatchEvent(new CustomEvent('ee-progress-reset'));
     } catch {
-      // ignore storage errors — the state reset above still applies
+      // dispatch is best-effort; the storage keys are already cleared
     }
   }, []);
 
@@ -479,6 +792,196 @@ export const App: React.FC = () => {
     setIsBookReaderOpen(false);
     setActiveTab('mentor');
   };
+
+  // -------------------------------------------------------------------------
+  // FA-005 / FA-006 / FA-007 — browser-history synchronisation.
+  // -------------------------------------------------------------------------
+
+  // Open a curriculum lesson by id without touching either history stack
+  // (used by popstate and by the initial deep-link restore).
+  const openCurriculumLessonById = useCallback(async (lessonId: string) => {
+    // FA-079: titled fallback while the registry chunk loads (deep links
+    // and browser Back/Forward land here on a cold app).
+    const pendingEntry = CURRICULUM_LESSON_INDEX.find(l => l.id === lessonId);
+    if (pendingEntry) setPendingLessonTitle(pendingEntry.title);
+    try {
+      const { CurriculumRegistry } = await import('./lib/curriculum/curriculumRegistry');
+      const lesson = CurriculumRegistry.getLesson(lessonId);
+      if (lesson) {
+        handleStartLesson(lesson);
+      } else {
+        setPendingLessonTitle(null);
+      }
+    } catch (err) {
+      setPendingLessonTitle(null);
+      console.error('Failed to load curriculum lesson dynamically:', err);
+    }
+    // handleStartLesson is a stable per-render closure over setters and
+    // refs only; re-creating this callback per render is unnecessary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Initial restore (FA-006 / FA-007): stamp the entry the app was loaded
+  // with so Back to it carries our state, then open a deep-linked lesson
+  // through the existing lesson-opening machinery.
+  const didRestoreRef = useRef(false);
+  useEffect(() => {
+    if (didRestoreRef.current) return;
+    didRestoreRef.current = true;
+    window.history.replaceState(
+      {
+        tab: initialNav.tab,
+        lessonId: initialNav.lessonId,
+        folderId: initialNav.folderId,
+        navIndex: 0
+      },
+      '',
+      window.location.href
+    );
+    if (initialNav.lessonId && !initialNav.isNotFound) {
+      void handleStartLessonById(initialNav.lessonId);
+      // Failsafe: if the lesson cannot load, release the URL-sync hold so
+      // normal navigation resumes instead of staying suppressed.
+      window.setTimeout(() => {
+        initialRestorePendingRef.current = false;
+      }, 6000);
+    } else {
+      initialRestorePendingRef.current = false;
+    }
+    // Mount-once by design.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Release the URL-sync hold once the deep-linked lesson is actually open.
+  useEffect(() => {
+    if (!initialRestorePendingRef.current || !initialNav.lessonId) return;
+    if (
+      (isStudyModalOpen && activeLesson?.id === initialNav.lessonId) ||
+      targetSyllabusLessonId === initialNav.lessonId ||
+      activeSyllabusLessonInfo?.id === initialNav.lessonId
+    ) {
+      initialRestorePendingRef.current = false;
+    }
+  }, [isStudyModalOpen, activeLesson, targetSyllabusLessonId, activeSyllabusLessonInfo, initialNav.lessonId]);
+
+  // URL sync: project navigation state into the browser history. Exactly
+  // one push per genuine change; identical state never pushes (this is
+  // what makes re-clicking the active tab free of duplicate entries).
+  useEffect(() => {
+    if (isNotFound) return;
+    if (isApplyingPopStateRef.current) return;
+    if (initialRestorePendingRef.current) return;
+    const desired: Omit<BrowserNavState, 'navIndex'> = {
+      tab: activeTab,
+      lessonId: isStudyModalOpen && activeLesson ? activeLesson.id : null,
+      folderId: activeTab === 'syllabus' ? selectedSyllabusFolderId : null
+    };
+    const prev = browserNavRef.current;
+    if (prev.tab === desired.tab && prev.lessonId === desired.lessonId && prev.folderId === desired.folderId) {
+      return;
+    }
+    // A syllabus-only deep link lives in the URL lesson param while the
+    // Syllabus section opens it; don't clobber that param mid-open.
+    if (!desired.lessonId) {
+      const urlLessonParam = new URLSearchParams(window.location.search).get('lesson');
+      if (
+        urlLessonParam &&
+        (urlLessonParam === targetSyllabusLessonId || urlLessonParam === activeSyllabusLessonInfo?.id)
+      ) {
+        return;
+      }
+    }
+    const url = buildNavUrl(desired);
+    if (prev.lessonId && desired.lessonId) {
+      // Lesson → lesson (the reader's Prev/Next buttons): replace, so
+      // Back from the reader returns to the list, not the prior lesson.
+      window.history.replaceState({ ...desired, navIndex: prev.navIndex }, '', url);
+      browserNavRef.current = { ...desired, navIndex: prev.navIndex };
+      return;
+    }
+    const navIndex = prev.navIndex + 1;
+    window.history.pushState({ ...desired, navIndex }, '', url);
+    browserNavRef.current = { ...desired, navIndex };
+  }, [activeTab, isStudyModalOpen, activeLesson, selectedSyllabusFolderId, isNotFound, targetSyllabusLessonId, activeSyllabusLessonInfo]);
+
+  // popstate: apply the browser entry through the existing navigation
+  // state machinery and reconcile the in-app stack (see the FA-005 note
+  // at the top of this file for the exact rules).
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const raw = event.state as Partial<BrowserNavState> | null;
+      let target: BrowserNavState;
+      if (raw && typeof raw.tab === 'string' && (VALID_TABS as readonly string[]).includes(raw.tab)) {
+        target = {
+          tab: raw.tab as NavigationTab,
+          lessonId: typeof raw.lessonId === 'string' ? raw.lessonId : null,
+          folderId: typeof raw.folderId === 'string' ? raw.folderId : null,
+          navIndex:
+            typeof raw.navIndex === 'number'
+              ? raw.navIndex
+              : Math.max(0, browserNavRef.current.navIndex - 1)
+        };
+      } else {
+        // An entry we did not stamp (e.g. restored session): fall back to
+        // parsing the URL it carries.
+        const parsed = parseUrlNav();
+        if (parsed.isNotFound) {
+          setIsNotFound(true);
+          return;
+        }
+        target = {
+          tab: parsed.tab,
+          lessonId: parsed.lessonId,
+          folderId: parsed.folderId,
+          navIndex: Math.max(0, browserNavRef.current.navIndex - 1)
+        };
+      }
+
+      const prev = browserNavRef.current;
+      const direction =
+        target.navIndex < prev.navIndex ? 'back' : target.navIndex > prev.navIndex ? 'forward' : 'same';
+      isApplyingPopStateRef.current = true;
+      browserNavRef.current = target;
+      setIsNotFound(false);
+
+      // Reconcile the in-app stack.
+      const top = navHistory.length > 0 ? navHistory[navHistory.length - 1] : null;
+      if (target.lessonId && top?.curriculumLesson && top.curriculumLesson.id === target.lessonId) {
+        // Back/Forward landed on a lesson the learner had jumped away
+        // from: its return snapshot is now consumed.
+        setNavHistory((p) => p.slice(0, -1));
+      } else if (!prev.lessonId && !target.lessonId) {
+        if (direction === 'back') {
+          setNavHistory((p) => p.slice(0, -1));
+        } else if (direction === 'forward') {
+          pushCurrentStateToHistory();
+        }
+      }
+      // Lesson open/close transitions leave the in-app stack untouched:
+      // opening a lesson never pushed onto it.
+
+      // Apply the target state.
+      setIsBookReaderOpen(false);
+      setActiveTab(target.tab);
+      setSelectedSyllabusFolderId(target.folderId);
+      if (target.lessonId) {
+        if (CURRICULUM_LESSON_ID_SET.has(target.lessonId)) {
+          void openCurriculumLessonById(target.lessonId);
+        } else {
+          setIsStudyModalOpen(false);
+          setTargetSyllabusLessonId(target.lessonId);
+        }
+      } else if (isStudyModalOpen) {
+        setIsStudyModalOpen(false);
+        restoreLessonScroll();
+      }
+      window.setTimeout(() => {
+        isApplyingPopStateRef.current = false;
+      }, 0);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [navHistory, pushCurrentStateToHistory, isStudyModalOpen, restoreLessonScroll, openCurriculumLessonById]);
 
   // Build hierarchy breadcrumb trail for the top of the main viewport
   const { breadcrumbSegments, breadcrumbSummary, handleBreadcrumbStepUp, breadcrumbStepUpLabel } = useMemo(() => {
@@ -877,7 +1380,7 @@ export const App: React.FC = () => {
         workbench: {
           label: 'Circuit Simulation Workbench',
           icon: 'workbench',
-          summary: 'Interactive Nodal & Transient Solver'
+          summary: 'Preset Analytical Solvers (MNA on Bridge Preset)'
         },
         research: {
           label: 'Research & Verification Hub',
@@ -950,6 +1453,59 @@ export const App: React.FC = () => {
         onGoBack={handleGlobalGoBack}
       />
 
+      {/* FA-029: one-time storage-failure notice (dismissible) */}
+      {showStorageNotice && (
+        <div
+          id="storage-failure-banner"
+          role="alert"
+          className="bg-red-500/15 border-b border-red-500/40 px-4 sm:px-6 py-2.5"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-red-200">
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+              <span>
+                <strong>Storage is full or blocked</strong> — progress can&apos;t be saved on this
+                device. Free up space or check your browser&apos;s site-data settings.
+              </span>
+            </div>
+            <button
+              type="button"
+              id="storage-failure-dismiss-btn"
+              onClick={() => setShowStorageNotice(false)}
+              aria-label="Dismiss storage warning"
+              className="p-1.5 text-red-300 hover:text-white hover:bg-red-500/20 rounded-lg transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* FA-058: sign-in/sign-out failure notice (dismissible, auto-dismisses) */}
+      {authNotice && (
+        <div
+          id="auth-failure-banner"
+          role="alert"
+          className="bg-red-500/15 border-b border-red-500/40 px-4 sm:px-6 py-2.5"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-red-200">
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+              <span>{authNotice}</span>
+            </div>
+            <button
+              type="button"
+              id="auth-failure-dismiss-btn"
+              onClick={() => setAuthNotice(null)}
+              aria-label="Dismiss sign-in warning"
+              className="p-1.5 text-red-300 hover:text-white hover:bg-red-500/20 rounded-lg transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Side Panel (drawer) — topic tree, progress, theme & quick links */}
       <SidePanel
         isOpen={isSidePanelOpen}
@@ -960,10 +1516,16 @@ export const App: React.FC = () => {
         completedLessonIds={completedLessonIds}
         currentLessonId={activeLesson?.id ?? activeSyllabusLessonInfo?.id ?? null}
         onResetProgress={handleResetProgress}
+        currentUser={currentUser}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
+        onOpenSettings={() => setIsSettingsModalOpen(true)}
+        onOpenStorage={() => setIsStorageModalOpen(true)}
       />
 
       {/* Contextual Return-to-Lesson / Return-to-Book Bar when jumping to Calculator, Workbench, or Mentor */}
-      {!isStudyModalOpen &&
+      {!isNotFound &&
+        !isStudyModalOpen &&
         !isBookReaderOpen &&
         latestHistoryItem &&
         (latestHistoryItem.curriculumLesson || latestHistoryItem.syllabusLessonId || latestHistoryItem.book) && (
@@ -1009,13 +1571,43 @@ export const App: React.FC = () => {
       {/* Main Tab Viewport */}
       <main className="flex-1 pb-16 md:pb-8">
         {/* Top-of-Viewport Hierarchy Breadcrumb Navigation Trail */}
-        <BreadcrumbTrail
-          segments={breadcrumbSegments}
-          contextSummary={breadcrumbSummary}
-          onStepUp={handleBreadcrumbStepUp}
-          stepUpLabel={breadcrumbStepUpLabel}
-        />
+        {!isNotFound && (
+          <BreadcrumbTrail
+            segments={breadcrumbSegments}
+            contextSummary={breadcrumbSummary}
+            onStepUp={handleBreadcrumbStepUp}
+            stepUpLabel={breadcrumbStepUpLabel}
+          />
+        )}
 
+        {isNotFound ? (
+          /* FA-009: a real not-found view for unknown paths / tabs /
+             lessons, instead of silently landing on Overview. Styled with
+             the same panel/button language as SectionErrorBoundary. */
+          <div id="not-found-view" className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6">
+            <div className="w-16 h-16 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-white">Page not found</h2>
+              <p className="text-sm text-slate-400 max-w-lg mx-auto">
+                {notFoundReason ? `${notFoundReason}. ` : ''}
+                The link you followed does not match any section of the Electronics Engineering
+                Mentor — it may be mistyped or out of date.
+              </p>
+            </div>
+            <button
+              id="not-found-overview-btn"
+              type="button"
+              onClick={handleNotFoundGoHome}
+              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg transition-all"
+            >
+              <Home className="w-4 h-4" />
+              <span>Go to Overview</span>
+            </button>
+          </div>
+        ) : (
+          <>
         {activeTab === 'overview' && (
           <SectionErrorBoundary sectionName="Overview">
             <OverviewSection
@@ -1115,20 +1707,28 @@ export const App: React.FC = () => {
             </Suspense>
           </SectionErrorBoundary>
         )}
+          </>
+        )}
       </main>
+
+      {/* FA-079: titled fallback while a by-ID lesson open loads the
+          registry chunk (the reader itself is not mounted yet). */}
+      {pendingLessonTitle && !isStudyModalOpen && (
+        <LazySectionFallback section="modal" label={`Opening ${pendingLessonTitle}...`} />
+      )}
 
       {/* FULL-SCREEN STUDY EXPERIENCE MODAL (Part 5A) */}
       {activeLesson && isStudyModalOpen && (
         <SectionErrorBoundary
           sectionName="Study Experience"
           isModal
-          onCloseModal={() => setIsStudyModalOpen(false)}
+          onCloseModal={handleCloseStudyModal}
         >
           <Suspense fallback={<LazySectionFallback section="modal" label={`Opening ${activeLesson.title}...`} />}>
             <FullScreenStudyModal
               lesson={activeLesson}
               isOpen={isStudyModalOpen}
-              onClose={() => setIsStudyModalOpen(false)}
+              onClose={handleCloseStudyModal}
               onCompleteLesson={handleCompleteLesson}
               onOpenBookAtPage={handleOpenBook}
               onOpenCalculatorFormula={handleOpenCalculatorFormula}

@@ -1,13 +1,17 @@
 // src/lib/ai/serverResearchEngine.ts
-import { 
-  ResearchRequest, 
-  ResearchResponse, 
-  ResearchSession, 
-  ResearchSourceItem, 
-  ClaimEvidence 
+import {
+  ResearchRequest,
+  ResearchResponse,
+  ResearchSession,
+  ResearchSourceItem,
+  ClaimEvidence,
+  DatasheetRecord,
+  SourceConflict,
+  CalculatedEngineeringValue,
+  ComponentComparison
 } from '../research/types';
-import { classifyResearchQuery } from '../research/classifier';
-import { identifyComponentDetails } from '../research/partIdentifier';
+import { classifyResearchQuery, ClassificationResult } from '../research/classifier';
+import { identifyComponentDetails, IdentifiedPartInfo } from '../research/partIdentifier';
 import { findDatasheetsByPartNumber } from '../research/authoritativeDatasheets';
 import { generateSearchPlan, classifySourceUrl } from '../research/searchQueryGenerator';
 import { calculateComponentOperatingMetrics } from '../research/calculationBridge';
@@ -146,8 +150,12 @@ CRITICAL RULES:
       modelUsed = modelName;
 
       // Extract web search grounding chunks if present
-      const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks as any[]) || [];
-      groundingChunks.forEach((chunk: any, i: number) => {
+      interface GroundingChunkLike {
+        web?: { uri?: string; title?: string };
+      }
+      const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks ??
+        []) as unknown as GroundingChunkLike[];
+      groundingChunks.forEach((chunk, i: number) => {
         if (chunk.web?.uri) {
           const urlInfo = classifySourceUrl(chunk.web.uri, chunk.web.title);
           sources.push({
@@ -162,8 +170,14 @@ CRITICAL RULES:
           });
         }
       });
-    } catch (err: any) {
-      console.warn('Gemini research generation fallback triggered:', redactSensitiveInfo(err?.message || ''));
+    } catch (err: unknown) {
+      const errMessage =
+        err instanceof Error
+          ? err.message
+          : typeof (err as { message?: unknown } | null)?.message === 'string'
+            ? String((err as { message: string }).message)
+            : '';
+      console.warn('Gemini research generation fallback triggered:', redactSensitiveInfo(errMessage));
       providerUsed = 'Local Deterministic Engineering Engine (Fallback)';
       webSynthesis = '';
     }
@@ -248,12 +262,12 @@ CRITICAL RULES:
 
 function generateDeterministicResearchReport(params: {
   query: string;
-  classification: any;
-  primaryDatasheet?: any;
-  calculatedValues: any[];
-  conflicts: any[];
-  comparison?: any;
-  partInfo?: any;
+  classification: ClassificationResult;
+  primaryDatasheet?: DatasheetRecord;
+  calculatedValues: CalculatedEngineeringValue[];
+  conflicts: SourceConflict[];
+  comparison?: ComponentComparison;
+  partInfo?: IdentifiedPartInfo;
 }): string {
   const { query, classification, primaryDatasheet, calculatedValues, conflicts, comparison, partInfo } = params;
 
@@ -292,22 +306,22 @@ ${primaryDatasheet.description}
 
 ### 3. KEY VERIFIED SPECIFICATIONS (ELECTRICAL CHARACTERISTICS)
 *Note: Test conditions preserved. Typical values are NOT guaranteed maximums.*
-${primaryDatasheet.electricalCharacteristics.map((e: any) => `- **${e.parameter} (${e.symbol}):** ${e.typ !== undefined ? `${e.typ} ${e.unit} (typ)` : ''}${e.max !== undefined ? ` [Max: ${e.max} ${e.unit}]` : ''}${e.min !== undefined ? ` [Min: ${e.min} ${e.unit}]` : ''} | *Test condition:* ${e.testCondition} (${e.sourceLocation})`).join('\n')}
+${primaryDatasheet.electricalCharacteristics.map((e) => `- **${e.parameter} (${e.symbol}):** ${e.typ !== undefined ? `${e.typ} ${e.unit} (typ)` : ''}${e.max !== undefined ? ` [Max: ${e.max} ${e.unit}]` : ''}${e.min !== undefined ? ` [Min: ${e.min} ${e.unit}]` : ''} | *Test condition:* ${e.testCondition} (${e.sourceLocation})`).join('\n')}
 
 ### 4. RECOMMENDED OPERATING CONDITIONS
 *Safe, continuous operating window:*
-${primaryDatasheet.recommendedOperatingConditions.map((r: any) => `- **${r.parameter} (${r.symbol}):** Min ${r.min ?? 'N/A'}, Typ ${r.typ ?? 'N/A'}, Max ${r.max ?? 'N/A'} ${r.unit} (${r.conditions || 'Continuous'})`).join('\n')}
+${primaryDatasheet.recommendedOperatingConditions.map((r) => `- **${r.parameter} (${r.symbol}):** Min ${r.min ?? 'N/A'}, Typ ${r.typ ?? 'N/A'}, Max ${r.max ?? 'N/A'} ${r.unit} (${r.conditions || 'Continuous'})`).join('\n')}
 
 ### 5. IMPORTANT LIMITATIONS & ABSOLUTE MAXIMUM RATINGS
 **CRITICAL WARNING:** Operating at or beyond Absolute Maximum Ratings causes irreversible physical silicon destruction. These are NOT recommended operating points!
-${primaryDatasheet.absoluteMaximumRatings.map((a: any) => `- **${a.parameter} (${a.symbol}):** ${a.max} ${a.unit} ${a.conditions ? `(${a.conditions})` : ''} [${a.sourceLocation}]`).join('\n')}
+${primaryDatasheet.absoluteMaximumRatings.map((a) => `- **${a.parameter} (${a.symbol}):** ${a.max} ${a.unit} ${a.conditions ? `(${a.conditions})` : ''} [${a.sourceLocation}]`).join('\n')}
 
 ### 6. APPLICATION INFORMATION & PINOUT
 **Pinout (${primaryDatasheet.package}):**
-${primaryDatasheet.pinout.map((p: any) => `- Pin ${p.pinNumber} (${p.pinName}): ${p.function} ${p.description ? `- ${p.description}` : ''}`).join('\n')}
+${primaryDatasheet.pinout.map((p) => `- Pin ${p.pinNumber} (${p.pinName}): ${p.function} ${p.description ? `- ${p.description}` : ''}`).join('\n')}
 
 ### 7. CALCULATED ENGINEERING VALUES (DETERMINISTIC WORKBENCH)
-${calculatedValues.length > 0 ? calculatedValues.map((c: any) => `#### ${c.name}
+${calculatedValues.length > 0 ? calculatedValues.map((c) => `#### ${c.name}
 - **Formula:** $${c.formula}$
 - **Calculated Result:** **${c.result.formatted}**
 - **Derivation:** ${c.derivationSteps.join('\n  ')}
@@ -317,7 +331,7 @@ ${c.safetyWarnings.length > 0 ? `- **Safety Alerts:**\n  ${c.safetyWarnings.map(
 
 ### 8. DESIGN CONSIDERATIONS & SAFETY MARGINS
 - Always maintain at least a **20% voltage de-rating margin** below Absolute Maximum VDS / VCC.
-- Check thermal resistance ($R_{\\theta JA}$ = ${primaryDatasheet.thermalCharacteristics[0]?.max || 62} °C/W). High currents require an external heatsink to prevent junction temperatures exceeding ${primaryDatasheet.absoluteMaximumRatings.find((r: any) => r.symbol.includes('T_J'))?.max || 150}°C.
+- Check thermal resistance ($R_{\\theta JA}$ = ${primaryDatasheet.thermalCharacteristics[0]?.max || 62} °C/W). High currents require an external heatsink to prevent junction temperatures exceeding ${primaryDatasheet.absoluteMaximumRatings.find((r) => r.symbol.includes('T_J'))?.max || 150}°C.
 
 ### 9. SOURCE EVIDENCE & PROVENANCE
 - **Source Document:** ${primaryDatasheet.manufacturer} Published Datasheet (${primaryDatasheet.revision || 'Official'})
@@ -325,7 +339,7 @@ ${c.safetyWarnings.length > 0 ? `- **Safety Alerts:**\n  ${c.safetyWarnings.map(
 - **Extraction Status:** VERIFIED (Exact table values and test conditions preserved)
 
 ### 10. WARNINGS / UNCERTAINTIES
-${conflicts.length > 0 ? conflicts.map((cf: any) => `⚠️ **Specification Conflict:** ${cf.difference} ${cf.verifiedConclusion}`).join('\n') : 'No conflicting manufacturer variants detected for this exact part number.'}`;
+${conflicts.length > 0 ? conflicts.map((cf) => `⚠️ **Specification Conflict:** ${cf.difference} ${cf.verifiedConclusion}`).join('\n') : 'No conflicting manufacturer variants detected for this exact part number.'}`;
   }
 
   // Conceptual / General

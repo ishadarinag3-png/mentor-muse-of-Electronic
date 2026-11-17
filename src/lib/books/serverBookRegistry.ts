@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { GenerateContentResponse } from '@google/genai';
 import {
   RealDocumentIdentity,
   RAGVerificationState,
@@ -23,7 +24,7 @@ export interface DiagnosticCaseResult {
   passed: boolean;
   state: string;
   diagnostic: string;
-  evidence?: any;
+  evidence?: unknown;
 }
 
 export interface Phase1DiagnosticReport {
@@ -316,10 +317,11 @@ export async function verifyBookServerStatus(bookId: string): Promise<{
         message: `File Search store '${identity.fileSearchStoreId}' exists (INDEXED), but retrieval test has not been executed yet.`
       };
     }
-  } catch (err: any) {
-    const msg = (err.message || '').toLowerCase();
+  } catch (err: unknown) {
+    const e = err as { message?: unknown; status?: unknown } | null;
+    const msg = (typeof e?.message === 'string' ? e.message : '').toLowerCase();
     if (
-      err.status === 404 ||
+      e?.status === 404 ||
       msg.includes('not found') ||
       msg.includes('does not exist') ||
       msg.includes('permission_denied') ||
@@ -334,8 +336,8 @@ export async function verifyBookServerStatus(bookId: string): Promise<{
         message: `File Search Store '${identity.fileSearchStoreId}' does not exist on remote Gemini server.`
       };
     } else if (
-      err.status === 401 ||
-      (err.status === 403 && !msg.includes('not found')) ||
+      e?.status === 401 ||
+      (e?.status === 403 && !msg.includes('not found')) ||
       msg.includes('api key')
     ) {
       identity.indexingStatus = 'AUTH_FAILED';
@@ -466,7 +468,7 @@ export async function runServerRetrievalTest(
       identity.documentId = uploadRes.response?.documentName || identity.documentId;
       identity.indexingStatus = 'INDEXED';
       await persistIdentityToDb(identity, { uploadStatus: 'UPLOADED' });
-    } catch (uploadErr: any) {
+    } catch (uploadErr: unknown) {
       identity.indexingStatus = 'INDEX_FAILED';
       const errMsg = getSafeClientErrorMessage(
         uploadErr,
@@ -483,8 +485,8 @@ export async function runServerRetrievalTest(
   }
 
   // Now run the retrieval query against the store (with retry for transient 503 errors)
-  let response: any = null;
-  let lastQueryError: any = null;
+  let response: GenerateContentResponse | null = null;
+  let lastQueryError: unknown = null;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -505,7 +507,7 @@ export async function runServerRetrievalTest(
         lastQueryError = null;
         break;
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       lastQueryError = err;
       if (attempt < 2) {
         await new Promise(r => setTimeout(r, 1000));
