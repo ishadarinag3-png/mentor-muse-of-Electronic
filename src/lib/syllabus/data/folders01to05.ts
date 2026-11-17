@@ -50,7 +50,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
         title: 'Lab 1.1: Hands-on Multimeter Continuity & Ohm’s Law Verification',
         objective: 'Construct a closed loop circuit on a breadboard, verify continuity, and confirm V = I × R with a Digital Multimeter using rated components and worst-case thermal derating.',
         equipment: ['Digital Multimeter (CAT II 300V rated)', 'Breadboard', '9V Battery (nominal 9.0V, open-circuit up to 9.6V fresh) or Bench DC Supply set to 9.0V', 'Jumper wires'],
-        components: ['470 Ω 1/4W 5% metal/carbon film resistor (Primary)', '1 kΩ 1/4W resistor (Low-power alternative)', '220 Ω 1/4W resistor (Derating comparison check)', 'Standard Red 5mm LED (e.g. Kingbright WP7113ID, Vf_typ = 2.0V, If_rec = 15 mA, If_max = 30 mA, Pd_max = 75 mW)'],
+        components: ['470 Ω 1/4W 5% metal/carbon film resistor (Primary)', '1 kΩ 1/4W resistor (Low-power alternative)', '220 Ω 1/4W resistor (Derating comparison check)', 'Standard Red 5mm LED (e.g. Kingbright WP7113ID — datasheet: Vf typ 1.9 V / max 2.3 V at 10 mA, If_max = 30 mA, Pd_max = 75 mW; this lesson designs at an assumed Vf ≈ 2.0 V and a chosen 15 mA operating current)'],
         safetyWarnings: [
           'Never connect an ammeter in parallel across a power source; this creates a short circuit that blows the DMM fuse.',
           'Thermal derating requirement: A 220 Ω resistor on a fresh 9.5V battery drops 7.5V (I = 34.1 mA, P = 0.256 W), which exceeds a 0.25 W resistor rating and overheats the LED! Always use 470 Ω (P = 0.12 W, 48% derated) for safe 15 mA operation.'

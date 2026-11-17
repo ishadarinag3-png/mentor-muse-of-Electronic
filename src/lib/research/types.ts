@@ -255,6 +255,18 @@ export interface ResearchSession {
   provider: string;
   model: string;
   verificationState: 'VERIFIED' | 'SOURCE_SUPPORTED' | 'CALCULATED' | 'INFERRED' | 'UNVERIFIED' | 'CONFLICTING';
+  /**
+   * How this answer was actually produced (P1.8, 2026-11-17) — shown in the UI
+   * next to the provider so a local or fallback answer is never mistaken for a
+   * live-grounded one:
+   * - GROUNDED_WEB: a live grounded call returned web sources for this query.
+   * - UNGROUNDED_MODEL: a model answered but retrieved no sources.
+   * - LOCAL_ONLY: no live call was made (local deterministic engine + local
+   *   datasheet store only).
+   * - GROUNDED_CALL_FAILED: a live grounded call was attempted and failed;
+   *   the answer is the local fallback.
+   */
+  retrievalState: 'GROUNDED_WEB' | 'UNGROUNDED_MODEL' | 'LOCAL_ONLY' | 'GROUNDED_CALL_FAILED';
 }
 
 export interface ResearchRequest {

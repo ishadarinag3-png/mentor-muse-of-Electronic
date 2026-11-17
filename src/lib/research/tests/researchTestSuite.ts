@@ -48,7 +48,11 @@ async function queryResearchEndpointForTest(req: ResearchRequest): Promise<Resea
       claims: [],
       provider: 'Local Deterministic Engineering Engine',
       model: 'Deterministic Verified Rules',
-      verificationState: datasheets.length > 0 ? 'VERIFIED' : 'SOURCE_SUPPORTED'
+      // Mirrors the real engine's P1.8 labelling for a LOCAL_ONLY session:
+      // a local answer is never 'VERIFIED' (that requires a live grounded
+      // call); local datasheet backing is 'SOURCE_SUPPORTED', else 'INFERRED'.
+      retrievalState: 'LOCAL_ONLY',
+      verificationState: datasheets.length > 0 ? 'SOURCE_SUPPORTED' : 'INFERRED'
     }
   };
 }

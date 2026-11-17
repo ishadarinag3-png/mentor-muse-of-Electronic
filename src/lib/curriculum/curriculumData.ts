@@ -36,8 +36,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'I', meaning: 'Current', unit: 'Amperes (A)' },
           { symbol: 'R', meaning: 'Resistance', unit: 'Ohms (Ω)' }
         ],
-        workedSubstitution: 'V = (0.02 A) * (220 Ω) = 4.4 V',
-        result: '4.4 V',
+        workedSubstitution: 'V = (0.022 A) * (150 Ω) = 3.3 V',
+        result: '3.3 V',
         calculatorFormulaId: 'ohms_law_v'
       },
       {
@@ -48,8 +48,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'P', meaning: 'Power Dissipated', unit: 'Watts (W)' }
         ],
-        workedSubstitution: 'P = (0.02 A)^2 * (220 Ω) = 0.088 W (88 mW)',
-        result: '88 mW',
+        workedSubstitution: 'P = (0.022 A)^2 * (150 Ω) = 0.0726 W (72.6 mW)',
+        result: '72.6 mW',
         calculatorFormulaId: 'power_i2r'
       }
     ],
@@ -267,8 +267,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'R1', meaning: 'Upper Series Resistor', unit: 'Ω' },
           { symbol: 'R2', meaning: 'Lower Branch Resistor', unit: 'Ω' }
         ],
-        workedSubstitution: 'Vout = 10 V * (10 kΩ / (10 kΩ + 10 kΩ)) = 5.0 V',
-        result: '5.0 V',
+        workedSubstitution: 'Vout = 12 V * (3.3 kΩ / (8.70 kΩ + 3.3 kΩ)) = 3.3 V',
+        result: '3.3 V',
         calculatorFormulaId: 'voltage_divider'
       },
       {
@@ -279,8 +279,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'Rth', meaning: 'Equivalent Output Resistance', unit: 'Ω' }
         ],
-        workedSubstitution: 'Rth = (10 kΩ * 10 kΩ) / (10 kΩ + 10 kΩ) = 5.0 kΩ',
-        result: '5.0 kΩ'
+        workedSubstitution: 'Rth = (8.70 kΩ * 3.3 kΩ) / (8.70 kΩ + 3.3 kΩ) = 2.39 kΩ',
+        result: '2.39 kΩ'
       }
     ],
     derivationSteps: [
@@ -475,8 +475,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'R', meaning: 'Resistance', unit: 'Ω' },
           { symbol: 'C', meaning: 'Capacitance', unit: 'Farads (F)' }
         ],
-        workedSubstitution: 'τ = (10 kΩ) * (100 nF) = 1.0 ms',
-        result: '1.0 ms',
+        workedSubstitution: 'τ = (15.9 kΩ) * (10 nF) = 159 µs',
+        result: '159 µs',
         calculatorFormulaId: 'rc_time_constant'
       },
       {
@@ -487,8 +487,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'fc', meaning: 'Cutoff Frequency', unit: 'Hertz (Hz)' }
         ],
-        workedSubstitution: 'fc = 1 / (2 * π * 10 kΩ * 100 nF) = 159.15 Hz',
-        result: '159.2 Hz',
+        workedSubstitution: 'fc = 1 / (2 * π * 15.9 kΩ * 10 nF) = 1001 Hz (≈ 1.0 kHz)',
+        result: '1001 Hz',
         calculatorFormulaId: 'rc_cutoff'
       }
     ],
@@ -680,8 +680,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'Rf', meaning: 'Feedback Resistor', unit: 'Ω' },
           { symbol: 'Rin', meaning: 'Input Resistor', unit: 'Ω' }
         ],
-        workedSubstitution: 'Vout = -(0.5 V) * (100 kΩ / 10 kΩ) = -5.0 V',
-        result: '-5.0 V',
+        workedSubstitution: 'Vout = -(0.25 V) * (100 kΩ / 10 kΩ) = -2.50 V',
+        result: '-2.50 V',
         calculatorFormulaId: 'opamp_inverting'
       },
       {
@@ -692,8 +692,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'Av', meaning: 'Voltage Gain', unit: 'V/V' }
         ],
-        workedSubstitution: 'Vout = (0.5 V) * (1 + 100 kΩ / 10 kΩ) = +5.5 V',
-        result: '+5.5 V'
+        workedSubstitution: 'Vout = (0.25 V) * (1 + 100 kΩ / 10 kΩ) = +2.75 V',
+        result: '+2.75 V'
       }
     ],
     derivationSteps: [

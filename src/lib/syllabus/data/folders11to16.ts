@@ -48,7 +48,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         objective: 'Construct an isolated precision voltage feedback circuit using a TL431 shunt regulator and PC817 optocoupler, verify 2.50V reference accuracy, and measure loop response.',
         equipment: ['Bench DC Supply', 'DMM', 'Breadboard', 'Oscilloscope'],
         components: ['TL431 Shunt Regulator (TO-92)', 'PC817 Optocoupler', 'Precision 1% resistors (10kΩ, 10kΩ, 1kΩ)', '100nF feedback capacitor'],
-        safetyWarnings: ['Ensure test voltage stays below 20V DC when working on breadboards; do not connect to AC mains without isolation transformer!'],
+        safetyWarnings: ['Ensure test voltage stays below 20V DC when working on breadboards; never connect this circuit to AC mains — mains-powered work is simulation-only in this course (an isolation transformer does not make mains work safe for learners).'],
         procedureSteps: [
           '1. Connect TL431 Cathode to Optocoupler LED cathode through a 1 kΩ bias resistor.',
           '2. Set up a voltage divider (Rtop = 10kΩ, Rbottom = 10kΩ) connected to the TL431 Ref pin for a 5.0V regulated target.',
@@ -157,10 +157,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         'Connect parallel combination of 68 kΩ 2W resistor and 2.2 nF 1kV cap between diode cathode and +320V rail.',
                         'Keep PCB traces as short as possible to minimize stray parasitic loop inductance!'
                       ],
-                      powerSupply: 'Isolated Low-Voltage 24V SELV Demonstrator (Recommended for Learners) or Laboratory Isolated DC Bus (Supervised Only)',
+                      powerSupply: 'Isolated Low-Voltage 24V SELV Demonstrator (the learner build — SELV here means a sub-24V output from a safety-isolating supply). The 320V primary-side version is SIMULATION-ONLY in this course; it is not a supervised-bench option for app learners.',
                       safetyNotes: [
-                        'ELECTRICAL SAFETY GATE: Primary offline DC buses (>300V) pose severe shock and arc-flash hazards. Beginners must use isolated low-voltage (<24V SELV) demonstrators or circuit simulators.',
-                        'CAPACITOR DISCHARGE RATING: Never use an undersized bleeder resistor! At 320V, a 10 kΩ resistor experiences an initial power dissipation of P = V²/R = (320)² / 10,000 = 10.24 W, which rapidly destroys a 5W resistor! Use a high-voltage ceramic composition discharge probe (e.g. 50 kΩ to 100 kΩ 20W rated) and verify 0.0V with a CAT III 600V DMM before touching.',
+                        'ELECTRICAL SAFETY GATE: Primary offline DC buses (>300V) pose severe shock and arc-flash hazards. Learners of this course build only the isolated low-voltage (<24V) demonstrator or use circuit simulators — the 320V build is simulation-only here.',
+                        'CAPACITOR DISCHARGE RATING: Never use an undersized bleeder resistor! At 320V, a 10 kΩ resistor experiences an initial power dissipation of P = V²/R = (320)² / 10,000 = 10.24 W, which rapidly destroys a 5W resistor! Use a high-voltage ceramic composition discharge probe (e.g. 50 kΩ to 100 kΩ 20W rated) and verify 0.0V with a CAT III 600V DMM before touching. The discharge device must also be rated for the full bus working voltage and for the capacitor\'s stored pulse energy (½CV²), not just steady wattage, with insulation rated for the bus voltage; after discharging, wait and re-verify, because dielectric absorption can make the voltage creep back.',
                         'OSCILLOSCOPE GROUND HAZARD: NEVER attach a standard earth-referenced oscilloscope ground clip to primary-side ground on a mains-connected board! Standard scope ground clips are tied to mains safety earth; connecting to primary ground creates a catastrophic direct phase-to-earth dead short circuit that will vaporize the probe and damage the scope. Always use an isolated high-voltage differential probe (e.g. 1000V CAT III differential) or an isolated battery-powered oscilloscope.'
                       ]
                     },

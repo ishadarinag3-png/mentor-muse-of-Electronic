@@ -34,6 +34,10 @@ export interface Phase1DiagnosticReport {
   failedCases: number;
   overallStatus: 'PASSED' | 'FAILED';
   cases: DiagnosticCaseResult[];
+  /** Cases intentionally not run by the default suite (e.g. live-integration
+   *  checks that need a real API key/server). Reported explicitly as SKIPPED —
+   *  never counted as passed. See scripts/runLiveRetrievalTests.ts. */
+  skippedCases: DiagnosticCaseResult[];
 }
 
 // In-memory real document registry map (backed by Cloud SQL PostgreSQL persistence)

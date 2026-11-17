@@ -322,7 +322,7 @@ async function main() {
   await runSuite('Part 6 & 11: Textbook RAG Diagnostics & Datasheet Separation', async (log) => {
     const p1 = await runPhase1DiagnosticSuite();
     assert.equal(p1.overallStatus, 'PASSED', `Phase 1 diagnostic failed: ${JSON.stringify(p1.cases.filter(c => !c.passed))}`);
-    log(`Phase 1 RAG Diagnostic Suite passed (${p1.passedCases}/${p1.totalCases} cases)`);
+    log(`Phase 1 RAG Diagnostic Suite passed (${p1.passedCases}/${p1.totalCases} cases, ${p1.skippedCases.length} skipped — live-only, see npm run test:live)`);
 
     const p2 = await runPhase2DiagnosticSuite();
     assert.equal(p2.status, 'ALL_PASSED', `Phase 2 diagnostic failed: ${JSON.stringify(p2.results.filter(c => !c.passed))}`);

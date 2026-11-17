@@ -30,7 +30,7 @@ In accordance with Section G of the Master Directive:
 ## 3. Authoritative Manufacturer Datasheet Register
 | Part Number | Manufacturer | Product Category | Datasheet Rev / Date | Key Parameters Checked |
 | :--- | :--- | :--- | :--- | :--- |
-| **WP7113ID** | Kingbright Corporation | 5mm High-Efficiency Red LED | Rev 11B / 2021 | $V_F = 2.0\text{ V}$ typ, $I_F = 15\text{ mA}$ rec, $I_{F(\max)} = 30\text{ mA}$, $P_D = 75\text{ mW}$ |
+| **WP7113ID** | Kingbright Corporation | 5mm High-Efficiency Red LED | Rev 11B / 2021 | $V_F = 1.9\text{ V}$ typ / $2.3\text{ V}$ max at $I_F = 10\text{ mA}$, $I_{F(\max)} = 30\text{ mA}$, $P_D = 75\text{ mW}$. Corrected 2026-11-17 (P1.6): the datasheet states no 15 mA recommended operating current — the 15 mA used in lessons is a design choice, and the 2.0 V used in lesson arithmetic is an explicitly labelled assumed typical, not the datasheet typical. |
 | **2N7002** | Nexperia B.V. | 60V 300mA N-channel TrenchMOSFET | Rev 5 / 2021 | $V_{GS(\text{th})} = 1.0\text{ V}$ to $2.5\text{ V}$ ($I_D = 250\,\mu\text{A}$ test); $R_{DS(\text{on})} \le 5\,\Omega$ ($V_{GS} = 4.5\text{ V}$) |
 | **LM358** | Texas Instruments | Dual General-Purpose Op-Amp | Rev AB / 2020 | Single-supply $3\text{V}$–$32\text{V}$, $V_{OS} = 2\text{ mV}$ typ, GBW $= 1.0\text{ MHz}$, $V_{CM}$ includes GND |
 | **LM393** | Texas Instruments | Dual Low-Power Voltage Comparator | Rev AF / 2021 | Open-collector output (pull-up required), response time $1.3\,\mu\text{s}$, $V_{OL} \le 400\text{ mV}$ at $4\text{ mA}$ |
@@ -55,7 +55,7 @@ In accordance with Section G of the Master Directive:
 ## 5. Technical Claim-Level Traceability Matrix
 | Claim ID | Core Engineering Statement | Supporting Document | Exact Section / Page | Reviewed Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `CLM-H1-LED` | Red LED with 470 Ω resistor on 9V supply draws 14.9 mA with 0.104W dissipation (58% derating margin on 1/4W resistor). | Kingbright WP7113ID Datasheet & Scherz Ch 2 | Table 1 Electrical Characteristics | `VERIFIED` |
+| `CLM-H1-LED` | Red LED with 470 Ω resistor on 9V supply draws ≈14.9 mA with ≈0.104W resistor dissipation (58% derating margin on 1/4W resistor) — computed at an assumed $V_F = 2.0\text{ V}$; at the datasheet typical $V_F = 1.9\text{ V}$ the current is ≈15.1 mA. The arithmetic is correct; the current is condition-dependent, not a datasheet value. | Kingbright WP7113ID Datasheet & Scherz Ch 2 | Table 1 Electrical Characteristics | `SUPPORTED_WITH_CONDITIONS` (status corrected 2026-11-17, P1.6: previously labelled `VERIFIED` on a wrong datasheet typical of 2.0 V and a non-existent 15 mA recommended rating) |
 | `CLM-H3-MOSFET` | Vgs(th) defines the onset of conduction at Id = 250 µA; device selection for low-side switching requires Rds(on) at available Vgs. | Nexperia 2N7002 Datasheet & AoE 3rd Ed. | Section 3.1.2 & Table 7 | `VERIFIED` |
 | `CLM-H4-I2C` | I²C pull-up resistance must be bounded by bus capacitance and rise time; 4.7 kΩ is not universal. | NXP UM10204 Rev. 6 | Section 7.1, Equations 1 & 2 | `VERIFIED` |
 | `CLM-H5-FLYBACK` | 320V across a 10 kΩ capacitor discharge resistor initially dissipates 10.24W, exceeding 5W ceramic ratings; HV mains work is restricted. | IEC 61010-1 Safety Guidelines | Clause 6 & Thermal Dissipation Rule | `VERIFIED` |

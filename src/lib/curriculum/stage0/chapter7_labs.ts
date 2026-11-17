@@ -20,7 +20,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
     prerequisites: ['ohms-experimental-verification', 'meas-dmm-architecture-modes'],
     whyItMatters: 'Executing physical measurement protocols converts abstract equations into empirical engineering competence, teaching students how to quantify measurement uncertainty and isolate instrument artifacts.',
     intuitionAnalogy: 'Think of this lab like calibrating a speedometer in a car: You set 10 distinct engine RPM targets, record the measured tire rotation speeds, plot the scatter points on a graph, and calculate the exact mathematical ratio (slope) to prove mechanical linearity.',
-    microscopicPhysics: 'Applying an external electric potential accelerates electrons through the copper-nickel resistive film. By keeping power dissipation low (< 100 mW), thermal lattice phonon vibrations remain constant, allowing drift velocity to scale in direct linear proportion to applied voltage.',
+    microscopicPhysics: 'Applying an external electric potential accelerates electrons through the copper-nickel resistive film. By keeping power dissipation inside the resistor\'s 1.0 W rating (at most ≈ 0.81 W at the worked example\'s 9 V top step), thermal lattice phonon vibrations remain nearly constant, allowing drift velocity to scale in direct linear proportion to applied voltage.',
     formalDefinition: 'Laboratory Experiment 1 is an empirical investigation that verifies the linear constitutive relation $V = I \\cdot R$ by plotting the V-I characteristic of an unknown metal film resistor and extracting the experimental slope $R = \\Delta V / \\Delta I$.',
     coreTheory: 'Laboratory Protocol: (1) Equipment: Adjustable DC bench power supply (0-30V), two 4.5-digit DMMs (one in DC Volts mode, one in DC mA mode), 100 Ω 1% 1W metal film resistor, breadboard, and banana-to-alligator leads; (2) Circuit Topology: Power supply connects in series with DMM #1 (Ammeter) and Resistor $R_x$. DMM #2 (Voltmeter) is connected directly across the terminals of $R_x$; (3) Data Acquisition: Step voltage from 1.00V to 10.00V in 1.00V increments. Record $V_{\\text{measured}}$ and $I_{\\text{measured}}$ at each step; (4) Regression: $R_{\\text{exp}} = \\frac{\\sum (I_k - \\bar{I})(V_k - \\bar{V})}{\\sum (I_k - \\bar{I})^2}$; (5) Error Analysis: $\\text{Percentage Error} = \\frac{|R_{\\text{exp}} - R_{\\text{nominal}}|}{R_{\\text{nominal}}} \\times 100\\%$.',
     mathematicalModel: [
@@ -46,7 +46,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       'Divide to find experimental best-fit slope $R_{\\text{exp}}$.',
       'Calculate correlation coefficient $r = \\frac{\\sum (I_k - \\bar{I})(V_k - \\bar{V})}{\\sqrt{\\sum (I_k - \\bar{I})^2 \\sum (V_k - \\bar{V})^2}}$ and confirm $r^2 > 0.9999$.'
     ],
-    assumptions: ['Isothermal laboratory environment (23°C ± 2°C)', 'Resistor power stays well below 1.0W rating (max power at 10V is 100 mW)'],
+    assumptions: ['Isothermal laboratory environment (23°C ± 2°C)', 'Resistor power does not exceed its 1.0 W rating (max power at 10 V is 1.0 W, reached only at the top step)'],
     workedExample: {
       problemStatement: 'In Lab 1, a student records the following data points for a nominal 100 Ω resistor: (1.00V, 10.02mA), (3.00V, 30.05mA), (5.00V, 50.08mA), (7.00V, 70.11mA), (9.00V, 90.15mA). (a) Calculate individual resistance values at each voltage. (b) Compute the average experimental resistance $\\bar{R}$. (c) Calculate the percentage deviation from the nominal 100.0 Ω value.',
       givenValues: {
@@ -112,7 +112,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "The lab wired up",
-        caption: "Supply, fused ammeter in series, 100 Ω test resistor, voltmeter across the resistor alone — the exact topology of Chapter 5's verification experiment, now in your hands. Step the supply 1 V at a time to 9 V and log each pair.",
+        caption: "Supply, fused ammeter in series, 100 Ω test resistor, voltmeter across the resistor alone — the exact topology of Chapter 5's verification experiment, now in your hands. Step the supply 1 V at a time to 10 V and log each pair.",
         primary: true,
         diagramId: "ch7-d-lab1-setup",
       },
@@ -121,7 +121,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "What success looks like",
-        caption: "Nine honest points on a straight line through the origin, slope about 99.8 Ω against a 100 Ω ±5% nominal: PASS. If your points curve upward at high voltage, the resistor is heating and its value is drifting — real physics, worth a note in your lab book.",
+        caption: "Five honest points on a straight line through the origin, slope about 99.8 Ω against a 100 Ω ±1% nominal: PASS. If your points curve upward at high voltage, the resistor is heating and its value is drifting — real physics, worth a note in your lab book.",
         diagramId: "ch7-p-lab1-plot",
       },
       {
@@ -538,7 +538,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "Find it, split it, prove it",
-        caption: "Voltage-drop testing under load exposes the 0.50 V that a power-off ohmmeter swore did not exist. The fix is a star ground — separate return wires meeting only at the battery — and the same loaded test then reads 0.01 V.",
+        caption: "Voltage-drop testing under load exposes the 0.50 V that a power-off ohmmeter swore did not exist. The fix is a star ground — separate return wires meeting only at the battery — and the same loaded test then reads under 1 mV.",
         diagramId: "ch7-p-star-fix",
       },
       {

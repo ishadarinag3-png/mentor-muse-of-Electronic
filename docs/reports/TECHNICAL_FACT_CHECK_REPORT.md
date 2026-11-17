@@ -23,6 +23,7 @@ This report documents the exact engineering corrections applied to the Electroni
     This exceeds the maximum continuous current ($30\text{ mA}$) of standard 5mm LEDs (e.g. Kingbright WP7113ID) and exceeds the $0.25\text{ W}$ continuous rating of $1/4\text{ W}$ resistors (operating at $108\%$ of rated capacity, leading to severe thermal breakdown).
 - **Corrected After State:**
   - Selected canonical manufacturer part: **Kingbright WP7113ID** ($V_{F(\text{typ})} = 2.0\text{ V}$, $I_{F(\text{rec})} = 15\text{ mA}$, $I_{F(\max)} = 30\text{ mA}$, $P_{D(\max)} = 75\text{ mW}$).
+  > **Correction (2026-11-17, P1.6):** the WP7113ID parameters in the line above repeat a datasheet error. The manufacturer datasheet gives $V_F$ typ 1.9 V / max 2.3 V at $I_F = 10\text{ mA}$, $I_{F(\max)} = 30\text{ mA}$, $P_D = 75\text{ mW}$, and states no 15 mA recommended operating current. The 2.0 V / 15 mA figures are this lesson's design assumptions (this report's own problem section above uses the correct 1.9 V typical), and the resistor arithmetic at those assumptions is correct. See CONTENT_SOURCE_REGISTER.md §3/§5, corrected the same day.
   - Designed standard E24 resistor:
     $$R = \frac{9.0\text{ V} - 2.0\text{ V}}{0.015\text{ A}} = 466.7\,\Omega \implies \text{Standard } 470\,\Omega$$
     $$I = \frac{9.0\text{ V} - 2.0\text{ V}}{470\,\Omega} = 14.89\text{ mA}$$

@@ -17,7 +17,7 @@ export type LessonIntegrityStatus =
  * displayed wording goes through this map.
  */
 export const LESSON_INTEGRITY_STATUS_LABELS: Record<LessonIntegrityStatus, string> = {
-  VERIFIED_READY: 'Verified',
+  VERIFIED_READY: 'Citations retrieved',
   STRUCTURALLY_VALIDATED: 'Structure checked',
   GENERATED_VALIDATED: 'Generated & checked',
   UNVERIFIED_SOURCE_CONTENT: 'Source not yet verified',
@@ -196,31 +196,39 @@ export function auditLessonIntegrity(
       : 'No prerequisites defined'
   };
 
-  // 4. Source Validity & Evidence Check
+  // 4. Source Citation Status Check (P1.3: separable states, honestly named.
+  // This check reports what is established about each citation — bibliographic
+  // metadata checked, document available, page retrieved. It does NOT compare
+  // cited claims against source passages, so it never claims claim-level
+  // verification; see CitationVerificationLevel in sourceTruthLayer.ts.)
   const hasSources = Array.isArray(lesson.bookReferences) && lesson.bookReferences.length > 0;
-  let verifiedCitationCount = 0;
+  let metadataCheckedCount = 0;
+  let pageRetrievedCount = 0;
   let sourceDetails = 'No textbook references attached.';
 
   if (hasSources) {
     for (const ref of lesson.bookReferences) {
       if (ref.bookId && ref.pageNumber) {
         const citationTruth = verifyCitationTruth(ref.bookId, ref.pageNumber);
-        if (citationTruth.citationStatus === 'VERIFIED') {
-          verifiedCitationCount++;
+        if (citationTruth.verificationLevel !== 'UNVERIFIED') {
+          metadataCheckedCount++;
+        }
+        if (citationTruth.verificationLevel === 'PAGE_RETRIEVED') {
+          pageRetrievedCount++;
         }
       }
     }
-    sourceDetails = verifiedCitationCount > 0
-      ? `${verifiedCitationCount}/${lesson.bookReferences.length} citations verified against authoritative source documents.`
-      : `${lesson.bookReferences.length} citations attached, but unverified against live retrieval or missing PDF binaries.`;
+    sourceDetails = pageRetrievedCount === lesson.bookReferences.length
+      ? `${lesson.bookReferences.length} citations attached: bibliographic metadata checked for all; every cited page is retrievable. Retrieval shows the pages exist — the cited claims have not been compared against the source passages, so claim-level verification is not claimed.`
+      : `${lesson.bookReferences.length} citations attached: bibliographic metadata checked for ${metadataCheckedCount}; cited pages retrievable for ${pageRetrievedCount}. Source documents are not available in the app, so the cited claims are unverified against source passages.`;
   }
 
-  const isSourceFullyVerified = hasSources && verifiedCitationCount === lesson.bookReferences.length;
+  const allCitationsRetrieved = hasSources && pageRetrievedCount === lesson.bookReferences.length;
   const sourceValidity: IntegrityCheckResult = {
     id: 'SOURCE_VALIDITY',
-    name: 'Authoritative Source Grounding',
-    passed: isSourceFullyVerified,
-    score: isSourceFullyVerified ? 10 : (hasSources ? 4 : 0),
+    name: 'Source Citation Status',
+    passed: allCitationsRetrieved,
+    score: allCitationsRetrieved ? 10 : (hasSources ? 4 : 0),
     details: sourceDetails
   };
 
@@ -371,9 +379,9 @@ export function auditLessonIntegrity(
     (contentPresent.score + topicRelevance.score + equationValidity.score + exampleValidity.score + noPlaceholderContent.score + punjabiRendering.score) / 6 * 10
   );
 
-  const evidencePassed = isSourceFullyVerified;
+  const evidencePassed = allCitationsRetrieved;
   const evidenceScore = sourceValidity.score;
-  const evidenceState = isSourceFullyVerified ? 'SOURCE_VERIFIED' : (hasSources ? 'UNVERIFIED' : 'UNAVAILABLE');
+  const evidenceState = allCitationsRetrieved ? 'RETRIEVAL_AVAILABLE' : (hasSources ? 'UNVERIFIED' : 'UNAVAILABLE');
 
   // Determine Classification Status
   let status: LessonIntegrityStatus = 'STRUCTURALLY_VALIDATED';
@@ -383,9 +391,9 @@ export function auditLessonIntegrity(
     status = 'PARTIAL';
   } else if (!structuralPassed) {
     status = 'NEEDS_REVIEW';
-  } else if (isSourceFullyVerified && totalScore >= 90) {
+  } else if (allCitationsRetrieved && totalScore >= 90) {
     status = 'VERIFIED_READY';
-  } else if (!hasSources || !isSourceFullyVerified) {
+  } else if (!hasSources || !allCitationsRetrieved) {
     status = 'UNVERIFIED_SOURCE_CONTENT';
   } else {
     status = 'GENERATED_VALIDATED';
@@ -420,7 +428,7 @@ export function auditLessonIntegrity(
       noTemplateContamination
     },
     summary: status === 'VERIFIED_READY' 
-      ? 'Engineering-grade instructional content verified across all 10 integrity standards.'
+      ? 'All 10 integrity checks passed and every cited source page is retrievable. Retrieval is not claim-level verification: cited claims are not compared against source passages.'
       : `Integrity status: ${status} (Score ${totalScore}/100, Evidence: ${evidenceState})`,
     suggestedAction: status === 'VERIFIED_READY' ? 'USE_VERIFIED' : 'REGENERATE'
   };
@@ -439,7 +447,7 @@ function createEmptyChecks(reason: string): LessonValidationReport['checks'] {
     contentPresent: failCheck('CONTENT_PRESENT', 'Instructional Body Substance'),
     topicRelevance: failCheck('TOPIC_RELEVANCE', 'Topic Relevance & Specificity'),
     prerequisiteValidity: failCheck('PREREQUISITE_VALIDITY', 'Prerequisite Mapping'),
-    sourceValidity: failCheck('SOURCE_VALIDITY', 'Authoritative Source Grounding'),
+    sourceValidity: failCheck('SOURCE_VALIDITY', 'Source Citation Status'),
     equationValidity: failCheck('EQUATION_VALIDITY', 'Mathematical Rigor & KaTeX Integrity'),
     schematicValidity: failCheck('SCHEMATIC_VALIDITY', 'Circuit Schematic & Topology'),
     exampleValidity: failCheck('EXAMPLE_VALIDITY', 'Step-by-Step Worked Engineering Example'),

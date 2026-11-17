@@ -114,7 +114,7 @@ export const NodePotentialsDiagram: React.FC = () => (
     <ResV cx={150} cy={160} />
     <text x="196" y="140" fontSize="16" fill={ROSE}>+</text>
     <text x="196" y="196" fontSize="16" fill={ROSE}>−</text>
-    <text x="266" y="152" fontSize="17" fontWeight="700" fill={INK}>R1 · 10 kΩ</text>
+    <text x="266" y="152" fontSize="17" fontWeight="700" fill={INK}>R1 · 16 kΩ</text>
     <text x="266" y="178" fontSize="15" fill={DIM}>drop across R1 = 16.0 V</text>
     <line x1="150" y1="192" x2="150" y2="224" stroke={WIRE} strokeWidth="3" />
     <Dot cx={150} cy={224} />

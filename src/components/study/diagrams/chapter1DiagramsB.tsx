@@ -162,7 +162,7 @@ export const VoltageStaircaseDiagram: React.FC = () => (
     <DividerCircuit x={170} />
     <text x="170" y="140" textAnchor="middle" fontSize="16" fill={SKY} dx="-86">Node A · TP1</text>
     <text x="262" y="146" fontSize="17" fontWeight="700" fill={SKY}>+24.0 V</text>
-    <text x="196" y="200" fontSize="16" fill={INK}>R1 · 10 kΩ</text>
+    <text x="196" y="200" fontSize="16" fill={INK}>R1 · 16 kΩ</text>
     <text x="196" y="224" fontSize="15" fill={ROSE}>+ −  drops 16.0 V</text>
     <text x="262" y="272" fontSize="17" fontWeight="700" fill={SKY}>+8.0 V</text>
     <text x="76" y="272" fontSize="16" fill={SKY}>Node B · TP2</text>
@@ -202,7 +202,7 @@ export const VoltmeterDiagram: React.FC = () => (
     <DividerCircuit x={150} />
     <text x="242" y="146" fontSize="16" fontWeight="700" fill={SKY}>A · +24.0 V</text>
     <text x="242" y="272" fontSize="16" fontWeight="700" fill={SKY}>B · +8.0 V</text>
-    <text x="176" y="200" fontSize="15" fill={DIM}>R1 · 10 kΩ</text>
+    <text x="176" y="200" fontSize="15" fill={DIM}>R1 · 16 kΩ</text>
     <text x="176" y="326" fontSize="15" fill={DIM}>R2 · 8 kΩ</text>
     <text x="176" y="392" fontSize="15" fill={DIM}>GND · 0.0 V</text>
     {/* meter leads */}

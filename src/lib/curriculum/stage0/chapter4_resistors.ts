@@ -1537,7 +1537,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "Divide the stress",
-        caption: "Four 250 kΩ parts in series share a 400 V bus: 100 V and 40 mW each, comfortably inside a 150 V / 125 mW rating that a single 0805 would violate on both counts at once.",
+        caption: "Four 250 kΩ 1206 parts in series share a 400 V bus: 100 V and 40 mW each, comfortably inside their 200 V / 250 mW rating — where a single 0805 (150 V / 125 mW) facing the whole bus would violate both limits at once.",
         primary: true,
         diagramId: "ch4-d-hv-string",
       },

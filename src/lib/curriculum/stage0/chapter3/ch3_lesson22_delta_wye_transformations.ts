@@ -154,7 +154,7 @@ export const ch3_lesson22_delta_wye_transformations: CurriculumLesson = {
       kind: "DIAGRAM",
       placement: "THEORY",
       title: "Delta becomes Wye",
-      caption: "The delta's arms — 50, 30 and 20 Ω, summing to 100 — become star arms of 15, 10 and 6 Ω, each one the product of the two delta arms at its corner divided by the sum. Between any two terminals, the two networks measure exactly the same.",
+      caption: "The delta's arms — 20, 30 and 50 Ω, summing to 100 — become star arms of 6, 10 and 15 Ω, each one the product of the two delta arms at its corner divided by the sum. Between any two terminals, the two networks measure exactly the same.",
       primary: true,
       diagramId: "ch3-d-delta-wye",
     },

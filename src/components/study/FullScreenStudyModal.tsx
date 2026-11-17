@@ -476,7 +476,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
             <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
           </div>
           <div className="text-center space-y-2 max-w-md">
-            <h3 className="text-xl font-bold text-white">Synthesizing Verified Lesson Module</h3>
+            <h3 className="text-xl font-bold text-white">Synthesizing Lesson Module</h3>
             <p className="text-sm text-slate-400 font-mono">{generationState.message || 'Processing engineering pipeline...'}</p>
           </div>
           <div className="w-64 bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">

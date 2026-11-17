@@ -1,4 +1,14 @@
 # QUALITY ASSURANCE & TEST EXECUTION REPORT
+
+> **⚠️ SUPERSEDED (2026-11-17):** This report dates from 2026-11-04 and
+> describes the app as originally exported (37 master assertions, Node 22).
+> Its numbers no longer describe the app. Current verified state (Priority 1
+> baseline, 2026-11-17, Node v24.22.1): TypeScript lint 0 errors; 9/9 test
+> suites pass with the master suite at **69 passed / 0 failed** and
+> verifyRelease at FULL PASS; clean production build succeeds; production
+> smoke check **30/30**. See `PRIORITY-1-REPORT.md` in the audit folder for
+> the current gate evidence. This file is kept as history only.
+
 **Electronics Engineering Mentor — Production Verification Gate**
 **Test Date:** 2026-11-04
 **Execution Framework:** tsx / Node.js 22 strict assertions / TypeScript compiler / Vite 6

@@ -11,14 +11,15 @@
  *   5. engineering   scripts/runEngineeringTests.ts   (FA-055, wired here)
  *   6. workbench     scripts/runWorkbenchTests.ts     (FA-055, wired here)
  *   7. book phase 3  scripts/runBookPhase3Tests.ts    (FA-055, wired here)
- *   8. release-1 PDF scripts/runRelease1PdfTests.ts   (FA-055, fixture fixed)
- *   9. verifyRelease scripts/verifyRelease2_1Final.ts (needs dist/; the PDF
+ *   8. book phase 5a scripts/runBookPhase5aTests.ts    (FA-055, wired here
+ *      2026-11-17 by P1: the four IndexedDB cases now genuinely run headlessly
+ *      against fake-indexeddb — a pure-JS dev-only shim wired in
+ *      scripts/setupDom.ts — so the historical exclusion reason is gone and
+ *      all 15 cases are real gate checks; see that runner's header)
+ *   9. release-1 PDF scripts/runRelease1PdfTests.ts   (FA-055, fixture fixed)
+ *  10. verifyRelease scripts/verifyRelease2_1Final.ts (needs dist/; the PDF
  *      suite builds it if missing, and `npm run test:smoke` also builds)
  *
- * Deliberately NOT in this gate: the Phase 5a book-sync suite
- * (scripts/runBookPhase5aTests.ts, `npm run test:books:phase5a`) — four of
- * its cases require a real browser IndexedDB and cannot genuinely pass
- * headlessly; see that runner's header and FIX-GROUP2-REPORT.md (FA-055).
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
  * All suites run even after a failure, so one invocation shows the full
@@ -40,6 +41,7 @@ const suites = [
   { name: 'engineering (FA-055)', cmd: tsx, args: ['scripts/runEngineeringTests.ts'] },
   { name: 'workbench (FA-055)', cmd: tsx, args: ['scripts/runWorkbenchTests.ts'] },
   { name: 'book phase 3 grounding (FA-055)', cmd: tsx, args: ['scripts/runBookPhase3Tests.ts'] },
+  { name: 'book phase 5a sync (FA-055)', cmd: tsx, args: ['scripts/runBookPhase5aTests.ts'] },
   { name: 'release-1 PDF (FA-055)', cmd: tsx, args: ['scripts/runRelease1PdfTests.ts'] },
   { name: 'verifyRelease', cmd: tsx, args: ['scripts/verifyRelease2_1Final.ts'] },
 ];
