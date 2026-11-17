@@ -65,8 +65,22 @@ import { BOOKS_LIBRARY } from './lib/books/libraryData';
 import { CurriculumLesson } from './lib/curriculum/types';
 import { BookMetadata } from './lib/books/types';
 import { auth, signInWithGoogle, signOutUser, onAuthStateChanged, User } from './lib/firebase';
-import { DailyStudyStreakData, loadDailyStreak, recordLessonCompletionToStreak } from './lib/studyStreak';
-import { recordLessonCompletedToday, DAILY_GOAL_KEYS } from './lib/study/dailyGoalService';
+// Tracker removal (Knight's order, 2026-11-17): the study trackers —
+// daily goals, the study streak, and study-time telemetry — were deleted
+// from the app to keep it simple. Their localStorage keys are purged once
+// on startup (below) so no dead tracker data lingers on device or leaks
+// into backups; nothing writes them any more.
+const TRACKER_STORAGE_KEYS = [
+  'elec_daily_study_streak',
+  'elec_study_streak_days',
+  'elec_last_active_date',
+  'elec_total_study_time_seconds',
+  'elec_daily_study_seconds_map',
+  'elec_session_study_seconds',
+  'elec_daily_completed_lessons_by_date',
+  'elec_daily_goal_target_minutes',
+  'elec_daily_goal_target_lessons'
+] as const;
 import { safeSetItem, safeRemoveItem, STORAGE_FAILURE_EVENT } from './lib/safeStorage';
 import { getDisplayPreferences, applyDisplayPreferencesToDOM } from './lib/themeService';
 
@@ -381,11 +395,14 @@ export const App: React.FC = () => {
     window.history.replaceState({ tab: 'overview', lessonId: null, folderId: null, navIndex }, '', '/');
   }, []);
 
-  // Daily Study Streak State (LocalStorage backed). FA-025d: loading the
-  // streak is a pure read — opening the app no longer records a streak
-  // day. A day is recorded only when a lesson is completed
-  // (handleCompleteLesson → recordLessonCompletionToStreak).
-  const [studyStreak, setStudyStreak] = useState<DailyStudyStreakData>(() => loadDailyStreak());
+  // Tracker removal: purge the deleted trackers' localStorage keys once
+  // on startup. Idempotent — after this change nothing writes them again,
+  // so later runs find nothing to remove.
+  useEffect(() => {
+    for (const key of TRACKER_STORAGE_KEYS) {
+      safeRemoveItem(key);
+    }
+  }, []);
 
   // FA-029: one-time storage-failure notice. safeStorage dispatches
   // STORAGE_FAILURE_EVENT on the first failed write of the session; the
@@ -614,7 +631,6 @@ export const App: React.FC = () => {
   // storage notice banner instead.
   useEffect(() => {
     safeSetItem('elec_completed_lessons', JSON.stringify(completedLessonIds));
-    setStudyStreak(loadDailyStreak());
   }, [completedLessonIds]);
 
   useEffect(() => {
@@ -645,7 +661,6 @@ export const App: React.FC = () => {
     }
     setActiveLesson(lesson);
     setIsStudyModalOpen(true);
-    setStudyStreak(loadDailyStreak());
   };
 
   const handleStartLessonById = async (
@@ -656,7 +671,6 @@ export const App: React.FC = () => {
       pushCurrentStateToHistory();
       setTargetComponentLessonId(lessonId);
       setActiveTab('components');
-      setStudyStreak(loadDailyStreak());
       return;
     }
 
@@ -688,31 +702,28 @@ export const App: React.FC = () => {
     pushCurrentStateToHistory();
     setTargetSyllabusLessonId(lessonId);
     setActiveTab('syllabus');
-    setStudyStreak(loadDailyStreak());
   };
 
   const handleCompleteLesson = (lessonId: string) => {
-    recordLessonCompletedToday(lessonId);
+    // Lesson completion is the app's one progress record. (The daily-goal
+    // map and streak recording that used to happen here were deleted with
+    // the trackers — see TRACKER_STORAGE_KEYS.)
     if (!completedLessonIds.includes(lessonId)) {
-      const lessonMeta = CURRICULUM_LESSON_INDEX.find(l => l.id === lessonId);
-      const estimatedMinutes = lessonMeta?.estimatedMinutes || 25;
-      // FA-025d: completing a lesson is the ONLY event that records a
-      // streak day (Knight's streak ruling); it also banks the minutes.
-      setStudyStreak(recordLessonCompletionToStreak(estimatedMinutes));
       setCompletedLessonIds(prev => [...prev, lessonId]);
     }
   };
 
   // Side Panel "reset progress" (FA-010): clears ALL lesson-progress
-  // stores — canonical course completions, the daily-goal completion map,
-  // the Component Library trio, and concept mastery. Kept by design (and
-  // stated in the SidePanel confirm copy): the study streak / daily
-  // activity history, book bookmarks / notes / last-read pages, the total
-  // study-time counter, and theme/settings.
+  // stores — canonical course completions, the Component Library trio,
+  // and concept mastery. Kept by design (and stated in the SidePanel
+  // confirm copy): book bookmarks / notes / last-read pages, and
+  // theme/settings.
   const handleResetProgress = useCallback(() => {
     setCompletedLessonIds([]);
     safeSetItem('elec_completed_lessons', JSON.stringify([]));
-    safeRemoveItem(DAILY_GOAL_KEYS.COMPLETED_LESSONS_MAP);
+    for (const key of TRACKER_STORAGE_KEYS) {
+      safeRemoveItem(key);
+    }
     safeRemoveItem('elec_component_completed_lessons');
     safeRemoveItem('elec_component_bookmarks');
     safeRemoveItem('elec_component_notes');
@@ -1444,7 +1455,6 @@ export const App: React.FC = () => {
         currentUser={currentUser}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
-        studyStreak={studyStreak}
         onSelectLesson={handleStartLessonById}
         onSelectBookChapter={handleOpenBook}
         onSelectFormula={handleOpenCalculatorFormula}
@@ -1615,7 +1625,6 @@ export const App: React.FC = () => {
               onOpenBook={handleOpenBook}
               onStartLesson={handleStartLessonById}
               completedLessonIds={completedLessonIds}
-              studyStreak={studyStreak}
             />
           </SectionErrorBoundary>
         )}

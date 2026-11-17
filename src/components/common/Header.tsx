@@ -36,11 +36,6 @@ import { NavigationTab } from '../../types';
 import { useNetwork } from './NetworkProvider';
 import { User } from '../../lib/firebase';
 import { prefetchStudyModal } from '../../lib/prefetchStudyModal';
-import {
-  DailyStudyStreakData,
-  loadDailyStreak,
-  getLast7DaysActivity
-} from '../../lib/studyStreak';
 import type {
   GlobalSearchCategory,
   GlobalSearchResultItem,
@@ -74,7 +69,6 @@ interface HeaderProps {
   currentUser?: User | null;
   onSignIn?: () => void;
   onSignOut?: () => void;
-  studyStreak?: DailyStudyStreakData;
   onSelectLesson?: (lessonId: string, preferredSource?: 'curriculum' | 'syllabus' | 'components') => void;
   onSelectBookChapter?: (bookId: string, startPage: number) => void;
   onSelectFormula?: (formulaId: string) => void;
@@ -92,7 +86,6 @@ export const Header: React.FC<HeaderProps> = ({
   currentUser,
   onSignIn,
   onSignOut,
-  studyStreak,
   onSelectLesson,
   onSelectBookChapter,
   onSelectFormula,
@@ -101,9 +94,6 @@ export const Header: React.FC<HeaderProps> = ({
   onGoBack
 }) => {
   const { status: networkStatus } = useNetwork();
-  const [localStreak, setLocalStreak] = useState<DailyStudyStreakData>(() => loadDailyStreak());
-  const [isStreakOpen, setIsStreakOpen] = useState(false);
-  const streakDropdownRef = useRef<HTMLDivElement>(null);
 
   // Theme Mode & Screen Adjustment Popover State
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() => getDisplayPreferences());
@@ -117,9 +107,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const effectiveStreak = studyStreak || localStreak;
-  const last7Days = getLast7DaysActivity(effectiveStreak);
 
   // Lazy-loaded full catalog search function (loaded only when user types a search query)
   const [fullSearchFn, setFullSearchFn] = useState<((q: string, limit?: number) => GlobalSearchResults) | null>(null);
@@ -255,7 +242,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const handleStorageChange = () => {
-      setLocalStreak(loadDailyStreak());
       setDisplayPrefs(getDisplayPreferences());
     };
     const handleDisplayPrefsEvent = (e: Event) => {
@@ -276,9 +262,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (streakDropdownRef.current && !streakDropdownRef.current.contains(e.target as Node)) {
-        setIsStreakOpen(false);
-      }
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
         setIsSearchOpen(false);
       }
@@ -463,7 +446,7 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Global Search Bar, Daily Study Streak & Quick Actions */}
+          {/* Global Search Bar & Quick Actions */}
           <div className="flex items-center gap-2 flex-1 lg:flex-initial justify-end">
             
             {/* Global Search Bar */}
@@ -709,97 +692,6 @@ export const Header: React.FC<HeaderProps> = ({
                       ESC to close <ArrowRight className="w-2.5 h-2.5" />
                     </span>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* Daily Study Streak Counter */}
-            <div className="relative shrink-0" ref={streakDropdownRef}>
-              <button
-                id="daily-study-streak-btn"
-                onClick={() => setIsStreakOpen(prev => !prev)}
-                title={`Daily Study Streak: ${effectiveStreak.currentStreak} ${effectiveStreak.currentStreak === 1 ? 'day' : 'days'} (Best: ${effectiveStreak.longestStreak})`}
-                aria-label="Daily Study Streak"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-amber-500/10 hover:from-amber-500/25 hover:to-orange-500/25 border border-amber-500/30 text-amber-300 transition-all shadow-sm"
-              >
-                <Flame className="w-4 h-4 text-orange-400 fill-orange-500/40 animate-pulse" />
-                <span className="font-bold text-xs sm:text-sm tabular-nums text-white" id="daily-streak-count">
-                  {effectiveStreak.currentStreak}
-                </span>
-                <span className="hidden 2xl:inline text-[11px] font-semibold text-amber-300/90">
-                  Day Streak
-                </span>
-              </button>
-
-              {/* Streak Commitment Details Popover */}
-              {isStreakOpen && (
-                <div
-                  id="daily-study-streak-popover"
-                  className="absolute right-0 mt-2 w-72 rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl p-4 z-50 text-left"
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center">
-                        <Flame className="w-5 h-5 text-orange-400 fill-orange-500/30" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Daily Study Streak
-                        </h4>
-                        <p className="text-lg font-extrabold text-white leading-tight">
-                          {effectiveStreak.currentStreak} {effectiveStreak.currentStreak === 1 ? 'Day' : 'Days'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center justify-end gap-1 text-[11px] font-semibold text-amber-400">
-                        <Trophy className="w-3.5 h-3.5" />
-                        <span>Best: {effectiveStreak.longestStreak}d</span>
-                      </div>
-                      <span className="text-[11px] text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
-                        <CheckCircle2 className="w-3 h-3" /> Active Today
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Last 7 Days Commitment Visualizer */}
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                      <span className="flex items-center gap-1 font-medium">
-                        <Calendar className="w-3 h-3 text-slate-400" />
-                        Last 7 Days Activity
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        {effectiveStreak.activeDates.length} total days
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-7 gap-1.5">
-                      {last7Days.map((day) => (
-                        <div
-                          key={day.dateKey}
-                          title={`${day.dateKey}: ${day.isActive ? 'Studied' : 'No activity'}`}
-                          className="flex flex-col items-center gap-1"
-                        >
-                          <span className={`text-[11px] font-semibold ${day.isToday ? 'text-amber-400' : 'text-slate-400'}`}>
-                            {day.dayLabel}
-                          </span>
-                          <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${
-                              day.isActive
-                                ? 'bg-gradient-to-br from-amber-500/30 to-orange-500/30 border-amber-400/50 text-amber-300 shadow-sm shadow-orange-500/10'
-                                : 'bg-slate-800/60 border-slate-700/60 text-slate-600'
-                            } ${day.isToday ? 'ring-1 ring-amber-400/60' : ''}`}
-                          >
-                            {day.isActive ? <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400/40" /> : '·'}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-                    Complete lessons, run circuit simulations, or review textbooks daily to build your engineering mastery streak.
-                  </p>
                 </div>
               )}
             </div>

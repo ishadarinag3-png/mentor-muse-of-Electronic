@@ -135,7 +135,7 @@ export const SylCapacitorChargingDiagram: React.FC = () => {
     curve += ` L${(120 + (t / 5) * 520).toFixed(1)} ${(690 - (v / 5) * 150).toFixed(1)}`;
   }
   return (
-    <Svg title="Capacitor charging: the lesson's 5 volt, 1 kilo-ohm, 100 microfarad build with its plates and field, and the exponential charging curve reaching 3.16 volts at one time constant and full by five time constants, about 0.5 seconds" h={890}>
+    <Svg title="Capacitor charging: the lesson's 5 volt, 1 kilo-ohm, 100 microfarad build with its plates and field, and the exponential charging curve reaching 3.16 volts at one time constant and full by five time constants, about 0.5 seconds" h={920}>
       <Title>Inside the capacitor: charge in, field up, current fades</Title>
       {/* build circuit */}
       <path d="M110 110 H280 M330 110 H640 V290 H110" fill="none" stroke={WIRE} strokeWidth="3" />
@@ -262,7 +262,7 @@ export const InductorFlybackDiagram: React.FC = () => (
     <path d="M110 556 H664" stroke={DIM} strokeWidth="1.5" strokeDasharray="6 4" />
     <path d="M110 546 H664" stroke={COPPER} strokeWidth="1.8" strokeDasharray="6 4" />
     <text x="100" y="538" textAnchor="end" fontSize="15" fill={COPPER}>12.7 V</text>
-    <text x="664" y="574" textAnchor="end" fontSize="15" fill={DIM}>12 V rail</text>
+    <text x="100" y="560" textAnchor="end" fontSize="15" fill={DIM}>12 V rail</text>
     <text x="100" y="620" textAnchor="end" fontSize="15" fill={DIM}>ON ≈ 0 V</text>
     <text x="664" y="632" textAnchor="end" fontSize="15" fill={DIM}>time →</text>
     {/* traces: collector sits at ≈0 V while ON; switch-off at x=300 */}

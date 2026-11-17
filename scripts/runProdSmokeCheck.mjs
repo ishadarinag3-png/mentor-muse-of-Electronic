@@ -160,24 +160,35 @@ async function main() {
       await gotoAndSettle(page, `${base}/`);
       const obs = await observe(page);
       assertRendered('landing renders (desktop 1280x800)', obs, errors);
-      // FA-017 (Group 8): both Overview charts are deferred until they
-      // approach the viewport, so the D3 chart is intentionally NOT mounted
-      // on first paint. The FA-001 regression intent of this check — the D3
-      // chart mounts in the production build without crashing the app — is
-      // preserved by scrolling it into view and then asserting its presence
-      // plus a still-rendered, error-free page.
+      // Tracker removal (Knight's order, 2026-11-17): the Overview chart
+      // trackers (D3 weekly-goal chart, weekly activity, daily goals,
+      // study-time stats) were deleted, so the old "D3 chart mounts when
+      // scrolled into view" check has no target any more. Its FA-001
+      // regression intent — the landing page renders fully in the
+      // production build without crashing — is preserved: scroll the
+      // whole page, then assert the Overview's ONE simple progress
+      // element is present with the correct totals, every tracker
+      // section is absent, and the page stayed error-free.
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      let hasChart = false;
-      for (let attempt = 0; attempt < 10 && !hasChart; attempt++) {
-        await new Promise((r) => setTimeout(r, 700));
-        hasChart = await page.evaluate(
-          () => !!document.getElementById('d3-weekly-goal-barchart-section')
-        );
-      }
+      await new Promise((r) => setTimeout(r, 700));
+      const overviewProbe = await page.evaluate(() => {
+        const progress = document.getElementById('overview-curriculum-progress');
+        return {
+          hasProgress:
+            !!progress && /of\s+85\s+lessons completed/.test(progress.textContent || ''),
+          hasTracker: !!(
+            document.getElementById('daily-lesson-goal-section') ||
+            document.getElementById('d3-weekly-goal-barchart-section') ||
+            document.getElementById('user-statistics-summary-panel')
+          ),
+        };
+      });
       record(
-        'weekly-goal D3 chart mounts when scrolled into view (FA-017 deferred)',
-        hasChart && errors.filter((e) => e.startsWith('PAGEERROR')).length === 0,
-        hasChart ? '' : 'chart section missing after scroll'
+        'overview shows simple curriculum progress; tracker widgets absent',
+        overviewProbe.hasProgress &&
+          !overviewProbe.hasTracker &&
+          errors.filter((e) => e.startsWith('PAGEERROR')).length === 0,
+        `hasProgress=${overviewProbe.hasProgress} hasTracker=${overviewProbe.hasTracker}`
       );
       if (screenshotDir) {
         mkdirSync(screenshotDir, { recursive: true });
