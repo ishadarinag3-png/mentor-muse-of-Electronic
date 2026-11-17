@@ -26,11 +26,6 @@ import {
   getAllSyllabusLessonContexts,
   getAllSyllabusTopicsChronological
 } from '../src/lib/syllabus/syllabusRegistry';
-import {
-  computeUpdatedStreak,
-  getDayDifference,
-  getLast7DaysActivity
-} from '../src/lib/studyStreak';
 import { searchGlobalCatalog } from '../src/lib/globalSearch';
 import { CurriculumRegistry, CANONICAL_TOPICS } from '../src/lib/curriculum/curriculumRegistry';
 import { CURRICULUM_LESSONS } from '../src/lib/curriculum/curriculumData';
@@ -547,39 +542,10 @@ async function main() {
     log(`Audited ${allLessons.length} lessons: zero generic fake-validation strings detected`);
   });
 
-  // 11. DAILY STUDY STREAK ENGINE SUITE
-  await runSuite('Daily Study Streak Tracking & Persistence', (log) => {
-    assert.equal(getDayDifference('2026-11-01', '2026-11-04'), 3);
-
-    // Day 1 initialization
-    const day1 = computeUpdatedStreak(null, '2026-11-01');
-    assert.equal(day1.currentStreak, 1);
-    assert.equal(day1.longestStreak, 1);
-    assert.equal(day1.lastActiveDate, '2026-11-01');
-    log('Initial study activity initializes streak to 1 day');
-
-    // Same day repeat activity is idempotent
-    const day1Repeat = computeUpdatedStreak(day1, '2026-11-01');
-    assert.equal(day1Repeat.currentStreak, 1);
-    log('Same-day study activity preserves current streak without double-counting');
-
-    // Consecutive Day 2 & Day 3 increment streak
-    const day2 = computeUpdatedStreak(day1Repeat, '2026-11-02');
-    const day3 = computeUpdatedStreak(day2, '2026-11-03');
-    assert.equal(day3.currentStreak, 3);
-    assert.equal(day3.longestStreak, 3);
-    log('Consecutive daily activity increments currentStreak and longestStreak to 3 days');
-
-    // Skipping a day resets currentStreak to 1 while preserving longestStreak
-    const day5AfterGap = computeUpdatedStreak(day3, '2026-11-05');
-    assert.equal(day5AfterGap.currentStreak, 1);
-    assert.equal(day5AfterGap.longestStreak, 3);
-    const weekView = getLast7DaysActivity(day5AfterGap, new Date(2026, 10, 5));
-    assert.equal(weekView.length, 7);
-    assert.equal(weekView[6].isToday, true);
-    assert.equal(weekView[6].isActive, true);
-    log('Missed-day gap resets currentStreak to 1 while preserving longestStreak (3 days) & 7-day history');
-  });
+  // 11. (Removed) DAILY STUDY STREAK ENGINE SUITE — the streak tracker
+  // was deleted from the app on Knight's order (2026-11-17, tracker
+  // removal), together with src/lib/studyStreak.ts, so its suite is
+  // removed with the feature. See TRACKER-REMOVAL-REPORT.md.
 
   // 12. GLOBAL HEADER SEARCH & DEDICATED BACK NAVIGATION SUITE
   await runSuite('Global Header Search & Dedicated Back Navigation', (log) => {

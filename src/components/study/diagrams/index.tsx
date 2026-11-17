@@ -126,6 +126,9 @@ import {
   VoltagePressureDiagram, OhmsLawDiagram, KclKvlDiagram, KclSplitDiagram,
   SylCapacitorChargingDiagram, InductorFlybackDiagram, DiodeBridgeDiagram,
 } from './syllabusDiagramsF01F02';
+import {
+  TheveninDividerDiagram, LoadingSagDiagram,
+} from './syllabusDiagramsF03';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -324,4 +327,6 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'syl-f02-d-capacitor-charge': SylCapacitorChargingDiagram,
   'syl-f02-d-inductor-flyback': InductorFlybackDiagram,
   'syl-f02-d-diode-bridge': DiodeBridgeDiagram,
+  'syl-f03-d-thevenin-divider': TheveninDividerDiagram,
+  'syl-f03-p-loading-sag': LoadingSagDiagram,
 };

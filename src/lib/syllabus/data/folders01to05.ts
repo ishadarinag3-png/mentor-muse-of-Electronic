@@ -894,6 +894,22 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     },
                     curriculumVisuals: [
                       {
+                        id: 'syl-f02-v-inductor-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'A real relay on its driver board: the coil lives in the blue cube',
+                        caption: 'A real relay module of the kind this lesson drives. The blue cube is the relay itself \u2014 inside it is the coil this lesson is about \u2014 printed SRD-05VDC-SL-C, a 5 V-coil part (this lesson\u2019s bench relay is 12 V, but the driver problem is identical). The screw terminals on the left are its switch contacts; the three pins on the right take the control side, and the small driver parts along the bottom edge switch the coil current \u2014 the stage the flyback diode exists to protect.',
+                        photo: {
+                          src: '/photos/syl-f02-inductor-relays.jpg',
+                          alt: 'A blue Songle SRD-05VDC-SL-C relay mounted on a small black module board, with screw terminals on the left and three control pins on the right',
+                          fileName: 'SRD-05VDC-SL-C 5V one-channel relay module.jpg',
+                          credit: 'Suyash Dwivedi',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:SRD-05VDC-SL-C_5V_one-channel_relay_module.jpg'
+                        }
+                      },
+                      {
                         id: 'syl-f02-v-inductor-diagram',
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
@@ -1067,6 +1083,22 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         caption: 'The bridge from the lesson title, drawn properly: whichever AC terminal goes positive, one diode pair conducts and the load current still flows top to bottom \u2014 D1 + D4 on one half-cycle, D2 + D3 on the other. The panel underneath prices the toll with the lesson\u2019s bench numbers: 0.7 V per conducting silicon diode, so 5.0 V in leaves 4.3 V across the 1 k\u03a9 resistor, and every bridge peak loses 1.4 V to its two conducting diodes.',
                         primary: true,
                         diagramId: 'syl-f02-d-diode-bridge'
+                      },
+                      {
+                        id: 'syl-f02-v-diode-bridge-photo',
+                        kind: 'PHOTO',
+                        placement: 'APPLICATION',
+                        title: 'The bridge as one part: a real GBL04 bridge rectifier',
+                        caption: 'The four-diode bridge from the diagram, bought as a single packaged part: a real GBL04 bridge rectifier, shown front and back. On the front face the four legs are marked +, ~, ~, \u2212 \u2014 the two ~ legs take the AC in, and DC comes out of + and \u2212. Every supply that uses a bridge is choosing between four separate diodes and one part like this.',
+                        photo: {
+                          src: '/photos/syl-f02-diode-bridge-pack.jpg',
+                          alt: 'Two GBL04 bridge rectifier packages on a white background, the front one showing plus, tilde, tilde and minus markings above its four flat legs',
+                          fileName: 'GBL04 diode bridge.jpg',
+                          credit: 'Retired electrician',
+                          license: 'CC0 1.0',
+                          licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:GBL04_diode_bridge.jpg'
+                        }
                       }
                     ],
                     buildIt: {
@@ -1281,6 +1313,25 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                    (GND)
   Without RL: Vout = 6.0V. With RL = 10k: Vout drops to 4.0V!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f03-v-thevenin-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The divider and its Thévenin equivalent, side by side',
+                        caption: 'Left: the lesson\u2019s 12 V divider \u2014 R1 = R2 = 10 k\u03a9 promises 6.0 V, but RL = 10 k\u03a9 in parallel with R2 drags the output to 4.0 V. Right: the same terminals modelled as one ideal source Vth = 6.0 V in series with Rth = R1 \u2225 R2 = 5 k\u03a9, which predicts the loaded voltage for ANY load: Vout = Vth \u00d7 RL/(Rth + RL). The bench build repeats it at 10 V: 5.00 V open, 3.33 V with RL = 10 k\u03a9, 4.76 V with RL = 100 k\u03a9.',
+                        primary: true,
+                        diagramId: 'syl-f03-d-thevenin-divider'
+                      },
+                      {
+                        id: 'syl-f03-v-loading-sag',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The sag curve: how output falls as the load gets heavier',
+                        caption: 'For the 10 V bench divider (Vth = 5.00 V, Rth = 5 k\u03a9), the output climbs toward the open-circuit voltage only as RL grows far beyond Rth: RL = 10 k\u03a9 (just 2 \u00d7 Rth) still sags to 3.33 V, while RL = 100 k\u03a9 (20 \u00d7 Rth) recovers to 4.76 V. That is the lesson\u2019s revision rule drawn as a curve: always verify RL \u226b Rth \u2014 or lower the divider resistors, or add a buffer.',
+                        diagramId: 'syl-f03-p-loading-sag'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'R1 Resistor', value: '10 kΩ 1/4W' },

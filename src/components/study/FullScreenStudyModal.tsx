@@ -41,7 +41,6 @@ import { generateLessonPipeline, GenerationStepState } from '../../lib/curriculu
 import { saveGeneratedLesson, getLessonById } from '../../lib/curriculum/lessonStore';
 import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
-import { addStudyTime } from '../../lib/study/studyStatsService';
 import { recordConceptAttempt, getConceptMastery } from '../../lib/curriculum/masteryStore';
 import { safeSetItem, safeRemoveItem } from '../../lib/safeStorage';
 import { useModalFocus } from '../../lib/useModalFocus';
@@ -242,16 +241,14 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
     });
   }, [selectedAnswers, revealedHints, masteryInput, masteryChecked, currentStep, activeLesson.id]);
 
-  // Track active study duration while modal is open (increments every 5 seconds) and lock body scroll
+  // Lock body scroll while the modal is open. (This effect used to also
+  // bank study-time seconds every 5s — that telemetry was deleted with
+  // the study trackers.)
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const timer = setInterval(() => {
-      addStudyTime(5);
-    }, 5000);
     return () => {
-      clearInterval(timer);
       document.body.style.overflow = prevOverflow;
     };
   }, [isOpen]);
