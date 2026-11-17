@@ -139,7 +139,7 @@ export const WeeklyStudyChart: React.FC<WeeklyStudyChartProps> = ({
             </span>
           </div>
           {item.isToday && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
               Live
             </span>
           )}
@@ -551,7 +551,7 @@ export const WeeklyStudyChart: React.FC<WeeklyStudyChartProps> = ({
                   : 'bg-slate-900/60 border-slate-800/80 text-slate-500'
               }`}
             >
-              <div className="text-[10px] font-semibold uppercase tracking-wider truncate">
+              <div className="text-[11px] font-semibold uppercase tracking-wider truncate">
                 {day.dayLabel}
               </div>
               <div className="text-xs font-mono font-bold mt-0.5">

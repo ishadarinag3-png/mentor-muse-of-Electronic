@@ -166,7 +166,7 @@ export const ch3_lesson19_thevenin_theorem: CurriculumLesson = {
         fileName: "Speaker grip connector terminal 1.jpg",
         credit: "User:Matthieu149",
         license: "CC BY-SA 3.0",
-        licenseUrl: "http://creativecommons.org/licenses/by-sa/3.0/",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Speaker_grip_connector_terminal_1.jpg",
       },
     },

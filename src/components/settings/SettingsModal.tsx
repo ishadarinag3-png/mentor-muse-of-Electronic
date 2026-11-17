@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   Settings as SettingsIcon, 
   X, 
@@ -25,10 +25,28 @@ import {
 } from '../../lib/ai/aiClient';
 import { ProviderHealthInfo, AIProviderStatus } from '../../types';
 import { getAllConceptMastery } from '../../lib/curriculum/masteryStore';
-import { getAllHighlights, getAllBookmarks as getBookBookmarks } from '../../lib/books/annotationsService';
-import { getAllNotes, getAllBookmarks as getOfflineBookmarks, getAllProgressEvents } from '../../lib/offline/offlineUserData';
+import {
+  getAllHighlights,
+  getAllBookmarks as getBookBookmarks,
+  saveHighlight,
+  saveBookmark as saveAnnotationBookmark
+} from '../../lib/books/annotationsService';
+import {
+  getAllNotes,
+  getAllBookmarks as getOfflineBookmarks,
+  getAllProgressEvents,
+  storeNote,
+  storeBookmark as storeOfflineBookmark,
+  storeProgressEvent
+} from '../../lib/offline/offlineUserData';
+import {
+  collectLocalStorageExport,
+  validateBackupPayload
+} from '../../lib/backupService';
+import { safeSetItem } from '../../lib/safeStorage';
 import { MathRenderer, MathEngineMode, getPreferredMathEngine, setPreferredMathEngine } from '../common/MathRenderer';
 import { useNetwork } from '../common/NetworkProvider';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { SystemHealthDashboard, DEFAULT_SYSTEM_HEALTH } from './SystemHealthDashboard';
 import {
   DisplayPreferences,
@@ -118,12 +136,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose
 }) => {
+  // FA-014: shared modal focus (focus-in, Tab trap, Esc via onClose, restore).
+  const dialogRef = useModalFocus<HTMLDivElement>(isOpen, onClose);
   const { status: networkStatus, refreshNetworkStatus } = useNetwork();
   const [providers, setProviders] = useState<ProviderHealthInfo[]>(DEFAULT_PROVIDERS);
   const [activeProvider, setActiveProvider] = useState<string>('gemini');
   const [systemHealth, setSystemHealth] = useState<SystemHealthResponse>(DEFAULT_SYSTEM_HEALTH);
   const [loading, setLoading] = useState(false);
   const [backupStatus, setBackupStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [restoreStatus, setRestoreStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [restoreMessage, setRestoreMessage] = useState<string>('');
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const [mathEngine, setMathEngine] = useState<MathEngineMode>(() => getPreferredMathEngine());
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() => getDisplayPreferences());
   const [previewLatex, setPreviewLatex] = useState<string>('H(j\\omega) = \\frac{V_{\\text{out}}}{V_{\\text{in}}} = \\frac{1}{1 + j\\omega R C}, \\quad f_c = \\frac{1}{2\\pi R C}');
@@ -169,6 +192,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (isOpen) {
       handleRefreshStatus();
       setBackupStatus('idle');
+      setRestoreStatus('idle');
+      setRestoreMessage('');
       setMathEngine(getPreferredMathEngine());
       setDisplayPrefs(getDisplayPreferences());
     }
@@ -212,10 +237,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const offlineBookmarks = await getOfflineBookmarks();
       const offlineProgress = await getAllProgressEvents();
 
+      // FA-030: v2 export — the FULL dataset: every app-owned localStorage
+      // key (raw values, byte-identical on restore) plus the IndexedDB
+      // datasets. The v1 fields are kept for compatibility.
       const backupPayload = {
         timestamp: new Date().toISOString(),
-        version: 1,
+        version: 2,
         data: {
+          localStorage: collectLocalStorageExport(),
+          indexedDB: {
+            bookHighlights,
+            bookBookmarks,
+            offlineNotes,
+            offlineBookmarks,
+            offlineProgress
+          },
           curriculumMastery,
           bookHighlights,
           bookBookmarks,
@@ -241,6 +277,63 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       console.error("Backup failed:", err);
       setBackupStatus('error');
       setTimeout(() => setBackupStatus('idle'), 3000);
+    }
+  };
+
+  // FA-030: restore. The whole file is validated BEFORE anything is
+  // written; a malformed file shows a clear error in this modal and
+  // storage is left untouched.
+  const handleRestoreFile = async (file: File) => {
+    setRestoreStatus('loading');
+    setRestoreMessage('');
+    try {
+      const text = await file.text();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        setRestoreStatus('error');
+        setRestoreMessage('Restore failed: the selected file is not valid JSON.');
+        return;
+      }
+      const result = validateBackupPayload(parsed);
+      if (!result.ok) {
+        setRestoreStatus('error');
+        setRestoreMessage(`Restore failed: ${result.error} Nothing was changed.`);
+        return;
+      }
+      const { localStorageData, indexedDBData } = result.backup;
+      for (const [key, value] of Object.entries(localStorageData)) {
+        if (!safeSetItem(key, value)) {
+          setRestoreStatus('error');
+          setRestoreMessage(
+            'Restore failed while writing to storage (storage may be full or blocked). Some data may not have been restored.'
+          );
+          return;
+        }
+      }
+      for (const h of indexedDBData.bookHighlights) {
+        await saveHighlight(h as Parameters<typeof saveHighlight>[0]);
+      }
+      for (const b of indexedDBData.bookBookmarks) {
+        await saveAnnotationBookmark(b as Parameters<typeof saveAnnotationBookmark>[0]);
+      }
+      for (const n of indexedDBData.offlineNotes) {
+        await storeNote(n as Parameters<typeof storeNote>[0]);
+      }
+      for (const b of indexedDBData.offlineBookmarks) {
+        await storeOfflineBookmark(b as Parameters<typeof storeOfflineBookmark>[0]);
+      }
+      for (const p of indexedDBData.offlineProgress) {
+        await storeProgressEvent(p as Parameters<typeof storeProgressEvent>[0]);
+      }
+      setRestoreStatus('success');
+      setRestoreMessage('Backup restored. Reloading the app…');
+      setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+      console.error('Restore failed:', err);
+      setRestoreStatus('error');
+      setRestoreMessage('Restore failed unexpectedly. Nothing was changed where possible; please try again.');
     }
   };
 
@@ -285,28 +378,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'READY':
       case 'CONFIGURED':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
             <CheckCircle2 className="w-3 h-3" />
             Configured
           </span>
         );
       case 'CONNECTION_FAILED':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 shrink-0">
             <AlertTriangle className="w-3 h-3" />
             Connection Error
           </span>
         );
       case 'DISABLED':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-800/40 px-2 py-0.5 rounded border border-slate-700/30 shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 bg-slate-800/40 px-2 py-0.5 rounded border border-slate-700/30 shrink-0">
             Disabled
           </span>
         );
       case 'NOT_CONFIGURED':
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded border border-slate-700/50 shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded border border-slate-700/50 shrink-0">
             <CircleDashed className="w-3 h-3 text-slate-500" />
             Not configured
           </span>
@@ -316,6 +409,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -380,7 +475,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <span
                 id="settings-active-theme-badge"
-                className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[10px] font-bold self-start sm:self-center"
+                className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[11px] font-bold self-start sm:self-center"
               >
                 data-theme="{displayPrefs.theme}"
               </span>
@@ -421,19 +516,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         {isSelected ? (
                           <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
                         ) : (
-                          <span className="text-[10px] font-mono text-slate-500 uppercase">
+                          <span className="text-[11px] font-mono text-slate-500 uppercase">
                             {opt.id}
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
                         {opt.description}
                       </p>
                     </div>
 
                     {/* Visual Palette Preview Swatch Bar */}
                     <div className="flex items-center justify-between pt-2 border-t border-slate-800/70">
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-slate-400">
                         {opt.badge}
                       </span>
                       <div className="flex items-center gap-1">
@@ -476,9 +571,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     <div className="flex items-center justify-between text-xs font-bold text-sky-300">
                       <span>{scaleOpt.label}</span>
-                      <span className="font-mono text-[10px]">{scaleOpt.zoomPercent}</span>
+                      <span className="font-mono text-[11px]">{scaleOpt.zoomPercent}</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{scaleOpt.description}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">{scaleOpt.description}</div>
                   </button>
                 );
               })}
@@ -589,12 +684,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white text-xs sm:text-sm">{p.name}</span>
                           {p.category === 'primary' && (
-                            <span className="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-semibold">
+                            <span className="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-semibold">
                               Primary
                             </span>
                           )}
                           {p.category === 'optional' && (
-                            <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.2 rounded">
+                            <span className="text-[11px] bg-slate-800 text-slate-400 px-1.5 py-0.2 rounded">
                               Optional
                             </span>
                           )}
@@ -618,27 +713,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </p>
           </div>
 
-          {/* Mathematical Typesetting Engine: LaTeX, KaTeX & MathJax */}
+          {/* Mathematical Typesetting Engine: LaTeX & KaTeX (FA-018: single engine) */}
           <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block">
-                  Math Typesetting Engine (LaTeX • KaTeX • MathJax)
+                  Math Typesetting Engine (LaTeX • KaTeX)
                 </span>
                 <span className="text-[11px] text-slate-400">
                   Render engineering derivations, phasor algebra, and differential equations across lessons, calculators, and AI chats
                 </span>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold self-start sm:self-center">
-                KaTeX v0.16 + MathJax v3 Ready
+              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-bold self-start sm:self-center">
+                KaTeX v0.16 — Single Engine
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {([
-                { id: 'auto', label: 'Auto (KaTeX + MathJax)', desc: 'Fast KaTeX with MathJax fallback' },
-                { id: 'katex', label: 'KaTeX Engine', desc: 'Synchronous HTML & MathML' },
-                { id: 'mathjax', label: 'MathJax 3 SVG', desc: 'Full TeX/AMS SVG typesetting' },
+                { id: 'katex', label: 'KaTeX Engine', desc: 'Synchronous HTML & MathML — the single maths engine' },
                 { id: 'latex', label: 'Raw LaTeX Source', desc: 'Inspect copyable TeX syntax' }
               ] as { id: MathEngineMode; label: string; desc: string }[]).map((opt) => (
                 <button
@@ -652,16 +745,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }`}
                 >
                   <div className="text-xs font-bold text-amber-300">{opt.label}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{opt.desc}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</div>
                 </button>
               ))}
             </div>
 
             <div className="space-y-2 pt-1">
-              <label className="text-[11px] font-semibold text-slate-400 block">
-                Live LaTeX / KaTeX / MathJax Equation Sandbox:
+              <label htmlFor="settings-latex-sandbox-input" className="text-[11px] font-semibold text-slate-400 block">
+                Live LaTeX / KaTeX Equation Sandbox:
               </label>
               <input
+                id="settings-latex-sandbox-input"
                 type="text"
                 value={previewLatex}
                 onChange={(e) => setPreviewLatex(e.target.value)}
@@ -703,15 +797,52 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Footer & Actions */}
         <div className="p-4 border-t border-slate-800 bg-slate-950/60 flex flex-col sm:flex-row items-center justify-between shrink-0 gap-4">
-          <div className="flex items-center">
-            <button
-              onClick={handleBackupData}
-              disabled={backupStatus === 'loading'}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-50"
-            >
-              <DownloadCloud className={`w-4 h-4 ${backupStatus === 'success' ? 'text-emerald-400' : backupStatus === 'error' ? 'text-rose-400' : 'text-sky-400'}`} />
-              {backupStatus === 'loading' ? 'Exporting...' : backupStatus === 'success' ? 'Exported!' : backupStatus === 'error' ? 'Export Failed' : 'Backup Data'}
-            </button>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                id="settings-backup-btn"
+                onClick={handleBackupData}
+                disabled={backupStatus === 'loading'}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                <DownloadCloud className={`w-4 h-4 ${backupStatus === 'success' ? 'text-emerald-400' : backupStatus === 'error' ? 'text-rose-400' : 'text-sky-400'}`} />
+                {backupStatus === 'loading' ? 'Exporting...' : backupStatus === 'success' ? 'Exported!' : backupStatus === 'error' ? 'Export Failed' : 'Export Backup'}
+              </button>
+              <button
+                id="settings-restore-btn"
+                onClick={() => restoreInputRef.current?.click()}
+                disabled={restoreStatus === 'loading'}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${restoreStatus === 'success' ? 'text-emerald-400' : restoreStatus === 'error' ? 'text-rose-400' : 'text-amber-400'}`} />
+                {restoreStatus === 'loading' ? 'Restoring...' : 'Restore Backup'}
+              </button>
+              <input
+                id="settings-restore-input"
+                ref={restoreInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void handleRestoreFile(f);
+                }}
+              />
+            </div>
+            {restoreMessage && (
+              <p
+                id="settings-restore-message"
+                role={restoreStatus === 'error' ? 'alert' : 'status'}
+                className={`text-[11px] leading-relaxed ${restoreStatus === 'error' ? 'text-rose-400' : 'text-emerald-400'}`}
+              >
+                {restoreMessage}
+              </p>
+            )}
+            <p className="text-[11px] text-slate-500">
+              Export downloads a full backup (all progress, notes, bookmarks and settings on this
+              device). Restore replaces the matching data from a backup file and reloads the app.
+            </p>
           </div>
           <button
             onClick={onClose}

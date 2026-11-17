@@ -33,7 +33,10 @@ import {
 } from '../../lib/syllabus/types';
 import { getConceptMastery, recordConceptAttempt, setConceptMasteryLevel, ConceptMasteryRecord } from '../../lib/curriculum/masteryStore';
 import { getLessonContextById } from '../../lib/syllabus/syllabusRegistry';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathTextRenderer } from '../common/MathRenderer';
+import { VisualCard } from '../study/LessonVisuals';
+import type { LessonVisual } from '../../lib/curriculum/types';
+import { useModalFocus } from '../../lib/useModalFocus';
 
 interface SyllabusLessonModalProps {
   lesson: SyllabusLessonNode;
@@ -98,6 +101,9 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
 
   const contentRef = useRef<HTMLDivElement>(null);
   const tabsContainerRef = useRef<HTMLDivElement>(null);
+  // FA-014: shared modal focus (focus-in, Tab trap, Esc via the existing
+  // onClose, focus restore). This modal mounts only while open.
+  const dialogRef = useModalFocus<HTMLDivElement>(true, onClose);
 
   const updateScrollProgressFromElement = useCallback((el: HTMLElement | null) => {
     if (!el) return;
@@ -256,12 +262,38 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
   };
   const safetyBadge = getSafetyBadge(safetyClass);
 
+  // Lessons carry their Visual-First visuals on the node — supplied by
+  // stage0SyllabusAdapter for shared Stage-0 lessons, or authored in the
+  // folder data for syllabus-only lessons: render those (new SVG diagrams
+  // and photos) in place of the legacy ASCII art. Nodes without
+  // curriculumVisuals keep their ASCII.
+  const curriculumVisuals: LessonVisual[] = lesson.curriculumVisuals ?? [];
+  const hasCurriculumVisuals = curriculumVisuals.length > 0;
+  const primaryDiagramVisual =
+    curriculumVisuals.find(v => v.primary && v.kind !== 'PHOTO') ??
+    curriculumVisuals.find(v => v.kind === 'DIAGRAM');
+  const introVisuals = curriculumVisuals.filter(v => v.placement === 'INTRO');
+  const conceptVisuals = curriculumVisuals.filter(
+    v => v.placement === 'THEORY' || v.placement === 'MECHANISM'
+  );
+  // Tab 1 diagram order: the primary (main schematic) first, then the
+  // remaining theory/mechanism visuals in lesson order.
+  const tab1DiagramVisuals = primaryDiagramVisual
+    ? [primaryDiagramVisual, ...conceptVisuals.filter(v => v.id !== primaryDiagramVisual.id)]
+    : conceptVisuals;
+  const applicationVisuals = curriculumVisuals.filter(v => v.placement === 'APPLICATION');
+
   return (
     <div
       id="syllabus-lesson-modal-backdrop"
       className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-slate-950/90 backdrop-blur-md overflow-hidden"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Syllabus lesson: ${lesson.title}`}
         id="syllabus-lesson-modal-container"
         className="lesson-modal bg-slate-900 sm:border sm:border-slate-700/80 sm:rounded-3xl w-full max-w-5xl flex flex-col shadow-2xl overflow-hidden animate-fadeIn"
       >
@@ -326,7 +358,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
 
               <button
                 onClick={onClose}
-                className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                className="p-1.5 sm:p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
                 title="Close lesson view (Esc)"
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -475,7 +507,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   What is it?
                 </span>
                 <p className="text-base text-slate-200 font-sans leading-relaxed">
-                  <LaTeXRenderer content={lesson.whatIsIt} />
+                  <MathTextRenderer text={lesson.whatIsIt} />
                 </p>
               </div>
 
@@ -485,7 +517,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   Why do we need it in engineering?
                 </span>
                 <p className="text-slate-300 leading-relaxed">
-                  <LaTeXRenderer content={lesson.whyDoWeNeedIt} />
+                  <MathTextRenderer text={lesson.whyDoWeNeedIt} />
                 </p>
               </div>
 
@@ -493,36 +525,50 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                 <div className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">Physical Intuition</span>
                   <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                    <LaTeXRenderer content={lesson.physicalIntuition} />
+                    <MathTextRenderer text={lesson.physicalIntuition} />
                   </p>
                 </div>
 
                 <div className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">Real-World Analogy</span>
                   <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                    <LaTeXRenderer content={lesson.realWorldAnalogy} />
+                    <MathTextRenderer text={lesson.realWorldAnalogy} />
                   </p>
                 </div>
               </div>
 
-              {/* ASCII Diagram */}
-              {lesson.visualDiagram && (
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-amber-400">
-                      DIAGRAM: {lesson.visualDiagram.title}
-                    </span>
-                    <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
-                      Type: {lesson.visualDiagram.type}
-                    </span>
+              {/* Diagram area: lessons with curriculumVisuals show their
+                  Visual-First visuals here (INTRO photo first, then the
+                  labelled/process diagrams with the primary schematic
+                  first). Lessons without them keep the legacy ASCII. */}
+              {hasCurriculumVisuals ? (
+                <>
+                  {introVisuals.map(v => (
+                    <VisualCard key={v.id} visual={v} />
+                  ))}
+                  {tab1DiagramVisuals.map(v => (
+                    <VisualCard key={v.id} visual={v} />
+                  ))}
+                </>
+              ) : (
+                lesson.visualDiagram && (
+                  <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono font-bold text-amber-400">
+                        DIAGRAM: {lesson.visualDiagram.title}
+                      </span>
+                      <span className="text-[11px] text-slate-400 uppercase tracking-wider font-mono">
+                        Type: {lesson.visualDiagram.type}
+                      </span>
+                    </div>
+                    <pre className="p-4 bg-slate-950 rounded-xl font-mono text-xs text-amber-300/90 overflow-x-auto border border-slate-800/80 leading-tight">
+                      {lesson.visualDiagram.asciiArt}
+                    </pre>
+                    <p className="text-xs text-slate-400 italic">
+                      <MathTextRenderer text={lesson.visualDiagram.description} />
+                    </p>
                   </div>
-                  <pre className="p-4 bg-slate-950 rounded-xl font-mono text-xs text-amber-300/90 overflow-x-auto border border-slate-800/80 leading-tight">
-                    {lesson.visualDiagram.asciiArt}
-                  </pre>
-                  <p className="text-xs text-slate-400 italic">
-                    <LaTeXRenderer content={lesson.visualDiagram.description} />
-                  </p>
-                </div>
+                )
               )}
 
               {/* One-line key takeaway */}
@@ -531,7 +577,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   Key Takeaway
                 </span>
                 <p className="text-sm text-slate-200 font-medium">
-                  <LaTeXRenderer content={lesson.oneLineRevisionNote} />
+                  <MathTextRenderer text={lesson.oneLineRevisionNote} />
                 </p>
               </div>
             </div>
@@ -560,6 +606,12 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                 </p>
               </div>
 
+              {/* The APPLICATION photo(s), when a lesson carries any, sit
+                  with the applications content. */}
+              {applicationVisuals.map(v => (
+                <VisualCard key={v.id} visual={v} />
+              ))}
+
               {lesson.buildIt && (
                 <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -586,9 +638,13 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
 
                   <div className="space-y-2">
                     <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Circuit Breadboard Schematic:</span>
-                    <pre className="p-4 bg-slate-900 rounded-xl font-mono text-xs text-emerald-400 overflow-x-auto border border-slate-800 leading-tight">
-                      {lesson.buildIt.schematicAscii}
-                    </pre>
+                    {primaryDiagramVisual ? (
+                      <VisualCard visual={primaryDiagramVisual} />
+                    ) : (
+                      <pre className="p-4 bg-slate-900 rounded-xl font-mono text-xs text-emerald-400 overflow-x-auto border border-slate-800 leading-tight">
+                        {lesson.buildIt.schematicAscii}
+                      </pre>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -653,12 +709,12 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
                         <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">{eq.name}</span>
                         {eq.calculatorFormulaId && (
-                          <span className="text-[10px] text-slate-500 font-mono">Formula ID: {eq.calculatorFormulaId}</span>
+                          <span className="text-[11px] text-slate-500 font-mono">Formula ID: {eq.calculatorFormulaId}</span>
                         )}
                       </div>
 
                       <div className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 text-center overflow-x-auto text-lg text-amber-300">
-                        <LaTeXRenderer content={`$$${eq.latex}$$`} />
+                        <MathTextRenderer text={`$$${eq.latex}$$`} />
                       </div>
 
                       {/* Variables & Units */}
@@ -670,7 +726,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                               <div key={idx} className="bg-slate-900/60 border border-slate-800/80 rounded-lg p-2.5 text-xs flex items-center justify-between">
                                 <span className="font-mono font-bold text-amber-400">{v.symbol}</span>
                                 <span className="text-slate-300 text-[11px] truncate mx-1">{v.meaning}</span>
-                                <span className="font-mono text-[10px] text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded shrink-0">{v.unit}</span>
+                                <span className="font-mono text-[11px] text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded shrink-0">{v.unit}</span>
                               </div>
                             ))}
                           </div>
@@ -682,7 +738,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                         <div className="p-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl text-xs space-y-1">
                           <span className="font-semibold text-emerald-400 block">Worked Substitution:</span>
                           <div className="font-mono text-emerald-300">
-                            <LaTeXRenderer content={eq.workedSubstitution} />
+                            <MathTextRenderer text={eq.workedSubstitution} />
                           </div>
                           {eq.result && (
                             <div className="text-[11px] text-slate-300 pt-1">
@@ -700,7 +756,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                     Formula: {lesson.calculatorRef.name}
                   </span>
                   <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 text-center text-lg text-amber-300">
-                    <LaTeXRenderer content={`$$${lesson.calculatorRef.equation}$$`} />
+                    <MathTextRenderer text={`$$${lesson.calculatorRef.equation}$$`} />
                   </div>
                   <p className="text-xs text-slate-300">{lesson.calculatorRef.description}</p>
                 </div>
@@ -710,7 +766,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                     Governing Equations & Models
                   </span>
                   <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 font-mono text-sm text-indigo-200 leading-relaxed">
-                    <LaTeXRenderer content={lesson.goDeeper?.level4Math || 'Mathematical derivations and unit models are grounded in standard SI physics.'} />
+                    <MathTextRenderer text={lesson.goDeeper?.level4Math || 'Mathematical derivations and unit models are grounded in standard SI physics.'} />
                   </div>
                 </div>
               )}
@@ -722,11 +778,11 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   <ol className="space-y-2">
                     {lesson.derivationSteps.map((step, idx) => (
                       <li key={idx} className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <div className="flex-1 leading-relaxed">
-                          <LaTeXRenderer content={step} />
+                          <MathTextRenderer text={step} />
                         </div>
                       </li>
                     ))}
@@ -740,7 +796,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 block">Worked Numerical Problem</span>
                   <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-xl text-xs text-slate-200 space-y-2">
                     <p className="font-semibold text-white">Problem Statement:</p>
-                    <p><LaTeXRenderer content={lesson.workedExample.problemStatement} /></p>
+                    <p><MathTextRenderer text={lesson.workedExample.problemStatement} /></p>
                   </div>
                   {lesson.workedExample.givenValues && Object.keys(lesson.workedExample.givenValues).length > 0 && (
                     <div className="space-y-1">
@@ -760,7 +816,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       {lesson.workedExample.stepByStepSolution.map((s, idx) => (
                         <div key={idx} className="p-2.5 bg-slate-900/60 border border-slate-800/80 rounded-lg text-xs text-slate-300 flex items-start gap-2">
                           <span className="font-mono text-emerald-400 font-bold shrink-0">{idx + 1}.</span>
-                          <div><LaTeXRenderer content={s} /></div>
+                          <div><MathTextRenderer text={s} /></div>
                         </div>
                       ))}
                     </div>
@@ -799,7 +855,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                         <p className="text-xs text-slate-400">Probe Connection: {tp.probeConnection}</p>
                       </div>
                       <div className="bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-right shrink-0">
-                        <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Expected:</span>
+                        <span className="text-[11px] text-slate-400 uppercase tracking-wider block">Expected:</span>
                         <span className="font-mono text-xs sm:text-sm text-emerald-400 font-bold">{tp.expectedValue}</span>
                       </div>
                     </div>
@@ -874,7 +930,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   <ol className="space-y-2">
                     {lesson.troubleshootIt.diagnosticSteps.map((diag, idx) => (
                       <li key={idx} className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 font-mono font-bold text-[10px] flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <span>{diag}</span>
@@ -927,7 +983,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       Level 1: Everyday Intuition
                     </span>
                     <p className="text-base text-slate-200 leading-relaxed font-sans">
-                      <LaTeXRenderer content={lesson.goDeeper.level1Simple} />
+                      <MathTextRenderer text={lesson.goDeeper.level1Simple} />
                     </p>
                   </div>
                 )}
@@ -938,7 +994,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       Level 2: Quantitative Engineering Model
                     </span>
                     <p className="text-slate-200 leading-relaxed font-sans">
-                      <LaTeXRenderer content={lesson.goDeeper.level2Engineering} />
+                      <MathTextRenderer text={lesson.goDeeper.level2Engineering} />
                     </p>
                   </div>
                 )}
@@ -949,7 +1005,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       Level 3: Microscopic & Solid-State Physics
                     </span>
                     <p className="text-slate-200 leading-relaxed font-sans">
-                      <LaTeXRenderer content={lesson.goDeeper.level3Physics} />
+                      <MathTextRenderer text={lesson.goDeeper.level3Physics} />
                     </p>
                   </div>
                 )}
@@ -960,7 +1016,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       Level 4: Rigorous Mathematical Derivation
                     </span>
                     <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 font-mono text-sm text-indigo-200 leading-relaxed">
-                      <LaTeXRenderer content={lesson.goDeeper.level4Math} />
+                      <MathTextRenderer text={lesson.goDeeper.level4Math} />
                     </div>
                   </div>
                 )}
@@ -971,7 +1027,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       Level 5: Frontier Research & Advanced Papers
                     </span>
                     <p className="text-slate-200 leading-relaxed font-sans">
-                      <LaTeXRenderer content={lesson.goDeeper.level5Research} />
+                      <MathTextRenderer text={lesson.goDeeper.level5Research} />
                     </p>
                   </div>
                 )}
@@ -1051,9 +1107,9 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       <div className="flex items-start justify-between gap-3">
                         <span className="text-sm font-semibold text-white leading-relaxed">
                           <span className="text-amber-400 font-mono mr-2">Q{qIndex + 1}.</span>
-                          <LaTeXRenderer content={q.question} />
+                          <MathTextRenderer text={q.question} />
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold shrink-0 ${
                           q.difficulty === 'EASY' 
                             ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
                             : q.difficulty === 'MEDIUM' 
@@ -1089,7 +1145,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                                 <span className="font-mono text-slate-400 mr-2">
                                   {String.fromCharCode(65 + optIdx)}.
                                 </span>
-                                <LaTeXRenderer content={opt} />
+                                <MathTextRenderer text={opt} />
                               </span>
                               {isAnswered && optIdx === q.correctIndex && (
                                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1122,7 +1178,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                             )}
                           </div>
                           <p className="text-slate-200 leading-relaxed">
-                            <LaTeXRenderer content={q.explanation} />
+                            <MathTextRenderer text={q.explanation} />
                           </p>
                         </div>
                       )}
@@ -1152,7 +1208,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                       <div key={c.claimId} className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-mono text-amber-400 font-semibold">{c.claimId}</span>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             c.verificationStatus === 'VERIFIED'
                               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
                               : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
@@ -1179,11 +1235,11 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                           <BookOpen className="w-4 h-4 text-amber-400" />
                           <span className="text-sm font-bold text-white">{b.title}</span>
                           {b.isVerified ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                               VERIFIED TEXTBOOK
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
                               SUGGESTED REFERENCE
                             </span>
                           )}

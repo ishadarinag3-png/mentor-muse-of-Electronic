@@ -126,7 +126,7 @@ export const ReaderSettingsModal: React.FC<ReaderSettingsModalProps> = ({
                   title={c.name}
                 >
                   <span className={`w-4 h-4 rounded-full ${c.dot}`} />
-                  <span className="text-[10px] text-slate-300 font-medium capitalize">{c.id}</span>
+                  <span className="text-[11px] text-slate-300 font-medium capitalize">{c.id}</span>
                 </button>
               ))}
             </div>
@@ -141,7 +141,7 @@ export const ReaderSettingsModal: React.FC<ReaderSettingsModalProps> = ({
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div>
                 <div className="text-slate-200 font-medium">Open AI Panel on Book Start</div>
-                <div className="text-[10px] text-slate-400">Keep side-by-side or open only on demand</div>
+                <div className="text-[11px] text-slate-400">Keep side-by-side or open only on demand</div>
               </div>
               <input
                 type="checkbox"

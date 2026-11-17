@@ -218,7 +218,7 @@ export const HighlightManager: React.FC<HighlightManagerProps> = ({
               <Highlighter className="w-4 h-4 text-amber-400" />
               <span>Page {currentPageNum} Highlights ({highlights.length})</span>
             </div>
-            <span className="text-[10px] text-slate-500 font-mono">Survives page turns & restarts</span>
+            <span className="text-[11px] text-slate-500 font-mono">Survives page turns & restarts</span>
           </div>
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -235,7 +235,7 @@ export const HighlightManager: React.FC<HighlightManagerProps> = ({
 
                   <div className="flex items-center justify-between pt-1 border-t border-slate-700/40 text-[11px]">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-slate-400 text-[10px] mr-1">Color:</span>
+                      <span className="text-slate-400 text-[11px] mr-1">Color:</span>
                       {COLOR_OPTIONS.map(c => (
                         <button
                           key={c.id}

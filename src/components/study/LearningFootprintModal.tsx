@@ -117,7 +117,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-bold text-white truncate flex items-center gap-2">
                 <span>Personal Learning Footprint</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Review & Export
                 </span>
               </h3>
@@ -163,7 +163,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
             <FileText className="w-3.5 h-3.5 text-blue-400" />
             <span>Saved Notes</span>
             {footprint && (
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[11px] text-slate-300">
                 {footprint.metadata.totalNotes}
               </span>
             )}
@@ -181,7 +181,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
             <BookmarkCheck className="w-3.5 h-3.5 text-amber-400" />
             <span>Bookmarks</span>
             {footprint && (
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[11px] text-slate-300">
                 {footprint.metadata.totalBookmarks}
               </span>
             )}
@@ -199,7 +199,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
             <Highlighter className="w-3.5 h-3.5 text-emerald-400" />
             <span>Highlights</span>
             {footprint && (
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[11px] text-slate-300">
                 {footprint.metadata.totalHighlights}
               </span>
             )}
@@ -257,7 +257,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                         <FileText className="w-4 h-4 text-blue-400" />
                       </div>
                       <div className="text-2xl font-bold text-white font-mono">{footprint.metadata.totalNotes}</div>
-                      <p className="text-[10px] text-slate-500">Across all textbooks</p>
+                      <p className="text-[11px] text-slate-500">Across all textbooks</p>
                     </div>
 
                     <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
@@ -266,7 +266,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                         <BookmarkCheck className="w-4 h-4 text-amber-400" />
                       </div>
                       <div className="text-2xl font-bold text-white font-mono">{footprint.metadata.totalBookmarks}</div>
-                      <p className="text-[10px] text-slate-500">Bookmarked pages</p>
+                      <p className="text-[11px] text-slate-500">Bookmarked pages</p>
                     </div>
 
                     <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
@@ -275,7 +275,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                         <Highlighter className="w-4 h-4 text-emerald-400" />
                       </div>
                       <div className="text-2xl font-bold text-white font-mono">{footprint.metadata.totalHighlights}</div>
-                      <p className="text-[10px] text-slate-500">Color-coded excerpts</p>
+                      <p className="text-[11px] text-slate-500">Color-coded excerpts</p>
                     </div>
 
                     <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
@@ -284,7 +284,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                         <Check className="w-4 h-4 text-sky-400" />
                       </div>
                       <div className="text-2xl font-bold text-white font-mono">{footprint.metadata.completedLessonsCount}</div>
-                      <p className="text-[10px] text-slate-500">Curriculum lessons</p>
+                      <p className="text-[11px] text-slate-500">Curriculum lessons</p>
                     </div>
                   </div>
 
@@ -321,17 +321,17 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
 
                               <div className="flex items-center gap-2 shrink-0 text-xs">
                                 {noteData && noteData.notes.length > 0 && (
-                                  <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20 text-[10px] font-mono">
+                                  <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20 text-[11px] font-mono">
                                     {noteData.notes.length} notes
                                   </span>
                                 )}
                                 {bmData && bmData.bookmarkedPages.length > 0 && (
-                                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] font-mono">
+                                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[11px] font-mono">
                                     {bmData.bookmarkedPages.length} bookmarks
                                   </span>
                                 )}
                                 {hlData && hlData.highlights.length > 0 && (
-                                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-[10px] font-mono">
+                                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-[11px] font-mono">
                                     {hlData.highlights.length} highlights
                                   </span>
                                 )}
@@ -386,7 +386,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                                       onOpenBookAtPage(bKey, n.page);
                                       onClose();
                                     }}
-                                    className="text-[10px] text-sky-400 hover:text-sky-300 flex items-center gap-1 font-semibold"
+                                    className="text-[11px] text-sky-400 hover:text-sky-300 flex items-center gap-1 font-semibold"
                                   >
                                     <span>Jump to Page</span>
                                     <ExternalLink className="w-3 h-3" />
@@ -485,7 +485,7 @@ export const LearningFootprintModal: React.FC<LearningFootprintModalProps> = ({
                             >
                               <div className="flex items-center justify-between text-[11px]">
                                 <span className="font-bold text-amber-400 font-mono">Page {hl.pageNumber}</span>
-                                <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-slate-900 border border-slate-800 text-slate-400">
+                                <span className="px-2 py-0.5 rounded text-[11px] uppercase font-bold bg-slate-900 border border-slate-800 text-slate-400">
                                   {hl.color}
                                 </span>
                               </div>

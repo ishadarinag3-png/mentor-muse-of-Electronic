@@ -372,14 +372,14 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       
       {/* 1. TOP HEADER BANNER */}
-      <div className="bg-gradient-to-r from-slate-900 via-amber-950/20 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-slate-900 via-amber-950/20 to-slate-900 border border-slate-800 border-t-2 border-t-teal-600/60 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 min-h-[32px] rounded-full bg-amber-500/10 border border-amber-500/30 text-aa-amber text-xs font-semibold">
             <FolderTree className="w-3.5 h-3.5 text-amber-400" />
             <span>Complete 26-Folder Canonical Electronics Curriculum</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">
             Electronics Engineering Syllabus
           </h1>
 
@@ -388,7 +388,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <div className="inline-flex items-center gap-1.5 text-xs text-amber-300/90 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20 font-medium">
+            <div className="inline-flex items-center gap-1.5 text-xs text-aa-amber bg-amber-500/10 px-3 py-1 min-h-[32px] rounded-lg border border-amber-500/20 font-medium">
               <Unlock className="w-3.5 h-3.5 text-amber-400" />
               <span>100% Unlocked: All 26 folders are accessible from the start.</span>
             </div>
@@ -437,7 +437,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
               style={{ width: `${Math.max(2, syllabusMasteryStats.percentage)}%` }}
             />
           </div>
-          <div className="flex justify-between text-[10px] font-mono text-slate-400">
+          <div className="flex justify-between text-[11px] font-mono text-slate-400">
             <span>{syllabusMasteryStats.mastered} Mastered</span>
             <span>{syllabusMasteryStats.total} Total</span>
           </div>
@@ -456,6 +456,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search syllabus by title, component, topic, lab, or keyword"
               placeholder="Search syllabus by title, component, topic, lab, or keyword (e.g., GaN, BJT, Op-Amp, Buck, CAN Bus, 4 Kelvin)..."
               className="w-full bg-slate-950 border border-slate-700/80 rounded-2xl pl-10 pr-24 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-all shadow-inner"
             />
@@ -469,7 +470,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono text-slate-400 bg-slate-800/80 border border-slate-700">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-slate-800/80 border border-slate-700">
                 {filteredFolders.length} of 26 Folders
               </span>
             </div>
@@ -493,7 +494,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
               <button
                 key={lvl.label}
                 onClick={() => setSelectedLevelFilter(lvl.id as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   isSelected
                     ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
                     : 'bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
@@ -513,13 +514,14 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
             </span>
             <div className="space-y-1.5">
               {searchResults.map((res, idx) => (
-                <div
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => {
                     setSelectedFolderId(res.folderId);
                     setSearchQuery('');
                   }}
-                  className="p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800 border border-slate-800/80 hover:border-amber-500/40 cursor-pointer flex items-center justify-between gap-3 transition-colors text-xs"
+                  className="w-full text-left p-2.5 min-h-[40px] rounded-xl bg-slate-900/60 hover:bg-slate-800 border border-slate-800/80 hover:border-amber-500/40 cursor-pointer flex items-center justify-between gap-3 transition-colors text-xs"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -528,10 +530,10 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                     </div>
                     <p className="text-slate-400 truncate max-w-xl">{res.subtitle}</p>
                   </div>
-                  <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                  <span className="text-[11px] font-mono text-slate-400 shrink-0">
                     Folder {res.folderCode}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -836,31 +838,31 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                                           const mastery = getConceptMastery(les.id);
                                           if (mastery.level === 'MASTERED') {
                                             return (
-                                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                                              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
                                                 <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
                                                 <span>Mastered</span>
                                               </span>
                                             );
                                           } else if (mastery.level === 'COMPETENT') {
                                             return (
-                                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                                              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
                                                 Competent
                                               </span>
                                             );
                                           } else if (mastery.level === 'PRACTICING' || mastery.level === 'INTRODUCED') {
                                             return (
-                                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                                                 In Progress
                                               </span>
                                             );
                                           }
                                           return (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
                                               Not Started
                                             </span>
                                           );
                                         })()}
-                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                                           {les.status}
                                         </span>
                                         <span className="text-[11px] text-slate-400 flex items-center gap-1">
@@ -1050,9 +1052,9 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
         /* ========================================================================= */
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Showing {filteredFolders.length} Canonical Folders (Chronological Progression)
-            </span>
+            </h2>
             <span className="text-xs text-amber-400/90 font-mono">
               Click any folder to view modules & lessons
             </span>
@@ -1063,11 +1065,12 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
               const levelStyle = getLevelBadgeStyle(folder.levelNumber);
 
               return (
-                <div
+                <button
+                  type="button"
                   key={folder.id}
                   id={`folder-card-${folder.folderCode}`}
                   onClick={() => setSelectedFolderId(folder.id)}
-                  className="bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-3xl p-6 space-y-4 cursor-pointer transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-amber-500/5 flex flex-col justify-between group"
+                  className="text-left w-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-3xl p-6 space-y-4 cursor-pointer transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-amber-500/5 flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
                     {/* Top line: Number & Level Badge */}
@@ -1093,12 +1096,12 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                     {/* Components Preview */}
                     <div className="flex flex-wrap gap-1 pt-1">
                       {folder.relatedComponents.slice(0, 3).map((c, i) => (
-                        <span key={i} className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300 truncate max-w-[140px]">
+                        <span key={i} className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300 truncate max-w-[140px]">
                           {c}
                         </span>
                       ))}
                       {folder.relatedComponents.length > 3 && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-slate-950 text-slate-500">
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-slate-950 text-slate-500">
                           +{folder.relatedComponents.length - 3}
                         </span>
                       )}
@@ -1117,7 +1120,7 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                       <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

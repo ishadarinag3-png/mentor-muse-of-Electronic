@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { CurriculumLesson, DepthClassification, PracticeProblem } from '../../lib/curriculum/types';
 import { MathRenderer, MathTextRenderer } from '../common/MathRenderer';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
 import { TeachMeAgainModal } from './TeachMeAgainModal';
 import { VisualsBlock, VisualCard, primaryVisual } from './LessonVisuals';
 import { LessonIntegrityModal } from './LessonIntegrityModal';
@@ -44,6 +43,97 @@ import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
 import { addStudyTime } from '../../lib/study/studyStatsService';
 import { recordConceptAttempt, getConceptMastery } from '../../lib/curriculum/masteryStore';
+import { safeSetItem, safeRemoveItem } from '../../lib/safeStorage';
+import { useModalFocus } from '../../lib/useModalFocus';
+
+// FA-011a: in-progress practice work is persisted per lesson in
+// localStorage, so a refresh / accidental close no longer wipes answers.
+// A lesson's draft is cleared when that lesson is completed.
+const LESSON_DRAFTS_KEY = 'eem_lesson_practice_drafts_v1';
+
+interface LessonDraft {
+  selectedAnswers: Record<string, number>;
+  revealedHints: Record<string, boolean>;
+  masteryInput: string;
+  masteryChecked: boolean;
+  currentStep: number;
+}
+
+const EMPTY_DRAFT: LessonDraft = {
+  selectedAnswers: {},
+  revealedHints: {},
+  masteryInput: '',
+  masteryChecked: false,
+  currentStep: 1
+};
+
+function loadAllLessonDrafts(): Record<string, LessonDraft> {
+  try {
+    if (typeof window === 'undefined') return {};
+    const raw = localStorage.getItem(LESSON_DRAFTS_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    return parsed as Record<string, LessonDraft>;
+  } catch {
+    return {};
+  }
+}
+
+function loadLessonDraft(lessonId: string): LessonDraft {
+  const stored = loadAllLessonDrafts()[lessonId];
+  if (!stored || typeof stored !== 'object') return { ...EMPTY_DRAFT };
+  return {
+    selectedAnswers:
+      stored.selectedAnswers && typeof stored.selectedAnswers === 'object'
+        ? stored.selectedAnswers
+        : {},
+    revealedHints:
+      stored.revealedHints && typeof stored.revealedHints === 'object' ? stored.revealedHints : {},
+    masteryInput: typeof stored.masteryInput === 'string' ? stored.masteryInput : '',
+    masteryChecked: Boolean(stored.masteryChecked),
+    currentStep:
+      typeof stored.currentStep === 'number' && stored.currentStep >= 1 && stored.currentStep <= 6
+        ? stored.currentStep
+        : 1
+  };
+}
+
+function isDraftEmpty(d: LessonDraft): boolean {
+  return (
+    Object.keys(d.selectedAnswers).length === 0 &&
+    !Object.values(d.revealedHints).some(Boolean) &&
+    d.masteryInput.trim() === '' &&
+    !d.masteryChecked &&
+    d.currentStep === 1
+  );
+}
+
+function persistLessonDraft(lessonId: string, draft: LessonDraft): void {
+  const all = loadAllLessonDrafts();
+  if (isDraftEmpty(draft)) {
+    if (!(lessonId in all)) return;
+    delete all[lessonId];
+  } else {
+    all[lessonId] = draft;
+  }
+  if (Object.keys(all).length === 0) {
+    safeRemoveItem(LESSON_DRAFTS_KEY);
+  } else {
+    safeSetItem(LESSON_DRAFTS_KEY, JSON.stringify(all));
+  }
+}
+
+function clearLessonDraft(lessonId: string): void {
+  const all = loadAllLessonDrafts();
+  if (!(lessonId in all)) return;
+  delete all[lessonId];
+  if (Object.keys(all).length === 0) {
+    safeRemoveItem(LESSON_DRAFTS_KEY);
+  } else {
+    safeSetItem(LESSON_DRAFTS_KEY, JSON.stringify(all));
+  }
+}
 
 interface FullScreenStudyModalProps {
   lesson: CurriculumLesson;
@@ -79,6 +169,12 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
   const [teachModalOpen, setTeachModalOpen] = useState(false);
   const [integrityModalOpen, setIntegrityModalOpen] = useState(false);
   const [footprintModalOpen, setFootprintModalOpen] = useState(false);
+  // FA-014: shared modal focus. Esc goes through the EXISTING onClose prop
+  // (Group 4 URL/history sync hangs off it in App) — never a raw state flip.
+  // Suspended while a nested sub-dialog is open so Esc closes that first.
+  const dialogRef = useModalFocus<HTMLDivElement>(isOpen, onClose, {
+    suspended: teachModalOpen || integrityModalOpen || footprintModalOpen
+  });
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const [masteryInput, setMasteryInput] = useState('');
@@ -112,15 +208,39 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
   // Total steps in guided study sequence
   const totalSteps = 6; 
 
+  // FA-011a: draftLoadPendingRef guards the persist effect: the first
+  // persist run after a lesson load still sees the pre-load (blank) state
+  // and must not overwrite the stored draft with it.
+  const draftLoadPendingRef = React.useRef<boolean>(true);
+
   useEffect(() => {
     setActiveLesson(initialLesson);
-    setCurrentStep(1);
-    setSelectedAnswers({});
-    setRevealedHints({});
-    setMasteryInput('');
-    setMasteryChecked(false);
+    // Restore this lesson's in-progress draft (or start blank).
+    const draft = loadLessonDraft(initialLesson.id);
+    draftLoadPendingRef.current = true;
+    setCurrentStep(draft.currentStep);
+    setSelectedAnswers(draft.selectedAnswers);
+    setRevealedHints(draft.revealedHints);
+    setMasteryInput(draft.masteryInput);
+    setMasteryChecked(draft.masteryChecked);
     setIsGenerating(false);
   }, [initialLesson.id, initialLesson]);
+
+  // FA-011a: persist the draft whenever the learner's in-progress work
+  // changes (answers, hints, mastery text, step position).
+  useEffect(() => {
+    if (draftLoadPendingRef.current) {
+      draftLoadPendingRef.current = false;
+      return;
+    }
+    persistLessonDraft(activeLesson.id, {
+      selectedAnswers,
+      revealedHints,
+      masteryInput,
+      masteryChecked,
+      currentStep
+    });
+  }, [selectedAnswers, revealedHints, masteryInput, masteryChecked, currentStep, activeLesson.id]);
 
   // Track active study duration while modal is open (increments every 5 seconds) and lock body scroll
   useEffect(() => {
@@ -144,6 +264,8 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
       const contentEl = document.getElementById('study-content-viewport');
       if (contentEl) contentEl.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
+      // FA-011a: the work is done — the draft has served its purpose.
+      clearLessonDraft(activeLesson.id);
       onCompleteLesson(activeLesson.id);
       onClose();
     }
@@ -203,7 +325,12 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
   const isContentEmpty = !activeLesson.coreTheory || activeLesson.coreTheory.trim().length < 50;
 
   return (
-    <div 
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Lesson: ${activeLesson.title}`}
       id="full-screen-study-container"
       className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] max-h-[100dvh] overflow-hidden select-text"
     >
@@ -225,11 +352,11 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
               <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider hidden sm:inline">
                 {activeLesson.moduleTitle}
               </span>
-              <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 rounded-full">
+              <span className="px-2 py-0.5 text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 rounded-full">
                 Step {currentStep} of {totalSteps}
               </span>
               {activeLesson.contentStatus && (
-                <span className={`px-2 py-0.5 text-[9px] font-bold uppercase rounded-full border hidden md:inline-flex ${
+                <span className={`px-2 py-0.5 text-xs font-bold uppercase rounded-full border hidden md:inline-flex ${
                   activeLesson.contentStatus === 'REVIEWED' || activeLesson.contentStatus === 'PUBLISHED'
                     ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                     : activeLesson.contentStatus === 'SOURCE_GROUNDED'
@@ -240,9 +367,9 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                 </span>
               )}
             </div>
-            <h1 className="text-base sm:text-lg font-bold text-white truncate max-w-xs sm:max-w-md lg:max-w-xl">
+            <h2 className="text-base sm:text-lg font-bold text-white line-clamp-2 sm:line-clamp-none sm:truncate sm:max-w-md lg:max-w-xl">
               {activeLesson.title}
-            </h1>
+            </h2>
           </div>
         </div>
 
@@ -262,11 +389,11 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
               }}
               title={navigation.prevLesson ? `Previous Lesson: ${navigation.prevLesson.title}` : 'First lesson in curriculum'}
               aria-label="Previous Lesson"
-              className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+              className="p-1.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="px-1.5 text-[10px] font-mono text-slate-400 hidden sm:inline">
+            <span className="px-1.5 text-[11px] font-mono text-slate-400 hidden sm:inline">
               {navigation.index >= 0 ? `${navigation.index + 1}/${navigation.total}` : ''}
             </span>
             <button
@@ -281,7 +408,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
               }}
               title={navigation.nextLesson ? `Next Lesson: ${navigation.nextLesson.title}` : 'Last lesson in curriculum'}
               aria-label="Next Lesson"
-              className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+              className="p-1.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -328,7 +455,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
           <button
             id="header-ask-mentor-btn"
             onClick={() => onOpenMentorWithPrompt(`I am studying "${activeLesson.title}". Can you explain how this concept is applied in modern electronics?`)}
-            className="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5"
+            className="p-1.5 min-h-[40px] sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
             title="Ask AI Mentor"
           >
             <MessageSquare className="w-4 h-4 text-sky-400" />
@@ -571,7 +698,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
 
                       {/* Prominent LaTeX Equation Box */}
                       <div className="bg-slate-950 p-6 rounded-xl border border-slate-800 flex items-center justify-center my-4 overflow-x-auto text-xl sm:text-2xl text-white font-mono">
-                        <LaTeXRenderer latex={eq.latex} fallbackText={eq.plain} block={true} />
+                        <MathRenderer latex={eq.latex} fallbackText={eq.plain} block={true} />
                       </div>
 
                       {/* Variable Definitions Table */}
@@ -583,7 +710,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                           {eq.variables.map((v, vIdx) => (
                             <div key={vIdx} className="bg-slate-950/60 px-3 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between gap-2">
                               <span className="font-mono font-bold text-amber-400">
-                                <LaTeXRenderer latex={v.symbol} inline={true} />
+                                <MathRenderer latex={v.symbol} inline={true} />
                               </span>
                               <span className="text-slate-300">{v.meaning}</span>
                               <span className="text-slate-400 font-mono text-[11px] bg-slate-800 px-1.5 py-0.5 rounded">{v.unit}</span>
@@ -597,7 +724,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                           <div>
                             <span className="text-slate-400 mr-2">Worked Substitution:</span>
                             <span className="font-mono text-emerald-300">
-                              <LaTeXRenderer content={eq.workedSubstitution} />
+                              <MathTextRenderer text={eq.workedSubstitution} />
                             </span>
                           </div>
                         </div>
@@ -982,6 +1109,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                   </p>
 
                   <textarea
+                    aria-label="Your solution or derivation for the mastery prompt"
                     value={masteryInput}
                     onChange={(e) => setMasteryInput(e.target.value)}
                     placeholder="Type your brief solution or derivation here..."
@@ -1053,7 +1181,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                               onClose();
                               onOpenBookAtPage(ref.bookId, ref.pageNumber);
                             }}
-                            className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-sm"
+                            className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-on-accent text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-sm"
                           >
                             <BookOpen className="w-3.5 h-3.5" />
                             <span>Read Page {ref.pageNumber}</span>

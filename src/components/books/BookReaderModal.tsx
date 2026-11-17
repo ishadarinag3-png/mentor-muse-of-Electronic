@@ -25,6 +25,7 @@ import { BookHighlightsModal } from './BookHighlightsModal';
 import { ReaderSettingsModal } from './ReaderSettingsModal';
 import { getReaderSettings, saveLastReadPage, getLastReadPage } from '../../lib/books/annotationsService';
 import { addStudyTime } from '../../lib/study/studyStatsService';
+import { useModalFocus } from '../../lib/useModalFocus';
 
 interface BookReaderModalProps {
   book: BookMetadata;
@@ -77,6 +78,11 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [showHighlightsModal, setShowHighlightsModal] = useState<boolean>(false);
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
+  // FA-014: shared modal focus. Esc goes through the existing onClose;
+  // suspended while the nested highlights/settings dialogs are open.
+  const dialogRef = useModalFocus<HTMLDivElement>(isOpen, onClose, {
+    suspended: showHighlightsModal || showSettingsModal || showNotesModal
+  });
   const [resumePrompt, setResumePrompt] = useState<{ savedPage: number } | null>(null);
   const [isDistractionFree, setIsDistractionFree] = useState<boolean>(false);
 
@@ -391,7 +397,12 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
 
   return (
     <BookReaderProvider book={book as any} initialPageNumber={currentPageNum} currentLessonId={currentLessonId} currentLessonTitle={currentLessonTitle}>
-      <div 
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Book reader: ${book.title}`}
         id="book-reader-modal-container"
         onTouchStart={handleContainerTouchStart}
         onTouchMove={handleContainerTouchMove}
@@ -437,10 +448,10 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           </button>
 
           <div className="min-w-0">
-            <h1 className="text-xs sm:text-sm font-bold text-white truncate max-w-[100px] xs:max-w-[140px] sm:max-w-xs md:max-w-md">
+            <h2 className="text-xs sm:text-sm font-bold text-white truncate max-w-[100px] xs:max-w-[140px] sm:max-w-xs md:max-w-md">
               {book.title}
-            </h1>
-            <p className="text-[9px] sm:text-[10px] text-slate-400 truncate hidden sm:block">
+            </h2>
+            <p className="text-[11px] sm:text-[11px] text-slate-400 truncate hidden sm:block">
               {book.author}
             </p>
           </div>
@@ -452,7 +463,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
             id="reader-prev-page-btn"
             onClick={() => handlePageChange(currentPageNum - 1)}
             disabled={currentPageNum <= 1}
-            className="p-1 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-0.5 text-xs font-semibold"
+            className="p-1 sm:p-1.5 min-w-[40px] min-h-[40px] justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-0.5 text-xs font-semibold"
             title="Previous Page (←)"
           >
             <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
@@ -477,10 +488,10 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
               }}
               className="w-9 sm:w-12 bg-slate-950 border border-slate-700 rounded-lg px-0.5 py-0.5 sm:py-1 text-[11px] sm:text-xs text-center text-amber-400 font-mono font-bold focus:outline-none focus:border-amber-500"
             />
-            <span className="text-[10px] sm:text-xs text-slate-400 font-mono">/ {totalPages}</span>
+            <span className="text-[11px] sm:text-xs text-slate-400 font-mono">/ {totalPages}</span>
             <button
               type="submit"
-              className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold transition-colors hidden md:inline-block"
+              className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition-colors hidden md:inline-block"
               title="Go to page"
             >
               Go
@@ -491,7 +502,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
             id="reader-next-page-btn"
             onClick={() => handlePageChange(currentPageNum + 1)}
             disabled={currentPageNum >= totalPages}
-            className="p-1 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-0.5 text-xs font-semibold"
+            className="p-1 sm:p-1.5 min-w-[40px] min-h-[40px] justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-0.5 text-xs font-semibold"
             title="Next Page (→)"
           >
             <span className="hidden md:inline">Next</span>
@@ -502,7 +513,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <div
             id="book-reader-progress-badge"
             title={`${completionPercentage}% of book completed (Page ${currentPageNum} of ${totalPages})`}
-            className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-[10px] sm:text-xs font-mono font-semibold text-amber-400"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-[11px] sm:text-xs font-mono font-semibold text-amber-400"
           >
             <div className="w-8 sm:w-12 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden xs:block">
               <div
@@ -520,7 +531,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="toggle-toc-btn"
             onClick={() => setShowTOC(!showTOC)}
-            className={`p-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${
+            className={`p-1.5 min-w-[40px] min-h-[40px] justify-center rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${
               showTOC ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
             title="Table of Contents"
@@ -532,7 +543,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="toggle-bookmark-btn"
             onClick={() => onToggleBookmark(bookKey, currentPageNum)}
-            className={`p-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${
+            className={`p-1.5 min-w-[40px] min-h-[40px] justify-center rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${
               isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
             title={isBookmarked ? 'Remove Bookmark' : 'Bookmark this Page'}
@@ -543,12 +554,12 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="reader-notes-btn"
             onClick={() => setShowNotesModal(true)}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1 text-xs"
+            className="p-1.5 min-w-[40px] min-h-[40px] text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1 text-xs"
             title="Page Notes"
           >
             <FileText className="w-4 h-4 text-blue-400" />
             {pageNotes.length > 0 && (
-              <span className="w-3.5 h-3.5 rounded-full bg-blue-500 text-[8px] font-bold flex items-center justify-center text-white">
+              <span className="w-3.5 h-3.5 rounded-full bg-blue-500 text-[8px] font-bold flex items-center justify-center text-on-accent">
                 {pageNotes.length}
               </span>
             )}
@@ -557,7 +568,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="reader-highlights-btn"
             onClick={() => setShowHighlightsModal(true)}
-            className="p-1.5 text-slate-400 hover:text-amber-300 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1 text-xs hidden sm:flex"
+            className="p-1.5 min-w-[40px] min-h-[40px] justify-center text-slate-400 hover:text-amber-300 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1 text-xs hidden sm:flex"
             title="My Highlights"
           >
             <Highlighter className="w-4 h-4 text-amber-400" />
@@ -567,7 +578,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="toggle-distraction-free-btn"
             onClick={() => handleCanvasInteraction()}
-            className={`p-1.5 sm:px-2 sm:py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+            className={`p-1.5 min-w-[40px] min-h-[40px] justify-center sm:px-2 sm:py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
               isDistractionFree
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
@@ -590,7 +601,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="toggle-fullscreen-btn"
             onClick={handleToggleFullScreen}
-            className={`p-1.5 sm:px-2 sm:py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+            className={`p-1.5 min-w-[40px] min-h-[40px] justify-center sm:px-2 sm:py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
               isFullScreen
                 ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-md'
                 : 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white border border-slate-700'
@@ -613,7 +624,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
           <button
             id="toggle-ai-assistant-btn"
             onClick={() => setShowAIPanel(!showAIPanel)}
-            className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm ${
+            className={`px-2 sm:px-2.5 py-1 min-h-[40px] rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm ${
               showAIPanel
                 ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
                 : 'bg-slate-800 text-amber-400 border border-amber-500/40 hover:bg-slate-700'
@@ -680,7 +691,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
                     }`}
                   >
                     <span>{ch.title}</span>
-                    <span className="text-[10px] text-slate-500 mt-1">Pages {ch.startPage} – {ch.endPage}</span>
+                    <span className="text-[11px] text-slate-500 mt-1">Pages {ch.startPage} – {ch.endPage}</span>
                   </button>
                 );
               })}
@@ -797,6 +808,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
             )}
 
             <textarea
+              aria-label="Page note"
               value={newNoteText}
               onChange={(e) => setNewNoteText(e.target.value)}
               placeholder="Type your personal note or calculation observation..."
@@ -817,7 +829,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
                     )}
                     <div className="text-slate-200">{pn.text}</div>
                     <div className="flex items-center justify-between pt-0.5">
-                      <span className="text-[10px] text-slate-500">{new Date(pn.date).toLocaleDateString()}</span>
+                      <span className="text-[11px] text-slate-500">{new Date(pn.date).toLocaleDateString()}</span>
                       {onOpenMentorWithPrompt && (
                         <button
                           type="button"
@@ -828,7 +840,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
                             onClose();
                             onOpenMentorWithPrompt(prompt);
                           }}
-                          className="px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[10px] font-semibold flex items-center gap-1"
+                          className="px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-semibold flex items-center gap-1"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>Export to AI Mentor</span>
@@ -866,7 +878,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
                     onClose();
                     onOpenMentorWithPrompt(prompt);
                   }}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1.5"
+                  className="px-4 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-on-accent text-xs font-bold disabled:opacity-40 flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Export to AI Mentor</span>

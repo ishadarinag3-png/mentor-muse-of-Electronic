@@ -155,7 +155,7 @@ export const BookDiagnosticModal: React.FC<BookDiagnosticModalProps> = ({
           <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono space-y-2">
             <div className="text-slate-400 font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-between">
               <span>Synchronized Identity State</span>
-              <span className="text-[10px] text-cyan-400 font-mono">Registry Reconciled</span>
+              <span className="text-[11px] text-cyan-400 font-mono">Registry Reconciled</span>
             </div>
             <div className="grid grid-cols-3 gap-1 border-b border-slate-800/80 pb-1.5">
               <span className="text-slate-500">Book ID:</span>
@@ -208,7 +208,7 @@ export const BookDiagnosticModal: React.FC<BookDiagnosticModalProps> = ({
                       onClose();
                       onOpenBook(bookKey, 1);
                     }}
-                    className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-600/20"
+                    className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-600/20"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>Open in Reader Now</span>
@@ -259,7 +259,7 @@ export const BookDiagnosticModal: React.FC<BookDiagnosticModalProps> = ({
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono">{progressPct}% Complete</div>
+                  <div className="text-[11px] text-slate-400 font-mono">{progressPct}% Complete</div>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -276,7 +276,7 @@ export const BookDiagnosticModal: React.FC<BookDiagnosticModalProps> = ({
                   </div>
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl inline-flex items-center gap-2 transition-all shadow-md shadow-indigo-600/20"
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-on-accent font-bold text-xs rounded-xl inline-flex items-center gap-2 transition-all shadow-md shadow-indigo-600/20"
                   >
                     <Upload className="w-4 h-4" />
                     <span>Select PDF from Computer</span>

@@ -131,7 +131,7 @@ export const ch3_lesson2_nodes_branches_loops: CurriculumLesson = {
         fileName: "Close-up of a VHS Player Circuit Board 2.jpg",
         credit: "DiscoA340",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Close-up_of_a_VHS_Player_Circuit_Board_2.jpg",
       },
     },

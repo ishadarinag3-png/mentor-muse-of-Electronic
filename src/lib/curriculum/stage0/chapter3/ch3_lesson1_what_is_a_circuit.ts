@@ -119,7 +119,7 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
         fileName: "Flashlight.jpg",
         credit: "KMJ at German Wikipedia",
         license: "CC BY-SA 3.0",
-        licenseUrl: "http://creativecommons.org/licenses/by-sa/3.0/",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Flashlight.jpg",
       },
     },

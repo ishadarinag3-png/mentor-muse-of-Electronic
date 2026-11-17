@@ -117,7 +117,7 @@ export const GroundingDiagnosticModal: React.FC<GroundingDiagnosticModalProps> =
                         <div>
                           <p className="text-xs font-semibold text-white flex items-center gap-2">
                             <span>{idx + 1}. {test.name}</span>
-                            <span className="text-[10px] font-mono text-slate-500">[{test.testId}]</span>
+                            <span className="text-[11px] font-mono text-slate-500">[{test.testId}]</span>
                           </p>
                           <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
                             Expected: <span className="text-slate-300">{test.expected}</span>
@@ -127,7 +127,7 @@ export const GroundingDiagnosticModal: React.FC<GroundingDiagnosticModalProps> =
                           </p>
                         </div>
                       </div>
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase shrink-0 ${
+                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded font-bold uppercase shrink-0 ${
                         test.passed ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                       }`}>
                         {test.passed ? 'PASSED' : 'FAILED'}

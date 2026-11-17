@@ -150,7 +150,7 @@ export const LESSON_3_DRIFT_AND_SIGNAL_PROPAGATION: CurriculumLesson = {
         fileName: "Screen of Hameg Oscilloscope HMO3004 Series.jpg",
         credit: "Ordercrazy",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Screen_of_Hameg_Oscilloscope_HMO3004_Series.jpg",
       },
     },

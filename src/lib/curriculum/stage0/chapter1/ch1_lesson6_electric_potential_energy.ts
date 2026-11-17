@@ -120,7 +120,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
         fileName: "18650 and 21700 lithium ion battery cell.jpg",
         credit: "Sevenethics",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:18650_and_21700_lithium_ion_battery_cell.jpg",
       },
     },
@@ -153,7 +153,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
         fileName: "Electrolytic capacitors-P1090328.JPG",
         credit: "Elcap",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG",
       },
     }

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { 
   Zap, 
   GraduationCap, 
@@ -19,6 +19,7 @@ import { CURRICULUM_LESSON_INDEX } from '../../lib/curriculum/curriculumIndex';
 import { FORMULA_REGISTRY } from '../../lib/calculator/formulaRegistry';
 import { DailyStudyStreakData } from '../../lib/studyStreak';
 import { DailyGoalSection } from './DailyGoalSection';
+import { prefetchStudyModal } from '../../lib/prefetchStudyModal';
 import { UserStatsSummary } from './UserStatsSummary';
 
 const WeeklyStudyChart = lazy(() =>
@@ -28,6 +29,47 @@ const WeeklyStudyChart = lazy(() =>
 const D3WeeklyGoalBarChart = lazy(() =>
   import('./D3WeeklyGoalBarChart').then((m) => ({ default: m.D3WeeklyGoalBarChart }))
 );
+
+
+/**
+ * FA-017: defer a block until it approaches the viewport. Both Overview
+ * charts (recharts + d3) are React.lazy, but they used to render
+ * unconditionally on the landing view, so both chart chunks were fetched on
+ * every first paint. The charts themselves are unchanged (Group 1 decision:
+ * no chart is deleted) — they now mount only when scrolled near, behind a
+ * same-height placeholder so the page does not shift. Environments without
+ * IntersectionObserver (in-process test renders) mount immediately.
+ */
+const DeferredOnVisible: React.FC<{
+  placeholder: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ placeholder, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (visible) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return <div ref={ref}>{visible ? children : placeholder}</div>;
+};
 
 interface OverviewSectionProps {
   onSelectTab: (tab: NavigationTab) => void;
@@ -53,7 +95,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* 1. Main Welcome Hero */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/10 border border-slate-800 border-t-2 border-t-amber-500/70 rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 min-h-[32px] rounded-full bg-amber-500/10 border border-amber-500/30 text-aa-amber text-xs font-semibold">
             <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
             <span>Electronics Engineering Mentor v5.0 — Full-Screen Study & AI Book Reader</span>
           </div>
@@ -69,6 +111,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={() => onStartLesson(nextLesson.id)}
+              onMouseEnter={prefetchStudyModal}
+              onTouchStart={prefetchStudyModal}
               className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all"
             >
               <GraduationCap className="w-4 h-4" />
@@ -94,20 +138,29 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         studyStreak={studyStreak}
       />
 
-      {/* 2.25 D3 7-Day Study Minutes vs. Daily Goal Bar Chart */}
-      <Suspense
-        fallback={
+      {/* 2.25 D3 7-Day Study Minutes vs. Daily Goal Bar Chart (FA-017: deferred until near-visible) */}
+      <DeferredOnVisible
+        placeholder={
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl h-80 animate-pulse flex flex-col justify-between">
             <div className="h-6 w-72 bg-slate-800 rounded-lg" />
             <div className="h-52 bg-slate-950/80 rounded-2xl border border-slate-800/90" />
           </div>
         }
       >
-        <D3WeeklyGoalBarChart
-          completedLessonIds={completedLessonIds}
-          studyStreak={studyStreak}
-        />
-      </Suspense>
+        <Suspense
+          fallback={
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl h-80 animate-pulse flex flex-col justify-between">
+              <div className="h-6 w-72 bg-slate-800 rounded-lg" />
+              <div className="h-52 bg-slate-950/80 rounded-2xl border border-slate-800/90" />
+            </div>
+          }
+        >
+          <D3WeeklyGoalBarChart
+            completedLessonIds={completedLessonIds}
+            studyStreak={studyStreak}
+          />
+        </Suspense>
+      </DeferredOnVisible>
 
       {/* 3. Visual User Statistics & Mastery Summary Component */}
       <UserStatsSummary
@@ -116,9 +169,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         onStartLesson={onStartLesson}
       />
 
-      {/* 2.5 Weekly Study Activity Bar Chart (Minutes / Day from Streak Data) */}
-      <Suspense
-        fallback={
+      {/* 2.5 Weekly Study Activity Bar Chart (FA-017: deferred until near-visible) */}
+      <DeferredOnVisible
+        placeholder={
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl h-96 animate-pulse flex flex-col justify-between">
             <div className="h-6 w-64 bg-slate-800 rounded-lg" />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -131,13 +184,28 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         }
       >
-        <WeeklyStudyChart
-          completedLessonIds={completedLessonIds}
-          studyStreak={studyStreak}
-          onSelectTab={onSelectTab}
-          onStartLesson={onStartLesson}
-        />
-      </Suspense>
+        <Suspense
+          fallback={
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl h-96 animate-pulse flex flex-col justify-between">
+              <div className="h-6 w-64 bg-slate-800 rounded-lg" />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div className="h-20 bg-slate-950/70 rounded-2xl border border-slate-800/80" />
+                <div className="h-20 bg-slate-950/70 rounded-2xl border border-slate-800/80" />
+                <div className="h-20 bg-slate-950/70 rounded-2xl border border-slate-800/80" />
+                <div className="h-20 bg-slate-950/70 rounded-2xl border border-slate-800/80" />
+              </div>
+              <div className="h-48 bg-slate-950/80 rounded-2xl border border-slate-800/90" />
+            </div>
+          }
+        >
+          <WeeklyStudyChart
+            completedLessonIds={completedLessonIds}
+            studyStreak={studyStreak}
+            onSelectTab={onSelectTab}
+            onStartLesson={onStartLesson}
+          />
+        </Suspense>
+      </DeferredOnVisible>
 
       {/* 3. System Highlights Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -154,7 +222,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="text-2xl sm:text-3xl font-bold text-emerald-400 mt-2 font-mono">
             {Object.keys(FORMULA_REGISTRY).length}+
           </div>
-          <span className="text-[11px] text-emerald-300 mt-1">13 Physics Domains</span>
+          <span className="text-[11px] text-aa-emerald mt-1">13 Physics Domains</span>
         </div>
 
         <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
@@ -170,7 +238,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="text-2xl sm:text-3xl font-bold text-sky-400 mt-2 font-mono">
             DC / AC
           </div>
-          <span className="text-[11px] text-sky-300 mt-1">MNA Matrix Engine</span>
+          <span className="text-[11px] text-aa-sky mt-1">MNA Matrix Engine</span>
         </div>
       </div>
 
@@ -178,9 +246,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Books Feature Card */}
-        <div 
+        <button
+          type="button"
           onClick={() => onSelectTab('books')}
-          className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-indigo-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
+          className="text-left w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-indigo-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
         >
           <div className="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition-transform">
             <Library className="w-6 h-6" />
@@ -197,12 +266,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             <span>Open Library</span>
             <ChevronRight className="w-4 h-4" />
           </div>
-        </div>
+        </button>
 
         {/* Calculator Feature Card */}
-        <div 
+        <button
+          type="button"
           onClick={() => onSelectTab('calculator')}
-          className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-blue-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
+          className="text-left w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-blue-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
         >
           <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
             <Calculator className="w-6 h-6" />
@@ -219,12 +289,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             <span>Launch Calculator</span>
             <ChevronRight className="w-4 h-4" />
           </div>
-        </div>
+        </button>
 
         {/* Workbench Feature Card */}
-        <div 
+        <button
+          type="button"
           onClick={() => onSelectTab('workbench')}
-          className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-sky-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
+          className="text-left w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-sky-500/50 cursor-pointer transition-all shadow-xl space-y-4 group"
         >
           <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform">
             <Cpu className="w-6 h-6" />
@@ -241,7 +312,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             <span>Enter Workbench</span>
             <ChevronRight className="w-4 h-4" />
           </div>
-        </div>
+        </button>
 
       </div>
 

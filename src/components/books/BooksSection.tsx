@@ -166,14 +166,14 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
     <div className="space-y-6 sm:space-y-8 pb-12">
       
       {/* 1. HERO HEADER */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-4">
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/10 to-slate-900 border border-slate-800 border-t-2 border-t-indigo-500/60 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 min-h-[32px] rounded-full bg-amber-500/10 border border-amber-500/20 text-aa-amber text-xs font-mono font-bold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Textbook Library & Document Discovery Engine</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">
               Electronics Engineering Textbooks
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -186,7 +186,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
               <button
                 id="phase5a-diagnostics-action"
                 onClick={() => setIsPhase5aModalOpen(true)}
-                className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-cyan-300 hover:text-cyan-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-cyan-500/30 shadow-md"
+                className="px-3.5 py-3 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-aa-cyan hover:text-cyan-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-cyan-500/30 shadow-md"
                 title="Run 15-Point Phase 5A Book Sync & Document Recovery Diagnostic Suite"
               >
                 <FileCheck className="w-4 h-4 text-cyan-400" />
@@ -198,7 +198,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
               <button
                 id="grounding-diagnostics-action"
                 onClick={() => setIsGroundingModalOpen(true)}
-                className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-amber-500/30 shadow-md"
+                className="px-3.5 py-3 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-aa-amber hover:text-amber-200 font-bold text-xs rounded-2xl flex items-center gap-2 transition-all border border-amber-500/30 shadow-md"
                 title="Run 14-Point AI Grounding & Anti-Hallucination Diagnostic Suite"
               >
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
@@ -210,7 +210,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
               id="sync-books-action"
               onClick={handleSyncBooks}
               disabled={isSyncing}
-              className="px-4 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white font-bold text-xs rounded-2xl flex items-center gap-2 transition-all shadow-lg shadow-indigo-600/20 border border-indigo-500/30"
+              className="px-4 py-3 min-h-[44px] bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-on-accent font-bold text-xs rounded-2xl flex items-center gap-2 transition-all shadow-lg shadow-indigo-600/20 border border-indigo-500/30"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
               <span>{isSyncing ? 'Synchronizing...' : 'SYNC BOOKS'}</span>
@@ -218,13 +218,13 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
 
             <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-w-[90px]">
               <div className="text-lg font-bold text-amber-400 font-mono">{catalog.length}</div>
-              <div className="text-[10px] text-slate-400 font-medium uppercase">Catalog Books</div>
+              <div className="text-[11px] text-slate-400 font-medium uppercase">Catalog Books</div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-w-[90px]">
               <div className="text-lg font-bold text-emerald-400 font-mono">
                 {catalog.filter(b => b.readerAvailabilityStatus === 'AVAILABLE' || b.readerAvailabilityStatus === 'LOCAL_ONLY').length}
               </div>
-              <div className="text-[10px] text-slate-400 font-medium uppercase">Ready to Read</div>
+              <div className="text-[11px] text-slate-400 font-medium uppercase">Ready to Read</div>
             </div>
           </div>
         </div>
@@ -260,6 +260,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
             <Search className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
             <input
               id="book-library-search"
+              aria-label="Search textbooks by title, author, or topic"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -279,7 +280,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              className={`whitespace-nowrap px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-semibold transition-all ${
                 activeCategory === cat.id
                   ? 'bg-amber-500 text-slate-950 shadow-md'
                   : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
@@ -295,7 +296,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
           <span className="font-semibold text-slate-500">Filter:</span>
           <button
             onClick={() => setActiveStatusFilter('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            className={`px-2.5 py-1 min-h-[40px] inline-flex items-center rounded-lg text-[11px] font-medium transition-colors ${
               activeStatusFilter === 'ALL' ? 'bg-slate-800 text-white' : 'hover:text-slate-200'
             }`}
           >
@@ -303,7 +304,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
           </button>
           <button
             onClick={() => setActiveStatusFilter('READABLE')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            className={`px-2.5 py-1 min-h-[40px] inline-flex items-center rounded-lg text-[11px] font-medium transition-colors ${
               activeStatusFilter === 'READABLE' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'hover:text-slate-200'
             }`}
           >
@@ -311,7 +312,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
           </button>
           <button
             onClick={() => setActiveStatusFilter('METADATA')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            className={`px-2.5 py-1 min-h-[40px] inline-flex items-center rounded-lg text-[11px] font-medium transition-colors ${
               activeStatusFilter === 'METADATA' ? 'bg-slate-800 text-slate-400' : 'hover:text-slate-200'
             }`}
           >
@@ -322,6 +323,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
       </div>
 
       {/* 3. BOOK CARDS GRID */}
+      <h2 className="sr-only">Textbook catalogue</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredBooks.map((book) => {
           const bKey = book.bookId || book.id || '';
@@ -338,43 +340,43 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
               {/* Header Info & Status Badges */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
                     {categoryText}
                   </span>
 
                   {/* Status Badges */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(book.isSampleDemo || book.isTestFixture || book.catalogClassification === 'TEST_FIXTURE' || bKey === 'demo-test-fixture') && (
-                      <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 flex items-center gap-1" title="Test fixture for PDF rendering and navigation testing">
+                      <span className="text-xs font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 flex items-center gap-1" title="Test fixture for PDF rendering and navigation testing">
                         <span>🧪 TEST FIXTURE</span>
                       </span>
                     )}
 
                     {book.pdfStatus === 'AVAILABLE' || isReadable ? (
-                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1" title="📖 Verified PDF binary available">
+                      <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1" title="📖 Verified PDF binary available">
                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                         <span>📖 PDF Ready</span>
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1" title="⚠️ Physical PDF file missing on disk">
+                      <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1" title="⚠️ Physical PDF file missing on disk">
                         <AlertTriangle className="w-3 h-3 text-amber-400" />
                         <span>⚠️ PDF Unavailable</span>
                       </span>
                     )}
 
                     {book.ragStatus === 'AVAILABLE' || book.ragAvailabilityStatus === 'INDEXED' ? (
-                      <span className="text-[10px] font-bold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 flex items-center gap-1" title="🔎 Document vector index active">
+                      <span className="text-xs font-bold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 flex items-center gap-1" title="🔎 Document vector index active">
                         <Database className="w-3 h-3 text-indigo-400" />
                         <span>🔎 RAG Indexed</span>
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700 flex items-center gap-1" title="⚠️ Unindexed in vector database">
+                      <span className="text-xs font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700 flex items-center gap-1" title="⚠️ Unindexed in vector database">
                         <span>⚠️ RAG Unindexed</span>
                       </span>
                     )}
 
                     {(book.localResource?.isStoredLocally || book.hasLocalPdf) && (
-                      <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20 flex items-center gap-1" title="💾 PDF saved locally in IndexedDB">
+                      <span className="text-xs font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20 flex items-center gap-1" title="💾 PDF saved locally in IndexedDB">
                         <HardDrive className="w-3 h-3 text-cyan-400" />
                         <span>💾 Local Copy</span>
                       </span>
@@ -409,7 +411,7 @@ export const BooksSection: React.FC<BooksSectionProps> = ({
                 {/* Recommended Tags */}
                 <div className="flex flex-wrap gap-1">
                   {(book.recommendedFor || []).slice(0, 3).map((tag, tIdx) => (
-                    <span key={tIdx} className="text-[10px] bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-slate-800">
+                    <span key={tIdx} className="text-[11px] bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-slate-800">
                       {tag}
                     </span>
                   ))}

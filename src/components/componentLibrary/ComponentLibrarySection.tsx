@@ -10,7 +10,7 @@ import {
   COMPONENT_CATEGORIES_INDEX,
   COMPONENT_LIBRARY_LESSON_INDEX,
 } from '../../lib/componentLibrary/componentIndex';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathRenderer } from '../common/MathRenderer';
 import { ResistorSchematicsCard } from './ResistorSchematicsSVG';
 import { ResistorInteractiveCalculators } from './ResistorInteractiveCalculators';
 import { CapacitorSchematicsCard } from './CapacitorSchematicsSVG';
@@ -127,9 +127,53 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   const [noteTitleDraft, setNoteTitleDraft] = useState<string>('');
   const [noteContentDraft, setNoteContentDraft] = useState<string>('');
 
-  // Quiz state
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>({});
+  // Quiz state — FA-011c: persisted with the same draft pattern as the
+  // lesson reader, so a refresh does not wipe quiz answers.
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem('eem_component_quiz_drafts_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed.answers === 'object' && parsed.answers !== null
+        ? parsed.answers
+        : {};
+    } catch {
+      return {};
+    }
+  });
+  const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('eem_component_quiz_drafts_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed.submitted === 'object' && parsed.submitted !== null
+        ? parsed.submitted
+        : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'eem_component_quiz_drafts_v1',
+        JSON.stringify({ answers: quizAnswers, submitted: quizSubmitted }),
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [quizAnswers, quizSubmitted]);
+
+  // FA-010: when App resets all lesson progress, drop this section's
+  // in-memory copies too so they are not re-saved over the cleared keys.
+  useEffect(() => {
+    const onReset = () => {
+      setCompletedLessonIds([]);
+      setBookmarkedLessonIds([]);
+      setPersonalNotes([]);
+    };
+    window.addEventListener('ee-progress-reset', onReset);
+    return () => window.removeEventListener('ee-progress-reset', onReset);
+  }, []);
 
   // Sync external initialLessonId if navigated from Global Search
   useEffect(() => {
@@ -392,14 +436,14 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6">
       {/* Top Banner: Component Engineering Library Header & Progress */}
-      <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-6 shadow-lg">
+      <div className="rounded-3xl border border-slate-800 border-t-2 border-t-violet-500/60 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-6 shadow-lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-400">
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-aa-amber">
               <Cpu className="w-4 h-4" />
               <span>Component Engineering Knowledge Library</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold font-serif text-slate-100 tracking-tight">
               Component Engineering Library
             </h1>
             <p className="text-sm text-slate-400 max-w-3xl">
@@ -458,12 +502,12 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                       : 'bg-slate-900/70 border-slate-800/90 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[10px] font-mono">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-amber-400 font-bold">#{cat.categoryNumber} {cat.symbolText}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         isComplete
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-emerald-500/20 text-aa-emerald border border-emerald-500/30'
                           : 'bg-slate-800 text-slate-400'
                       }`}
                     >
@@ -651,6 +695,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
+                          aria-label="Search lessons in this category"
                           placeholder={`Search ${categoryLessonMetas.length} ${selectedCategoryMeta.shortTitle.toLowerCase()} lessons...`}
                           className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500"
                         />
@@ -857,7 +902,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                             </div>
 
                             <div className="py-2 px-3 bg-slate-900 rounded-lg border border-slate-800/80 overflow-x-auto">
-                              <LaTeXRenderer expression={eq.latex} displayMode={true} />
+                              <MathRenderer latex={eq.latex} block={true} />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -921,9 +966,8 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                                     Step {st.stepNumber}: {st.label}
                                   </div>
                                   <div className="overflow-x-auto">
-                                    <LaTeXRenderer
-                                      expression={`${st.formulaLatex} \\implies ${st.substitutionLatex}`}
-                                      displayMode={false}
+                                    <MathRenderer
+                                      latex={`${st.formulaLatex} \\implies ${st.substitutionLatex}`}
                                     />
                                   </div>
                                   <div className="text-xs font-mono text-emerald-300 font-bold">
@@ -1048,6 +1092,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                             type="text"
                             value={noteTitleDraft}
                             onChange={(e) => setNoteTitleDraft(e.target.value)}
+                            aria-label="Note title (optional)"
                             placeholder="Optional note title..."
                             className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100"
                           />
@@ -1055,6 +1100,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                             rows={2}
                             value={noteContentDraft}
                             onChange={(e) => setNoteContentDraft(e.target.value)}
+                            aria-label="Calculation notes"
                             placeholder="Write calculation notes, part numbers, or bench observations..."
                             className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100"
                           />
@@ -1128,6 +1174,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                           type="text"
                           value={appSearchQuery}
                           onChange={(e) => setAppSearchQuery(e.target.value)}
+                          aria-label="Search circuit applications"
                           placeholder={`Search ${activeChapter.applicationCatalogue.length} circuit applications...`}
                           className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-100"
                         />
@@ -1166,7 +1213,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                           <p className="text-xs text-slate-300">{app.circuitRole}</p>
 
                           <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80 overflow-x-auto">
-                            <LaTeXRenderer expression={app.governingEquationLatex} displayMode={false} />
+                            <MathRenderer latex={app.governingEquationLatex} />
                           </div>
 
                           <div className="text-xs font-mono text-emerald-300">
@@ -1548,7 +1595,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                             <p>{q.explanation}</p>
                             {q.formulaReferenceLatex && (
                               <div className="mt-2 pt-2 border-t border-slate-800/60 overflow-x-auto">
-                                <LaTeXRenderer expression={q.formulaReferenceLatex} displayMode={false} />
+                                <MathRenderer latex={q.formulaReferenceLatex} />
                               </div>
                             )}
                           </div>

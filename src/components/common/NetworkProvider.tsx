@@ -55,24 +55,14 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setStatus('OFFLINE');
     }
 
-    // Periodic check every 30s
-    const interval = setInterval(() => {
-      if (navigator.onLine) {
-        fetch('/api/ping', { method: 'HEAD', cache: 'no-store' })
-          .then(res => {
-            if (res.ok) setStatus('ONLINE');
-            else setStatus('LIMITED_CONNECTIVITY');
-          })
-          .catch(() => setStatus('LIMITED_CONNECTIVITY'));
-      } else {
-        setStatus('OFFLINE');
-      }
-    }, 30000);
-
+    // FA-081: no perpetual polling. Connectivity is driven by the
+    // online/offline events above plus the initial check; consumers that
+    // hit a failed API call can invoke refreshNetworkStatus() on demand
+    // (it performs the single /api/ping probe) instead of the whole app
+    // pinging every 30 s for its entire lifetime.
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      clearInterval(interval);
     };
   }, [refreshNetworkStatus]);
 

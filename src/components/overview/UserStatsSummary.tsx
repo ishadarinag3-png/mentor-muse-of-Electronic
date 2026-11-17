@@ -268,9 +268,9 @@ export const UserStatsSummary: React.FC<UserStatsSummaryProps> = ({
             <Zap className="w-3.5 h-3.5 fill-amber-400" />
             <span>Recommended Next Step</span>
           </div>
-          <h4 className="text-sm sm:text-base font-bold text-white">
+          <h3 className="text-sm sm:text-base font-bold text-white">
             {nextLesson.title}
-          </h4>
+          </h3>
           <p className="text-xs text-slate-400 line-clamp-1">
             {nextLesson.shortDescription}
           </p>

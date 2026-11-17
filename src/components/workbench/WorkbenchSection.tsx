@@ -150,18 +150,18 @@ Please explain the physical mechanisms and engineering design takeaways without 
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-sky-950/40 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-900 via-sky-950/10 to-slate-900 border border-slate-800 border-t-2 border-t-sky-500/60 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="max-w-3xl space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
               <Cpu className="w-3.5 h-3.5 text-sky-400" />
               <span>Deterministic Engineering Analysis Workbench</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">
               Electronics Laboratory & Analysis Engine
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
-              Real-time nodal analysis, transient time-domain response, complex phasor power, and semiconductor operating points.
+              Preset circuit explorers with analytical solvers — transient response, phasor power and semiconductor operating points; full nodal (MNA) analysis on the bridge preset.
             </p>
           </div>
 
@@ -196,7 +196,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedCategory === cat
                   ? 'bg-sky-500/20 border border-sky-500/50 text-sky-300 font-bold'
                   : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
@@ -237,11 +237,11 @@ Please explain the physical mechanisms and engineering design takeaways without 
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-sky-400 uppercase tracking-wider">{activePreset.category}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-800">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-800">
                     {activePreset.modelType} MODEL
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-white mt-1">{activePreset.name}</h3>
+                <h2 className="text-lg font-bold text-white mt-1">{activePreset.name}</h2>
               </div>
 
               <div className="flex items-center gap-2">
@@ -279,7 +279,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
             {/* Model Assumptions Banner */}
             {activePreset.modelAssumptions && activePreset.modelAssumptions.length > 0 && (
               <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <Info className="w-3 h-3 text-sky-400" />
                   Model Assumptions Disclosed:
                 </span>
@@ -312,6 +312,8 @@ Please explain the physical mechanisms and engineering design takeaways without 
 
                     <input
                       type="range"
+                      aria-label={`${comp.name}: ${currentVal} ${comp.unit}`}
+                      aria-valuetext={`${currentVal} ${comp.unit}`}
                       min={comp.min ?? 1}
                       max={comp.max ?? 1000}
                       step={comp.step ?? 1}
@@ -320,7 +322,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                       className="w-full accent-sky-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
                     />
 
-                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                    <div className="flex justify-between text-[11px] text-slate-500 font-mono">
                       <span>Min: {comp.min} {comp.unit}</span>
                       <span>Max: {comp.max} {comp.unit}</span>
                     </div>
@@ -347,7 +349,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
             <div className="flex gap-1">
               <button
                 onClick={() => setActiveTab('TELEMETRY')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeTab === 'TELEMETRY'
                     ? 'bg-sky-500 text-slate-950 shadow-md'
                     : 'text-slate-400 hover:text-white'
@@ -360,7 +362,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
               {solution.waveformData && solution.waveformData.length > 0 && (
                 <button
                   onClick={() => setActiveTab('WAVEFORM')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                     activeTab === 'WAVEFORM'
                       ? 'bg-sky-500 text-slate-950 shadow-md'
                       : 'text-slate-400 hover:text-white'
@@ -374,7 +376,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
               {solution.bodeData && solution.bodeData.length > 0 && (
                 <button
                   onClick={() => setActiveTab('BODE')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                     activeTab === 'BODE'
                       ? 'bg-sky-500 text-slate-950 shadow-md'
                       : 'text-slate-400 hover:text-white'
@@ -387,7 +389,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
 
               <button
                 onClick={() => setActiveTab('EQUATIONS')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                   activeTab === 'EQUATIONS'
                     ? 'bg-sky-500 text-slate-950 shadow-md'
                     : 'text-slate-400 hover:text-white'
@@ -399,10 +401,10 @@ Please explain the physical mechanisms and engineering design takeaways without 
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${solution.validation?.kclValid ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}`}>
+              <span className={`text-xs font-mono px-2 py-0.5 rounded border ${solution.validation?.kclValid ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}`}>
                 KCL: {solution.validation?.kclValid ? 'CONSERVED' : 'ERROR'}
               </span>
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${solution.validation?.powerBalanced ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}`}>
+              <span className={`text-xs font-mono px-2 py-0.5 rounded border ${solution.validation?.powerBalanced ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}`}>
                 PWR: {solution.validation?.powerBalanced ? 'BALANCED' : 'DIFF'}
               </span>
             </div>
@@ -442,7 +444,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {solution.metrics.map((metric) => (
                       <div key={metric.id} className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-                        <span className="text-[10px] text-slate-400 font-sans">{metric.label}</span>
+                        <span className="text-[11px] text-slate-400 font-sans">{metric.label}</span>
                         <span className="text-base font-bold font-mono text-sky-300 mt-1">
                           {metric.formatted}
                         </span>
@@ -459,7 +461,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {Object.entries(solution.nodeVoltages).map(([node, volt]) => (
                       <div key={node} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col">
-                        <span className="text-[10px] text-slate-400 font-mono">{node}</span>
+                        <span className="text-[11px] text-slate-400 font-mono">{node}</span>
                         <span className="text-lg font-bold font-mono text-white mt-0.5">
                           {volt.toFixed(3)} <span className="text-xs text-slate-400 font-normal">V</span>
                         </span>
@@ -478,7 +480,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                       const mA = curr * 1000;
                       return (
                         <div key={branch} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col">
-                          <span className="text-[10px] text-slate-400 font-mono">{branch}</span>
+                          <span className="text-[11px] text-slate-400 font-mono">{branch}</span>
                           <span className="text-lg font-bold font-mono text-amber-300 mt-0.5">
                             {Math.abs(mA) < 1 && Math.abs(mA) > 0 ? (curr * 1e6).toFixed(1) + ' µA' : mA.toFixed(2) + ' mA'}
                           </span>
@@ -498,7 +500,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                       const mW = pwr * 1000;
                       return (
                         <div key={comp} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col">
-                          <span className="text-[10px] text-slate-400 font-mono">{comp}</span>
+                          <span className="text-[11px] text-slate-400 font-mono">{comp}</span>
                           <span className="text-base font-bold font-mono text-purple-300 mt-0.5">
                             {mW >= 1000 ? (pwr).toFixed(3) + ' W' : mW.toFixed(2) + ' mW'}
                           </span>
@@ -615,7 +617,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                     }).join(' ')}
                   />
                 </svg>
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-500 font-mono">
                   <span>10 Hz</span>
                   <span>100 Hz</span>
                   <span>1 kHz (fc)</span>
@@ -641,7 +643,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
 
               {solution.primaryEquation && (
                 <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Governing Equation:</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Governing Equation:</span>
                   <div className="p-3 bg-slate-900 rounded-xl font-mono text-sm text-sky-300 overflow-x-auto">
                     {solution.primaryEquation}
                   </div>
@@ -650,7 +652,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
 
               {solution.substitutedEquation && (
                 <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Parameter Substitution & Evaluation:</span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Parameter Substitution & Evaluation:</span>
                   <div className="p-3 bg-slate-900 rounded-xl font-mono text-sm text-amber-300 overflow-x-auto">
                     {solution.substitutedEquation}
                   </div>
@@ -660,21 +662,21 @@ Please explain the physical mechanisms and engineering design takeaways without 
               {/* Validation Metrics */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-sans">Generated Power vs Dissipated Power</span>
+                  <span className="text-[11px] text-slate-400 font-sans">Generated Power vs Dissipated Power</span>
                   <p className="text-xs font-mono font-bold text-slate-200 mt-1">
                     Gen: {(solution.validation.powerGenerated).toFixed(3)}W | Diss: {(solution.validation.powerDissipated).toFixed(3)}W
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">
                     Error Residual: {solution.validation.powerError.toExponential(2)} W
                   </p>
                 </div>
 
                 <div className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-sans">Matrix Residual Norm ||Ax - b||</span>
+                  <span className="text-[11px] text-slate-400 font-sans">Matrix Residual Norm ||Ax - b||</span>
                   <p className="text-xs font-mono font-bold text-emerald-400 mt-1">
                     {solution.validation.numericalResidual !== undefined ? solution.validation.numericalResidual.toExponential(3) : '< 1e-12 (Exact Analytical)'}
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">
                     Gaussian Elimination with Partial Pivoting
                   </p>
                 </div>
@@ -727,7 +729,7 @@ Please explain the physical mechanisms and engineering design takeaways without 
                       {item.passed ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <XCircle className="w-3.5 h-3.5 text-rose-400" />}
                       {item.name}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">
                       {item.category}
                     </span>
                   </div>

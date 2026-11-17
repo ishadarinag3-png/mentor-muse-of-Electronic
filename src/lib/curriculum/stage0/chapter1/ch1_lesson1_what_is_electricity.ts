@@ -112,7 +112,7 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
         fileName: "Lightning Strike new.jpg",
         credit: "Mark Coldren",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Lightning_Strike_new.jpg",
       },
     },

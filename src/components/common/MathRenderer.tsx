@@ -1,21 +1,31 @@
-import React, { useMemo, useEffect, useState, useRef } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import katex from 'katex';
 
-export type MathEngineMode = 'auto' | 'katex' | 'mathjax' | 'latex';
+/**
+ * FA-018: KaTeX is the single maths engine. The former 'auto' (KaTeX with a
+ * MathJax CDN fallback) and 'mathjax' modes are gone with the MathJax CDN
+ * itself; stored preferences in those values migrate to 'katex' on read.
+ * 'latex' remains: it is not a second engine, just a raw-source view.
+ */
+export type MathEngineMode = 'katex' | 'latex';
 
 const MATH_ENGINE_STORAGE_KEY = 'eem_math_engine_pref';
 const MATH_ENGINE_CHANGE_EVENT = 'eem-math-engine-change';
 
 export function getPreferredMathEngine(): MathEngineMode {
   try {
-    const saved = localStorage.getItem(MATH_ENGINE_STORAGE_KEY) as MathEngineMode | null;
-    if (saved === 'auto' || saved === 'katex' || saved === 'mathjax' || saved === 'latex') {
+    const saved = localStorage.getItem(MATH_ENGINE_STORAGE_KEY);
+    if (saved === 'katex' || saved === 'latex') {
       return saved;
+    }
+    // Legacy 'auto' / 'mathjax' preferences (pre-FA-018) migrate to KaTeX.
+    if (saved === 'auto' || saved === 'mathjax') {
+      return 'katex';
     }
   } catch {
     // ignore storage errors
   }
-  return 'auto';
+  return 'katex';
 }
 
 export function setPreferredMathEngine(mode: MathEngineMode): void {
@@ -24,19 +34,6 @@ export function setPreferredMathEngine(mode: MathEngineMode): void {
     window.dispatchEvent(new CustomEvent(MATH_ENGINE_CHANGE_EVENT, { detail: mode }));
   } catch {
     // ignore storage errors
-  }
-}
-
-declare global {
-  interface Window {
-    MathJax?: {
-      tex2svg?: (tex: string, options?: { display?: boolean }) => HTMLElement;
-      tex2svgPromise?: (tex: string, options?: { display?: boolean }) => Promise<HTMLElement>;
-      typesetPromise?: (elements?: HTMLElement[]) => Promise<void>;
-      startup?: {
-        promise?: Promise<void>;
-      };
-    };
   }
 }
 
@@ -55,7 +52,7 @@ export interface MathRendererProps {
   block?: boolean;
   /** Explicit inline mode override */
   inline?: boolean;
-  /** Override rendering engine ('auto' | 'katex' | 'mathjax' | 'latex') */
+  /** Override rendering engine ('katex' | 'latex') */
   engine?: MathEngineMode;
   /** Additional CSS class names */
   className?: string;
@@ -66,7 +63,7 @@ export interface MathRendererProps {
 }
 
 /**
- * Standard Electronics Engineering LaTeX macros supported across KaTeX & MathJax
+ * Standard Electronics Engineering LaTeX macros supported by KaTeX
  */
 export const EE_LATEX_MACROS: Record<string, string> = {
   '\\ohm': '\\,\\Omega',
@@ -171,6 +168,75 @@ export function formatLatexToReadableMath(raw: string): string {
 }
 
 /**
+ * Validates and sanitizes a mathematical expression before passing to KaTeX.
+ * Strips potentially unsafe commands (\href, \url, \htmlData, \htmlId, \htmlStyle, \htmlClass, \includegraphics)
+ * and HTML script tags.
+ *
+ * FA-052: moved here from the retired LaTeXRenderer module — MathRenderer.tsx
+ * is the single canonical maths module. Behaviour is unchanged.
+ */
+export function sanitizeMathExpression(expr: string): { sanitized: string; blocked: boolean } {
+  const trimmed = expr.trim();
+  const unsafePattern = /(\\href\s*\{|\\url\s*\{|\\html(?:Data|Id|Style|Class)\b|\\includegraphics\b|<script\b|javascript:|vbscript:|data:text\/html)/i;
+  if (unsafePattern.test(trimmed)) {
+    const cleaned = trimmed
+      .replace(/\\href\s*\{[^}]*\}\s*\{([^}]*)\}/gi, '$1')
+      .replace(/\\url\s*\{[^}]*\}/gi, '')
+      .replace(/\\html(?:Data|Id|Style|Class)\s*\{[^}]*\}/gi, '')
+      .replace(/\\includegraphics(?:\[[^\]]*\])?\s*\{[^}]*\}/gi, '')
+      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+      .replace(/javascript:/gi, '');
+    return { sanitized: cleaned.trim(), blocked: true };
+  }
+  return { sanitized: trimmed, blocked: false };
+}
+
+/**
+ * Renders a single LaTeX expression to HTML using KaTeX with restrictive trust settings (trust: false).
+ * FA-052: moved here from the retired LaTeXRenderer module; behaviour unchanged.
+ */
+export function renderKaTeXExpression(expression: string, displayMode: boolean = false): {
+  html: string;
+  hasError: boolean;
+  fallback: string;
+} {
+  const { sanitized: cleaned } = sanitizeMathExpression(expression);
+  if (!cleaned || cleaned === '()' || cleaned === '[]' || cleaned === '{}') {
+    return { html: '', hasError: true, fallback: '' };
+  }
+
+  try {
+    const html = katex.renderToString(cleaned, {
+      displayMode,
+      throwOnError: false,
+      errorColor: '#f59e0b',
+      output: 'htmlAndMathml',
+      trust: false,
+      strict: false,
+      maxSize: 20,
+      maxExpand: 500,
+      macros: { ...EE_LATEX_MACROS }
+    });
+
+    if (!html || html.trim() === '') {
+      return {
+        html: '',
+        hasError: true,
+        fallback: formatLatexToReadableMath(cleaned) || cleaned
+      };
+    }
+
+    return { html, hasError: false, fallback: '' };
+  } catch {
+    return {
+      html: '',
+      hasError: true,
+      fallback: formatLatexToReadableMath(cleaned) || cleaned
+    };
+  }
+}
+
+/**
  * Strip outer math delimiters if a caller passed "$$...$$" or "$...$" directly to MathRenderer
  */
 function stripOuterMathDelimiters(input: string): { cleaned: string; detectedBlock: boolean } {
@@ -204,8 +270,6 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   style
 }) => {
   const [globalEngine, setGlobalEngine] = useState<MathEngineMode>(() => getPreferredMathEngine());
-  const [mathJaxHtml, setMathJaxHtml] = useState<string | null>(null);
-  const mathJaxContainerRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -246,20 +310,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     return { sanitizedInput: cleaned, isBlock: effectiveBlock };
   }, [rawContent, fallbackText, inline, block]);
 
-  // Expand custom EE macros for MathJax compatibility as well
-  const expandedForMathJax = useMemo(() => {
-    if (!sanitizedInput) return '';
-    let tex = sanitizedInput;
-    for (const [macro, expansion] of Object.entries(EE_LATEX_MACROS)) {
-      if (!expansion.includes('#1')) {
-        const escaped = macro.replace(/\\/g, '\\\\');
-        tex = tex.replace(new RegExp(`${escaped}(?![a-zA-Z])`, 'g'), expansion);
-      }
-    }
-    return tex;
-  }, [sanitizedInput]);
-
-  // Render via KaTeX synchronously (used for 'auto', 'katex', and immediate preview while MathJax loads)
+  // Render via KaTeX synchronously — the single maths engine (FA-018).
   const { renderedHtml, isError, fallbackContent } = useMemo(() => {
     if (!sanitizedInput) {
       const fb = (fallbackText && fallbackText.trim()) || '—';
@@ -291,53 +342,6 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     }
   }, [sanitizedInput, isBlock, fallbackText]);
 
-  // Render via MathJax 3 when activeEngine === 'mathjax' or when KaTeX encountered an error in 'auto' mode
-  useEffect(() => {
-    let cancelled = false;
-    if (!expandedForMathJax) {
-      setMathJaxHtml(null);
-      return;
-    }
-
-    const shouldTryMathJax = activeEngine === 'mathjax' || (activeEngine === 'auto' && isError);
-    if (!shouldTryMathJax) {
-      setMathJaxHtml(null);
-      return;
-    }
-
-    async function renderWithMathJax() {
-      try {
-        const mj = window.MathJax;
-        if (!mj) return;
-        if (mj.startup?.promise) {
-          await mj.startup.promise;
-        }
-        if (cancelled) return;
-
-        if (typeof mj.tex2svgPromise === 'function') {
-          const node = await mj.tex2svgPromise(expandedForMathJax, { display: isBlock });
-          if (!cancelled && node) {
-            setMathJaxHtml(node.outerHTML);
-          }
-        } else if (typeof mj.tex2svg === 'function') {
-          const node = mj.tex2svg(expandedForMathJax, { display: isBlock });
-          if (!cancelled && node) {
-            setMathJaxHtml(node.outerHTML);
-          }
-        }
-      } catch {
-        if (!cancelled) {
-          setMathJaxHtml(null);
-        }
-      }
-    }
-
-    renderWithMathJax();
-    return () => {
-      cancelled = true;
-    };
-  }, [expandedForMathJax, isBlock, activeEngine, isError]);
-
   const containerClasses = useMemo(() => {
     if (isBlock) {
       return `math-renderer-block block w-full max-w-full overflow-x-auto overflow-y-hidden text-center py-2 px-3 my-2 select-text font-serif leading-relaxed text-slate-100 ${className}`;
@@ -360,19 +364,6 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
       >
         {isBlock ? `$$ ${sanitizedInput} $$` : `$${sanitizedInput}$`}
       </code>
-    );
-  }
-
-  // MathJax output if preferred and ready, or if KaTeX needed MathJax fallback
-  if ((activeEngine === 'mathjax' || isError) && mathJaxHtml) {
-    return (
-      <span
-        ref={mathJaxContainerRef}
-        data-math-engine="mathjax"
-        className={containerClasses}
-        style={style}
-        dangerouslySetInnerHTML={{ __html: mathJaxHtml }}
-      />
     );
   }
 
@@ -478,8 +469,12 @@ function tokenizeMathText(raw: string): TextSegment[] {
   }
 
   // Second pass: inside plain 'text' segments, detect unwrapped LaTeX commands (e.g. \frac{...}{...}, \sqrt{...}, \tau, \Omega, V_{out}, etc.)
+  // FA-052: the token pattern is the union of this renderer's original
+  // pattern and the retired LaTeXRenderer's mixed-content pattern (EE macro
+  // names, subscript+superscript and bare-superscript tokens), so prose
+  // migrated from LaTeXRenderer keeps rendering the same tokens as maths.
   const finalSegments: TextSegment[] = [];
-  const unwrappedLatexRegex = /(\\(?:frac\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|sqrt\{[^{}]+\}|(?:Omega|omega|Delta|delta|mu|pi|theta|alpha|beta|gamma|sigma|tau|phi|lambda|rho|epsilon|eta|infty|approx|neq|leq|geq|times|cdot|pm|parallel|angle|int|sum|partial|nabla)\b)|[A-Za-z0-9]+_\{[^}]+\}|\b[V|I|R|C|L|Z|X|P|f|G|H|A]_[A-Za-z0-9]{1,4}\b(?:\s*=\s*[^\s,.;]+)?)/g;
+  const unwrappedLatexRegex = /(\\(?:frac\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|sqrt\{[^{}]+\}|(?:Omega|omega|Delta|delta|mu|pi|theta|alpha|beta|gamma|sigma|tau|phi|varphi|lambda|rho|epsilon|varepsilon|eta|infty|approx|neq|leq|geq|times|cdot|pm|parallel|angle|int|sum|partial|nabla|ohm|kohm|mohm|uF|nF|pF|Vrms|Irms|Vth|Rth)\b)|[A-Za-z0-9]+_\{[^}]+\}(?:\^\{[^}]+\})?|[A-Za-z0-9]+\^\{[^}]+\}|\b[V|I|R|C|L|Z|X|P|f|G|H|A]_[A-Za-z0-9]{1,4}\b(?:\s*=\s*[^\s,.;]+)?)/g;
 
   for (const seg of segments) {
     if (seg.type !== 'text') {
@@ -589,9 +584,6 @@ export const MathTextRenderer: React.FC<MathTextRendererProps> = ({
     </span>
   );
 };
-
-export { LaTeXRenderer } from './LaTeXRenderer';
-export type { LaTeXRendererProps } from './LaTeXRenderer';
 
 export default MathRenderer;
 

@@ -249,7 +249,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
           <div>
             <h3 className="text-xs font-bold text-white flex items-center gap-2">
               <span>Book AI Assistant</span>
-              <span className="px-1.5 py-0.2 text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded">
+              <span className="px-1.5 py-0.2 text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded">
                 p.{currentPageNum}
               </span>
             </h3>
@@ -262,7 +262,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
           const truthReport = getBookTruthReport(book.bookId || book.id || '');
           return (
             <div className="flex items-center gap-1.5">
-              <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold ${
+              <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
                 truthReport.ragStatus === 'VERIFIED'
                   ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
                   : 'bg-slate-800 text-slate-400 border border-slate-700'
@@ -270,7 +270,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
                 {truthReport.ragStatus === 'VERIFIED' ? 'RAG INDEXED' : 'RAG UNAVAILABLE'}
               </span>
 
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono">
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono">
                 {isOnlineLLM ? (
                   <Wifi className="w-3 h-3 text-emerald-400" />
                 ) : (
@@ -286,7 +286,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
       </div>
 
       {/* Current Page Context Indicator */}
-      <div className="px-3.5 py-1.5 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between text-[10px]">
+      <div className="px-3.5 py-1.5 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between text-[11px]">
         <div className="flex items-center gap-1.5 text-slate-300">
           <span className="text-slate-400">Page Context:</span>
           <span className="font-bold text-amber-400">p.{currentPageNum}</span>
@@ -348,7 +348,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
               key={idx}
               className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
             >
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mb-1 px-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mb-1 px-1">
                 <span>{isUser ? 'You' : 'AI Assistant'}</span>
                 {!isUser && (
                   <span className="text-emerald-400 bg-emerald-500/10 px-1 rounded border border-emerald-500/20">
@@ -381,7 +381,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
 
                       <button
                         onClick={() => toggleEvidence(idx)}
-                        className="text-[10px] text-amber-400 hover:text-amber-300 font-mono flex items-center gap-0.5"
+                        className="text-[11px] text-amber-400 hover:text-amber-300 font-mono flex items-center gap-0.5"
                       >
                         <span>{isExpanded ? 'Hide Evidence' : 'Show Evidence'}</span>
                         {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -395,7 +395,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
                           <AlertTriangle className="w-3 h-3" />
                           <span>Discrepancy / Non-Ideal Component Notice</span>
                         </div>
-                        <p className="text-[10px] text-amber-200/90">{ga.conflictDetails.explanation}</p>
+                        <p className="text-[11px] text-amber-200/90">{ga.conflictDetails.explanation}</p>
                       </div>
                     )}
 
@@ -404,14 +404,14 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
                       <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-2 mt-2 text-[11px]">
                         {ga.citations.map((cit, cIdx) => (
                           <div key={cIdx} className="p-2 rounded bg-slate-950 border border-slate-800/80">
-                            <div className="flex items-center justify-between font-bold text-amber-300 text-[10px] mb-1">
+                            <div className="flex items-center justify-between font-bold text-amber-300 text-[11px] mb-1">
                               <span>{cit.bookTitle} (Page {cit.pageNumber})</span>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                              <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
                                 {cit.confidence} CONFIDENCE
                               </span>
                             </div>
                             {cit.exactQuote && (
-                              <blockquote className="text-[10px] text-slate-400 italic border-l-2 border-amber-500/40 pl-2 my-1">
+                              <blockquote className="text-[11px] text-slate-400 italic border-l-2 border-amber-500/40 pl-2 my-1">
                                 "{cit.exactQuote}"
                               </blockquote>
                             )}
@@ -419,7 +419,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
                         ))}
 
                         {ga.warnings.length > 0 && (
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[11px] text-slate-400">
                             {ga.warnings.map((w, wIdx) => (
                               <p key={wIdx} className="text-amber-400/80">• {w}</p>
                             ))}
@@ -433,7 +433,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
                 {/* Footer Provider Details */}
                 {!isUser && (
                   <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
+                    <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1">
                       {msg.sourceType === 'DETERMINISTIC_ENGINE' || msg.provider?.includes('Deterministic') ? (
                         <>
                           <WifiOff className="w-2.5 h-2.5 text-amber-400 shrink-0" />
@@ -449,7 +449,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
 
                     <button
                       onClick={() => copyMessage(msg.content, idx)}
-                      className="text-slate-500 hover:text-slate-300 text-[10px] flex items-center gap-1"
+                      className="text-slate-500 hover:text-slate-300 text-[11px] flex items-center gap-1"
                     >
                       {copiedIndex === idx ? <CheckCircle2 className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedIndex === idx ? 'Copied' : 'Copy'}</span>
@@ -480,6 +480,7 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
         >
           <input
             id="book-ai-input"
+            aria-label="Ask the AI assistant about this book page"
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
@@ -488,8 +489,9 @@ Ask me anything about Page ${currentPageNum}, click a prompt shortcut below, or 
           />
           <button
             type="submit"
+            aria-label="Send message"
             disabled={loading || !inputValue.trim()}
-            className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             <Send className="w-4 h-4" />
           </button>

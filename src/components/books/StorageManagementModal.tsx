@@ -5,6 +5,7 @@ import { getAllLocalBooks, deleteLocalBook, LocalBookRecord } from '../../lib/of
 import { idbGetAll, STORES } from '../../lib/offline/idb';
 import { useNetwork } from '../common/NetworkProvider';
 import { fetchProviderHealth } from '../../lib/ai/aiClient';
+import { useModalFocus } from '../../lib/useModalFocus';
 
 interface StorageManagementModalProps {
   isOpen: boolean;
@@ -17,6 +18,8 @@ export const StorageManagementModal: React.FC<StorageManagementModalProps> = ({
   onClose,
   onClearCache
 }) => {
+  // FA-014: shared modal focus (also gives this modal its first Esc handler).
+  const dialogRef = useModalFocus<HTMLDivElement>(isOpen, onClose);
   const [localBooks, setLocalBooks] = useState<LocalBookRecord[]>([]);
   const [lessonCount, setLessonCount] = useState(0);
   const [noteCount, setNoteCount] = useState(0);
@@ -76,7 +79,14 @@ export const StorageManagementModal: React.FC<StorageManagementModalProps> = ({
   const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Storage Management"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+    >
       <div className="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         
         {/* Header */}
@@ -90,7 +100,7 @@ export const StorageManagementModal: React.FC<StorageManagementModalProps> = ({
               <p className="text-xs text-slate-400">Offline Books, Cached Lessons, Notes & Bookmarks</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg">
+          <button onClick={onClose} aria-label="Close Storage Management" className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -191,7 +201,7 @@ export const StorageManagementModal: React.FC<StorageManagementModalProps> = ({
                   </div>
                   <div className="col-span-2 text-indigo-300 font-mono">
                     {b.localStatus === 'LOCAL_VERIFIED' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                         <CheckCircle2 className="w-3 h-3" />
                         Verified
                       </span>

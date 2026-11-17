@@ -104,7 +104,7 @@ export const Phase5aDiagnosticModal: React.FC<Phase5aDiagnosticModalProps> = ({
             <button
               onClick={handleRunDiagnostics}
               disabled={isRunning}
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-cyan-600/20"
+              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 text-on-accent text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-cyan-600/20"
             >
               {isRunning ? (
                 <>
@@ -147,7 +147,7 @@ export const Phase5aDiagnosticModal: React.FC<Phase5aDiagnosticModalProps> = ({
                         <span>{res.name}</span>
                       </div>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
+                        className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold ${
                           res.passed
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : 'bg-rose-500/20 text-rose-300'

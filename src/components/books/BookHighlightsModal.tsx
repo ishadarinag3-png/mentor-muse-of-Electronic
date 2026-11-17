@@ -104,6 +104,7 @@ export const BookHighlightsModal: React.FC<BookHighlightsModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search your highlighted passages"
               placeholder="Search your highlighted passages..."
               className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
             />
@@ -174,7 +175,7 @@ export const BookHighlightsModal: React.FC<BookHighlightsModalProps> = ({
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Page {hl.pageNumber}</span>
                     </button>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-slate-400 font-mono">
                       {new Date(hl.createdAt).toLocaleDateString()}
                     </span>
                   </div>

@@ -114,7 +114,7 @@ export const LESSON_2_ELECTRIC_CURRENT: CurriculumLesson = {
         fileName: "Clamp-on ammeter.jpg",
         credit: "K. Krallis SV1XV",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Clamp-on_ammeter.jpg",
       },
     },

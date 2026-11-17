@@ -25,9 +25,10 @@ import {
   Play
 } from 'lucide-react';
 import { ResearchSession, ComponentComparison, CalculatedEngineeringValue, SourceConflict } from '../../lib/research/types';
+import { getAuthIdToken } from '../../lib/firebase';
 import { loadSavedResearchSessions, saveResearchSession, clearAllResearchSessions } from '../../lib/research/researchHistoryStore';
 import type { ResearchTestSuiteReport } from '../../lib/research/tests/researchTestSuite';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathRenderer, MathTextRenderer } from '../common/MathRenderer';
 
 // Phase 4: the research test suite is a development-only diagnostic and is
 // intentionally NOT shipped in production builds. In production this loader
@@ -67,9 +68,19 @@ export const ResearchSection: React.FC = () => {
 
     setLoading(true);
     try {
+      // FA-004: attach the Firebase ID token when signed in — required by
+      // the server once any external AI provider is configured; harmless
+      // while only the local engine answers.
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      try {
+        const idToken = await getAuthIdToken();
+        if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      } catch {
+        // Proceed anonymously.
+      }
       const res = await fetch('/api/ai/research', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           query: q,
           userOperatingConditions: {
@@ -128,15 +139,15 @@ export const ResearchSection: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fadeIn text-slate-100">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/10 to-slate-900 border border-slate-800 border-t-2 border-t-fuchsia-600/60 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
             <Microscope className="w-7 h-7" />
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Engineering Research & Datasheet Engine</h1>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">Engineering Research & Datasheet Engine</h1>
+              <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Phase 6 Verified
               </span>
             </div>
@@ -192,6 +203,7 @@ export const ResearchSection: React.FC = () => {
             <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search components and datasheets"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search component (e.g. 'IRFZ44N vs IRLZ44N', 'LM358 pinout', 'NE555 timing')"
@@ -201,7 +213,7 @@ export const ResearchSection: React.FC = () => {
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 font-bold text-sm transition-all shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2"
+            className="px-6 py-4 min-h-[44px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-on-accent disabled:opacity-40 font-bold text-sm transition-all shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Microscope className="w-4 h-4" />}
             <span>Execute Research</span>
@@ -225,10 +237,11 @@ export const ResearchSection: React.FC = () => {
           {showConditions && (
             <div className="mt-4 pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label htmlFor="research-op-current" className="block text-[11px] font-semibold text-slate-400 mb-1">
                   Operating Current (ID / IF / IC in Amperes)
                 </label>
                 <input
+                  id="research-op-current"
                   type="number"
                   step="0.1"
                   value={currentA}
@@ -237,10 +250,11 @@ export const ResearchSection: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label htmlFor="research-op-voltage" className="block text-[11px] font-semibold text-slate-400 mb-1">
                   Operating Voltage (VDS / VCC in Volts)
                 </label>
                 <input
+                  id="research-op-voltage"
                   type="number"
                   step="0.5"
                   value={voltageV}
@@ -249,10 +263,11 @@ export const ResearchSection: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label htmlFor="research-op-temp" className="block text-[11px] font-semibold text-slate-400 mb-1">
                   Ambient Temperature TA (°C)
                 </label>
                 <input
+                  id="research-op-temp"
                   type="number"
                   step="1"
                   value={ambientTempC}
@@ -275,7 +290,7 @@ export const ResearchSection: React.FC = () => {
                 setQuery(p.q);
                 handleResearch(p.q);
               }}
-              className="text-xs px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-colors"
+              className="text-xs px-3 py-1 min-h-[40px] rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-colors"
             >
               {p.label}
             </button>
@@ -315,7 +330,7 @@ export const ResearchSection: React.FC = () => {
                   className="text-left p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-all flex flex-col gap-1"
                 >
                   <span className="text-xs font-semibold text-slate-200 truncate">{s.query}</span>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
                     <span>{new Date(s.timestamp).toLocaleTimeString()}</span>
                     <span className="uppercase px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300">
                       {s.category}
@@ -429,11 +444,11 @@ export const ResearchSection: React.FC = () => {
                     {currentSession.sections.comparison.parameters.map((param, idx) => (
                       <tr key={idx} className="hover:bg-slate-800/30">
                         <td className="p-3 font-medium text-slate-300">
-                          <LaTeXRenderer content={param.name} />
+                          <MathTextRenderer text={param.name} />
                         </td>
                         {currentSession.sections.comparison!.parts.map((p) => (
                           <td key={p} className="p-3 font-mono text-slate-200">
-                            <LaTeXRenderer content={param.values[p] || 'N/A'} />
+                            <MathTextRenderer text={param.values[p] || 'N/A'} />
                           </td>
                         ))}
                       </tr>
@@ -447,7 +462,7 @@ export const ResearchSection: React.FC = () => {
                 {currentSession.sections.comparison.replacementAnalysis?.notes.map((n, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs text-slate-300 bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/40">
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                    <span><LaTeXRenderer content={n} /></span>
+                    <span><MathTextRenderer text={n} /></span>
                   </div>
                 ))}
               </div>
@@ -466,20 +481,20 @@ export const ResearchSection: React.FC = () => {
               </p>
               {currentSession.sections.conflicts.map((cf, i) => (
                 <div key={i} className="bg-slate-900/80 border border-amber-500/20 rounded-2xl p-4 space-y-2 text-xs">
-                  <div className="font-semibold text-amber-300"><LaTeXRenderer content={cf.parameter} /></div>
+                  <div className="font-semibold text-amber-300"><MathTextRenderer text={cf.parameter} /></div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300 font-mono">
                     <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60">
-                      <div className="text-[10px] text-slate-400">{cf.sourceA.manufacturer}</div>
-                      <div className="text-sm font-bold text-white"><LaTeXRenderer content={cf.sourceA.value} /></div>
-                      <div className="text-[10px] text-slate-500"><LaTeXRenderer content={cf.sourceA.condition} /></div>
+                      <div className="text-[11px] text-slate-400">{cf.sourceA.manufacturer}</div>
+                      <div className="text-sm font-bold text-white"><MathTextRenderer text={cf.sourceA.value} /></div>
+                      <div className="text-[11px] text-slate-500"><MathTextRenderer text={cf.sourceA.condition} /></div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60">
-                      <div className="text-[10px] text-slate-400">{cf.sourceB.manufacturer}</div>
-                      <div className="text-sm font-bold text-white"><LaTeXRenderer content={cf.sourceB.value} /></div>
-                      <div className="text-[10px] text-slate-500"><LaTeXRenderer content={cf.sourceB.condition} /></div>
+                      <div className="text-[11px] text-slate-400">{cf.sourceB.manufacturer}</div>
+                      <div className="text-sm font-bold text-white"><MathTextRenderer text={cf.sourceB.value} /></div>
+                      <div className="text-[11px] text-slate-500"><MathTextRenderer text={cf.sourceB.condition} /></div>
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-400 pt-1"><LaTeXRenderer content={cf.difference} /></p>
+                  <p className="text-[11px] text-slate-400 pt-1"><MathTextRenderer text={cf.difference} /></p>
                 </div>
               ))}
             </div>
@@ -502,13 +517,13 @@ export const ResearchSection: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-200">{calc.name}</span>
                       <span className="text-sm font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
-                        <LaTeXRenderer content={calc.result.formatted} />
+                        <MathTextRenderer text={calc.result.formatted} />
                       </span>
                     </div>
 
                     <div className="text-[11px] font-mono bg-slate-900/70 p-2.5 rounded-xl text-indigo-300 border border-slate-800 flex items-center gap-2 overflow-x-auto">
                       <span className="text-slate-400 shrink-0">Formula:</span>
-                      <LaTeXRenderer latex={calc.formula} inline={true} />
+                      <MathRenderer latex={calc.formula} inline={true} />
                     </div>
 
                     <div className="space-y-1 text-xs text-slate-300">
@@ -516,7 +531,7 @@ export const ResearchSection: React.FC = () => {
                       {calc.derivationSteps.map((s, i) => (
                         <div key={i} className="text-[11px] text-slate-400 flex items-start gap-1">
                           <span className="text-indigo-400">•</span>
-                          <span><LaTeXRenderer content={s} /></span>
+                          <span><MathTextRenderer text={s} /></span>
                         </div>
                       ))}
                     </div>
@@ -526,7 +541,7 @@ export const ResearchSection: React.FC = () => {
                         {calc.safetyWarnings.map((w, i) => (
                           <div key={i} className="flex items-start gap-1.5">
                             <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
-                            <span><LaTeXRenderer content={w} /></span>
+                            <span><MathTextRenderer text={w} /></span>
                           </div>
                         ))}
                       </div>
@@ -557,9 +572,9 @@ export const ResearchSection: React.FC = () => {
                   <tbody className="divide-y divide-slate-800 bg-slate-900/50">
                     {currentSession.sections.keyVerifiedSpecs.map((spec, idx) => (
                       <tr key={idx} className="hover:bg-slate-800/30">
-                        <td className="p-3 font-semibold text-slate-200"><LaTeXRenderer content={spec.parameter} /></td>
-                        <td className="p-3 font-mono font-bold text-indigo-300"><LaTeXRenderer content={spec.value} /></td>
-                        <td className="p-3 text-slate-400 font-mono text-[11px]"><LaTeXRenderer content={spec.condition} /></td>
+                        <td className="p-3 font-semibold text-slate-200"><MathTextRenderer text={spec.parameter} /></td>
+                        <td className="p-3 font-mono font-bold text-indigo-300"><MathTextRenderer text={spec.value} /></td>
+                        <td className="p-3 text-slate-400 font-mono text-[11px]"><MathTextRenderer text={spec.condition} /></td>
                         <td className="p-3 text-slate-400 text-[11px]">{spec.source}</td>
                       </tr>
                     ))}
@@ -582,7 +597,7 @@ export const ResearchSection: React.FC = () => {
             </div>
 
             <div className="prose prose-invert prose-sm max-w-none whitespace-pre-line text-slate-300 leading-relaxed">
-              <LaTeXRenderer content={currentSession.answer} />
+              <MathTextRenderer text={currentSession.answer} />
             </div>
           </div>
 
@@ -598,11 +613,11 @@ export const ResearchSection: React.FC = () => {
                   <div key={idx} className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex flex-col justify-between gap-2">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                        <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
                           Priority {src.priority}: {src.sourceType}
                         </span>
                         {src.isOffline && (
-                          <span className="text-[10px] font-bold text-emerald-400">
+                          <span className="text-[11px] font-bold text-emerald-400">
                             LOCAL REPOSITORY
                           </span>
                         )}
@@ -698,7 +713,7 @@ export const ResearchSection: React.FC = () => {
                             <strong>Actual:</strong> {t.actual}
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">
                           {t.category}
                         </span>
                       </div>

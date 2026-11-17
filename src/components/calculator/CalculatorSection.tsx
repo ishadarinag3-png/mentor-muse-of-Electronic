@@ -16,6 +16,82 @@ import { FORMULA_REGISTRY } from '../../lib/calculator/formulaRegistry';
 import { registry } from '../../lib/calculator/engine';
 import { CalculationInput, CalculationEngineResult, FormulaCategory, Unit } from '../../lib/calculator/types';
 import { MathRenderer, MathTextRenderer, MathEngineMode, getPreferredMathEngine, setPreferredMathEngine } from '../common/MathRenderer';
+import { safeSetItem } from '../../lib/safeStorage';
+
+// FA-011c: calculator inputs persist per formula in localStorage (same
+// draft pattern as the lesson reader), so a refresh or tab switch does
+// not wipe a half-finished calculation. Results are recomputed from the
+// restored inputs by the existing recalculation effect.
+const CALCULATOR_DRAFT_KEY = 'eem_calculator_draft_v1';
+
+interface CalculatorDraft {
+  formulaId: string;
+  sigFigs: number;
+  // FA-028: drafts store the RAW input string (not a coerced number),
+  // so an emptied field stays empty across a refresh instead of
+  // coming back as 0.
+  inputsByFormula: Record<string, Record<string, { raw: string; unit: Unit }>>;
+}
+
+// FA-028: a field is usable only when its raw string is a non-empty,
+// parseable number. Infinity (e.g. "1e999") is deliberately allowed
+// through so the engine's own non-finite validation produces its
+// error banner, exactly as typed overflow did before.
+function parseRawInput(raw: string): number | null {
+  const t = raw.trim();
+  if (t === '') return null;
+  const n = Number(t);
+  return Number.isNaN(n) ? null : n;
+}
+
+// FA-067b/d: dropdowns DISPLAY the Ω / µ families used everywhere
+// else in the app, while the option VALUE stays the parseable unit
+// string the engine accepts ('ohm', 'uA', …).
+const UNIT_DISPLAY_LABELS: Record<string, string> = {
+  ohm: 'Ω', kOhm: 'kΩ', MOhm: 'MΩ', mOhm: 'mΩ', Gohm: 'GΩ',
+  uV: 'µV', uA: 'µA', uF: 'µF', uH: 'µH', us: 'µs',
+  uW: 'µW', uJ: 'µJ', uC: 'µC', uS: 'µS'
+};
+
+function loadCalculatorDraft(): CalculatorDraft {
+  const empty: CalculatorDraft = { formulaId: 'ohms_law_v', sigFigs: 4, inputsByFormula: {} };
+  try {
+    if (typeof window === 'undefined') return empty;
+    const raw = localStorage.getItem(CALCULATOR_DRAFT_KEY);
+    if (!raw) return empty;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return empty;
+    const p = parsed as Partial<CalculatorDraft>;
+    const inputsByFormula: CalculatorDraft['inputsByFormula'] = {};
+    if (p.inputsByFormula && typeof p.inputsByFormula === 'object') {
+      for (const [fid, inputs] of Object.entries(p.inputsByFormula)) {
+        if (!inputs || typeof inputs !== 'object') continue;
+        const clean: Record<string, { raw: string; unit: Unit }> = {};
+        for (const [sym, entry] of Object.entries(inputs as Record<string, unknown>)) {
+          const e = entry as { raw?: unknown; value?: unknown; unit?: unknown };
+          if (typeof e?.unit !== 'string') continue;
+          // FA-028: current drafts store {raw}; pre-FA-028 drafts stored
+          // {value:number} — migrate those by stringifying the number.
+          if (typeof e?.raw === 'string') {
+            clean[sym] = { raw: e.raw, unit: e.unit as Unit };
+          } else if (typeof e?.value === 'number' && Number.isFinite(e.value)) {
+            clean[sym] = { raw: String(e.value), unit: e.unit as Unit };
+          }
+        }
+        if (Object.keys(clean).length > 0) inputsByFormula[fid] = clean;
+      }
+    }
+    return {
+      formulaId:
+        typeof p.formulaId === 'string' && FORMULA_REGISTRY[p.formulaId] ? p.formulaId : 'ohms_law_v',
+      sigFigs:
+        typeof p.sigFigs === 'number' && p.sigFigs >= 1 && p.sigFigs <= 10 ? p.sigFigs : 4,
+      inputsByFormula
+    };
+  } catch {
+    return empty;
+  }
+}
 
 interface CalculatorSectionProps {
   initialFormulaId?: string;
@@ -26,11 +102,15 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
   initialFormulaId,
   onOpenWorkbenchPreset
 }) => {
-  const [selectedFormulaId, setSelectedFormulaId] = useState<string>(initialFormulaId || 'ohms_law_v');
+  const [initialDraft] = useState<CalculatorDraft>(loadCalculatorDraft);
+  const draftRef = React.useRef<CalculatorDraft>(initialDraft);
+  const [selectedFormulaId, setSelectedFormulaId] = useState<string>(
+    initialFormulaId || initialDraft.formulaId || 'ohms_law_v'
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [inputValues, setInputValues] = useState<Record<string, { value: number; unit: Unit }>>({});
-  const [sigFigs, setSigFigs] = useState<number>(4);
+  const [inputValues, setInputValues] = useState<Record<string, { raw: string; unit: Unit }>>({});
+  const [sigFigs, setSigFigs] = useState<number>(initialDraft.sigFigs);
   const [calcResult, setCalcResult] = useState<CalculationEngineResult | null>(null);
   const [copied, setCopied] = useState(false);
   const [mathEngine, setMathEngine] = useState<MathEngineMode>(() => getPreferredMathEngine());
@@ -48,10 +128,23 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
 
   const activeFormula = FORMULA_REGISTRY[selectedFormulaId] || FORMULA_REGISTRY['ohms_law_v'];
 
-  // Initialize defaults whenever formula changes
+  // Initialize inputs whenever formula changes: the learner's persisted
+  // draft for this formula wins over the built-in defaults (FA-011c).
   useEffect(() => {
     if (!activeFormula) return;
-    const initialInputs: Record<string, { value: number; unit: Unit }> = {};
+    const savedInputs = draftRef.current.inputsByFormula[selectedFormulaId];
+    if (savedInputs && Object.keys(savedInputs).length > 0) {
+      // Keep only variables the formula still declares.
+      const restored: Record<string, { raw: string; unit: Unit }> = {};
+      for (const v of activeFormula.variables) {
+        if (savedInputs[v.symbol]) restored[v.symbol] = savedInputs[v.symbol];
+      }
+      if (Object.keys(restored).length > 0) {
+        setInputValues(restored);
+        return;
+      }
+    }
+    const initialInputs: Record<string, { raw: string; unit: Unit }> = {};
 
     activeFormula.variables.forEach(v => {
       // sensible defaults
@@ -67,7 +160,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
       if (v.symbol === 'Vref') defVal = 3.3;
 
       initialInputs[v.symbol] = {
-        value: defVal,
+        raw: String(defVal),
         unit: v.defaultUnit
       };
     });
@@ -75,35 +168,62 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
     setInputValues(initialInputs);
   }, [selectedFormulaId]);
 
-  // Recalculate automatically when inputs change
+  // FA-011c: persist inputs (per formula), selected formula and sig-figs.
+  useEffect(() => {
+    if (Object.keys(inputValues).length === 0) return;
+    draftRef.current = {
+      formulaId: selectedFormulaId,
+      sigFigs,
+      inputsByFormula: {
+        ...draftRef.current.inputsByFormula,
+        [selectedFormulaId]: inputValues
+      }
+    };
+    safeSetItem(CALCULATOR_DRAFT_KEY, JSON.stringify(draftRef.current));
+  }, [inputValues, selectedFormulaId, sigFigs]);
+
+  // Recalculate automatically when inputs change.
+  // FA-028: while ANY field is empty/invalid the result card is
+  // suppressed (no more green "0 V" success for blank inputs) and the
+  // field shows an inline "Enter a number" hint instead. Valid numbers
+  // — including ones the engine will reject, like R ≤ 0 or overflow —
+  // still reach the engine so its own validation banners render.
   useEffect(() => {
     if (!activeFormula || Object.keys(inputValues).length === 0) return;
 
     const handler = registry[selectedFormulaId];
     if (handler) {
       const formattedInputs: Record<string, CalculationInput> = {};
+      let anyInvalid = false;
       activeFormula.variables.forEach(v => {
         const inp = inputValues[v.symbol];
-        if (inp) {
-          formattedInputs[v.symbol] = {
-            name: v.name,
-            value: inp.value,
-            unit: inp.unit
-          };
+        const parsed = inp ? parseRawInput(inp.raw) : null;
+        if (!inp || parsed === null) {
+          anyInvalid = true;
+          return;
         }
+        formattedInputs[v.symbol] = {
+          name: v.name,
+          value: parsed,
+          unit: inp.unit
+        };
       });
+      if (anyInvalid) {
+        setCalcResult(null);
+        return;
+      }
 
       const res = handler.func(formattedInputs, sigFigs);
       setCalcResult(res);
     }
   }, [inputValues, selectedFormulaId, sigFigs]);
 
-  const handleInputChange = (symbol: string, val: number) => {
+  const handleInputChange = (symbol: string, raw: string) => {
     setInputValues(prev => ({
       ...prev,
       [symbol]: {
         ...prev[symbol],
-        value: val
+        raw
       }
     }));
   };
@@ -127,16 +247,43 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // FA-059: the count comes from the registry (39), never hard-coded.
+  const formulaCount = Object.keys(FORMULA_REGISTRY).length;
+  // FA-060: pills are built from the distinct categories actually
+  // present in the registry — previously five categories (10 of 39
+  // formulas) had no pill and were reachable only under "All".
+  const CATEGORY_LABELS: Record<string, string> = {
+    ELECTRICAL_BASICS: 'Basics & Power',
+    CAPACITORS_TIMING: 'Capacitors & Timing',
+    INDUCTORS_MAGNETICS: 'Inductors & Magnetics',
+    AC_FREQUENCY: 'AC & Frequency',
+    AC_IMPEDANCE: 'AC Impedance',
+    RC_RL_FILTERS: 'RC/RL Filters',
+    RLC_RESONANCE: 'RLC Resonance',
+    DIODES_LEDS: 'Diodes & LEDs',
+    TRANSISTORS_BJT_MOSFET: 'Transistors (BJT/FET)',
+    OP_AMPS: 'Op-Amps',
+    POWER_SUPPLIES: 'Power Supplies',
+    ADC_DAC: 'ADC / DAC',
+    NETWORK_THEOREMS: 'Network Theorems'
+  };
+  const CATEGORY_ORDER = [
+    'ELECTRICAL_BASICS', 'CAPACITORS_TIMING', 'INDUCTORS_MAGNETICS',
+    'AC_FREQUENCY', 'AC_IMPEDANCE', 'RC_RL_FILTERS', 'RLC_RESONANCE',
+    'DIODES_LEDS', 'TRANSISTORS_BJT_MOSFET', 'OP_AMPS',
+    'POWER_SUPPLIES', 'ADC_DAC', 'NETWORK_THEOREMS'
+  ];
+  const presentCategories = [...new Set(Object.values(FORMULA_REGISTRY).map(f => f.category as string))];
+  const orderedCategories = [
+    ...CATEGORY_ORDER.filter(c => presentCategories.includes(c)),
+    ...presentCategories.filter(c => !CATEGORY_ORDER.includes(c))
+  ];
   const categories = [
-    { id: 'ALL', label: 'All (40+ Formulas)' },
-    { id: 'ELECTRICAL_BASICS', label: 'Basics & Power' },
-    { id: 'CAPACITORS_TIMING', label: 'Capacitors & Timing' },
-    { id: 'RC_RL_FILTERS', label: 'RC/RL Filters' },
-    { id: 'RLC_RESONANCE', label: 'RLC Resonance' },
-    { id: 'DIODES_LEDS', label: 'Diodes & LEDs' },
-    { id: 'TRANSISTORS_BJT_MOSFET', label: 'Transistors (BJT/FET)' },
-    { id: 'OP_AMPS', label: 'Op-Amps' },
-    { id: 'ADC_DAC', label: 'ADC / DAC' }
+    { id: 'ALL', label: `All (${formulaCount} Formulas)` },
+    ...orderedCategories.map(c => ({
+      id: c,
+      label: CATEGORY_LABELS[c] || c.replace(/_/g, ' ')
+    }))
   ];
 
   const formulaList = Object.values(FORMULA_REGISTRY).filter(f => {
@@ -152,13 +299,13 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
+      <div className="bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border border-slate-800 border-t-2 border-t-blue-600/60 rounded-3xl p-6 sm:p-10 shadow-2xl">
         <div className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 min-h-[32px] rounded-full bg-amber-500/10 border border-amber-500/30 text-aa-amber text-xs font-semibold">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
             <span>Deterministic Local Engineering Engine — Zero Hallucinations</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">
             Engineering Calculation & Analysis Engine
           </h1>
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-sans">
@@ -180,7 +327,8 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search 40+ formulas..."
+              aria-label="Search formulas"
+              placeholder={`Search ${formulaCount} formulas...`}
               className="w-full bg-slate-900 border border-slate-700 rounded-2xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
             />
           </div>
@@ -191,7 +339,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all ${
+                className={`px-3 py-1 min-h-[40px] rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all inline-flex items-center ${
                   selectedCategory === cat.id
                     ? 'bg-amber-500 text-slate-950 font-bold'
                     : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
@@ -221,7 +369,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
                     <span className="text-xs font-bold truncate max-w-[220px]">{formula.name}</span>
                     <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-400' : 'text-slate-600'}`} />
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono mt-1 truncate">{formula.plainEquation}</span>
+                  <span className="text-[11px] text-slate-400 font-mono mt-1 truncate">{formula.plainEquation}</span>
                 </button>
               );
             })}
@@ -255,7 +403,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
                   <button
                     key={sf}
                     onClick={() => setSigFigs(sf)}
-                    className={`px-2 py-0.5 rounded font-mono font-bold ${sigFigs === sf ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+                    className={`px-2 py-0.5 min-h-[32px] min-w-[32px] rounded font-mono font-bold ${sigFigs === sf ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
                   >
                     {sf}
                   </button>
@@ -263,19 +411,19 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
               </div>
             </div>
 
-            {/* LaTeX / KaTeX / MathJax Equation Hero */}
+            {/* LaTeX / KaTeX Equation Hero (FA-018: KaTeX is the single engine) */}
             <div className="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-3 shadow-inner">
-              <div className="flex items-center justify-between text-[10px] text-slate-400">
-                <span className="font-mono uppercase tracking-wider text-amber-400/90 font-semibold">
-                  Constitutive Formula (LaTeX • KaTeX • MathJax)
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span className="font-mono uppercase tracking-wider text-aa-amber font-semibold">
+                  Constitutive Formula (LaTeX • KaTeX)
                 </span>
                 <div className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
-                  {(['auto', 'katex', 'mathjax', 'latex'] as MathEngineMode[]).map((mode) => (
+                  {(['katex', 'latex'] as MathEngineMode[]).map((mode) => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => handleEngineSwitch(mode)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase transition-colors ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase transition-colors ${
                         mathEngine === mode
                           ? 'bg-amber-500 text-slate-950'
                           : 'text-slate-400 hover:text-white'
@@ -298,15 +446,16 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {activeFormula.variables.map((variable) => {
-                  const currentInp = inputValues[variable.symbol] || { value: 0, unit: variable.defaultUnit };
+                  const currentInp = inputValues[variable.symbol] || { raw: '', unit: variable.defaultUnit };
+                  const fieldInvalid = parseRawInput(currentInp.raw) === null;
                   return (
                     <div key={variable.symbol} className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <label htmlFor={`calc-input-${variable.symbol}`} className="text-xs font-bold text-white flex items-center gap-1.5">
                           <span className="font-mono text-amber-400 text-sm">[{variable.symbol}]</span>
                           <span>{variable.name}</span>
                         </label>
-                        <span className="text-[10px] text-slate-500">{variable.description}</span>
+                        <span className="text-[11px] text-slate-500">{variable.description}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -314,21 +463,26 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
                           id={`calc-input-${variable.symbol}`}
                           type="number"
                           step="any"
-                          value={currentInp.value}
-                          onChange={(e) => handleInputChange(variable.symbol, parseFloat(e.target.value) || 0)}
+                          value={currentInp.raw}
+                          onChange={(e) => handleInputChange(variable.symbol, e.target.value)}
+                          aria-invalid={fieldInvalid}
                           className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono font-bold focus:outline-none focus:border-amber-500"
                         />
 
                         <select
+                          aria-label={`Unit for ${variable.name}`}
                           value={currentInp.unit}
                           onChange={(e) => handleUnitChange(variable.symbol, e.target.value as Unit)}
                           className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono font-semibold text-amber-300 focus:outline-none focus:border-amber-500"
                         >
                           {variable.acceptedUnits.map((u) => (
-                            <option key={u} value={u}>{u}</option>
+                            <option key={u} value={u}>{UNIT_DISPLAY_LABELS[u] ?? u}</option>
                           ))}
                         </select>
                       </div>
+                      {fieldInvalid && (
+                        <p className="text-[11px] font-semibold text-amber-400">Enter a number</p>
+                      )}
                     </div>
                   );
                 })}

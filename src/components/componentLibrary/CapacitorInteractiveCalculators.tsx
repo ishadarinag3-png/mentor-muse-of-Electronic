@@ -20,7 +20,7 @@ import {
   calculateEsrRippleHeating,
   formatCapacitanceUnit,
 } from '../../lib/componentLibrary/calculators/capacitorCalculatorEngine';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathRenderer } from '../common/MathRenderer';
 import { Calculator, AlertTriangle, CheckCircle2, Info, Plus, Trash2 } from 'lucide-react';
 
 interface CapacitorInteractiveCalculatorsProps {
@@ -366,7 +366,7 @@ export const CapacitorInteractiveCalculators: React.FC<CapacitorInteractiveCalcu
             <p className="text-xs sm:text-sm text-slate-400">{activeMeta.shortDescription}</p>
           </div>
           <div className="bg-slate-900/90 px-4 py-2.5 rounded-lg border border-slate-800 overflow-x-auto">
-            <LaTeXRenderer expression={activeMeta.primaryFormulaLatex} displayMode={false} />
+            <MathRenderer latex={activeMeta.primaryFormulaLatex} />
           </div>
         </div>
 
@@ -1540,7 +1540,7 @@ export const CapacitorInteractiveCalculators: React.FC<CapacitorInteractiveCalcu
                           Step {idx + 1}: {st.label}
                         </div>
                         <div className="overflow-x-auto py-1">
-                          <LaTeXRenderer expression={st.formulaLatex} displayMode={false} />
+                          <MathRenderer latex={st.formulaLatex} />
                         </div>
                         <div className="text-xs font-mono text-emerald-300 font-semibold">
                           → {st.valueDisplay}

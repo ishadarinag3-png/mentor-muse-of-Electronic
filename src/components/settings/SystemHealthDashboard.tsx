@@ -17,25 +17,25 @@ export const DEFAULT_SYSTEM_HEALTH: SystemHealthResponse = {
   timestamp: new Date().toISOString(),
   gatewayPingMs: 0,
   services: {
+    // FA-074: no `target` values — the server no longer returns them (they
+    // broadcast the GCP project ID / storage bucket), and the placeholder
+    // defaults must not hardcode them either.
     firestore: {
       service: 'Firestore',
       status: 'CONNECTED',
       latencyMs: 0,
-      target: 'projects/intelligent-cosine-kghtt/databases/(default)',
       detail: 'Probing Firestore connection...'
     },
     gemini: {
       service: 'Gemini API',
       status: 'CONNECTED',
       latencyMs: 0,
-      target: 'gemini-3-flash-preview',
       detail: 'Probing Gemini API gateway...'
     },
     gcs: {
       service: 'Google Cloud Storage (GCS)',
       status: 'CONNECTED',
       latencyMs: 0,
-      target: 'gs://intelligent-cosine-kghtt.firebasestorage.app',
       detail: 'Probing GCS storage bucket...'
     }
   }
@@ -56,21 +56,21 @@ export const SystemHealthDashboard: React.FC<SystemHealthDashboardProps> = ({
     switch (status) {
       case 'CONNECTED':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
             <CheckCircle2 className="w-3 h-3" />
             CONNECTED
           </span>
         );
       case 'FALLBACK':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
             <ShieldCheck className="w-3 h-3" />
             FALLBACK READY
           </span>
         );
       case 'DEGRADED':
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
             <AlertTriangle className="w-3 h-3" />
             DEGRADED
           </span>
@@ -78,7 +78,7 @@ export const SystemHealthDashboard: React.FC<SystemHealthDashboardProps> = ({
       case 'OFFLINE':
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
             <AlertTriangle className="w-3 h-3" />
             OFFLINE
           </span>
@@ -182,9 +182,13 @@ export const SystemHealthDashboard: React.FC<SystemHealthDashboardProps> = ({
             </div>
 
             <div className="space-y-1 pt-2 border-t border-slate-800/80">
-              <div className="text-[10px] font-mono text-slate-400 truncate" title={data.target}>
-                Target: <span className="text-slate-300">{data.target}</span>
-              </div>
+              {/* FA-074: target is no longer returned by the server; render
+                  the row only if a payload still carries one. */}
+              {data.target && (
+                <div className="text-[11px] font-mono text-slate-400 truncate" title={data.target}>
+                  Target: <span className="text-slate-300">{data.target}</span>
+                </div>
+              )}
               <p className="text-[11px] text-slate-400 leading-snug">{data.detail}</p>
             </div>
           </div>

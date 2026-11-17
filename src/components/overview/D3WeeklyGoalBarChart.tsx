@@ -206,7 +206,7 @@ export const D3WeeklyGoalBarChart: React.FC<D3WeeklyGoalBarChartProps> = ({
                 key={targetPreset}
                 type="button"
                 onClick={() => handleTargetChange(targetPreset)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-colors ${
+                className={`px-2.5 py-1 min-h-[40px] rounded-lg text-xs font-mono font-semibold transition-colors ${
                   status.targetMinutes === targetPreset
                     ? 'bg-amber-500 text-slate-950 font-bold'
                     : 'text-slate-400 hover:text-white'
@@ -220,7 +220,7 @@ export const D3WeeklyGoalBarChart: React.FC<D3WeeklyGoalBarChartProps> = ({
           <button
             type="button"
             onClick={() => setShowMeanLine((prev) => !prev)}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+            className={`px-3 py-1.5 min-h-[40px] rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               showMeanLine
                 ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
                 : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
@@ -233,7 +233,7 @@ export const D3WeeklyGoalBarChart: React.FC<D3WeeklyGoalBarChartProps> = ({
           <button
             type="button"
             onClick={() => handleQuickAddMinutes(10)}
-            className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 min-h-[40px] rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold flex items-center gap-1 transition-colors"
             title="Log +10 minutes of study time for today"
           >
             <Plus className="w-3.5 h-3.5" />

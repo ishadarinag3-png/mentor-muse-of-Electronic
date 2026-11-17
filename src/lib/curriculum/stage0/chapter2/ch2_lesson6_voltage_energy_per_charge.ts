@@ -111,7 +111,7 @@ export const LESSON_6_VOLTAGE_ENERGY_PER_CHARGE: CurriculumLesson = {
         fileName: "IKEA LADDA rechargeable AA-batteries.jpg",
         credit: "RAIL P (RAIL.PHOTOGRAPHY)",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:IKEA_LADDA_rechargeable_AA-batteries.jpg",
       },
     },

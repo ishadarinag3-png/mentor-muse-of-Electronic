@@ -148,7 +148,7 @@ export const LESSON_12_VALENCE_ELECTRONS_MATERIALS: CurriculumLesson = {
         fileName: "SunGen Sharon Solar 15.jpg",
         credit: "SayCheeeeeese",
         license: "CC0",
-        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:SunGen_Sharon_Solar_15.jpg",
       },
     }

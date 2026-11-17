@@ -1,7 +1,8 @@
-import React from 'react';
-import { Camera, PenTool, Cog } from 'lucide-react';
+import React, { useState } from 'react';
+import { Camera, PenTool, Cog, ImageOff } from 'lucide-react';
 import type { CurriculumLesson, LessonVisual, LessonVisualPlacement } from '../../lib/curriculum/types';
 import { LESSON_DIAGRAM_COMPONENTS } from './diagrams';
+import { PHOTO_MANIFEST } from '../../lib/photoManifest';
 
 /**
  * Visual-First reader blocks (docs/VISUAL-FIRST-TEACHING-STANDARD.md).
@@ -28,6 +29,10 @@ export const VisualCard: React.FC<{ visual: LessonVisual }> = ({ visual }) => {
   const Meta = KIND_META[visual.kind];
   const Icon = Meta.icon;
   const Diagram = visual.diagramId ? LESSON_DIAGRAM_COMPONENTS[visual.diagramId] : undefined;
+  // FA-057: a failed photo load swaps the frame to a labelled placeholder
+  // (caption + credit below stay visible) instead of the browser's
+  // broken-image glyph.
+  const [photoFailed, setPhotoFailed] = useState(false);
   return (
     <figure className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
@@ -37,14 +42,50 @@ export const VisualCard: React.FC<{ visual: LessonVisual }> = ({ visual }) => {
       </div>
       {visual.kind === 'PHOTO' && visual.photo ? (
         /* Photo matte: the photograph sits in a dark bench-panel frame so it
-           reads as a deliberate inset on the paper reading surface. */
+           reads as a deliberate inset on the paper reading surface.
+           FA-049: <picture> serves the build-time WebP variant (JPG stays as
+           the fallback), decoding is async, and the manifest dimensions give
+           the figure a reserved aspect-ratio so lesson text no longer shifts
+           when the photo arrives on a slow connection. */
         <div className="bench-panel rounded-xl p-2 sm:p-2.5">
-          <img
-            src={visual.photo.src}
-            alt={visual.photo.alt}
-            loading="lazy"
-            className="w-full h-auto rounded-lg"
-          />
+          {(() => {
+            const meta = PHOTO_MANIFEST[visual.photo.src];
+            if (photoFailed) {
+              return (
+                <div
+                  data-photo-placeholder=""
+                  role="img"
+                  aria-label={visual.photo.alt}
+                  style={meta ? { aspectRatio: `${meta.width} / ${meta.height}` } : undefined}
+                  className="w-full rounded-lg bg-slate-800/60 border border-dashed border-slate-600 flex flex-col items-center justify-center gap-2 text-center px-4 py-10"
+                >
+                  <ImageOff className="w-8 h-8 text-slate-500" />
+                  <p className="text-sm font-semibold text-slate-300">
+                    Photo unavailable — check your connection
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    The caption and source credit below still describe this photograph.
+                  </p>
+                </div>
+              );
+            }
+            return (
+              <picture>
+                {meta ? <source srcSet={meta.webp} type="image/webp" /> : null}
+                <img
+                  src={visual.photo.src}
+                  alt={visual.photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  width={meta?.width}
+                  height={meta?.height}
+                  style={meta ? { aspectRatio: `${meta.width} / ${meta.height}` } : undefined}
+                  className="w-full h-auto rounded-lg"
+                  onError={() => setPhotoFailed(true)}
+                />
+              </picture>
+            );
+          })()}
         </div>
       ) : Diagram ? (
         /* Diagrams were drawn with dark-panel hexes: they keep a deliberate

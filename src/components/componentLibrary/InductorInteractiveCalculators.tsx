@@ -20,7 +20,7 @@ import {
   calculateCopperLoss,
   calculateInductorSaturationMargin,
 } from '../../lib/componentLibrary/calculators/inductorCalculatorEngine';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathRenderer } from '../common/MathRenderer';
 import { Calculator, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 
 interface InductorInteractiveCalculatorsProps {
@@ -651,7 +651,7 @@ export const InductorInteractiveCalculators: React.FC<InductorInteractiveCalcula
                   : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
               }`}
             >
-              <span className="px-1.5 py-0.5 rounded bg-slate-950 text-[10px] text-amber-400">
+              <span className="px-1.5 py-0.5 rounded bg-slate-950 text-[11px] text-amber-400">
                 #{idx + 1}
               </span>
               <span>{calc.title}</span>
@@ -675,10 +675,10 @@ export const InductorInteractiveCalculators: React.FC<InductorInteractiveCalcula
               <p className="text-xs sm:text-sm text-slate-400 mt-1">{activeMeta.shortDescription}</p>
             </div>
             <div className="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 shrink-0">
-              <div className="text-[10px] font-mono uppercase text-slate-500 mb-1">
+              <div className="text-[11px] font-mono uppercase text-slate-500 mb-1">
                 Governing Law
               </div>
-              <LaTeXRenderer latex={activeMeta.primaryFormulaLatex} />
+              <MathRenderer latex={activeMeta.primaryFormulaLatex} />
             </div>
           </div>
 

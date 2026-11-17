@@ -127,11 +127,11 @@ export const BreadcrumbTrail: React.FC<BreadcrumbTrailProps> = ({
                     >
                       {renderSegmentIcon(segment.iconType, false)}
                       {segment.badge && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-slate-800 text-amber-300/90 border border-slate-700">
+                        <span className="px-1.5 py-0.2 rounded text-[11px] font-mono font-bold bg-slate-800 text-amber-300/90 border border-slate-700">
                           {segment.badge}
                         </span>
                       )}
-                      <span className="max-w-[180px] sm:max-w-[240px] truncate">{segment.label}</span>
+                      <span className="max-w-[110px] sm:max-w-[200px] truncate">{segment.label}</span>
                     </button>
                   ) : (
                     <span
@@ -146,11 +146,11 @@ export const BreadcrumbTrail: React.FC<BreadcrumbTrailProps> = ({
                     >
                       {renderSegmentIcon(segment.iconType, isLast)}
                       {segment.badge && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">
+                        <span className="px-1.5 py-0.2 rounded text-[11px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">
                           {segment.badge}
                         </span>
                       )}
-                      <span className="max-w-[200px] sm:max-w-[300px] truncate">{segment.label}</span>
+                      <span>{segment.label}</span>
                     </span>
                   )}
                 </li>

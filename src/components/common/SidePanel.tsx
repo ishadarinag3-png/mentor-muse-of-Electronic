@@ -13,9 +13,17 @@ import {
   Calculator,
   Info,
   RotateCcw,
-  ArrowLeft
+  ArrowLeft,
+  LogIn,
+  LogOut,
+  User as UserIcon,
+  HardDrive,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
+import { User } from '../../lib/firebase';
+import { useModalFocus } from '../../lib/useModalFocus';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import {
   CURRICULUM_LESSON_INDEX,
   getLightweightLessonHierarchy,
@@ -37,6 +45,14 @@ interface SidePanelProps {
   completedLessonIds: string[];
   currentLessonId?: string | null;
   onResetProgress: () => void;
+  /* FA-012: the header action cluster lives here below lg (the header
+     cluster is hidden there because the row cannot fit it). These are the
+     SAME handlers/state as the header buttons. */
+  currentUser?: User | null;
+  onSignIn?: () => void;
+  onSignOut?: () => void;
+  onOpenSettings?: () => void;
+  onOpenStorage?: () => void;
 }
 
 interface DrawerLesson {
@@ -85,8 +101,15 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   onSelectLesson,
   completedLessonIds,
   currentLessonId,
-  onResetProgress
+  onResetProgress,
+  currentUser,
+  onSignIn,
+  onSignOut,
+  onOpenSettings,
+  onOpenStorage
 }) => {
+  // FA-014: shared modal focus (focus-in, Tab trap, Esc via onClose, restore).
+  const dialogRef = useModalFocus<HTMLElement>(isOpen, onClose);
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() => getDisplayPreferences());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showAbout, setShowAbout] = useState(false);
@@ -176,20 +199,16 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     prevOpenRef.current = isOpen;
   }, [isOpen, groups, currentLessonId, firstIncompleteGroupId]);
 
-  // Esc closes; body scroll is locked while the drawer is open.
+  // Body scroll is locked while the drawer is open. (Esc handling and
+  // focus trapping live in useModalFocus above — FA-014.)
   useEffect(() => {
     if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const toggleGroup = (chapterId: string) => {
     setExpanded((prev) => {
@@ -217,6 +236,13 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     onClose();
   };
 
+  // FA-012: header-cluster actions, run through the same App handlers as
+  // the header buttons; the drawer closes first so the modal opens cleanly.
+  const handlePanelAction = (fn?: () => void) => {
+    onClose();
+    if (fn) fn();
+  };
+
   const handleConfirmReset = () => {
     onResetProgress();
     setConfirmReset(false);
@@ -238,6 +264,8 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
       {/* Drawer */}
       <aside
+        ref={dialogRef}
+        tabIndex={-1}
         id="side-panel-drawer"
         role="dialog"
         aria-modal="true"
@@ -268,7 +296,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
             onClick={onClose}
             title="Close menu"
             aria-label="Close course menu"
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors shrink-0"
+            className="p-1.5 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -276,7 +304,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
         {/* 2. Theme toggle */}
         <div className="shrink-0 px-4">
-          <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
+          <p className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
             Theme
           </p>
           <div
@@ -307,7 +335,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
             })}
           </div>
           {displayPrefs.themePreference === 'system' && (
-            <p className="mt-1.5 text-[10px] text-slate-500">
+            <p className="mt-1.5 text-[11px] text-slate-500">
               Following your device — currently {displayPrefs.theme === 'dark' ? 'Dark' : 'Paper (light)'}.
             </p>
           )}
@@ -316,7 +344,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         {/* 3. Overall progress */}
         <div className="shrink-0 px-4 pt-3.5">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
               Progress
             </p>
             <span className="text-xs font-mono font-bold text-slate-300" id="side-panel-progress-count">
@@ -363,7 +391,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                   </span>
                   {isStartHere && (
                     <span
-                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide ${
+                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${
                         group.completedCount === 0
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
@@ -373,7 +401,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                     </span>
                   )}
                   {isComplete && (
-                    <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                    <span className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
                       <Check className="w-3.5 h-3.5" />
                     </span>
                   )}
@@ -457,6 +485,65 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           })}
         </div>
 
+        {/* 5b. FA-012: Account & App — the header action cluster (Sign In,
+            Storage, Settings, Install App) duplicated here because the
+            header row cannot fit it below lg. Same handlers as Header. */}
+        <div className="shrink-0 border-t border-slate-800 p-3 space-y-1.5">
+          <p className="px-1 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
+            Account &amp; App
+          </p>
+          {currentUser ? (
+            <button
+              type="button"
+              id="side-panel-signout-btn"
+              onClick={() => handlePanelAction(onSignOut)}
+              title={`Signed in as ${currentUser.email || currentUser.displayName || 'User'} — tap to sign out`}
+              className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[40px] rounded-xl border bg-slate-900/60 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-900 text-[13px] font-semibold transition-colors"
+            >
+              <UserIcon className="w-4 h-4 shrink-0 text-amber-400" />
+              <span className="flex-1 text-left truncate">
+                {currentUser.displayName || currentUser.email?.split('@')[0] || 'Account'}
+              </span>
+              <LogOut className="w-4 h-4 shrink-0 text-slate-400" />
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            onSignIn && (
+              <button
+                type="button"
+                id="side-panel-signin-btn"
+                onClick={() => handlePanelAction(onSignIn)}
+                title="Sign in with Google — progress is stored on this device; sign-in does not yet sync across devices"
+                className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[40px] rounded-xl border bg-slate-900/60 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-900 text-[13px] font-semibold transition-colors"
+              >
+                <LogIn className="w-4 h-4 shrink-0 text-amber-400" />
+                <span className="flex-1 text-left">Sign In</span>
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            id="side-panel-storage-btn"
+            onClick={() => handlePanelAction(onOpenStorage)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[40px] rounded-xl border bg-slate-900/60 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-900 text-[13px] font-semibold transition-colors"
+          >
+            <HardDrive className="w-4 h-4 shrink-0 text-emerald-400" />
+            <span className="flex-1 text-left">Storage</span>
+          </button>
+          <button
+            type="button"
+            id="side-panel-settings-btn"
+            onClick={() => handlePanelAction(onOpenSettings)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[40px] rounded-xl border bg-slate-900/60 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-900 text-[13px] font-semibold transition-colors"
+          >
+            <SettingsIcon className="w-4 h-4 shrink-0 text-slate-300" />
+            <span className="flex-1 text-left">Settings</span>
+          </button>
+          <div className="[&_button]:w-full [&_button]:min-h-[40px]">
+            <PWAInstallButton />
+          </div>
+        </div>
+
         {/* 6. Footer: about / reset progress */}
         <div className="shrink-0 px-4 py-3 border-t border-slate-800">
           {confirmReset ? (
@@ -466,8 +553,11 @@ export const SidePanel: React.FC<SidePanelProps> = ({
             >
               <p className="text-xs font-bold text-red-400">Reset all lesson progress?</p>
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                This clears your {totalCompleted} completed lesson{totalCompleted === 1 ? '' : 's'} of{' '}
-                {totalLessons}. Your study streak and daily activity history are kept.
+                This clears: your {totalCompleted} completed course lesson
+                {totalCompleted === 1 ? '' : 's'} of {totalLessons}, today&apos;s daily-goal
+                completions, all Component Library progress, bookmarks and notes, and your concept
+                mastery records. Kept: your study streak and daily activity history, book bookmarks,
+                book notes and last-read pages, total study time, and theme/settings.
               </p>
               <div className="flex gap-2 mt-2.5">
                 <button
@@ -481,7 +571,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                   type="button"
                   id="side-panel-reset-confirm-btn"
                   onClick={handleConfirmReset}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition-colors"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-on-accent text-xs font-bold transition-colors"
                 >
                   Reset Progress
                 </button>
@@ -543,20 +633,20 @@ export const SidePanel: React.FC<SidePanelProps> = ({
               <div className="mt-4 grid grid-cols-3 gap-2 w-full">
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{totalLessons}</p>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Lessons</p>
+                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Lessons</p>
                 </div>
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{groups.length}</p>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Chapters</p>
+                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Chapters</p>
                 </div>
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{totalCompleted}</p>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Done</p>
+                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Done</p>
                 </div>
               </div>
               <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
-                Progress is stored on this device and syncs when you sign in. Built for phone-first
-                study — short lessons, real diagrams, honest numbers.
+                Progress is stored on this device only — signing in does not yet sync it across
+                devices. Built for phone-first study — short lessons, real diagrams, honest numbers.
               </p>
             </div>
           </div>

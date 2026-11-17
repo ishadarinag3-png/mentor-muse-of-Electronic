@@ -18,7 +18,7 @@ import {
   type OhmsLawSolveMode,
   type ResistorColorName,
 } from '../../lib/componentLibrary/calculators/resistorCalculatorEngine';
-import { LaTeXRenderer } from '../common/LaTeXRenderer';
+import { MathRenderer } from '../common/MathRenderer';
 import { Calculator, AlertTriangle, CheckCircle2, Info, Plus, Trash2 } from 'lucide-react';
 
 interface ResistorInteractiveCalculatorsProps {
@@ -273,7 +273,7 @@ export const ResistorInteractiveCalculators: React.FC<ResistorInteractiveCalcula
             <p className="text-xs sm:text-sm text-slate-400">{activeMeta.shortDescription}</p>
           </div>
           <div className="bg-slate-900/90 px-4 py-2.5 rounded-lg border border-slate-800 overflow-x-auto">
-            <LaTeXRenderer expression={activeMeta.primaryFormulaLatex} displayMode={false} />
+            <MathRenderer latex={activeMeta.primaryFormulaLatex} />
           </div>
         </div>
 
@@ -600,10 +600,11 @@ export const ResistorInteractiveCalculators: React.FC<ResistorInteractiveCalcula
             {currentId === 'calc-res-06-smd-marking-decoder' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs text-slate-300 mb-1">
+                  <label htmlFor="smd-marking-code-input" className="block text-xs text-slate-300 mb-1">
                     Top-Surface SMD Marking Code
                   </label>
                   <input
+                    id="smd-marking-code-input"
                     type="text"
                     value={smdCode}
                     onChange={(e) => setSmdCode(e.target.value)}
@@ -1177,7 +1178,7 @@ export const ResistorInteractiveCalculators: React.FC<ResistorInteractiveCalcula
                         Step {step.stepNumber}: {step.title}
                       </div>
                       <div className="overflow-x-auto py-1">
-                        <LaTeXRenderer expression={step.formulaLatex} displayMode={false} />
+                        <MathRenderer latex={step.formulaLatex} />
                       </div>
                       <div className="text-xs font-mono text-slate-400">
                         Substitution: <span className="text-slate-200">{step.substitutionText}</span>

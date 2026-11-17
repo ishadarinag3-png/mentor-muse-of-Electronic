@@ -33,6 +33,7 @@ import { CurriculumLesson } from '../../lib/curriculum/types';
 import { BOOKS_LIBRARY } from '../../lib/books/libraryData';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
 import { getConceptMastery, getOverallConceptMasteryStats } from '../../lib/curriculum/masteryStore';
+import { prefetchStudyModal } from '../../lib/prefetchStudyModal';
 import type { LessonSearchResult } from '../../lib/globalSearch';
 
 const RECENT_SEARCHES_STORAGE_KEY = 'elec_curriculum_recent_searches';
@@ -604,7 +605,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
               onClick={() => setContentScope('TEXTBOOK_TOPICS')}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 contentScope === 'TEXTBOOK_TOPICS'
-                  ? 'bg-indigo-500 text-white font-bold shadow-sm'
+                  ? 'bg-indigo-500 text-on-accent font-bold shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -667,10 +668,10 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30">
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30">
                 {filteredLessons.length} {filteredLessons.length === 1 ? 'lesson' : 'lessons'}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/30">
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/30">
                 {filteredTextbookTopics.length} {filteredTextbookTopics.length === 1 ? 'topic' : 'topics'}
               </span>
             </div>
@@ -701,7 +702,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                       </>
                     )}
                   </div>
-                  <span className="text-[10px] text-slate-500 font-mono hidden sm:inline">
+                  <span className="text-[11px] text-slate-500 font-mono hidden sm:inline">
                     Click a pill tag to re-run query
                   </span>
                 </div>
@@ -712,7 +713,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                       <History className="w-3.5 h-3.5 text-amber-400" />
                       <span>Recent</span>
-                      <span className="text-[10px] font-mono text-slate-400 font-normal">
+                      <span className="text-[11px] font-mono text-slate-400 font-normal">
                         ({matchingRecentSearches.length})
                       </span>
                     </span>
@@ -820,7 +821,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                           Filter curriculum by <strong>"{searchQuery.trim()}"</strong>
                         </span>
                       </span>
-                      <span className="text-[10px] font-mono bg-amber-500/20 px-2 py-0.5 rounded text-amber-200 shrink-0">
+                      <span className="text-[11px] font-mono bg-amber-500/20 px-2 py-0.5 rounded text-amber-200 shrink-0">
                         Enter ↵
                       </span>
                     </button>
@@ -828,13 +829,15 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     {/* Quick Jump to Top Matching Lessons */}
                     {filteredLessons.length > 0 && (
                       <div className="space-y-1">
-                        <span className="px-1 text-[10px] font-bold uppercase tracking-wider text-amber-400/90 block">
+                        <span className="px-1 text-[11px] font-bold uppercase tracking-wider text-amber-400/90 block">
                           Top Matching Lessons ({filteredLessons.length})
                         </span>
                         {filteredLessons.slice(0, 3).map((lesson) => (
                           <button
                             key={lesson.id}
                             type="button"
+                            onMouseEnter={prefetchStudyModal}
+                            onTouchStart={prefetchStudyModal}
                             onClick={() => {
                               recordRecentSearch(searchQuery);
                               setIsSearchDropdownOpen(false);
@@ -862,7 +865,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     {/* Quick Jump to Top Matching Textbook Topics */}
                     {filteredTextbookTopics.length > 0 && (
                       <div className="space-y-1">
-                        <span className="px-1 text-[10px] font-bold uppercase tracking-wider text-indigo-400/90 block">
+                        <span className="px-1 text-[11px] font-bold uppercase tracking-wider text-indigo-400/90 block">
                           Top Textbook Topics ({filteredTextbookTopics.length})
                         </span>
                         {filteredTextbookTopics.slice(0, 3).map((topic) => (
@@ -1154,7 +1157,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
           {/* 3A. Canonical Curriculum Lessons Grid */}
           {showLessonsSection && filteredLessons.length > 0 && (
             <div className="space-y-4">
-              {hasActiveKeyword && (
+              {hasActiveKeyword ? (
                 <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                   <div className="flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 text-emerald-400" />
@@ -1164,6 +1167,8 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   </div>
                   <span className="text-xs text-slate-400">Filtered across all curriculum tiers</span>
                 </div>
+              ) : (
+                <h2 className="sr-only">Curriculum Lessons</h2>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1177,19 +1182,19 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   // Status Badge Styling
                   const status = lesson.contentStatus || 'DRAFT';
                   let statusBadge = (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
                       {status}
                     </span>
                   );
                   if (status === 'PUBLISHED') {
                     statusBadge = (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         PUBLISHED
                       </span>
                     );
                   } else if (status === 'SOURCE_GROUNDED') {
                     statusBadge = (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
                         SOURCE-GROUNDED
                       </span>
                     );
@@ -1198,6 +1203,8 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   return (
                     <div
                       key={lesson.id}
+                      onMouseEnter={prefetchStudyModal}
+                      onTouchStart={prefetchStudyModal}
                       className={`bg-slate-900 border rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all shadow-lg group ${
                         isCompleted
                           ? 'border-emerald-500/40 bg-gradient-to-br from-slate-900 to-emerald-950/20'
@@ -1209,17 +1216,17 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                         {/* Top Badges */}
                         <div className="flex items-center justify-between flex-wrap gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase">
                               {(lesson.level || 'LEVEL_1_FOUNDATIONS').replace(/_/g, ' ')}
                             </span>
                             {statusBadge}
                             {lesson.difficulty && (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800/80 text-slate-300 border border-slate-700">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800/80 text-slate-300 border border-slate-700">
                                 {lesson.difficulty}
                               </span>
                             )}
                             {lesson.lessonType && (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                                 {lesson.lessonType}
                               </span>
                             )}
@@ -1232,12 +1239,12 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                             </span>
 
                             {isCompleted ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 Mastered
                               </span>
                             ) : !prereqStatus.isMet ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20" title={`Missing recommended prerequisites: ${prereqStatus.missingPrereqs.join(', ')}`}>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20" title={`Missing recommended prerequisites: ${prereqStatus.missingPrereqs.join(', ')}`}>
                                 <AlertCircle className="w-3 h-3 text-amber-400" />
                                 Prereqs Pending
                               </span>
@@ -1295,7 +1302,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                   key={kidx}
                                   type="button"
                                   onClick={() => applySearchQuery(kw, true)}
-                                  className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors ${
+                                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
                                     isMatch
                                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shadow-sm'
                                       : 'bg-slate-950/70 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800'
@@ -1325,6 +1332,8 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                       <div className="mt-6 pt-4 border-t border-slate-800 flex items-center gap-2">
                         <button
                           id={`start-lesson-${lesson.id}`}
+                          onMouseEnter={prefetchStudyModal}
+                          onTouchStart={prefetchStudyModal}
                           onClick={() => {
                             if (hasActiveKeyword) recordRecentSearch(searchQuery);
                             onStartLesson(lesson);
@@ -1381,7 +1390,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
                           Folder {String(sLesson.folderNumber).padStart(2, '0')}
                         </span>
                         <span className="text-[11px] text-slate-400 font-mono">{sLesson.badge}</span>
@@ -1391,6 +1400,8 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     </div>
                     <button
                       type="button"
+                      onMouseEnter={prefetchStudyModal}
+                      onTouchStart={prefetchStudyModal}
                       onClick={() => {
                         recordRecentSearch(searchQuery);
                         onStartLessonById(sLesson.id);
@@ -1431,7 +1442,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 uppercase">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 uppercase">
                           {topic.bookCategory}
                         </span>
                         <span className="text-xs font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
@@ -1468,7 +1479,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                           if (hasActiveKeyword) recordRecentSearch(searchQuery);
                           onOpenBookAtPage(topic.bookId, topic.startPage);
                         }}
-                        className="flex-1 py-2 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                        className="flex-1 py-2 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-on-accent font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Open Textbook (p.{topic.startPage})</span>

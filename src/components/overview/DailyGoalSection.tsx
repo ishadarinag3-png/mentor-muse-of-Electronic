@@ -160,7 +160,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
               <span>Daily Study Goal & Streak Tracker</span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-mono font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 min-h-[28px] rounded-full bg-orange-500/15 border border-orange-500/30 text-aa-orange text-xs font-mono font-bold">
               <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
               <span>{minutesStatus.currentStreak}d Current Streak</span>
             </span>
@@ -171,15 +171,17 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
             </span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex flex-wrap items-center gap-2">
-            <span>Daily Learning Minutes Target</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Daily Learning Minutes Target
+            </h2>
             {minutesStatus.isGoalMet && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 min-h-[28px] rounded-full bg-emerald-500/20 border border-emerald-500/40 text-aa-emerald text-xs font-semibold">
                 <Trophy className="w-3.5 h-3.5 text-emerald-400" />
                 Daily Minute Target Met!
               </span>
             )}
-          </h2>
+          </div>
           <p className="text-xs sm:text-sm text-slate-400">
             Set and track your target daily study minutes powered by your active learning streak data.
           </p>
@@ -193,7 +195,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
                 key={mins}
                 type="button"
                 onClick={() => handleSetTargetMinutes(mins)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                className={`px-2.5 py-1.5 min-h-[40px] rounded-lg text-xs font-mono font-semibold transition-all ${
                   minutesStatus.targetMinutes === mins
                     ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/20 font-bold'
                     : 'text-slate-400 hover:text-slate-200'
@@ -211,7 +213,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
               type="button"
               onClick={() => handleSetTargetMinutes(Math.max(5, minutesStatus.targetMinutes - 5))}
               disabled={minutesStatus.targetMinutes <= 5}
-              className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+              className="p-1 min-w-[40px] min-h-[40px] flex items-center justify-center rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
               title="Decrease daily minute target by 5m"
               aria-label="Decrease daily minute target"
             >
@@ -224,7 +226,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
               type="button"
               onClick={() => handleSetTargetMinutes(Math.min(240, minutesStatus.targetMinutes + 5))}
               disabled={minutesStatus.targetMinutes >= 240}
-              className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+              className="p-1 min-w-[40px] min-h-[40px] flex items-center justify-center rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
               title="Increase daily minute target by 5m"
               aria-label="Increase daily minute target"
             >
@@ -288,11 +290,11 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
                   {minutesStatus.todayMinutes}
                   <span className="text-xs font-normal text-slate-400">m</span>
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 mt-1">
+                <span className="text-[11px] font-mono text-slate-400 mt-1">
                   of {minutesStatus.targetMinutes}m
                 </span>
                 <span
-                  className={`text-[10px] font-mono font-bold mt-0.5 ${
+                  className={`text-[11px] font-mono font-bold mt-0.5 ${
                     minutesStatus.isGoalMet ? 'text-emerald-400' : 'text-amber-400'
                   }`}
                 >
@@ -319,21 +321,21 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
 
               {/* Quick Log Study Session Buttons */}
               <div className="pt-1 space-y-1">
-                <span className="text-[10px] font-mono text-slate-400 block">
+                <span className="text-[11px] font-mono text-slate-400 block">
                   Log Offline / Lab Study Time:
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleLogStudyMinutes(5)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-mono font-semibold transition-colors"
+                    className="px-2.5 py-1 min-h-[40px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-mono font-semibold transition-colors"
                   >
                     +5m
                   </button>
                   <button
                     type="button"
                     onClick={() => handleLogStudyMinutes(15)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-mono font-semibold transition-colors"
+                    className="px-2.5 py-1 min-h-[40px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-mono font-semibold transition-colors"
                   >
                     +15m
                   </button>
@@ -359,7 +361,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
               className="w-full accent-amber-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
               aria-label="Daily target learning minutes slider"
             />
-            <div className="flex justify-between text-[10px] font-mono text-slate-500">
+            <div className="flex justify-between text-[11px] font-mono text-slate-500">
               <span>10m (Quick)</span>
               <span>45m (Standard)</span>
               <span>120m (Deep Lab)</span>
@@ -402,7 +404,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
                 >
                   {/* Minutes value above bar */}
                   <span
-                    className={`text-[10px] font-mono mb-1 ${
+                    className={`text-[11px] font-mono mb-1 ${
                       day.goalMet
                         ? 'text-emerald-400 font-bold'
                         : day.isToday
@@ -499,7 +501,7 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
                 key={count}
                 type="button"
                 onClick={() => handleSetTargetLessons(count)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
+                className={`px-2.5 py-1 min-h-[40px] rounded-lg text-[11px] font-semibold transition-all ${
                   goalStatus.targetLessons === count
                     ? 'bg-amber-500 text-slate-950 font-bold'
                     : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
@@ -531,9 +533,9 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
               <Sparkles className="w-3 h-3 text-amber-400" />
               Suggested Next Lesson
             </span>
-            <h4 className="text-sm font-bold text-white line-clamp-1">
+            <h3 className="text-sm font-bold text-white line-clamp-1">
               {nextLesson.title}
-            </h4>
+            </h3>
             <span className="text-xs text-slate-400 font-mono">
               {nextLesson.level.replace(/_/g, ' ')} • Module: {nextLesson.moduleTitle}
             </span>
@@ -568,15 +570,16 @@ export const DailyGoalSection: React.FC<DailyGoalSectionProps> = ({
           </span>
           <div className="flex flex-wrap gap-2">
             {todayCompletedLessons.map(lesson => (
-              <div 
+              <button
+                type="button"
                 key={lesson.id}
                 onClick={() => onStartLesson(lesson.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium hover:border-emerald-500/50 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium hover:border-emerald-500/50 cursor-pointer transition-colors"
                 title="Review lesson"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="font-sans font-medium">{lesson.title}</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
