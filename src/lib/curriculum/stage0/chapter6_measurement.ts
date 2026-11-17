@@ -966,6 +966,15 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         diagramId: "ch6-p-surge-journey",
       },
       {
+        id: "ch6-l05-v5",
+        kind: "DIAGRAM",
+        placement: "MECHANISM",
+        title: "CAT ratings — the complete table",
+        caption: "The four IEC 61010 categories with where they apply and the transient each must withstand at a 600 V rating. Fault energy falls as you move downstream from the utility origin — and a meter rated for a higher category may always be used in a lower one, never the reverse.",
+        primary: true,
+        diagramId: "ch6-d-cat-ratings-table",
+      },
+      {
         id: "ch6-l05-v4",
         kind: "PHOTO",
         placement: "APPLICATION",

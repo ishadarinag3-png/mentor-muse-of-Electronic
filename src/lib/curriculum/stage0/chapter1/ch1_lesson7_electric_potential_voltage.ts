@@ -140,6 +140,15 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
       diagramId: "ch1-p-voltmeter",
     },
     {
+      id: "ch1-electric-potential-voltage-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "Every node, measured against ground",
+      caption: "The headline schematic of this lesson: a 24 V rail feeding R1 (10 kΩ) and R2 (8 kΩ) in series. Node A sits at +24.0 V, node B at +8.0 V and node C is the ground datum itself — so the drop across R1 is the difference, 24.0 − 8.0 = 16.0 V, and swapping the meter probes between A and B flips the sign.",
+      primary: true,
+      diagramId: "ch1-d-node-potentials",
+    },
+    {
       id: "ch1-electric-potential-voltage-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

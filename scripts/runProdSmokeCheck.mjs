@@ -10,6 +10,10 @@
  *      white screen.
  *   2b. FA-019 lesson journey: from the Course tab, open a lesson in the
  *      full-screen reader, advance one step, and close back to the list.
+ *   2d. Side-panel regression: at phone width the drawer opens fresh,
+ *      shows the 14 canonical topic groups (and no Books & Reference
+ *      quick link), and — Knight's reported bug — opens AGAIN after a
+ *      full lesson journey.
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -444,6 +448,107 @@ async function main() {
         );
       } catch (err) {
         record('navigation: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2d) Side-panel regression (Knight's phone report): the drawer opened
+    // on a fresh load but never again after watching a lesson. Journey at
+    // phone width: open panel fresh → verify the canonical-topic tree and
+    // the quick links → close → open a course lesson → close the reader →
+    // the panel MUST open again.
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      await gotoAndSettle(page, `${base}/`);
+      const drawerVisible = () =>
+        page.evaluate(() => {
+          const d = document.getElementById('side-panel-drawer');
+          if (!d) return false;
+          const r = d.getBoundingClientRect();
+          return r.width > 0 && r.x > -50;
+        });
+      try {
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const freshOpen = await drawerVisible();
+        const freshErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'side panel: opens on fresh load (phone)',
+          freshOpen && freshErrs.length === 0,
+          freshErrs.length > 0 ? `page error: ${freshErrs[0].slice(0, 180)}` : ''
+        );
+
+        const tree = await page.evaluate(() => {
+          const groups = Array.from(document.querySelectorAll('[id^="side-panel-group-"]'));
+          return {
+            groupCount: groups.length,
+            firstGroupText: groups.length > 0 ? (groups[0].textContent || '').trim() : '',
+            progress: (document.getElementById('side-panel-progress-count') || {}).textContent || '',
+            hasBooksLink: !!document.getElementById('side-panel-link-books'),
+            hasHomeLink: !!document.getElementById('side-panel-link-overview'),
+            hasComponentsLink: !!document.getElementById('side-panel-link-components'),
+            hasCalculatorLink: !!document.getElementById('side-panel-link-calculator'),
+          };
+        });
+        record(
+          'side panel: 14 canonical topic groups, no Books & Reference link',
+          tree.groupCount === 14 &&
+            tree.firstGroupText.includes('Atomic Structure & Charge') &&
+            tree.progress.trim() === '0/85' &&
+            !tree.hasBooksLink &&
+            tree.hasHomeLink &&
+            tree.hasComponentsLink &&
+            tree.hasCalculatorLink,
+          `groups=${tree.groupCount}, first="${tree.firstGroupText.slice(0, 60)}", progress=${tree.progress.trim()}, booksLink=${tree.hasBooksLink}`
+        );
+
+        await page.tap('#side-panel-close-btn');
+        await new Promise((r) => setTimeout(r, 700));
+        const unmounted = await page.evaluate(() => !document.getElementById('side-panel-drawer'));
+        record('side panel: drawer unmounts after close', unmounted, '');
+
+        // Lesson journey: Course tab → first lesson → reader Back.
+        await page.tap('#mobile-nav-btn-curriculum');
+        await page.waitForFunction(
+          () => document.querySelectorAll('[id^="start-lesson-"]').length > 0,
+          { timeout: 30000 }
+        );
+        await page.evaluate(() => {
+          const btns = Array.from(document.querySelectorAll('[id^="start-lesson-"]'));
+          const btn = btns.find((b) => b.getBoundingClientRect().width > 0) || btns[0];
+          if (btn) btn.click();
+        });
+        await page.waitForFunction(
+          () => !!document.getElementById('full-screen-study-container'),
+          { timeout: 30000 }
+        );
+        await new Promise((r) => setTimeout(r, 1200));
+        await page.tap('#back-to-curriculum-btn');
+        await new Promise((r) => setTimeout(r, 1500));
+        const readerGone = await page.evaluate(
+          () => !document.getElementById('full-screen-study-container')
+        );
+
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const reopened = await drawerVisible();
+        const journeyErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'side panel: opens again after a lesson journey (Knight regression)',
+          readerGone && reopened && journeyErrs.length === 0,
+          journeyErrs.length > 0
+            ? `page error: ${journeyErrs[0].slice(0, 180)}`
+            : `readerGone=${readerGone}, panelReopened=${reopened}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-side-panel-after-lesson.png') });
+        }
+      } catch (err) {
+        record('side panel: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

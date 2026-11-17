@@ -136,6 +136,15 @@ export const LESSON_11_MATERIALS_COMPARISON: CurriculumLesson = {
       diagramId: "ch1-p-resistivity-spectrum",
     },
     {
+      id: "ch1-materials-comparison-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "Energy bands: why the gap decides everything",
+      caption: "In a metal the bands overlap (E_g = 0), so electrons conduct freely. Silicon's 1.1 eV gap can be crossed with heat, light or doping — that controllability is the whole semiconductor industry. An insulator's gap above 5 eV is a wall: no carriers, no conduction.",
+      primary: true,
+      diagramId: "ch1-d-band-comparison",
+    },
+    {
       id: "ch1-materials-comparison-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

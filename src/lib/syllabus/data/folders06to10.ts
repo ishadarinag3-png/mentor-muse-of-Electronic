@@ -1205,6 +1205,41 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                                   |                   |                   |
   (+ 3.3V) ----[ Rp = 4.7 kΩ ]----+-------------------+-------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f09-v-i2c-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'A real I2C slave: the MPU-6050 on its GY-521 board',
+                        caption: 'This is the lesson\u2019s 0x68 sensor on its breakout board. Read the silkscreen down the left edge: VCC and GND power the chip, and the whole bus is just the next two pins \u2014 SCL and SDA. One chip (marked INVENSENSE MPU-6050), two signal wires: everything in this lesson happens on those two wires.',
+                        photo: {
+                          src: '/photos/syl-f09-i2c-module.jpg',
+                          alt: 'GY-521 breakout board with an MPU-6050 chip, its pins labelled VCC, GND, SCL and SDA down the left edge',
+                          fileName: 'GY-521 MPU-6050 Module 3 Axis Gyroscope + Accelerometer 0487.jpg',
+                          credit: 'Nevit Dilmen',
+                          license: 'CC BY-SA 3.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f09-v-i2c-timing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One byte on the wire: address, then ACK',
+                        caption: 'The master calls a device by sending its address first: 0x68 shifted left with the write bit gives the byte 1101000 0. SDA may only change while SCL is low, and on the 9th clock the addressed device answers by pulling SDA low \u2014 that single held-low bit is the ACK the practice question asks about.',
+                        diagramId: 'syl-f09-p-i2c-timing'
+                      },
+                      {
+                        id: 'syl-f09-v-i2c-bus',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The open-drain bus, drawn properly',
+                        caption: 'Both lines idle high at 3.3 V because Rp = 4.7 k\u03a9 pulls them up \u2014 no device can drive a line high. Each chip\u2019s open-drain NMOS can only pull down or let go, so a line is high only when everyone lets go: wired-AND. The formula panel sizes Rp from the lesson\u2019s own rise-time maths, and the fitted 4.7 k\u03a9 sits between its two limits.',
+                        primary: true,
+                        diagramId: 'syl-f09-d-i2c-bus'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller Board', value: 'Arduino Uno or ESP32' },
@@ -1358,6 +1393,33 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   
   Zero CPU cycles wasted! Everything happens purely in silicon timer hardware.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f09-v-pwm-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'PWM on a real oscilloscope',
+                        caption: 'A digital oscilloscope showing exactly what this lesson\u2019s timer produces: a clean rectangular pulse train \u2014 full height or zero, nothing in between. The load never responds to the pulses themselves but to their average, V_avg = D \u00d7 V_supply, which is why the high-time fraction (the duty cycle) is the control knob. Compare this screen with the Measure It expectations in the Bench tab.',
+                        photo: {
+                          src: '/photos/syl-f09-pwm-scope.jpg',
+                          alt: 'Digital storage oscilloscope displaying a rectangular pulse train on its screen',
+                          fileName: 'Digital Oscilloscope.jpg',
+                          credit: 'Mikasa2025',
+                          license: 'CC BY 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Digital_Oscilloscope.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f09-v-pwm-timer',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Count, compare, toggle: PWM with zero CPU',
+                        caption: 'The counter climbs from 0 to ARR = 799 and wraps; the output is set at zero and cleared when the count crosses CCR, so CCR/ARR sets the duty and the clock, prescaler and ARR set the frequency. With the lesson\u2019s own numbers \u2014 16 MHz clock, PSC = 0, ARR = 799 \u2014 the pin toggles at exactly 20.0 kHz while the CPU is free to do other work.',
+                        primary: true,
+                        diagramId: 'syl-f09-d-pwm-timer'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller Board', value: 'Arduino Nano (ATmega328P) or STM32 BluePill' },

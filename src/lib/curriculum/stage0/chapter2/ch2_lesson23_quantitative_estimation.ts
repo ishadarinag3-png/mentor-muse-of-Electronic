@@ -135,6 +135,15 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
       diagramId: "ch2-p-estimation-flow",
     },
     {
+      id: "ch2-quantitative-estimation-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "The anchor grid: mental arithmetic without powers of ten",
+      caption: "Pair the units so the prefixes cancel: volts divided by kilo-ohms gives milliamps directly, and volts times milliamps gives milliwatts. The worked rows in each block are the anchors — most bench estimates are one step away from one of them.",
+      primary: true,
+      diagramId: "ch2-d-anchor-grid",
+    },
+    {
       id: "ch2-quantitative-estimation-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

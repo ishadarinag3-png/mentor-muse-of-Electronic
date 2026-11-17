@@ -1,6 +1,8 @@
 // src/lib/syllabus/types.ts
 // Domain Types for the 26-Folder Electronics Engineering Syllabus
 
+import type { LessonVisual } from '../curriculum/types';
+
 export type SyllabusLevel = 
   | 'LEVEL 1 — FOUNDATION'
   | 'LEVEL 2 — CORE ELECTRONICS'
@@ -162,6 +164,14 @@ export interface SyllabusLessonNode {
   
   // Interactive Action Features
   visualDiagram?: SyllabusVisualDiagram;
+  // Visual-First visuals for any syllabus node: supplied by
+  // stage0SyllabusAdapter for nodes adapted from a canonical
+  // CurriculumLesson, or authored directly in the folder data for
+  // syllabus-only lessons. When present, SyllabusLessonModal renders these
+  // (new SVG diagrams and photos, via the shared LessonVisuals path)
+  // instead of the legacy ASCII art in visualDiagram /
+  // buildIt.schematicAscii. Nodes without the field keep their ASCII.
+  curriculumVisuals?: LessonVisual[];
   buildIt?: SyllabusBuildItGuide;
   measureIt?: SyllabusMeasureItGuide;
   troubleshootIt?: SyllabusTroubleshootFlow;
