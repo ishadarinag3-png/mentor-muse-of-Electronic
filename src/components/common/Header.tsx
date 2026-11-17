@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Search,
   X,
+  Menu,
   ArrowLeft,
   ArrowRight,
   Moon,
@@ -68,6 +69,7 @@ interface HeaderProps {
   onSelectTab: (tab: NavigationTab) => void;
   onOpenSettings: () => void;
   onOpenStorage: () => void;
+  onOpenSidePanel?: () => void;
   currentUser?: User | null;
   onSignIn?: () => void;
   onSignOut?: () => void;
@@ -85,6 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   onOpenSettings,
   onOpenStorage,
+  onOpenSidePanel,
   currentUser,
   onSignIn,
   onSignOut,
@@ -365,8 +368,20 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
           
-          {/* Left: Dedicated Back Button (when applicable) + Logo / Brand */}
+          {/* Left: Side Panel Menu + Dedicated Back Button (when applicable) + Logo / Brand */}
           <div className="flex items-center gap-2 shrink-0">
+            {onOpenSidePanel && (
+              <button
+                id="side-panel-open-btn"
+                type="button"
+                onClick={onOpenSidePanel}
+                title="Course menu — topics, progress & theme"
+                aria-label="Open course menu with topic tree"
+                className="p-2 -ml-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-transparent hover:border-slate-700 shrink-0"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            )}
             {canGoBack && onGoBack && (
               <button
                 id="header-global-back-btn"

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ArrowLeft, BookOpen, GraduationCap } from 'lucide-react';
 import { NavigationTab } from './types';
 import { Header } from './components/common/Header';
+import { SidePanel } from './components/common/SidePanel';
 import { BreadcrumbTrail, BreadcrumbSegment } from './components/common/BreadcrumbTrail';
 import { OverviewSection } from './components/overview/OverviewSection';
 import { Suspense } from 'react';
@@ -63,7 +64,7 @@ import { CurriculumLesson } from './lib/curriculum/types';
 import { BookMetadata } from './lib/books/types';
 import { auth, signInWithGoogle, signOutUser, onAuthStateChanged, User } from './lib/firebase';
 import { DailyStudyStreakData, loadAndRecordDailyStreak, recordStudyMinutesToStreak } from './lib/studyStreak';
-import { recordLessonCompletedToday } from './lib/study/dailyGoalService';
+import { recordLessonCompletedToday, DAILY_GOAL_KEYS } from './lib/study/dailyGoalService';
 import { getDisplayPreferences, applyDisplayPreferencesToDOM } from './lib/themeService';
 
 interface NavigationSnapshot {
@@ -139,6 +140,9 @@ export const App: React.FC = () => {
   // Modals
   const [isStorageModalOpen, setIsStorageModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+
+  // Side Panel (drawer) navigation
+  const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
 
   // Helper to push current navigation state onto history stack
   const pushCurrentStateToHistory = useCallback((customLabel?: string) => {
@@ -351,6 +355,19 @@ export const App: React.FC = () => {
       setCompletedLessonIds(prev => [...prev, lessonId]);
     }
   };
+
+  // Side Panel "reset progress": clears the canonical completed-lessons store
+  // and the daily-goal completion map derived from it. The study streak is an
+  // activity log (days studied / minutes), not lesson progress, so it is kept.
+  const handleResetProgress = useCallback(() => {
+    setCompletedLessonIds([]);
+    try {
+      localStorage.setItem('elec_completed_lessons', JSON.stringify([]));
+      localStorage.removeItem(DAILY_GOAL_KEYS.COMPLETED_LESSONS_MAP);
+    } catch {
+      // ignore storage errors — the state reset above still applies
+    }
+  }, []);
 
   // Handlers for Books
   const handleOpenBook = (bookId: string, pageNumber: number = 1) => {
@@ -870,6 +887,7 @@ export const App: React.FC = () => {
         onSelectTab={handleSelectTabWithHistory}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onOpenStorage={() => setIsStorageModalOpen(true)}
+        onOpenSidePanel={() => setIsSidePanelOpen(true)}
         currentUser={currentUser}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
@@ -880,6 +898,18 @@ export const App: React.FC = () => {
         canGoBack={canGoBack}
         backLabel={backButtonLabel}
         onGoBack={handleGlobalGoBack}
+      />
+
+      {/* Side Panel (drawer) — topic tree, progress, theme & quick links */}
+      <SidePanel
+        isOpen={isSidePanelOpen}
+        onClose={() => setIsSidePanelOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTabWithHistory}
+        onSelectLesson={handleStartLessonById}
+        completedLessonIds={completedLessonIds}
+        currentLessonId={activeLesson?.id ?? activeSyllabusLessonInfo?.id ?? null}
+        onResetProgress={handleResetProgress}
       />
 
       {/* Contextual Return-to-Lesson / Return-to-Book Bar when jumping to Calculator, Workbench, or Mentor */}

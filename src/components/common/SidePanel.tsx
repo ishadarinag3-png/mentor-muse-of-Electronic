@@ -1,0 +1,569 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  X,
+  Zap,
+  Moon,
+  Sun,
+  Monitor,
+  ChevronDown,
+  Check,
+  Home,
+  BookOpen,
+  Cpu,
+  Calculator,
+  Info,
+  RotateCcw,
+  ArrowLeft
+} from 'lucide-react';
+import { NavigationTab } from '../../types';
+import {
+  CURRICULUM_LESSON_INDEX,
+  getLightweightLessonHierarchy,
+  CurriculumLessonIndexItem
+} from '../../lib/curriculum/curriculumIndex';
+import {
+  DisplayPreferences,
+  ThemePreference,
+  getDisplayPreferences,
+  setThemePreference
+} from '../../lib/themeService';
+
+interface SidePanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+  activeTab: NavigationTab;
+  onSelectTab: (tab: NavigationTab) => void;
+  onSelectLesson?: (lessonId: string, preferredSource?: 'curriculum' | 'syllabus' | 'components') => void;
+  completedLessonIds: string[];
+  currentLessonId?: string | null;
+  onResetProgress: () => void;
+}
+
+interface DrawerLesson {
+  id: string;
+  title: string;
+  number: string;
+  completed: boolean;
+}
+
+interface DrawerGroup {
+  chapterId: string;
+  chapterNumber: number;
+  title: string;
+  lessons: DrawerLesson[];
+  completedCount: number;
+}
+
+type DrawerIcon = React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+
+const THEME_TOGGLE_OPTIONS: { id: ThemePreference; label: string; icon: DrawerIcon }[] = [
+  { id: 'dark', label: 'Dark', icon: Moon },
+  { id: 'light', label: 'Light', icon: Sun },
+  { id: 'system', label: 'System', icon: Monitor }
+];
+
+const QUICK_LINKS: { id: NavigationTab; label: string; icon: DrawerIcon }[] = [
+  { id: 'overview', label: 'Home', icon: Home },
+  { id: 'books', label: 'Books & Reference', icon: BookOpen },
+  { id: 'components', label: 'Component Library', icon: Cpu },
+  { id: 'calculator', label: 'Calculators', icon: Calculator }
+];
+
+/**
+ * Slide-in course drawer (modelled on the reference panel Knight supplied):
+ * brand header, Dark / Light / System theme toggle, overall course progress,
+ * the Circuit Theory Course as a collapsible chapter tree with numbered
+ * lessons and real completion indicators, quick links, and an about /
+ * reset-progress footer. All state comes from the app's real stores — the
+ * lightweight curriculum index, App's completedLessonIds, and themeService.
+ */
+export const SidePanel: React.FC<SidePanelProps> = ({
+  isOpen,
+  onClose,
+  activeTab,
+  onSelectTab,
+  onSelectLesson,
+  completedLessonIds,
+  currentLessonId,
+  onResetProgress
+}) => {
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() => getDisplayPreferences());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [showAbout, setShowAbout] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const prevOpenRef = useRef(false);
+
+  // Keep the theme toggle in sync with the rest of the app (Header menu,
+  // Settings modal, OS scheme changes while in 'system' mode).
+  useEffect(() => {
+    const handlePrefsEvent = (e: Event) => {
+      const custom = e as CustomEvent<DisplayPreferences>;
+      setDisplayPrefs(custom.detail || getDisplayPreferences());
+    };
+    const handleStorage = () => setDisplayPrefs(getDisplayPreferences());
+    window.addEventListener('ee-display-prefs-change', handlePrefsEvent);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('ee-display-prefs-change', handlePrefsEvent);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  const completedSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
+
+  // Topic tree: the 85 published lessons grouped by their canonical chapter,
+  // in curriculum order, numbered within each chapter (3.1, 3.2, …).
+  const groups = useMemo<DrawerGroup[]>(() => {
+    const byChapter = new Map<
+      string,
+      { chapterId: string; chapterNumber: number; title: string; items: CurriculumLessonIndexItem[] }
+    >();
+    for (const item of CURRICULUM_LESSON_INDEX) {
+      const chapter = getLightweightLessonHierarchy(item.id).chapter;
+      if (!chapter) continue;
+      let group = byChapter.get(chapter.id);
+      if (!group) {
+        const numMatch = chapter.id.match(/^ch-(\d+)/);
+        group = {
+          chapterId: chapter.id,
+          chapterNumber: numMatch ? parseInt(numMatch[1], 10) : byChapter.size + 1,
+          title: chapter.title.replace(/^Chapter \d+:\s*/, ''),
+          items: []
+        };
+        byChapter.set(chapter.id, group);
+      }
+      group.items.push(item);
+    }
+    return [...byChapter.values()].map((g) => {
+      const lessons: DrawerLesson[] = g.items.map((item, i) => ({
+        id: item.id,
+        title: item.title,
+        number: `${g.chapterNumber}.${i + 1}`,
+        completed: completedSet.has(item.id)
+      }));
+      return {
+        chapterId: g.chapterId,
+        chapterNumber: g.chapterNumber,
+        title: g.title,
+        lessons,
+        completedCount: lessons.filter((l) => l.completed).length
+      };
+    });
+  }, [completedSet]);
+
+  const totalLessons = useMemo(() => groups.reduce((sum, g) => sum + g.lessons.length, 0), [groups]);
+  const totalCompleted = useMemo(() => groups.reduce((sum, g) => sum + g.completedCount, 0), [groups]);
+  const progressPct = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
+
+  const firstIncompleteGroupId = useMemo(() => {
+    const g = groups.find((grp) => grp.completedCount < grp.lessons.length);
+    return g ? g.chapterId : null;
+  }, [groups]);
+
+  // On each open: expand the group with the current lesson (else the first
+  // unfinished group), and reset the transient footer/about views.
+  useEffect(() => {
+    if (isOpen && !prevOpenRef.current) {
+      const currentGroup = currentLessonId
+        ? groups.find((g) => g.lessons.some((l) => l.id === currentLessonId))
+        : undefined;
+      const target = currentGroup || groups.find((g) => g.chapterId === firstIncompleteGroupId) || groups[0];
+      setExpanded(new Set(target ? [target.chapterId] : []));
+      setShowAbout(false);
+      setConfirmReset(false);
+      setDisplayPrefs(getDisplayPreferences());
+    }
+    prevOpenRef.current = isOpen;
+  }, [isOpen, groups, currentLessonId, firstIncompleteGroupId]);
+
+  // Esc closes; body scroll is locked while the drawer is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
+
+  const toggleGroup = (chapterId: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(chapterId)) {
+        next.delete(chapterId);
+      } else {
+        next.add(chapterId);
+      }
+      return next;
+    });
+  };
+
+  const handleLessonClick = (lessonId: string) => {
+    if (onSelectLesson) {
+      onSelectLesson(lessonId, 'curriculum');
+    } else {
+      onSelectTab('curriculum');
+    }
+    onClose();
+  };
+
+  const handleQuickLink = (tab: NavigationTab) => {
+    onSelectTab(tab);
+    onClose();
+  };
+
+  const handleConfirmReset = () => {
+    onResetProgress();
+    setConfirmReset(false);
+  };
+
+  return (
+    <div
+      className={`fixed inset-0 z-[70] ${isOpen ? '' : 'pointer-events-none'}`}
+      aria-hidden={!isOpen}
+    >
+      {/* Backdrop */}
+      <div
+        id="side-panel-backdrop"
+        onClick={onClose}
+        className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* Drawer */}
+      <aside
+        id="side-panel-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Course menu and topic tree"
+        className="absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col"
+        style={{
+          transform: isOpen ? 'translateX(0)' : 'translateX(-105%)',
+          visibility: isOpen ? 'visible' : 'hidden',
+          transition: `transform 300ms ease-out, visibility 0s linear ${isOpen ? '0ms' : '300ms'}`
+        }}
+      >
+        {/* 1. Brand header */}
+        <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#14532d] to-[#0c2e1b] border border-[#1e4634] p-0.5 shadow-lg shadow-emerald-900/20 shrink-0">
+            <div className="w-full h-full bg-[#071410] rounded-[10px] flex items-center justify-center">
+              <Zap className="w-5 h-5 text-amber-400 fill-amber-400/20" />
+            </div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold tracking-tight text-white leading-tight">
+              Electronics Engineering Mentor
+            </p>
+            <p className="text-[11px] text-slate-400 leading-tight mt-0.5">Circuit Theory Course</p>
+          </div>
+          <button
+            id="side-panel-close-btn"
+            type="button"
+            onClick={onClose}
+            title="Close menu"
+            aria-label="Close course menu"
+            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* 2. Theme toggle */}
+        <div className="shrink-0 px-4">
+          <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
+            Theme
+          </p>
+          <div
+            className="mt-1.5 grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800"
+            role="group"
+            aria-label="Theme preference"
+          >
+            {THEME_TOGGLE_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const isActive = displayPrefs.themePreference === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  id={`side-panel-theme-${opt.id}`}
+                  type="button"
+                  onClick={() => setDisplayPrefs(setThemePreference(opt.id))}
+                  aria-pressed={isActive}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-400' : ''}`} />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          {displayPrefs.themePreference === 'system' && (
+            <p className="mt-1.5 text-[10px] text-slate-500">
+              Following your device — currently {displayPrefs.theme === 'dark' ? 'Dark' : 'Paper (light)'}.
+            </p>
+          )}
+        </div>
+
+        {/* 3. Overall progress */}
+        <div className="shrink-0 px-4 pt-3.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
+              Progress
+            </p>
+            <span className="text-xs font-mono font-bold text-slate-300" id="side-panel-progress-count">
+              {totalCompleted}/{totalLessons}
+            </span>
+          </div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* 4. Topic tree */}
+        <nav
+          id="side-panel-topic-tree"
+          className="flex-1 overflow-y-auto mt-3 px-2 py-2 border-t border-slate-800"
+          aria-label="Circuit Theory Course topics"
+        >
+          {groups.map((group) => {
+            const isExpanded = expanded.has(group.chapterId);
+            const isComplete = group.completedCount === group.lessons.length;
+            const isStartHere = group.chapterId === firstIncompleteGroupId;
+            return (
+              <div key={group.chapterId} className="mb-0.5">
+                <button
+                  type="button"
+                  id={`side-panel-group-${group.chapterId}`}
+                  onClick={() => toggleGroup(group.chapterId)}
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
+                >
+                  <ChevronDown
+                    className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                      isExpanded ? '' : '-rotate-90'
+                    }`}
+                  />
+                  <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25">
+                    C{group.chapterNumber}
+                  </span>
+                  <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
+                    {group.title}
+                  </span>
+                  {isStartHere && (
+                    <span
+                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide ${
+                        group.completedCount === 0
+                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                      }`}
+                    >
+                      {group.completedCount === 0 ? 'START HERE' : 'CONTINUE'}
+                    </span>
+                  )}
+                  {isComplete && (
+                    <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                      <Check className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  <span className="shrink-0 text-[11px] font-mono text-slate-400">
+                    {group.completedCount}/{group.lessons.length}
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div className="pb-1">
+                    {group.lessons.map((lesson) => {
+                      const isCurrent = currentLessonId === lesson.id;
+                      return (
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          id={`side-panel-lesson-${lesson.id}`}
+                          onClick={() => handleLessonClick(lesson.id)}
+                          className="w-full flex items-start gap-2.5 pl-9 pr-2 py-[7px] rounded-lg hover:bg-slate-900 transition-colors text-left"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`mt-[1px] w-[18px] h-[18px] shrink-0 rounded-[5px] border flex items-center justify-center ${
+                              lesson.completed
+                                ? 'bg-emerald-500 border-emerald-500'
+                                : 'border-slate-600'
+                            }`}
+                          >
+                            {lesson.completed && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                          </span>
+                          <span className="w-8 shrink-0 mt-[2px] text-[11px] font-mono text-slate-500">
+                            {lesson.number}
+                          </span>
+                          <span
+                            className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${
+                              lesson.completed ? 'text-slate-400' : 'text-slate-200'
+                            }`}
+                          >
+                            {lesson.title}
+                          </span>
+                          {isCurrent && (
+                            <span
+                              title="Currently open"
+                              className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* 5. Quick links */}
+        <div className="shrink-0 border-t border-slate-800 p-3 space-y-1.5">
+          {QUICK_LINKS.map((link) => {
+            const Icon = link.icon;
+            const isActive = activeTab === link.id;
+            return (
+              <button
+                key={link.id}
+                type="button"
+                id={`side-panel-link-${link.id}`}
+                onClick={() => handleQuickLink(link.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border text-[13px] font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-slate-900 border-slate-600 text-white'
+                    : 'bg-slate-900/60 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-900'
+                }`}
+              >
+                <Icon
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: `var(--signal-${link.id})` }}
+                />
+                <span className="flex-1 text-left">{link.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 6. Footer: about / reset progress */}
+        <div className="shrink-0 px-4 py-3 border-t border-slate-800">
+          {confirmReset ? (
+            <div
+              id="side-panel-reset-confirm"
+              className="rounded-xl bg-red-500/10 border border-red-500/30 p-3"
+            >
+              <p className="text-xs font-bold text-red-400">Reset all lesson progress?</p>
+              <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                This clears your {totalCompleted} completed lesson{totalCompleted === 1 ? '' : 's'} of{' '}
+                {totalLessons}. Your study streak and daily activity history are kept.
+              </p>
+              <div className="flex gap-2 mt-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  id="side-panel-reset-confirm-btn"
+                  onClick={handleConfirmReset}
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition-colors"
+                >
+                  Reset Progress
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                id="side-panel-about-btn"
+                onClick={() => setShowAbout(true)}
+                className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors"
+              >
+                <Info className="w-3.5 h-3.5" />
+                <span>about</span>
+              </button>
+              <button
+                type="button"
+                id="side-panel-reset-btn"
+                onClick={() => setConfirmReset(true)}
+                className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-red-400 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>reset progress</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* About overlay (inside the drawer) */}
+        {showAbout && (
+          <div className="absolute inset-0 bg-slate-950 z-10 flex flex-col p-5 overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => setShowAbout(false)}
+              className="self-start flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
+            </button>
+            <div className="mt-6 flex flex-col items-start">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#14532d] to-[#0c2e1b] border border-[#1e4634] p-0.5 shadow-lg shadow-emerald-900/20">
+                <div className="w-full h-full bg-[#071410] rounded-[14px] flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-amber-400 fill-amber-400/20" />
+                </div>
+              </div>
+              <h3 className="mt-3 font-serif text-xl font-bold text-white leading-snug">
+                Electronics Engineering Mentor
+              </h3>
+              <p className="mt-1 text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-amber-400">
+                Version 5.0
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                An AI-powered mentor for learning electronics: a guided {totalLessons}-lesson Circuit
+                Theory course with worked examples, schematics and real component photos, plus a
+                26-folder syllabus, component library, textbook library, engineering calculators and
+                a circuit workbench.
+              </p>
+              <div className="mt-4 grid grid-cols-3 gap-2 w-full">
+                <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
+                  <p className="text-base font-extrabold text-white font-mono">{totalLessons}</p>
+                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Lessons</p>
+                </div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
+                  <p className="text-base font-extrabold text-white font-mono">{groups.length}</p>
+                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Chapters</p>
+                </div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
+                  <p className="text-base font-extrabold text-white font-mono">{totalCompleted}</p>
+                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Done</p>
+                </div>
+              </div>
+              <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
+                Progress is stored on this device and syncs when you sign in. Built for phone-first
+                study — short lessons, real diagrams, honest numbers.
+              </p>
+            </div>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+};
+
+export default SidePanel;

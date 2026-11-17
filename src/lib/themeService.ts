@@ -1,20 +1,26 @@
 // src/lib/themeService.ts
-// Manages Theme Mode ('dark' | 'light' | 'knight'), document root data-theme attribute,
-// Screen Adjustment Scale, and Touch-Lock Stabilization persisted in localStorage.
+// Manages Theme Mode ('dark' | 'light' | 'knight'), the Theme Preference
+// (a concrete mode, or 'system' = follow the OS colour scheme), document root
+// data-theme attribute, Screen Adjustment Scale, and Touch-Lock Stabilization
+// persisted in localStorage.
 
 export type ThemeMode = 'dark' | 'knight' | 'light';
+export type ThemePreference = ThemeMode | 'system';
 export type ScreenScaleMode = 'compact' | 'standard' | 'comfortable' | 'wide';
 
 export interface DisplayPreferences {
   theme: ThemeMode;
+  themePreference: ThemePreference;
   screenScale: ScreenScaleMode;
   touchLock: boolean;
 }
 
 export const THEME_STORAGE_KEY = 'elec_app_theme_mode';
+export const THEME_PREFERENCE_STORAGE_KEY = 'elec_app_theme_preference';
 
 export const STORAGE_KEYS = {
   THEME: THEME_STORAGE_KEY,
+  PREFERENCE: THEME_PREFERENCE_STORAGE_KEY,
   SCREEN_SCALE: 'elec_screen_scale_mode',
   TOUCH_LOCK: 'elec_touch_lock_enabled',
 } as const;
@@ -126,6 +132,70 @@ export function getStoredThemeMode(): ThemeMode {
 
 export const getThemeMode = getStoredThemeMode;
 
+/**
+ * The stored theme *preference*: a concrete ThemeMode, or 'system' when the
+ * user asked the app to follow the OS colour scheme. When no preference has
+ * ever been stored, it falls back to the stored concrete theme mode — so
+ * existing users keep exactly the behaviour they had before 'system' existed.
+ */
+export function getStoredThemePreference(): ThemePreference {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.PREFERENCE);
+      if (raw === 'system' || isValidThemeMode(raw)) {
+        return raw;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return getStoredThemeMode();
+}
+
+/** The theme implied by the OS colour scheme ('dark' when the OS is dark). */
+export function getSystemThemeMode(): ThemeMode {
+  try {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  } catch {
+    // ignore — fall through to the default
+  }
+  return 'light';
+}
+
+export function resolveThemePreference(preference: ThemePreference): ThemeMode {
+  return preference === 'system' ? getSystemThemeMode() : preference;
+}
+
+let systemThemeListenerRegistered = false;
+
+/**
+ * While the preference is 'system', keep the applied theme in step with the
+ * OS colour scheme as it changes (e.g. the OS switching to dark at sunset).
+ */
+export function ensureSystemThemeListener(): void {
+  if (systemThemeListenerRegistered) return;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+  systemThemeListenerRegistered = true;
+  try {
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => {
+      if (getStoredThemePreference() !== 'system') return;
+      const prefs = getDisplayPreferences();
+      applyDisplayPreferencesToDOM(prefs);
+      window.dispatchEvent(new CustomEvent('ee-display-prefs-change', { detail: prefs }));
+    };
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', handler);
+    } else if (typeof (mql as unknown as { addListener?: unknown }).addListener === 'function') {
+      (mql as unknown as { addListener: (cb: () => void) => void }).addListener(handler);
+    }
+  } catch {
+    // ignore — system following is best-effort
+  }
+}
+
 export function getStoredScreenScale(): ScreenScaleMode {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return 'standard';
@@ -151,8 +221,12 @@ export function getStoredTouchLock(): boolean {
 }
 
 export function getDisplayPreferences(): DisplayPreferences {
+  const themePreference = getStoredThemePreference();
   return {
-    theme: getStoredThemeMode(),
+    // The *effective* theme: when the preference is 'system', this is the
+    // theme the OS colour scheme currently resolves to.
+    theme: themePreference === 'system' ? getSystemThemeMode() : getStoredThemeMode(),
+    themePreference,
     screenScale: getStoredScreenScale(),
     touchLock: getStoredTouchLock(),
   };
@@ -184,6 +258,9 @@ export function setThemeMode(theme: ThemeMode): DisplayPreferences {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.setItem(STORAGE_KEYS.THEME, validatedTheme);
+      // An explicit concrete choice replaces any 'system' preference, so the
+      // stored preference and the applied theme can never disagree.
+      window.localStorage.setItem(STORAGE_KEYS.PREFERENCE, validatedTheme);
     }
   } catch {
     // ignore storage errors
@@ -195,6 +272,34 @@ export function setThemeMode(theme: ThemeMode): DisplayPreferences {
     window.dispatchEvent(new CustomEvent('ee-display-prefs-change', { detail: prefs }));
   }
   return prefs;
+}
+
+/**
+ * Set the theme *preference*: a concrete mode, or 'system' to follow the OS
+ * colour scheme live. The resolved concrete theme is applied (and kept in
+ * the legacy THEME key) so every existing consumer keeps working unchanged.
+ */
+export function setThemePreference(preference: ThemePreference): DisplayPreferences {
+  const validated: ThemePreference =
+    preference === 'system' || isValidThemeMode(preference) ? preference : 'light';
+  ensureSystemThemeListener();
+  // Applies + persists the resolved concrete theme (this also writes the
+  // preference key with that concrete value)…
+  const prefs = setThemeMode(resolveThemePreference(validated));
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      // …so restore the preference the user actually asked for.
+      window.localStorage.setItem(STORAGE_KEYS.PREFERENCE, validated);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const finalPrefs = getDisplayPreferences();
+  finalPrefs.theme = prefs.theme;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('ee-display-prefs-change', { detail: finalPrefs }));
+  }
+  return finalPrefs;
 }
 
 export function cycleThemeMode(current?: ThemeMode): ThemeMode {
@@ -242,4 +347,5 @@ export function setTouchLockEnabled(enabled: boolean): DisplayPreferences {
 // Initialize document root attributes immediately when loaded in a browser/DOM environment
 if (typeof document !== 'undefined' && document.documentElement) {
   applyDisplayPreferencesToDOM(getDisplayPreferences());
+  ensureSystemThemeListener();
 }
