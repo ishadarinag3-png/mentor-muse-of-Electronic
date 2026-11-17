@@ -522,6 +522,15 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         diagramId: "ch4-p-five-band-decode",
       },
       {
+        id: "ch4-l03-v5",
+        kind: "DIAGRAM",
+        placement: "MECHANISM",
+        title: "The complete colour-code reference",
+        caption: "Every band colour with its digit, multiplier and tolerance, exactly as printed on real parts. Below the table, the lesson's two worked decodes: the 4-band 47 kΩ ±5% and the 5-band precision 10.0 kΩ ±1%. Read from the end opposite the widely-spaced tolerance band.",
+        primary: true,
+        diagramId: "ch4-d-color-code-table",
+      },
+      {
         id: "ch4-l03-v4",
         kind: "PHOTO",
         placement: "APPLICATION",

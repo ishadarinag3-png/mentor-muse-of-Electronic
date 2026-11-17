@@ -156,6 +156,15 @@ export const ch3_lesson17_source_transformations: CurriculumLesson = {
       diagramId: "ch3-p-equivalence-test",
     },
     {
+      id: "ch3-l17-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "Two transformations to a single loop",
+      caption: "First the 30 V source and its 6 Ω become a 5.00 A current source, which merges with the 3.0 A source into 8.0 A across 6 Ω. Transform once more and the whole network is a single loop — 48 V driving 20.0 Ω — so the load current falls out in one division: 2.40 A.",
+      primary: true,
+      diagramId: "ch3-d-source-transform-panels",
+    },
+    {
       id: "ch3-l17-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

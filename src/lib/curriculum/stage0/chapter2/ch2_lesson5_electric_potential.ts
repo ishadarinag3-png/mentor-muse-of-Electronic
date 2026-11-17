@@ -134,6 +134,15 @@ export const LESSON_5_ELECTRIC_POTENTIAL: CurriculumLesson = {
       diagramId: "ch2-p-loop-walk",
     },
     {
+      id: "ch2-electric-potential-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "Node potentials in a divider, with test points",
+      caption: "One loop, three labelled potentials: +12.0 V at A, +4.0 V at B, 0.0 V at ground. The single-subscript numbers are heights above ground; the voltage across R1 is the two-subscript difference V_AB = 12.0 − 4.0 = 8.0 V.",
+      primary: true,
+      diagramId: "ch2-d-divider-potentials",
+    },
+    {
       id: "ch2-electric-potential-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Check,
   Home,
-  BookOpen,
   Cpu,
   Calculator,
   Info,
@@ -63,8 +62,8 @@ interface DrawerLesson {
 }
 
 interface DrawerGroup {
-  chapterId: string;
-  chapterNumber: number;
+  topicId: string;
+  topicNumber: number;
   title: string;
   lessons: DrawerLesson[];
   completedCount: number;
@@ -80,7 +79,6 @@ const THEME_TOGGLE_OPTIONS: { id: ThemePreference; label: string; icon: DrawerIc
 
 const QUICK_LINKS: { id: NavigationTab; label: string; icon: DrawerIcon }[] = [
   { id: 'overview', label: 'Home', icon: Home },
-  { id: 'books', label: 'Books & Reference', icon: BookOpen },
   { id: 'components', label: 'Component Library', icon: Cpu },
   { id: 'calculator', label: 'Calculators', icon: Calculator }
 ];
@@ -88,8 +86,9 @@ const QUICK_LINKS: { id: NavigationTab; label: string; icon: DrawerIcon }[] = [
 /**
  * Slide-in course drawer (modelled on the reference panel Knight supplied):
  * brand header, Dark / Light / System theme toggle, overall course progress,
- * the Circuit Theory Course as a collapsible chapter tree with numbered
- * lessons and real completion indicators, quick links, and an about /
+ * the Circuit Theory Course as a collapsible tree of canonical TOPICS
+ * (theorem/law-forward headers, in curriculum order) with numbered lessons
+ * and real completion indicators, quick links, and an about /
  * reset-progress footer. All state comes from the app's real stores — the
  * lightweight curriculum index, App's completedLessonIds, and themeService.
  */
@@ -134,39 +133,43 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
   const completedSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
 
-  // Topic tree: the 85 published lessons grouped by their canonical chapter,
-  // in curriculum order, numbered within each chapter (3.1, 3.2, …).
+  // Topic tree (rebuilt per Knight's side-panel feedback): the 85 published
+  // lessons grouped by their CANONICAL TOPIC (CANONICAL_TOPICS via the
+  // lightweight hierarchy), so the headers name the governing theorem, law
+  // or circuit family — Ohm's Law, Kirchhoff's Laws, Network Theorems,
+  // Voltage Dividers, RC Filters… Groups appear in true curriculum order:
+  // iterating CURRICULUM_LESSON_INDEX (whose order is the Course tab's own
+  // published sequence) and grouping by first appearance yields every topic
+  // that has lessons, every lesson exactly once, in course order. Topics
+  // with 0 lessons never appear (they have no first appearance). Lessons
+  // are numbered within their topic (3.1, 3.2, …), mirroring the reference
+  // panel's module.lesson scheme.
   const groups = useMemo<DrawerGroup[]>(() => {
-    const byChapter = new Map<
+    const byTopic = new Map<
       string,
-      { chapterId: string; chapterNumber: number; title: string; items: CurriculumLessonIndexItem[] }
+      { topicId: string; title: string; items: CurriculumLessonIndexItem[] }
     >();
     for (const item of CURRICULUM_LESSON_INDEX) {
-      const chapter = getLightweightLessonHierarchy(item.id).chapter;
-      if (!chapter) continue;
-      let group = byChapter.get(chapter.id);
+      const topic = getLightweightLessonHierarchy(item.id).topic;
+      if (!topic) continue;
+      let group = byTopic.get(topic.id);
       if (!group) {
-        const numMatch = chapter.id.match(/^ch-(\d+)/);
-        group = {
-          chapterId: chapter.id,
-          chapterNumber: numMatch ? parseInt(numMatch[1], 10) : byChapter.size + 1,
-          title: chapter.title.replace(/^Chapter \d+:\s*/, ''),
-          items: []
-        };
-        byChapter.set(chapter.id, group);
+        group = { topicId: topic.id, title: topic.title, items: [] };
+        byTopic.set(topic.id, group);
       }
       group.items.push(item);
     }
-    return [...byChapter.values()].map((g) => {
+    return [...byTopic.values()].map((g, groupIndex) => {
+      const topicNumber = groupIndex + 1;
       const lessons: DrawerLesson[] = g.items.map((item, i) => ({
         id: item.id,
         title: item.title,
-        number: `${g.chapterNumber}.${i + 1}`,
+        number: `${topicNumber}.${i + 1}`,
         completed: completedSet.has(item.id)
       }));
       return {
-        chapterId: g.chapterId,
-        chapterNumber: g.chapterNumber,
+        topicId: g.topicId,
+        topicNumber,
         title: g.title,
         lessons,
         completedCount: lessons.filter((l) => l.completed).length
@@ -180,7 +183,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
   const firstIncompleteGroupId = useMemo(() => {
     const g = groups.find((grp) => grp.completedCount < grp.lessons.length);
-    return g ? g.chapterId : null;
+    return g ? g.topicId : null;
   }, [groups]);
 
   // On each open: expand the group with the current lesson (else the first
@@ -190,8 +193,8 @@ export const SidePanel: React.FC<SidePanelProps> = ({
       const currentGroup = currentLessonId
         ? groups.find((g) => g.lessons.some((l) => l.id === currentLessonId))
         : undefined;
-      const target = currentGroup || groups.find((g) => g.chapterId === firstIncompleteGroupId) || groups[0];
-      setExpanded(new Set(target ? [target.chapterId] : []));
+      const target = currentGroup || groups.find((g) => g.topicId === firstIncompleteGroupId) || groups[0];
+      setExpanded(new Set(target ? [target.topicId] : []));
       setShowAbout(false);
       setConfirmReset(false);
       setDisplayPrefs(getDisplayPreferences());
@@ -210,13 +213,43 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     };
   }, [isOpen]);
 
-  const toggleGroup = (chapterId: string) => {
+  // Drawer show/hide mechanics (side-panel fix, Knight's phone report: the
+  // panel opened on a fresh load but never again after watching a lesson).
+  // The previous implementation kept the drawer permanently mounted and
+  // toggled it with an inline-style `visibility` TRANSITION whose delay
+  // changed with state (0ms opening / 300ms closing) — a fragile mechanism:
+  // if the visibility transition is dropped or mis-timed by the browser
+  // (WebKit is known to mishandle visibility transitions whose transition
+  // definition changes in the same style update), the drawer stays
+  // `visibility: hidden` forever even though React state, the DOM and the
+  // transform are all correct — the panel "never appears again" until a
+  // fresh page load. The drawer now mounts on open, slides in on the next
+  // frame via a plain transform transition, slides out on close, and
+  // UNMOUNTS 320ms later: no visibility transitions anywhere, and no
+  // permanent full-screen overlay left in the DOM to intercept taps or
+  // confuse hit-testing after any journey.
+  const [isMounted, setIsMounted] = useState(isOpen);
+  const [isShown, setIsShown] = useState(false);
+  useEffect(() => {
+    if (isOpen) {
+      setIsMounted(true);
+      // Next-frame flip so the closed-state paint commits first and the
+      // transform transition actually animates.
+      const t = window.setTimeout(() => setIsShown(true), 20);
+      return () => window.clearTimeout(t);
+    }
+    setIsShown(false);
+    const t = window.setTimeout(() => setIsMounted(false), 320);
+    return () => window.clearTimeout(t);
+  }, [isOpen]);
+
+  const toggleGroup = (topicId: string) => {
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (next.has(chapterId)) {
-        next.delete(chapterId);
+      if (next.has(topicId)) {
+        next.delete(topicId);
       } else {
-        next.add(chapterId);
+        next.add(topicId);
       }
       return next;
     });
@@ -248,6 +281,8 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     setConfirmReset(false);
   };
 
+  if (!isMounted) return null;
+
   return (
     <div
       className={`fixed inset-0 z-[70] ${isOpen ? '' : 'pointer-events-none'}`}
@@ -258,7 +293,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         id="side-panel-backdrop"
         onClick={onClose}
         className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0'
+          isShown ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
@@ -270,12 +305,9 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Course menu and topic tree"
-        className="absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col"
-        style={{
-          transform: isOpen ? 'translateX(0)' : 'translateX(-105%)',
-          visibility: isOpen ? 'visible' : 'hidden',
-          transition: `transform 300ms ease-out, visibility 0s linear ${isOpen ? '0ms' : '300ms'}`
-        }}
+        className={`absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+          isShown ? 'translate-x-0' : '-translate-x-[105%]'
+        }`}
       >
         {/* 1. Brand header */}
         <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-3">
@@ -366,15 +398,15 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           aria-label="Circuit Theory Course topics"
         >
           {groups.map((group) => {
-            const isExpanded = expanded.has(group.chapterId);
+            const isExpanded = expanded.has(group.topicId);
             const isComplete = group.completedCount === group.lessons.length;
-            const isStartHere = group.chapterId === firstIncompleteGroupId;
+            const isStartHere = group.topicId === firstIncompleteGroupId;
             return (
-              <div key={group.chapterId} className="mb-0.5">
+              <div key={group.topicId} className="mb-0.5">
                 <button
                   type="button"
-                  id={`side-panel-group-${group.chapterId}`}
-                  onClick={() => toggleGroup(group.chapterId)}
+                  id={`side-panel-group-${group.topicId}`}
+                  onClick={() => toggleGroup(group.topicId)}
                   aria-expanded={isExpanded}
                   className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
                 >
@@ -384,7 +416,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                     }`}
                   />
                   <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25">
-                    C{group.chapterNumber}
+                    T{group.topicNumber}
                   </span>
                   <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
                     {group.title}
@@ -637,7 +669,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                 </div>
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{groups.length}</p>
-                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Chapters</p>
+                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Topics</p>
                 </div>
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{totalCompleted}</p>

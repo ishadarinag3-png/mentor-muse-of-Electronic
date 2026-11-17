@@ -153,6 +153,15 @@ export const ch3_lesson13_open_circuits: CurriculumLesson = {
       diagramId: "ch3-p-voltage-hunt",
     },
     {
+      id: "ch3-l13-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "The open-circuit hunt: full voltage across the break",
+      caption: "With the loop open at S2 the current is zero everywhere, so the fuse, the closed switch and even the 120 Ω relay coil all drop 0.0 V — every node up to the break sits at +24.0 V. The entire supply voltage appears across the open switch, which is how a voltmeter finds the fault.",
+      primary: true,
+      diagramId: "ch3-d-open-circuit-hunt",
+    },
+    {
       id: "ch3-l13-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

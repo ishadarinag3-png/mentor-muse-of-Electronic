@@ -119,6 +119,15 @@ export const LESSON_18_SI_PREFIXES_ENGINEERING_NOTATION: CurriculumLesson = {
       diagramId: "ch2-p-code-decoding",
     },
     {
+      id: "ch2-si-prefixes-engineering-notation-v5",
+      kind: "DIAGRAM",
+      placement: "MECHANISM",
+      title: "Component codes — the reference card",
+      caption: "Three markings, one grammar. Letters replace the decimal point (4k7 = 4.7 kΩ); SMD resistor codes read in ohms; capacitor codes always read in picofarads. Keep this card beside the prefix ladder until decoding is automatic.",
+      primary: true,
+      diagramId: "ch2-d-code-reference",
+    },
+    {
       id: "ch2-si-prefixes-engineering-notation-v4",
       kind: "PHOTO",
       placement: "APPLICATION",

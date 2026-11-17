@@ -135,6 +135,33 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   |                                                   |
   +-----------------[ - 0V Reference ]----------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f01-v-voltage-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'One probe on each terminal: measuring a 9 V battery',
+                        caption: 'An analog multimeter doing exactly this lesson\u2019s Build It job: one probe on each battery terminal \u2014 red on (+), black on (\u2212) \u2014 the dial turned to a DC volts range and the needle deflected. Your DMM does the same thing with digits instead of a needle: expect 9.2\u20139.6 V from a fresh 9 V battery, and a minus sign if you swap the probes.',
+                        photo: {
+                          src: '/photos/syl-f01-voltage-meter.jpg',
+                          alt: 'Analog multimeter with its red and black probes touching the two terminals of a 9 volt battery, its needle deflected on the DC volts scale',
+                          fileName: '9VBatteryWithMeter.jpg',
+                          credit: 'Dennis G German',
+                          license: 'CC0 1.0',
+                          licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:9VBatteryWithMeter.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f01-v-voltage-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Voltage = energy per charge, measured across two points',
+                        caption: 'The battery is a chemical charge pump holding its terminals 9 V apart, and voltage is what that separation is worth: V = W/Q, one joule handed to every coulomb. The meter reads it from outside the loop, in parallel \u2014 red on (+), black on the 0 V reference \u2014 which is why a fresh battery can read 9.2\u20139.6 V and a swapped-probe reading only gains a minus sign.',
+                        primary: true,
+                        diagramId: 'syl-f01-d-voltage-pressure'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '9V Alkaline Battery', value: '9V DC' },
@@ -274,6 +301,33 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   |                                                |
   +---( 0V GND )-----------------------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f01-v-ohms-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The part you swap: a 10 k\u03a9 axial resistor',
+                        caption: 'A real 10 k\u03a9 \u00b15% axial resistor \u2014 the largest value in this lesson\u2019s swap set (100 \u03a9, 1 k\u03a9, 10 k\u03a9): a small body on two wire leads, its value carried by the colour bands, with the gold band marking the \u00b15% tolerance. The part itself never changes in the loop; what changes is the squeeze it puts on the current \u2014 and that squeeze is the whole of Ohm\u2019s Law.',
+                        photo: {
+                          src: '/photos/syl-f01-ohms-resistor.jpg',
+                          alt: 'Close-up of a single axial-lead resistor with colour bands and a gold tolerance band on a white background',
+                          fileName: '10 kiloohms 5% axial resistor.jpg',
+                          credit: 'oomlout',
+                          license: 'CC BY-SA 2.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:10_kiloohms_5%25_axial_resistor.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f01-v-ohms-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Ohm\u2019s Law in one loop \u2014 and the squeeze curve',
+                        caption: 'One loop, one source, one resistor: with 12 V across 240 \u03a9 the current is not a guess \u2014 I = V/R = 50 mA, and the resistor turns P = V \u00d7 I = 0.60 W into heat. The graph under the loop uses the lesson\u2019s bench swaps at the same 12 V: 1 k\u03a9 passes 12 mA, 2 k\u03a9 only 6 mA. Squeeze harder (more R) and the flow falls \u2014 and always check P against the wattage rating before powering up.',
+                        primary: true,
+                        diagramId: 'syl-f01-d-ohms-law'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '12V DC Power Adapter or 9V Battery', value: '12V' },
@@ -417,6 +471,25 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   |                                     |            |
   +---( 0V GND )------------------------+------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f01-v-kcl-split',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'KCL as plumbing: the split at Node A',
+                        caption: 'KCL in one picture: current is a flow, and a node is just a junction in the pipe. The 6.67 mA arriving at Node A has nowhere to accumulate and nowhere to vanish, so it leaves again \u2014 3.33 mA down each identical branch. The practice check at the bottom is the same rule with different numbers.',
+                        diagramId: 'syl-f01-p-kcl-split'
+                      },
+                      {
+                        id: 'syl-f01-v-kcl-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The bench network, solved: KCL and KVL both balance',
+                        caption: 'The lesson\u2019s bench network solved on paper before you build it: R1 drops 6.67 V, Node A sits at 3.33 V, and both laws close their accounts \u2014 KCL at the node (6.67 mA in = 3.33 + 3.33 mA out) and KVL around the loop (+10 \u2212 6.67 \u2212 3.33 = 0). Your Measure It readings should land on these numbers; the diagram also carries the two fault signatures (Node A at 10 V or 0 V) and what each one means.',
+                        primary: true,
+                        diagramId: 'syl-f01-d-kcl-kvl'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '10V Bench Power Supply', value: '10V DC' },
@@ -639,6 +712,33 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   
   Current I(t) starts MAXIMUM and decays to ZERO as V(t) approaches V_supply.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f02-v-capacitor-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'Real electrolytics: read the can before you wire it',
+                        caption: 'A family of real electrolytic capacitors. Look at the two blue radial cans in the middle: the value and voltage rating are printed on the sleeve (1000 \u00b5F 16 V, 3300 \u00b5F 25 V), and the dark stripe down one side \u2014 marked with minus signs \u2014 identifies the negative leg. That stripe is this lesson\u2019s safety rule made visible: an electrolytic fitted backwards can vent violently.',
+                        photo: {
+                          src: '/photos/syl-f02-capacitor-cans.jpg',
+                          alt: 'A collection of electrolytic capacitors of many sizes, the blue radial cans showing printed microfarad and voltage ratings and a dark negative stripe',
+                          fileName: 'Electrolytic capacitors-P1090328.JPG',
+                          credit: 'Elcap',
+                          license: 'CC0 1.0',
+                          licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG'
+                        }
+                      },
+                      {
+                        id: 'syl-f02-v-capacitor-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Charging, drawn three ways: circuit, plates, curve',
+                        caption: 'The lesson\u2019s own build \u2014 5 V, pushbutton, 100 \u00b5F with a 1 k\u03a9 + LED branch in parallel \u2014 then a zoom between the plates, where the energy actually lives as an electric field in the dielectric, and finally the charging curve: \u03c4 = RC = 0.1 s, 3.16 V at one time constant, full by about 5\u03c4 \u2248 0.5 s, exactly the rise your Measure It step predicts.',
+                        primary: true,
+                        diagramId: 'syl-f02-d-capacitor-charge'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '100 μF 16V Electrolytic Cap', value: '100 μF' },
@@ -792,6 +892,17 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                  |
                 GND`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f02-v-inductor-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The relay driver, and the moment it tries to kill its transistor',
+                        caption: 'The lesson\u2019s bench circuit drawn properly: 12 V relay coil driven by a 2N2222 through a 1 k\u03a9 base resistor, with the 1N4007 parked across the coil \u2014 cathode (stripe) to +12 V, so it sleeps while the transistor is on. The scope panel underneath is the Measure It story: without the diode the collector spikes past 100 V for under 2 \u00b5s at every switch-off; with it, the collector is held at 12.7 V while the coil\u2019s stored energy circulates and dies as heat.',
+                        primary: true,
+                        diagramId: 'syl-f02-d-inductor-flyback'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '12V DC Relay or 10 mH Power Inductor', value: '12V / 10 mH' },
@@ -931,6 +1042,33 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
          Cathode  Anode
          V_diode = 5.0V, V_resistor = 0.0V, I ≈ 0 nA`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f02-v-diode-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The lesson\u2019s diode, life-size: find the band',
+                        caption: 'A real 1N4007 under magnification. The silver band at the left-hand end of the body is the cathode marker \u2014 the single most important marking on the part. In this lesson\u2019s build the band faces away from the +5 V rail, toward the load; fit it the other way and the diode simply never conducts.',
+                        photo: {
+                          src: '/photos/syl-f02-diode-1n4007.jpg',
+                          alt: 'Macro photograph of a 1N4007 diode showing the silver cathode band at one end of its black body',
+                          fileName: 'Diode 1N4007.jpg',
+                          credit: 'Zxelt',
+                          license: 'CC0 1.0',
+                          licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Diode_1N4007.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f02-v-diode-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Four diodes, one-way traffic: the full-wave bridge',
+                        caption: 'The bridge from the lesson title, drawn properly: whichever AC terminal goes positive, one diode pair conducts and the load current still flows top to bottom \u2014 D1 + D4 on one half-cycle, D2 + D3 on the other. The panel underneath prices the toll with the lesson\u2019s bench numbers: 0.7 V per conducting silicon diode, so 5.0 V in leaves 4.3 V across the 1 k\u03a9 resistor, and every bridge peak loses 1.4 V to its two conducting diodes.',
+                        primary: true,
+                        diagramId: 'syl-f02-d-diode-bridge'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '1N4007 Silicon Diode', value: '1000V 1A' },

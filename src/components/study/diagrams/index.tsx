@@ -111,8 +111,21 @@ import {
   FndOhmsCircuitDiagram, FndOhmsTriangleDiagram, FndDividerCircuitDiagram, FndLoadingSagDiagram,
 } from './foundationalDiagramsA';
 import {
+  NodePotentialsDiagram, BandComparisonDiagram, HierarchyTiersDiagram,
+  DividerPotentialsDiagram, CodeReferenceDiagram, AnchorGridDiagram,
+  OpenCircuitHuntDiagram, SourceTransformPanelsDiagram, SuperpositionPanelsDiagram,
+  ColorCodeTableDiagram, CatRatingsTableDiagram,
+} from './headlineDiagrams';
+import {
   FndRcLowpassDiagram, FndBodePlotDiagram, FndInvertingAmpDiagram, FndSignalJourneyDiagram,
 } from './foundationalDiagramsB';
+import {
+  I2cBusDiagram, I2cTimingDiagram, PwmTimerDiagram,
+} from './syllabusDiagramsF09';
+import {
+  VoltagePressureDiagram, OhmsLawDiagram, KclKvlDiagram, KclSplitDiagram,
+  SylCapacitorChargingDiagram, InductorFlybackDiagram, DiodeBridgeDiagram,
+} from './syllabusDiagramsF01F02';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -286,8 +299,29 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'fnd-p-ohms-triangle': FndOhmsTriangleDiagram,
   'fnd-d-divider-circuit': FndDividerCircuitDiagram,
   'fnd-p-loading-sag': FndLoadingSagDiagram,
+  'ch1-d-node-potentials': NodePotentialsDiagram,
+  'ch1-d-band-comparison': BandComparisonDiagram,
+  'ch1-d-hierarchy-tiers': HierarchyTiersDiagram,
+  'ch2-d-divider-potentials': DividerPotentialsDiagram,
+  'ch2-d-code-reference': CodeReferenceDiagram,
+  'ch2-d-anchor-grid': AnchorGridDiagram,
+  'ch3-d-open-circuit-hunt': OpenCircuitHuntDiagram,
+  'ch3-d-source-transform-panels': SourceTransformPanelsDiagram,
+  'ch3-d-superposition-panels': SuperpositionPanelsDiagram,
+  'ch4-d-color-code-table': ColorCodeTableDiagram,
+  'ch6-d-cat-ratings-table': CatRatingsTableDiagram,
   'fnd-d-rc-lowpass': FndRcLowpassDiagram,
   'fnd-p-bode-plot': FndBodePlotDiagram,
   'fnd-d-inverting-amp': FndInvertingAmpDiagram,
   'fnd-p-signal-journey': FndSignalJourneyDiagram,
+  'syl-f09-d-i2c-bus': I2cBusDiagram,
+  'syl-f09-p-i2c-timing': I2cTimingDiagram,
+  'syl-f09-d-pwm-timer': PwmTimerDiagram,
+  'syl-f01-d-voltage-pressure': VoltagePressureDiagram,
+  'syl-f01-d-ohms-law': OhmsLawDiagram,
+  'syl-f01-d-kcl-kvl': KclKvlDiagram,
+  'syl-f01-p-kcl-split': KclSplitDiagram,
+  'syl-f02-d-capacitor-charge': SylCapacitorChargingDiagram,
+  'syl-f02-d-inductor-flyback': InductorFlybackDiagram,
+  'syl-f02-d-diode-bridge': DiodeBridgeDiagram,
 };
