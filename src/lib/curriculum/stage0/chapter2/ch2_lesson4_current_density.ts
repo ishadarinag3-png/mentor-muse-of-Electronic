@@ -102,6 +102,57 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
       commonMistake: 'Designing PCB traces based only on average width while ignoring narrow pinch points under SMD chips or between dense BGA pads.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-current-density-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Copper tracks are conductors with a budget",
+      caption: "The copper side of a circuit board shows tracks of many widths. Width is not decoration: each track can carry only so much current per square millimetre before it overheats — that limit is current density at work.",
+      photo: {
+        src: "/photos/ch2-l04-pcb-copper.jpg",
+        alt: "Copper tracks are conductors with a budget",
+        fileName: "Printed circuit board with 256k memories in DIGITAL Equipments GPX2 mini computer on the copper side.jpg",
+        credit: "Fil22plm",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Printed_circuit_board_with_256k_memories_in_DIGITAL_Equipments_GPX2_mini_computer_on_the_copper_side.jpg",
+      },
+    },
+    {
+      id: "ch2-current-density-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Same current, four times the density",
+      caption: "Force the same 2 A through a neck one quarter the area and the current density J = I/A quadruples, even though the current never changed. Density, not current alone, decides local heating and voltage drop.",
+      primary: true,
+      diagramId: "ch2-d-current-density",
+    },
+    {
+      id: "ch2-current-density-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Why necks run hot",
+      caption: "Follow the chain: same current, highest density at the neck, and heating per volume rising with the square of density. PCB designers widen power tracks for exactly this reason — and fuse designers exploit it on purpose.",
+      diagramId: "ch2-p-trace-heating",
+    },
+    {
+      id: "ch2-current-density-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Busbars: the opposite of a neck",
+      caption: "These copper busbars in a motor control panel are rated for thousands of amperes. Their huge cross-section keeps current density low, so even kiloampere flows produce little heat and almost no voltage drop.",
+      photo: {
+        src: "/photos/ch2-l04-busbars.jpg",
+        alt: "Busbars: the opposite of a neck",
+        fileName: "2500A copper busbars in motor control panel.jpg",
+        credit: "ToT89",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:2500A_copper_busbars_in_motor_control_panel.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Electromigration in Microchips: In modern 3 nm and 5 nm silicon chips, current density in metal layers can exceed 10⁶ A/cm². High-momentum electrons physically knock metal atoms out of place, causing voids (open circuits) or metal whiskers (short circuits) over time.',
     'Via Stitching for High Current: A single standard PCB via (0.3 mm drill) has an ampacity of only ~1.5 to 2.0 A. Power paths carrying 10 A must use an array of 5 to 8 parallel stitched vias to keep current density safe.'

@@ -112,6 +112,57 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       commonMistake: 'Forgetting to double the one-way cable length when calculating voltage drops in DC circuits (current must travel there AND back).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l15-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Wire by the tonne: cable drums on a building site",
+      caption: "Real installations buy copper by the drum, and every metre of it has resistance. Textbook wires are perfect conductors; the wire on these drums is not — and this lesson shows how its small resistance quietly taxes every long run.",
+      photo: {
+        src: "/photos/ch3-l15-cable-drums.jpg",
+        alt: "Wire by the tonne: cable drums on a building site",
+        fileName: "Construction site with large wooden cable drums and orange conduit for fibre-optic installation, Germany.jpg",
+        credit: "Profpcde",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Construction_site_with_large_wooden_cable_drums_and_orange_conduit_for_fibre-optic_installation,_Germany.jpg",
+      },
+    },
+    {
+      id: "ch3-l15-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The 12 V camera run, honestly drawn",
+      caption: "Fifty metres of light cable adds 0.164 Ω in each direction; at 1.50 A the pair steals 0.49 V, so the camera sees 11.51 V instead of 12 V. The fix is geometry, not electronics: shorter runs, or thicker copper with less resistance per metre.",
+      primary: true,
+      diagramId: "ch3-d-wire-resistance",
+    },
+    {
+      id: "ch3-l15-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "How thin wire steals voltage",
+      caption: "The theft is a chain of causes: length and thinness set the wire's resistance, the load current turns that resistance into a voltage drop, and the drop subtracts from what the load receives. Double the length or halve the copper and the theft doubles with it.",
+      diagramId: "ch3-p-wire-theft",
+    },
+    {
+      id: "ch3-l15-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Long runs everywhere: CCTV cameras in Mumbai",
+      caption: "Every camera on this wall is fed by a cable run from a central supply, and each run drops voltage exactly as this lesson calculates. Installers who ignore wire resistance meet cameras that reboot at night, when their heaters and infrared LEDs draw the most current.",
+      photo: {
+        src: "/photos/ch3-l15-cctv-cameras.jpg",
+        alt: "Long runs everywhere: CCTV cameras in Mumbai",
+        fileName: "CCTV cameras in Mumbai.jpg",
+        credit: "Punit Rajpal",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:CCTV_cameras_in_Mumbai.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     '4-Wire Kelvin Resistance Sensing: To measure milliohm resistors accurately, a DMM uses two high-current outer leads to force test current (I), and two high-impedance inner leads to sense voltage (V) directly at the component body, completely bypassing lead resistance.',
     'Remote Sense Power Supplies: High-end bench supplies have "Sense +" and "Sense -" terminals connected via thin dedicated wires directly to the load to automatically compensate for cable voltage drops in real time.'

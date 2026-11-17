@@ -112,6 +112,56 @@ export const LESSON_9_INSULATORS: CurriculumLesson = {
       commonMistake: 'Failing to mill an air isolation slot in the PCB under an optocoupler between mains AC and isolated low-voltage DC sides.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-insulators-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The insulator's job: hold the wire, block the current",
+      caption: "This classic glass pin insulator sits between a live wire and its pole. Its wide skirts lengthen the surface path any leakage current would have to crawl along — the shape itself is part of the insulation.",
+      photo: {
+        src: "/photos/ch1-l09-glass-insulator.jpg",
+        alt: "The insulator's job: hold the wire, block the current",
+        fileName: "Glass Insulator.jpg",
+        credit: "Chuck",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Glass_Insulator.jpg",
+      },
+    },
+    {
+      id: "ch1-insulators-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "What an insulator does in a field: polarize",
+      caption: "An insulator's electrons are bound, so a field cannot push them through the material — it can only stretch each atom into a tiny dipole. Billions of aligned dipoles set up an opposing internal field, which is exactly the effect a capacitor's dielectric exploits.",
+      primary: true,
+      diagramId: "ch1-d-polarization",
+    },
+    {
+      id: "ch1-insulators-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "When insulation fails: breakdown",
+      caption: "Raise the field past the material's dielectric strength and bound electrons are torn free; each freed electron knocks out more, and an avalanche turns the insulator into a conductor in a spark. Air breaks down at about 3 million volts per metre — the number that sets lightning's terms.",
+      diagramId: "ch1-p-breakdown",
+    },
+    {
+      id: "ch1-insulators-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Insulators at work on a distribution pole",
+      caption: "Look at the crossarm: each wire is held by a ribbed insulator that keeps it electrically apart from the pole and its neighbours, in rain as well as shine. Those ribs stretch the creepage path — the surface route a leakage current would need to take.",
+      photo: {
+        src: "/photos/ch1-l09-power-lines.jpg",
+        alt: "Insulators at work on a distribution pole",
+        fileName: "Power Lines-1300185, Dingle Peninsula, Co. Kerry, Ireland.jpg",
+        credit: "Maoileann",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Power_Lines-1300185,_Dingle_Peninsula,_Co._Kerry,_Ireland.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Mains Isolation Slots: In switch-mode power supplies (SMPS), designers mill a physical physical cutout slot in the FR-4 board beneath optocouplers and isolation transformers to turn a short creepage path into an air clearance path, meeting IEC 62368-1 4000V reinforced isolation standards.',
     'High-K Gate Dielectrics: In modern sub-7nm microchips, replacing SiO₂ (ε_r = 3.9) with Hafnium Oxide HfO₂ (ε_r = 25) allows transistors to have thicker physical gate insulation while maintaining identical capacitance, completely cutting off parasitic quantum mechanical gate leakage currents.'

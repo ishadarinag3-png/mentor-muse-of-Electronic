@@ -121,6 +121,57 @@ export const LESSON_24_CHAPTER2_SYNTHESIS_PRACTICE: CurriculumLesson = {
       commonMistake: 'Calculating cable loss using single-wire length rather than full round-trip conductor loop length.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-comprehensive-synthesis-practice-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Capstone hardware: an electric truck motor",
+      caption: "The motor and transmission of an electric truck — a single machine that draws on every quantity in this chapter at once. The capstone lesson uses a full EV powertrain to prove the quantities work together, not just separately.",
+      photo: {
+        src: "/photos/ch2-l24-ev-motor.jpg",
+        alt: "Capstone hardware: an electric truck motor",
+        fileName: "Electric motor and transmission in a truck.jpg",
+        credit: "Foxcorner",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electric_motor_and_transmission_in_a_truck.jpg",
+      },
+    },
+    {
+      id: "ch2-comprehensive-synthesis-practice-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The powertrain as a quantity chain",
+      caption: "Battery, inverter, motor, wheels: 400 V of potential, 125 A of current at cruise, 50 kW of power, kilowatt-hours of energy, and resistive heat leaking at every conversion. The whole chapter, drawn as one machine.",
+      primary: true,
+      diagramId: "ch2-d-ev-powertrain",
+    },
+    {
+      id: "ch2-comprehensive-synthesis-practice-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Following 100 units of energy",
+      caption: "Trace a hundred units of battery energy downhill: the inverter keeps 97, the motor 88, the gearbox 85 — the missing 15 units are heat, computed by the same I-squared-R physics as a fuse or a kettle. Efficiency is bookkeeping, and bookkeeping is this chapter.",
+      diagramId: "ch2-p-ev-energy-flow",
+    },
+    {
+      id: "ch2-comprehensive-synthesis-practice-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The 16 kWh reservoir",
+      caption: "An electric-car battery pack on display: sixteen kilowatt-hours of stored energy, delivered coulomb by coulomb at hundreds of volts. Every number on its placard — capacity, voltage, energy — is a Chapter 2 quantity.",
+      photo: {
+        src: "/photos/ch2-l24-ev-battery.jpg",
+        alt: "The 16 kWh reservoir",
+        fileName: "BLAAFARVEVÆRKET (Cobalt Works Blue pigment factory koboltmalm 1773-1893) museum Modum NORWAY 2025-08-13 NEDRE FARVEMØLLE Glasshuset Utstilt ELBIL-BATTERI Li-ion-pakke 16 kWh mindre eldre type inneholder kobolt electric car battery.jpg",
+        credit: "Wolfmann",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:BLAAFARVEV%C3%86RKET_(Cobalt_Works_Blue_pigment_factory_koboltmalm_1773-1893)_museum_Modum_NORWAY_2025-08-13_NEDRE_FARVEM%C3%98LLE_Glasshuset_Utstilt_ELBIL-BATTERI_Li-ion-pakke_16_kWh_mindre_eldre_type_inneholder_kobolt_electric_car_battery.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Liquid Cooling Design in EV Battery Packs: At 200 A current, 3.17 kW of heat is generated inside the battery pack. Without active liquid cooling with ethylene glycol, battery cell temperatures would exceed 60°C within 8 minutes, causing irreversible cell degradation and risk of thermal runaway.',
     'Automotive High-Voltage Interlock Loop (HVIL): High-voltage electric vehicle circuits include a low-voltage safety circuit (HVIL) that instantly opens the main traction pack contactors if a high-voltage connector is unplugged while live, preventing dangerous 400V DC electric arcs.'

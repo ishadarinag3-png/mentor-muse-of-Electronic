@@ -111,6 +111,56 @@ export const ch3_lesson11_solving_unknown_circuits: CurriculumLesson = {
       commonMistake: 'Subtracting voltages in the wrong direction when calculating branch currents (e.g. calculating (10.19 - 18.0)/6 as a positive entering current).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l11-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Circuits as equations: the tutor's board",
+      caption: "Solving an unknown circuit means translating the drawing into simultaneous equations — one per essential node, one per loop. This lesson is the systematic routine that performs that translation without guesswork.",
+      photo: {
+        src: "/photos/ch3-l11-whiteboard.jpg",
+        alt: "Circuits as equations: the tutor's board",
+        fileName: "Physics Tutor.jpg",
+        credit: "Preply.com Images",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Physics_Tutor.jpg",
+      },
+    },
+    {
+      id: "ch3-l11-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Two unknowns run the whole network",
+      caption: "This network looks busy, but it has only two essential node voltages. KCL at Node 1 and Node 2 gives two equations; solving them yields 12.68 V and 10.19 V, after which every branch current is a single Ohm's-law division.",
+      primary: true,
+      diagramId: "ch3-d-two-node-network",
+    },
+    {
+      id: "ch3-l11-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The systematic method",
+      caption: "Label, write KCL, write KVL, solve together, then verify with the power balance. The routine scales from this two-node exercise to boards with thousands of nodes — circuit simulators are this same method, automated.",
+      diagramId: "ch3-p-systematic-method",
+    },
+    {
+      id: "ch3-l11-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Analysis at the bench",
+      caption: "This technician is doing physically what nodal analysis does on paper: probing node voltages on a live board and comparing them with the values the design predicts. Where measured and predicted nodes disagree, the fault is nearby.",
+      photo: {
+        src: "/photos/ch3-l11-board-testing.jpg",
+        alt: "Analysis at the bench",
+        fileName: "US Navy 120215-N-RG587-184 Electronics Technician 3rd Class Chris Elmendorf tests the connectivity of a circuit board in the micro-miniature repair.jpg",
+        credit: "U.S. Navy photo by Mass Communication Specialist Seaman Dean M. Cates",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:US_Navy_120215-N-RG587-184_Electronics_Technician_3rd_Class_Chris_Elmendorf_tests_the_connectivity_of_a_circuit_board_in_the_micro-miniature_repair.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'SPICE MNA Matrix Engine: Modern circuit simulators (LTspice, Cadence Spectre) build this exact [G][V] = [I] matrix dynamically from the user schematic to solve DC operating points in milliseconds.',
     'Power Grid Load Flow Analysis: Electrical utility companies use extended nodal admittance matrices ([Y][V] = [I]) to balance gigawatts of power generation across national transmission lines.'

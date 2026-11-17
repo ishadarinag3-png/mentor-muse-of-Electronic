@@ -119,6 +119,56 @@ export const ch3_lesson13_open_circuits: CurriculumLesson = {
       commonMistake: 'Assuming a component with 24V on both terminals is dropping 24V (the voltage DROP is 24V - 24V = 0V).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l13-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A break waiting to happen: tangled cables in a shaft",
+      caption: "Chafed insulation, strained joints and corroded contacts are where open circuits are born: a conductor that parts company with itself. This lesson teaches what an open does to voltages and currents, and how to hunt one with a meter.",
+      photo: {
+        src: "/photos/ch3-l13-cable-tangle.jpg",
+        alt: "A break waiting to happen: tangled cables in a shaft",
+        fileName: "Cable salad in shaft.JPG",
+        credit: "Dmitry G",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Cable_salad_in_shaft.JPG",
+      },
+    },
+    {
+      id: "ch3-l13-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "An open circuit, drawn",
+      caption: "The open switch breaks the only path, so current is zero everywhere — yet the circuit is not voltage-free: with no current flowing, nothing else drops voltage, and the full 24 V appears across the gap itself. An open circuit hides its voltage at the break.",
+      diagramId: "ch3-d-open-circuit",
+    },
+    {
+      id: "ch3-l13-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The voltage hunt",
+      caption: "Finding an open is a voltage measurement, not a resistance one: energise the circuit, walk the meter along the chain from the source, and the element standing with the full supply across it is the break. Everything before it reads live; everything after reads dead.",
+      diagramId: "ch3-p-voltage-hunt",
+    },
+    {
+      id: "ch3-l13-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The open, made visible: a blown fuse",
+      caption: "A fuse is a deliberate open circuit waiting for permission: when current exceeds its rating, the element melts and breaks the loop. This one's glass tube shows the gap plainly — the protective open that sacrifices itself to save everything downstream.",
+      photo: {
+        src: "/photos/ch3-l13-blown-fuse.jpg",
+        alt: "The open, made visible: a blown fuse",
+        fileName: "G-Sicherung ausgelöst.png",
+        credit: "SLXViper",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:G-Sicherung_ausgel%C3%B6st.png",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Automotive Blown Fuse Diagnosis: A mechanic checks fuses without pulling them out by touching a test light to the two exposed metal test tabs on top of the fuse. If the fuse is GOOD, both tabs have 12V (ΔV = 0V). If the fuse is BLOWN (Open), one tab has 12V and the other has 0V (ΔV = 12V).',
     'Microcontroller Floating Input Pins: Leaving a digital CMOS input pin unconnected creates an open circuit with near-infinite impedance (>10¹² Ω), allowing ambient electrostatic noise to randomly toggle the input between 0 and 1 (requires pull-up/pull-down resistor).'

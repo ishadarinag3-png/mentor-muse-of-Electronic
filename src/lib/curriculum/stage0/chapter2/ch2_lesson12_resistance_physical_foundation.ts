@@ -106,6 +106,57 @@ export const LESSON_12_RESISTANCE_PHYSICAL_FOUNDATION: CurriculumLesson = {
       commonMistake: 'Calculating cable resistance using single-wire length instead of total round-trip length (outbound + return = 2 × distance).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-resistance-physical-foundation-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Resistance by the reel",
+      caption: "A reel of wire is resistance in bulk: every metre adds its share. Wind out twice the length and you double the opposition to current — the geometry law of this lesson starts on a spool like this.",
+      photo: {
+        src: "/photos/ch2-l12-wire-reel.jpg",
+        alt: "Resistance by the reel",
+        fileName: "Steel wire reel in Finland.jpg",
+        credit: "Antti Leppänen",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Steel_wire_reel_in_Finland.jpg",
+      },
+    },
+    {
+      id: "ch2-resistance-physical-foundation-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "R = ρL/A, drawn",
+      caption: "Three wires of the same material: double the length and resistance doubles; double the cross-section and it halves. Length and area fight on opposite sides of the fraction — that is the entire geometry law.",
+      primary: true,
+      diagramId: "ch2-d-geometry-law",
+    },
+    {
+      id: "ch2-resistance-physical-foundation-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Collisions are the mechanism",
+      caption: "Inside the metal, drifting electrons collide with the lattice and surrender energy as heat. A long, thin wire is a longer obstacle course with more collisions per journey — which is exactly what resistance measures.",
+      diagramId: "ch2-p-collision-path",
+    },
+    {
+      id: "ch2-resistance-physical-foundation-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "When the wire itself becomes the load",
+      caption: "A drum of heavy cable: run power through hundreds of metres and the cable's own resistance drops real voltage and wastes real watts as heat. Long feeds to pumps and EV chargers are sized with the geometry law, not guessed.",
+      photo: {
+        src: "/photos/ch2-l12-cable-drum.jpg",
+        alt: "When the wire itself becomes the load",
+        fileName: "Cable Drum (259330823).jpeg",
+        credit: "Olaf",
+        license: "CC BY 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Cable_Drum_(259330823).jpeg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Four-Wire Kelvin Sensing in Power Supplies: Bench power supplies have "Sense" (+S and -S) terminals. Connecting sense wires directly to the load terminals allows the power supply to automatically compensate for wire IR drops, maintaining precise voltage at the load.',
     'PCB Copper Thickness: Standard PCB copper weight is "1 oz" (35 μm thickness). Heavy-copper power PCBs use "2 oz" (70 μm) or "3 oz" (105 μm) copper to cut trace resistance in half or by two-thirds without doubling trace width.'

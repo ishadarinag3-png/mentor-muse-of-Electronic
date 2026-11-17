@@ -125,6 +125,56 @@ export const ch3_lesson18_superposition_theorem: CurriculumLesson = {
       commonMistake: 'Accidentally shorting out the current source instead of opening it, or attempting to calculate total power by adding P1 + P2.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l18-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Many lights, one stage: spotlights working together",
+      caption: "Each spotlight contributes its own beam, and the lighting on stage is simply the sum of those contributions — superposition in plain sight. Circuits with several sources obey the same rule, and this lesson turns it into a working method.",
+      photo: {
+        src: "/photos/ch3-l18-stage-spotlights.jpg",
+        alt: "Many lights, one stage: spotlights working together",
+        fileName: "Spotlights on a stage.png",
+        credit: "Formatierer",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Spotlights_on_a_stage.png",
+      },
+    },
+    {
+      id: "ch3-l18-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The two-source circuit",
+      caption: "A 24 V source through 4 Ω and a 3 A source in parallel feed an 8 Ω load that also has a 12 Ω branch beside it. Attacked whole, the circuit is awkward; superposition takes it one source at a time and adds the contributions into I_L = 2.455 A.",
+      diagramId: "ch3-d-superposition-circuit",
+    },
+    {
+      id: "ch3-l18-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Turning sources off",
+      caption: "The ritual: silence every source but one — voltage sources become plain wires, current sources become open gaps — solve the simple circuit that remains, and repeat for each source. Dependent sources are the exception: they stay alive in every sub-circuit.",
+      diagramId: "ch3-p-turn-off-rules",
+    },
+    {
+      id: "ch3-l18-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Contributions that add: a hi-fi speaker pair",
+      caption: "Two loudspeakers fill a room the way two sources fill a circuit: the sound at any point is the sum of what each speaker contributes alone. Linear systems — audio, circuits, structures — share this additivity, and it fails only when something saturates or clips.",
+      photo: {
+        src: "/photos/ch3-l18-speaker-pair.jpg",
+        alt: "Contributions that add: a hi-fi speaker pair",
+        fileName: "Sansui SP-Z6 4-way 4-speaker system pair with Hi-Fi audio set (2011-06-02 16.13.57 @pxhere 355429).jpg",
+        credit: "Pxhere (author unknown)",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Sansui_SP-Z6_4-way_4-speaker_system_pair_with_Hi-Fi_audio_set_(2011-06-02_16.13.57_@pxhere_355429).jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Transistor Small-Signal AC Audio Biasing: In audio preamps, a DC power supply establishes the quiescent DC operating point (Q-point), while a tiny microvolt AC microphone signal superimposes on top of the DC level without interference.',
     'Multi-Channel Audio Summing Buses: In audio mixing consoles, multiple audio channel voltage signals feed virtual ground summing amplifiers where superposition linearly combines audio channels with zero intermodulation distortion.'

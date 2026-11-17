@@ -115,6 +115,57 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
       commonMistake: 'Thinking that a hole is a physical proton (a hole is an absence of an electron in a filled energy band).'
     }
   },
+  visuals: [
+    {
+      id: "ch1-semiconductors-first-principles-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A 12-inch silicon wafer",
+      caption: "This disc is a single crystal of silicon sliced thin — the same lattice drawn below, extended over trillions of atoms with almost no defects. Every processor and memory chip starts life as a wafer like this.",
+      photo: {
+        src: "/photos/ch1-l10-silicon-wafer.jpg",
+        alt: "A 12-inch silicon wafer",
+        fileName: "12-inch silicon wafer.jpg",
+        credit: "Peellden",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg",
+      },
+    },
+    {
+      id: "ch1-semiconductors-first-principles-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The silicon lattice — and a broken bond",
+      caption: "Each silicon atom shares electron pairs with four neighbours, locking the crystal together. Give one bond enough energy (heat or light) and it snaps: the escaped electron can conduct, and the empty bond it leaves — a hole — can conduct too, as neighbouring electrons shuffle into it.",
+      primary: true,
+      diagramId: "ch1-d-si-lattice",
+    },
+    {
+      id: "ch1-semiconductors-first-principles-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The same event, as an energy diagram",
+      caption: "In band language, the freed electron has jumped the 1.12 eV gap from the valence band to the conduction band, leaving a hole behind. Electron–hole pairs created this way are the raw material of diodes, transistors, solar cells and LEDs.",
+      diagramId: "ch1-p-band-generation",
+    },
+    {
+      id: "ch1-semiconductors-first-principles-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Where the lattice ends up: a chip die",
+      caption: "This is the bare silicon die of an integrated circuit, photographed before packaging — millions of devices etched into the crystal whose bonding you have just studied. The coloured patterns are the circuit's layers, each only atoms-to-micrometres thick.",
+      photo: {
+        src: "/photos/ch1-l10-chip-die.jpg",
+        alt: "Where the lattice ends up: a chip die",
+        fileName: "C1702A die.jpg",
+        credit: "Mister rf",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:C1702A_die.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Temperature Sensitivity: Intrinsic silicon cannot be used directly for room-temperature transistors because its carrier concentration changes drastically (+8% per °C) with temperature. Doping is required to fix carrier concentrations at stable values independent of thermal fluctuations.',
     'Solar Cells and Photodiodes: When incoming photons have energy h·f > E_g (1.12 eV), they are absorbed by silicon, generating electron-hole pairs that are separated by internal electric fields to produce electrical power.'

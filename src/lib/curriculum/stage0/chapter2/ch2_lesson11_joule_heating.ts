@@ -107,6 +107,57 @@ export const LESSON_11_JOULE_HEATING: CurriculumLesson = {
       commonMistake: 'Forgetting thermal grease, which leaves microscopic air pockets (R_θCS > 10°C/W) that cause the IC to overheat despite a large heatsink.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-joule-heating-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Joule heating you can see",
+      caption: "A halogen heater tube glows because current forced through a resistive filament turns electrical energy into heat and light. Joule heating is waste in a motor and the product in a heater — the physics is identical.",
+      photo: {
+        src: "/photos/ch2-l11-heater-tube.jpg",
+        alt: "Joule heating you can see",
+        fileName: "Halogen Heater Tube.jpg",
+        credit: "Saud",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Halogen_Heater_Tube.jpg",
+      },
+    },
+    {
+      id: "ch2-joule-heating-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Thermal Ohm's law",
+      caption: "Heat obeys an Ohm's-law lookalike: temperature rise equals power multiplied by thermal resistance. Watts play the role of current, degrees-per-watt the role of resistance, and degrees the role of voltage.",
+      primary: true,
+      diagramId: "ch2-d-thermal-ohms-law",
+    },
+    {
+      id: "ch2-joule-heating-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "A fuse, stage by stage",
+      caption: "Follow a fuse through an overload: rated current flows harmlessly; excess current makes I-squared-R heating soar; the link melts and a gap opens; the arc is quenched and the circuit sits safe at zero current. Controlled Joule heating, standing guard.",
+      diagramId: "ch2-p-fuse-operation",
+    },
+    {
+      id: "ch2-joule-heating-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A selection of guardians",
+      caption: "Fuses in many ratings and packages. Each is a deliberately weak link whose melting is engineered through Joule heating — choosing the rating means choosing the current at which that heating wins.",
+      photo: {
+        src: "/photos/ch2-l11-fuses.jpg",
+        alt: "A selection of guardians",
+        fileName: "Selection of Fuses.JPG",
+        credit: "Pfnicholls",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Selection_of_Fuses.JPG",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Fast-Blow vs Slow-Blow Fuses: Motor circuits have large transient inductive inrush currents for 50 ms. Fast-blow fuses would nuisance-trip on startup. Engineers use Slow-Blow (Time-Delay) fuses with high I²t ratings that absorb brief startup pulses without melting.',
     'PCB Thermal Relief Vias: SMD power MOSFETs dissipate heat directly into internal copper planes through an array of 0.3 mm thermal vias placed directly under the exposed drain pad.'

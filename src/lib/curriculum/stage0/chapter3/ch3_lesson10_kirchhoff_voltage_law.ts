@@ -110,6 +110,57 @@ export const ch3_lesson10_kirchhoff_voltage_law: CurriculumLesson = {
       commonMistake: 'Mishandling the sign of V2: when traversing Mesh 2 clockwise, you enter the (+) terminal of V2 first, so it is recorded as a positive voltage drop (+7V).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l10-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The loop that returns you: a coaster's vertical loop",
+      caption: "A coaster car that completes this loop arrives back at its starting height with its energy account settled. A charge walked around a circuit loop is in the same position: rises and drops of potential must cancel exactly — Kirchhoff's voltage law.",
+      photo: {
+        src: "/photos/ch3-l10-coaster-loop.jpg",
+        alt: "The loop that returns you: a coaster's vertical loop",
+        fileName: "Loop Coaster MOMOnGA vertical loop - Yomiuriland.jpg",
+        credit: "Jeremy Thompson",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Loop_Coaster_MOMOnGA_vertical_loop_-_Yomiuriland.jpg",
+      },
+    },
+    {
+      id: "ch3-l10-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Two loops, one shared branch",
+      caption: "Loop 1 (28 V source, R1, R2) and Loop 2 (R2, R3, 7 V source) share the middle resistor, which therefore carries the difference of the mesh currents, 3.37 − 0.94 A. Each loop's rises and drops cancel independently — KVL holds loop by loop.",
+      primary: true,
+      diagramId: "ch3-d-kvl-loop",
+    },
+    {
+      id: "ch3-l10-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Walk the loop",
+      caption: "The practical technique is a walk: start at a corner, add voltage rises, subtract drops, and keep a running total. Arriving back at the start with anything but zero means a sign slipped — the walk is its own error check.",
+      diagramId: "ch3-p-loop-walk",
+    },
+    {
+      id: "ch3-l10-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "KVL in the hand: the voltmeter",
+      caption: "Every KVL check on a real bench is this instrument carried from point to point around a loop, its readings tallied with signs. The meter draws almost no current, so the loop it audits is the loop as designed — measurement without disturbance.",
+      photo: {
+        src: "/photos/ch3-l10-voltmeter.jpg",
+        alt: "KVL in the hand: the voltmeter",
+        fileName: "A Voltmeter.jpg",
+        credit: "Jeremyida002",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:A_Voltmeter.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'High-Speed Signal Integrity & Inductive Loops: In high-speed PCB design (DDR5, PCIe), large loop areas between signal traces and return planes capture switching magnetic fields (dΦ/dt), inducing voltage noise (ground bounce) that causes false digital triggering.',
     'Twisted-Pair Cabling (Ethernet / CAN Bus): Twisting the forward and return wires creates alternating small loop areas with opposing magnetic polarity, causing external induced EMFs to cancel out completely according to KVL (∮ E · dl = 0).'

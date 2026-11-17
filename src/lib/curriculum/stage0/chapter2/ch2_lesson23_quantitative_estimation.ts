@@ -101,6 +101,56 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
       commonMistake: 'Converting 10 kΩ to 10,000 Ω and 3.3V to 0.00033 A, which leads to frequent decimal counting errors on paper.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-quantitative-estimation-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Back-of-the-envelope, on a blackboard",
+      caption: "Dense hand-worked mathematics on a blackboard — but the professional habit this lesson teaches is the opposite of dense: round hard, compute once, and know the answer's neighbourhood before touching a calculator.",
+      photo: {
+        src: "/photos/ch2-l23-blackboard.jpg",
+        alt: "Back-of-the-envelope, on a blackboard",
+        fileName: "Mathematics (cryptography) on a blackboard.jpg",
+        credit: "David Malone",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Mathematics_(cryptography)_on_a_blackboard.jpg",
+      },
+    },
+    {
+      id: "ch2-quantitative-estimation-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Round the inputs first",
+      caption: "Estimation begins by forgiving the numbers: 4.7 kΩ becomes about 5 kΩ, a tired 8.6 V battery becomes about 9 V. One significant figure carries the physics; the discarded digits were mostly noise for a sanity check.",
+      diagramId: "ch2-d-rounding",
+    },
+    {
+      id: "ch2-quantitative-estimation-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Round, compute, sanity-check",
+      caption: "The full workflow on one example: round 4.7 kΩ to 5 kΩ, compute 12 V over 5 kΩ as about 2.4 mA, then check it against the anchor grid — between 1 and 10 mA, plausible. The exact 2.55 mA arrives later and finds its seat reserved.",
+      diagramId: "ch2-p-estimation-flow",
+    },
+    {
+      id: "ch2-quantitative-estimation-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Estimation at a real bench",
+      caption: "An electronics workbench, where estimation is a reflex: glance at a supply rail and a resistor, predict the current to within a factor of two, then measure. When the meter disagrees with the estimate, one of them is lying — and it is worth knowing which.",
+      photo: {
+        src: "/photos/ch2-l23-workbench.jpg",
+        alt: "Estimation at a real bench",
+        fileName: "Electronics workbench.jpg",
+        credit: "James Bastow",
+        license: "CC BY-SA 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electronics_workbench.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Quick Resistor Power Sizing: If you see a 100 Ω resistor across a 12V supply, mentally compute P = V² / R = 144 / 100 = 1.44 Watts. You immediately know that a standard 1/4W or 1/2W resistor will instantly burn out; you must specify a 2W power resistor.',
     'LED Ballast Resistor Mental Sizing: For an LED on 5V with 2V forward drop (V_R = 3V) needing 15 mA: R = V / I = 3V / 15mA = 3 / 0.015 = 200 Ω (use standard 220 Ω).'

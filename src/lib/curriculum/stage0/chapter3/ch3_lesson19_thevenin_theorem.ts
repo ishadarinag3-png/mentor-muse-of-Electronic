@@ -120,6 +120,57 @@ export const ch3_lesson19_thevenin_theorem: CurriculumLesson = {
       commonMistake: 'Leaving independent power sources active when calculating lookback resistance R_th (voltage sources must be shorted, current sources opened).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l19-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A network behind terminals: a street connection cabinet",
+      caption: "Everything inside this cabinet — cables, breakers, junctions — presents itself to the house as two terminals with a voltage and an impedance. Thévenin's theorem is the mathematics of exactly that viewpoint, and this lesson derives it.",
+      photo: {
+        src: "/photos/ch3-l19-connection-cabinet.jpg",
+        alt: "A network behind terminals: a street connection cabinet",
+        fileName: "Eldre utvendig koblingsskap for strøminntak.jpg",
+        credit: "Fredrik Lindseth",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Eldre_utvendig_koblingsskap_for_str%C3%B8minntak.jpg",
+      },
+    },
+    {
+      id: "ch3-l19-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The network becomes one source and one resistor",
+      caption: "The lesson's network — 36 V, three resistors and a 2 A source — is indistinguishable at terminals A–B from a single 15.56 V source in series with 4.44 Ω. Any load connected between A and B receives identical treatment from both circuits.",
+      primary: true,
+      diagramId: "ch3-d-thevenin-equivalent",
+    },
+    {
+      id: "ch3-l19-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The Thévenin recipe",
+      caption: "Four steps, always in order: remove the load, find the open-circuit voltage V_th, find R_th with the independent sources turned off (voltage sources shorted, current sources opened), then reconnect the load to the simple equivalent circuit.",
+      diagramId: "ch3-p-thevenin-recipe",
+    },
+    {
+      id: "ch3-l19-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Terminals in miniature: speaker grip terminals",
+      caption: "These grip terminals are a two-terminal port like A–B: the amplifier behind them has a Thévenin equivalent, the loudspeaker is the load, and the cable joins the two. Seeing networks from their terminals is how engineers actually connect systems together.",
+      photo: {
+        src: "/photos/ch3-l19-speaker-terminal.jpg",
+        alt: "Terminals in miniature: speaker grip terminals",
+        fileName: "Speaker grip connector terminal 1.jpg",
+        credit: "User:Matthieu149",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "http://creativecommons.org/licenses/by-sa/3.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Speaker_grip_connector_terminal_1.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Operational Amplifier Output Modeling: An op-amp’s open-loop output behavior is modeled as a dependent Thévenin voltage source (A_OL · (V+ - V-)) in series with an output resistance R_out (typically 50 to 100 Ω).',
     'High-Speed Digital Bus Thévenin Termination: High-speed DDR memory bus traces use a Thévenin split-resistor termination (pull-up to VDD and pull-down to GND) to synthesize an exact 50 Ω transmission line termination impedance at VDD/2.'

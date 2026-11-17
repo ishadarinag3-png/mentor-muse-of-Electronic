@@ -101,6 +101,57 @@ export const LESSON_4_COULOMBS_LAW: CurriculumLesson = {
       commonMistake: 'Forgetting to convert centimeters or millimeters to standard SI meters before squaring r.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-coulombs-law-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Coulomb's force made visible: the gold-leaf electroscope",
+      caption: "Charge the top knob and the two gold leaves — carrying the same sign of charge — push each other apart. The wider they spread, the stronger the repulsion: Coulomb's law, displayed by two strips of gold foil.",
+      photo: {
+        src: "/photos/ch1-l04-electroscope.jpg",
+        alt: "Coulomb's force made visible: the gold-leaf electroscope",
+        fileName: "Gold-leaf electroscope-2.jpg",
+        credit: "Setreset and Marco Angelucci",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Gold-leaf_electroscope-2.jpg",
+      },
+    },
+    {
+      id: "ch1-coulombs-law-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Repel or attract — and how strongly",
+      caption: "Like charges repel, unlike charges attract, with force F = k·q₁·q₂/r². The force on each charge is equal and opposite, and it acts along the line joining them.",
+      primary: true,
+      diagramId: "ch1-d-coulomb-forces",
+    },
+    {
+      id: "ch1-coulombs-law-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The inverse-square law",
+      caption: "Because the force weakens with the square of the distance, doubling the separation quarters the force and tripling it cuts the force to one ninth. This is why electrostatic effects feel strong up close and fade so quickly with distance.",
+      diagramId: "ch1-p-inverse-square",
+    },
+    {
+      id: "ch1-coulombs-law-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Coulomb's law cleaning factory air",
+      caption: "Inside an industrial electrostatic precipitator, particles in exhaust gas are given a charge and then pulled sideways onto collector plates by electrostatic attraction — the same force as the electroscope, scaled up to clean a power station’s flue gas.",
+      photo: {
+        src: "/photos/ch1-l04-precipitator.jpg",
+        alt: "Coulomb's law cleaning factory air",
+        fileName: "Inside of the electrostatic precipitator.jpg",
+        credit: "LukaszKatlewa",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Inside_of_the_electrostatic_precipitator.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'In Micro-Electro-Mechanical Systems (MEMS), such as silicon accelerometers and micromechanical gyroscopes, Coulomb electrostatic attraction is used to actuate micro-mirrors and measure microscopic deflections down to sub-nanometer precision.',
     'In high-voltage power transformers and PCB design, dielectric oil and potting compounds (high ε_r) attenuate intense internal electric forces and prevent premature electrical flashover.'

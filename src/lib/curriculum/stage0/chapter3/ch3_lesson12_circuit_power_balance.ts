@@ -112,6 +112,57 @@ export const ch3_lesson12_circuit_power_balance: CurriculumLesson = {
       commonMistake: 'Assuming all voltage sources must have negative power (-V·I) in the power budget.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l12-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Power on the national scale: a gas turbine station",
+      caption: "A power station is a source in a giant circuit, and its output is audited relentlessly: every watt generated is delivered, lost as heat, or stored. This lesson's power balance — Tellegen's theorem — is that same audit applied to any circuit, however small.",
+      photo: {
+        src: "/photos/ch3-l12-power-station.jpg",
+        alt: "Power on the national scale: a gas turbine station",
+        fileName: "Gas turbine power station, Rye House,.jpg",
+        credit: "sludgegulper",
+        license: "CC BY-SA 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Gas_turbine_power_station,_Rye_House,.jpg",
+      },
+    },
+    {
+      id: "ch3-l12-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "A charging circuit that balances to zero",
+      caption: "The charger delivers 288 W; the series resistor burns 216 W, the battery stores 66 W as it charges, and the sensor load takes 6 W. Signed carefully — delivered negative, absorbed positive — the four powers sum to exactly zero.",
+      primary: true,
+      diagramId: "ch3-d-power-balance",
+    },
+    {
+      id: "ch3-l12-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The Tellegen audit",
+      caption: "Fix a sign convention, compute P = V × I for every element with its own voltage and current, and add them all. Tellegen's theorem guarantees the sum is zero at every instant — making the audit the fastest error detector in circuit analysis.",
+      diagramId: "ch3-p-power-audit",
+    },
+    {
+      id: "ch3-l12-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Generation meets load: rooftop solar in Gujarat",
+      caption: "These rooftop panels turn each home into a small power-balance problem: panel output splits between the house loads and export to the grid, and the meter audits both directions. The theorem of this lesson is what the utility's bookkeeping relies on.",
+      photo: {
+        src: "/photos/ch3-l12-rooftop-solar.jpg",
+        alt: "Generation meets load: rooftop solar in Gujarat",
+        fileName: "Rooftop Solar panels on homes in Mehsana, Gujarat, India.jpg",
+        credit: "Nizil Shah",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Rooftop_Solar_panels_on_homes_in_Mehsana,_Gujarat,_India.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Solar MPPT Battery Charging: Solar charge controllers continuously solve power balance equations to maximize delivered photovoltaic power (P = V_pv · I_pv) while regulating absorbed battery charging power.',
     'Thermal Enclosure Management: In sealed avionics and automotive engine ECUs, all power absorbed by internal electronics (∑ P_absorbed) converts into thermal heat, requiring exact power audits to size cooling heatsinks.'

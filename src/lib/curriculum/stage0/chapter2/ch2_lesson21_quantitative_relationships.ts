@@ -123,6 +123,57 @@ export const LESSON_21_QUANTITATIVE_RELATIONSHIPS: CurriculumLesson = {
       commonMistake: 'Using P = I²R when only Voltage and Resistance are known, requiring an unnecessary intermediate calculation of I = V/R.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-quantitative-relationships-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The bench where formulas earn their keep",
+      caption: "A home electronics lab: the place where V = IR stops being homework and becomes the difference between a working circuit and a burnt one. This lesson organises the twelve everyday formulas into one wheel.",
+      photo: {
+        src: "/photos/ch2-l21-home-lab.jpg",
+        alt: "The bench where formulas earn their keep",
+        fileName: "Home Electronics Lab.jpg",
+        credit: "Jason Stephens from New York, USA",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Home_Electronics_Lab.jpg",
+      },
+    },
+    {
+      id: "ch2-quantitative-relationships-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The wheel, drawn properly",
+      caption: "Four quantities at the wheel's heart, twelve formulas in the boxes around it: three ways to find each of V, I, R and P from any two others. Underneath the twelve stand just two laws — Ohm's law and the power law.",
+      primary: true,
+      diagramId: "ch2-d-ohm-wheel",
+    },
+    {
+      id: "ch2-quantitative-relationships-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Using the wheel in three steps",
+      caption: "Name the unknown first, pick its formula second, do arithmetic last: 12 V across 4 Ω wants I, the wheel offers V/R, and 3 A falls out — then the same wheel hands you P = 36 W. Order matters more than memory.",
+      diagramId: "ch2-p-wheel-usage",
+    },
+    {
+      id: "ch2-quantitative-relationships-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A breadboard circuit that obeys the wheel",
+      caption: "An LED, a resistor and connecting wires on a breadboard: choosing that resistor is the wheel in action — supply voltage minus LED drop, divided by the wanted current, gives the ohms to reach for.",
+      photo: {
+        src: "/photos/ch2-l21-breadboard.jpg",
+        alt: "A breadboard circuit that obeys the wheel",
+        fileName: "Circuit with components visible and breadboard with led and resistance and wire.jpg",
+        credit: "T Matheij",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Circuit_with_components_visible_and_breadboard_with_led_and_resistance_and_wire.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Selecting Current Sense Resistors: When measuring a 10 A motor current with an ADC that has a 0-to-1V input range, select R using R = V / I = 1.0 V / 10 A = 0.10 Ω. Check power rating with P = I² · R = 10² × 0.10 = 10.0 Watts.',
     'Automotive 12V to 24V Conversion: In commercial trucks using 24V instead of 12V, a headlight of the same wattage (P = 60W) draws only half the current (I = P/V = 2.5A vs 5.0A), allowing wire copper cross-section to be cut in half.'

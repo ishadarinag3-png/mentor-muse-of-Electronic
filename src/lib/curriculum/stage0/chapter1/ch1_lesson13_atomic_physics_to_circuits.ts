@@ -114,6 +114,56 @@ export const LESSON_13_ATOMIC_PHYSICS_TO_CIRCUITS: CurriculumLesson = {
       commonMistake: 'Treating circuit equations as fundamental laws of nature rather than approximate engineering models.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-atomic-physics-to-circuits-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The top of the hierarchy: a complete motherboard",
+      caption: "Everything in this chapter exists to explain boards like this one. Its tidy circuit behaviour — clean voltages, reliable logic — is what atomic physics looks like after several levels of well-behaved approximation.",
+      photo: {
+        src: "/photos/ch1-l13-motherboard.jpg",
+        alt: "The top of the hierarchy: a complete motherboard",
+        fileName: "Computer motherboard 6.jpg",
+        credit: "Kurt Kaiser",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Computer_motherboard_6.jpg",
+      },
+    },
+    {
+      id: "ch1-atomic-physics-to-circuits-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Zooming from system to atom",
+      caption: "Each level of electronics is built from the level below: systems from boards, boards from chips, chips from transistors, transistors from crystals, crystals from atoms. When a top-level rule fails — at high speed, voltage or temperature — the answer is always found by zooming down.",
+      diagramId: "ch1-d-zoom-chain",
+    },
+    {
+      id: "ch1-atomic-physics-to-circuits-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "One tap of a torch button, traced through the tiers",
+      caption: "A single everyday event uses every tier at once: software commands it, circuit laws size the current, the LED’s bandgap sets the colour, fields move the charges, and atoms pay out photons. The tiers are not separate subjects — they are one event described at five depths.",
+      diagramId: "ch1-p-tier-flow",
+    },
+    {
+      id: "ch1-atomic-physics-to-circuits-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The circuit level, up close",
+      caption: "Zoom into the board and the abstraction becomes physical: copper tracks are the 'wires' of circuit theory, solder joints the 'nodes'. Kirchhoff's laws work because at this scale the fields are neatly confined to the components — the lumped-circuit bargain from Lesson 1.",
+      photo: {
+        src: "/photos/ch1-l13-pcb-macro.jpg",
+        alt: "The circuit level, up close",
+        fileName: "Green circuit board II (2389301870).jpg",
+        credit: "Peter Shanks from Hobart, Australia",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Green_circuit_board_II_(2389301870).jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'High-Speed Signal Integrity: On a 10 Gbps PCIe bus, a square wave pulse transition takes only 20 picoseconds. At this timescale, current does not flow through the wire loop like a simple resistor; the signal travels as an electromagnetic wave guided by the dielectric between the trace and ground plane, with energy reflections occurring at any impedance mismatch (Z_0 = sqrt(L/C)).',
     'Hardware Debugging Mastery: When an analog amplifier oscillates uncontrollably, junior engineers swap resistors randomly; senior engineers recognize that stray parasitic capacitance (Tier 3 electric fields) between output and input pins is creating unmodeled positive feedback.'

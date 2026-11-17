@@ -105,6 +105,57 @@ export const LESSON_8_ELECTROMOTIVE_FORCE: CurriculumLesson = {
       commonMistake: 'Assuming a 9V battery will always provide 9V regardless of whether you draw 10 mA or 2 Amperes.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-electromotive-force-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The 12 V that is not always 12 V",
+      caption: "A car battery promises about 12 V, yet its terminals sag when the starter motor cranks. The gap between the promised EMF and the delivered terminal voltage is internal resistance — the subject of this lesson.",
+      photo: {
+        src: "/photos/ch2-l08-car-battery.jpg",
+        alt: "The 12 V that is not always 12 V",
+        fileName: "Starterbatterie Blei-Calcium.jpg",
+        credit: "Rainer Kamenz",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Starterbatterie_Blei-Calcium.jpg",
+      },
+    },
+    {
+      id: "ch2-electromotive-force-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Inside a real battery",
+      caption: "Model any real source as an ideal EMF in series with an internal resistance r. The chemistry provides the lift; the battery's own materials tax the current on its way out, so terminal voltage falls as load current rises.",
+      primary: true,
+      diagramId: "ch2-d-real-battery",
+    },
+    {
+      id: "ch2-electromotive-force-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Sag in three stages",
+      caption: "Watch the terminals as load grows: no load, full 12.0 V; moderate load, 2 V lost inside the battery; heavy load, 5 V lost and only 7 V delivered. A tired battery is usually a healthy EMF hiding behind a grown internal resistance.",
+      diagramId: "ch2-p-terminal-sag",
+    },
+    {
+      id: "ch2-electromotive-force-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Charging works the equation backwards",
+      caption: "A smart charger connected to an auxiliary battery must push current in against the EMF, so it applies more than 12 V — enough to overcome both the EMF and the drop across internal resistance. The same model explains charging and discharging.",
+      photo: {
+        src: "/photos/ch2-l08-battery-charger.jpg",
+        alt: "Charging works the equation backwards",
+        fileName: "Auxiliary Battery & CTEK charger.jpg",
+        credit: "Stephan Ridgway from Brisbane, Australia",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Auxiliary_Battery_%26_CTEK_charger.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Car Starting Brownout: When an automotive starter motor cranks an engine, it draws 300 to 500 A. Even with a tiny battery internal resistance of R_int = 0.015 Ω, the voltage drop is I · R_int = 400 · 0.015 = 6.0 V. The 12.6 V battery sags to 6.6 V during cranking, which is why headlights dim and dashboard electronics must be rated for low-voltage survival.',
     'LiPo Battery "C-Rating": In RC drones and power tools, lithium polymer batteries are rated by discharge C-rate (e.g. 50C), which directly corresponds to ultra-low internal resistance (< 2 mΩ per cell) allowing 100 A+ bursts without severe voltage sag.'

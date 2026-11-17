@@ -93,6 +93,57 @@ export const LESSON_7_VOLTAGE_BETWEEN_TWO_POINTS: CurriculumLesson = {
       commonMistake: 'Assuming that the negative DMM probe must always be clipped to 0V Ground (a DMM is fully floating and can measure across any two nodes).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-voltage-between-two-points-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Two leads, two points",
+      caption: "Every voltage measurement touches two points — this oscilloscope probe and its ground lead define the pair. A voltage never belongs to a single point; it is the difference between two, and this lesson builds that discipline.",
+      photo: {
+        src: "/photos/ch2-l07-scope-probe.jpg",
+        alt: "Two leads, two points",
+        fileName: "Old Soviet oscilloscope probe.JPG",
+        credit: "afonkin08",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Old_Soviet_oscilloscope_probe.JPG",
+      },
+    },
+    {
+      id: "ch2-voltage-between-two-points-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "V_AB = V_A − V_B",
+      caption: "Node A sits at 8 V and node B at 3 V, both measured against ground — but the component between them only ever feels the difference, 5 V. The voltmeter connected directly across it reports exactly that difference.",
+      primary: true,
+      diagramId: "ch2-d-differential-voltage",
+    },
+    {
+      id: "ch2-voltage-between-two-points-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Measuring where ground does not exist",
+      caption: "A battery-powered circuit floats: none of its points has a defined voltage to earth, yet differences between its points are perfectly defined. The meter reports only the difference between its leads — swap them and the sign flips.",
+      diagramId: "ch2-p-floating-measurement",
+    },
+    {
+      id: "ch2-voltage-between-two-points-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Probing a live circuit",
+      caption: "A multimeter connected across a working circuit: red lead on one point, black on another, and the display shows the difference. Choosing the black lead's home is choosing your reference — the most common measurement mistake is forgetting that.",
+      photo: {
+        src: "/photos/ch2-l07-probing.jpg",
+        alt: "Probing a live circuit",
+        fileName: "Fluke 70 series II multimeter (connected) 01.jpg",
+        credit: "OliCol11",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Fluke_70_series_II_multimeter_(connected)_01.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Oscilloscope Ground Clip Hazard: Unlike a battery-powered DMM (which is galvanically isolated and floating), standard bench oscilloscope probe ground clips are physically connected to mains Earth Ground. Clipping an oscilloscope ground lead to Node B (+20V) creates a dead short from Node B to Earth, instantly destroying the board or probe.',
     'Differential Probes: To safely measure voltage across R2 (+20V to +12V) with an oscilloscope, you MUST use an active differential probe or perform a math subtraction (Ch1 - Ch2).'

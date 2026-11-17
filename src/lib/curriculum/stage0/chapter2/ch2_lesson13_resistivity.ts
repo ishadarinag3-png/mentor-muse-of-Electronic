@@ -100,6 +100,57 @@ export const LESSON_13_RESISTIVITY: CurriculumLesson = {
       commonMistake: 'Confusing the units of resistivity (Ω·m) with resistance per meter (Ω/m). Resistivity has units of Ω·m because R = ρ·(L/A).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-resistivity-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The wire that wants to be resistive",
+      caption: "A nichrome heating element: an alloy engineered to resist. Resistivity is the material's own fingerprint — geometry decides how much wire you use, but the material decides how hard each metre fights the current.",
+      photo: {
+        src: "/photos/ch2-l13-nichrome.jpg",
+        alt: "The wire that wants to be resistive",
+        fileName: "Nichrome wire heating element.jpg",
+        credit: "Stepan Drunks",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Nichrome_wire_heating_element.jpg",
+      },
+    },
+    {
+      id: "ch2-resistivity-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Resistivity, defined by a cube",
+      caption: "Imagine a one-metre cube of the material with current entering one face: the resistance measured face-to-face is numerically the resistivity. Copper's cube would read about 17 nano-ohms — which is why real measurements use long, thin samples.",
+      primary: true,
+      diagramId: "ch2-d-unit-cube",
+    },
+    {
+      id: "ch2-resistivity-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Five materials, identical wires",
+      caption: "Hold geometry fixed — one metre, one square millimetre — and only the material changes. Silver and copper sit near 0.017 Ω, nichrome leaps to about 1.1 Ω, carbon to roughly 35 Ω. The entire spread is resistivity and nothing else.",
+      diagramId: "ch2-p-material-ranking",
+    },
+    {
+      id: "ch2-resistivity-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A precision resistance coil",
+      caption: "Laboratory resistance coils are wound from alloys chosen for stable, known resistivity — manganin and constantan barely change with temperature. Standards labs keep coils like this as the physical embodiment of the ohm.",
+      photo: {
+        src: "/photos/ch2-l13-resistance-coil.jpg",
+        alt: "A precision resistance coil",
+        fileName: "Resistance coil 001.jpg",
+        credit: "Jeremyida002",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Resistance_coil_001.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Silicon Doping in Integrated Circuits: Pure silicon has high resistivity (2300 Ω·m). Ion implantation of phosphorus (N-type) or boron (P-type) at concentrations of 10¹⁹ atoms/cm³ drops resistivity to 0.001 Ω·cm (10⁻⁵ Ω·m), converting semiconductor silicon into conductive interconnects and transistor channels.',
     'Gold Wire Bonding: While copper and silver have slightly lower resistivity, gold (2.44 × 10⁻⁸ Ω·m) is used for microscopic bond wires (25 μm diameter) connecting silicon dies to IC lead frames because gold never forms an insulating oxide layer at room temperature.'

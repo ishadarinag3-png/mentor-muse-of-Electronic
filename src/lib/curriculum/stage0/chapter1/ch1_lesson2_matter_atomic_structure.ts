@@ -97,6 +97,55 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
       commonMistake: 'Assuming that all Group IV elements with 4 valence electrons behave identically.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-matter-atomic-structure-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Atoms, photographed: a gold surface",
+      caption: "This is a real image of individual gold atoms, taken with a scanning tunnelling microscope — each bright bump is one atom. Electronics begins here: everything a circuit does is arranged by how atoms hold or release their outer electrons.",
+      photo: {
+        src: "/photos/ch1-l02-stm-gold-atoms.jpg",
+        alt: "Atoms, photographed: a gold surface",
+        fileName: "Atomic resolution Au100.JPG",
+        credit: "Erwinrossen",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Atomic_resolution_Au100.JPG",
+      },
+    },
+    {
+      id: "ch1-matter-atomic-structure-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Copper vs silicon: the shells that decide everything",
+      caption: "Copper's single outer electron sits far from the nucleus and is weakly attracted, so it escapes and joins the shared electron sea. Silicon's four outer electrons are locked into covalent bonds with neighbours — freed only when given enough energy (1.12 eV).",
+      primary: true,
+      diagramId: "ch1-d-atom-shells",
+    },
+    {
+      id: "ch1-matter-atomic-structure-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "How a metal gets its free electrons",
+      caption: "In a copper lattice each atom contributes roughly one electron to a shared 'sea' that belongs to the whole metal, not to any single atom. That sea — about 8.5 × 10²⁸ electrons per cubic metre — is what carries current.",
+      diagramId: "ch1-p-free-electron",
+    },
+    {
+      id: "ch1-matter-atomic-structure-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Atomic structure at industrial scale: a silicon wafer",
+      caption: "A researcher holds a wafer of almost perfectly ordered silicon atoms — trillions of identical lattices like the one in this lesson. Controlling which atoms sit in that lattice is how every chip begins.",
+      photo: {
+        src: "/photos/ch1-l02-silicon-wafer-lab.jpg",
+        alt: "Atomic structure at industrial scale: a silicon wafer",
+        fileName: "Silicon wafer researcher.jpg",
+        credit: "U.S. Department of Energy",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Silicon_wafer_researcher.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Copper is selected for PCB traces and cabling because its 1 valence electron per atom gives the lowest cost-to-conductivity ratio of any non-precious metal.',
     'Silicon is selected for microchips because its 4 valence electrons allow precise control of conductivity over 8 orders of magnitude via chemical doping (introducing Group III or Group V atoms).'

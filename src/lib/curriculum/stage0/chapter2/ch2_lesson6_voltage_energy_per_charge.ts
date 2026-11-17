@@ -98,6 +98,57 @@ export const LESSON_6_VOLTAGE_ENERGY_PER_CHARGE: CurriculumLesson = {
       commonMistake: 'Thinking that voltage is a physical substance flowing through the wire (current flows; voltage is the energy carried per unit of flowing charge).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-voltage-energy-per-charge-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Small cells, honest joules",
+      caption: "Each AA cell is a 1.5 V promise: every coulomb it pushes around a circuit receives 1.5 joules of energy. Voltage ratings on batteries are really energy-per-charge ratings — this lesson makes that precise.",
+      photo: {
+        src: "/photos/ch2-l06-aa-batteries.jpg",
+        alt: "Small cells, honest joules",
+        fileName: "IKEA LADDA rechargeable AA-batteries.jpg",
+        credit: "RAIL P (RAIL.PHOTOGRAPHY)",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:IKEA_LADDA_rechargeable_AA-batteries.jpg",
+      },
+    },
+    {
+      id: "ch2-voltage-energy-per-charge-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Volts are joules per coulomb",
+      caption: "Compare the energy ticket each coulomb receives: 1.5 J from an AA cell, 12 J from a car battery. The charge is the same courier in both cases — only the energy it carries differs, and that difference is the voltage.",
+      primary: true,
+      diagramId: "ch2-d-energy-per-charge",
+    },
+    {
+      id: "ch2-voltage-energy-per-charge-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The per-coulomb ledger",
+      caption: "Follow one coulomb around a loop with a notebook: the source credits it 12 J, the lamp spends 7 J on light and heat, the motor spends 5 J on motion, and it returns with an empty account. Energy bookkeeping always balances.",
+      diagramId: "ch2-p-loop-energy-ledger",
+    },
+    {
+      id: "ch2-voltage-energy-per-charge-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A powerbank is an energy courier service",
+      caption: "Charging a phone is per-charge energy transfer in daily life: the powerbank's coulombs arrive carrying joules, deliver them to the phone battery's chemistry, and the phone later spends them the same way.",
+      photo: {
+        src: "/photos/ch2-l06-powerbank.jpg",
+        alt: "A powerbank is an energy courier service",
+        fileName: "Charging smartphone with powerbank 20180312.jpg",
+        credit: "Santeri Viinamäki",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Charging_smartphone_with_powerbank_20180312.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Electric Vehicle Battery Rating: EV battery packs are rated in kilowatt-hours (kWh) rather than just Ampere-hours (Ah) because energy capacity determines driving range: Energy (kWh) = Voltage (V) × Capacity (Ah) / 1000.',
     'Silicon Bandgap Energy (E_g): In semiconductors, the energy required to promote a valence electron into the conduction band is ~1.12 eV in silicon (equivalent to moving an electron across a 1.12 V potential barrier).'

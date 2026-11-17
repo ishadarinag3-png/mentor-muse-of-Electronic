@@ -125,6 +125,57 @@ export const LESSON_10_POWER: CurriculumLesson = {
       commonMistake: 'Selecting a standard 1/4W resistor because "it’s just a small LED circuit", causing the resistor to overheat and smoke.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-power-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Five kilowatts on demand",
+      caption: "An electric shower is among the hungriest appliances in a home — several kilowatts converted to heat the instant water flows. Power ratings like this decide cable sizes, breaker ratings and whether a circuit is safe.",
+      photo: {
+        src: "/photos/ch2-l10-electric-shower.jpg",
+        alt: "Five kilowatts on demand",
+        fileName: "Chuveiro eletrico brasileiro.jpg",
+        credit: "HenriqueBarraMansa",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Chuveiro_eletrico_brasileiro.jpg",
+      },
+    },
+    {
+      id: "ch2-power-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The passive sign convention",
+      caption: "Label a component's positive terminal and watch the current: entering the positive terminal means the element absorbs P = V × I; leaving it means the element delivers. The convention turns sign into information — positive absorbs, negative supplies.",
+      primary: true,
+      diagramId: "ch2-d-passive-sign",
+    },
+    {
+      id: "ch2-power-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Power always balances",
+      caption: "Trace 24 W leaving a source: 14 W into the lamp, 6 W into the heater, 4 W into the motor. Nothing vanishes and nothing appears — at every instant, power delivered equals power absorbed, a check that catches calculation errors.",
+      diagramId: "ch2-p-power-balance",
+    },
+    {
+      id: "ch2-power-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Ratings are thermal promises",
+      caption: "Power transistors bolted to heatsinks: a device's power rating is really a promise about how much heat it can shed. Exceed the watts and the silicon overheats long before any electrical limit is reached.",
+      photo: {
+        src: "/photos/ch2-l10-heatsinks.jpg",
+        alt: "Ratings are thermal promises",
+        fileName: "Power Transistor Heat Sinks.jpg",
+        credit: "DMGualtieri",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Power_Transistor_Heat_Sinks.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'SMD Resistor Power Sizing: Standard 0805 SMD resistors are rated for 1/8W (125 mW). If placed in a 5V line with 100 Ω (P = 5²/100 = 250 mW), the component will reach > 150°C and desolder itself from the PCB.',
     'Efficiency of Switching Regulators: Because linear drop resistors waste power as heat (P = V_drop · I), engineers replace them with switching buck regulators that achieve 90-95% efficiency, reducing wasted heat from 348 mW down to ~30 mW.'

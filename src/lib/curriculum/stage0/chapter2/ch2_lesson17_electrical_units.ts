@@ -107,6 +107,57 @@ export const LESSON_17_ELECTRICAL_UNITS: CurriculumLesson = {
       commonMistake: 'Treating electrical units as isolated abstract symbols rather than interchangeable dimensional building blocks.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-electrical-units-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Where units are kept honest",
+      caption: "An electrical engineering laboratory: the place where quantities meet their definitions through calibrated instruments. Every unit in this chapter traces back to standards maintained in labs like this one.",
+      photo: {
+        src: "/photos/ch2-l17-lab.jpg",
+        alt: "Where units are kept honest",
+        fileName: "Electrical engineering laboratory (14157716308).jpg",
+        credit: "Aalto University Library and Archive Commons",
+        license: "No restrictions",
+        licenseUrl: "https://www.flickr.com/commons/usage/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrical_engineering_laboratory_(14157716308).jpg",
+      },
+    },
+    {
+      id: "ch2-electrical-units-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Six quantities, one web",
+      caption: "No electrical unit stands alone. Amperes are coulombs per second, volts are joules per coulomb, ohms are volts per ampere, watts are volts times amperes — pull any thread and the whole framework moves.",
+      primary: true,
+      diagramId: "ch2-d-units-web",
+    },
+    {
+      id: "ch2-electrical-units-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Unfolding the ohm",
+      caption: "Take the ohm apart step by step: volts per ampere, then joules-seconds per coulomb squared, finally kilograms, metres, amperes and seconds. Every derived unit unfolds into base units — a fact the next lessons weaponise against wrong formulas.",
+      diagramId: "ch2-p-unit-derivation",
+    },
+    {
+      id: "ch2-electrical-units-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A bench multimeter speaks all of them",
+      caption: "A precision bench multimeter displays volts, amperes and ohms from one instrument because the quantities interconvert: internally it measures a few things well and derives the rest through the web you just drew.",
+      photo: {
+        src: "/photos/ch2-l17-bench-dmm.jpg",
+        alt: "A bench multimeter speaks all of them",
+        fileName: "Fluke 45 Digital Multimeter.jpg",
+        credit: "Whiteknight",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Fluke_45_Digital_Multimeter.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Sanity Checking Engineering Equations: When deriving complex filter transfer functions or impedance equations, performing a dimensional check in SI base units immediately reveals missing terms (such as a missing frequency ω or misplaced resistor factor) before testing in hardware.',
     'Mixed-Unit Datasheet Traps: In battery datasheets, capacity is often given in milliampere-hours (mAh). Multiplying mAh by nominal voltage (V) yields milliwatt-hours (mWh), which must be divided by 1000 to obtain Watt-hours (Wh).'

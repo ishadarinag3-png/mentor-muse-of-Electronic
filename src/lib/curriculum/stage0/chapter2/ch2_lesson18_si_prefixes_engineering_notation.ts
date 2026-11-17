@@ -85,6 +85,55 @@ export const LESSON_18_SI_PREFIXES_ENGINEERING_NOTATION: CurriculumLesson = {
       commonMistake: 'Assuming a capacitor marked "104" means 104 microfarads (it actually means 100,000 pF = 100 nF = 0.1 μF).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-si-prefixes-engineering-notation-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Thousands of components, each labelled in code",
+      caption: "A surface-mount feeder tape carries reels of components whose values are printed as compact codes — 103, 4R7, 104. Reading those codes fluently is a bench skill, and it rests entirely on the SI prefixes of this lesson.",
+      photo: {
+        src: "/photos/ch2-l18-smd-feeder.jpg",
+        alt: "Thousands of components, each labelled in code",
+        fileName: "Surface mount component feeder.jpg",
+        credit: "Peripitus",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Surface_mount_component_feeder.jpg",
+      },
+    },
+    {
+      id: "ch2-si-prefixes-engineering-notation-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The thousand-fold ladder",
+      caption: "Prefixes climb in steps of a thousand: pico, nano, micro, milli, plain, kilo, mega, giga. Engineering notation parks every value on one of these rungs, so a number is always between 1 and 999 with a prefix doing the heavy lifting.",
+      diagramId: "ch2-d-prefix-ladder",
+    },
+    {
+      id: "ch2-si-prefixes-engineering-notation-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Decoding, step by step",
+      caption: "Three codes decoded slowly: 473 keeps 47 and adds three zeros; 4R7 hides its decimal point inside the letter R; 104 on a capacitor answers in picofarads and converts to 100 nF. One grammar covers nearly every marked component.",
+      diagramId: "ch2-p-code-decoding",
+    },
+    {
+      id: "ch2-si-prefixes-engineering-notation-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Reading values off real components",
+      caption: "An array of real axial resistors, their values carried by coloured bands and printed codes. Fluency here is speed: an engineer glances and knows the value, because the prefix system leaves only one sane reading.",
+      photo: {
+        src: "/photos/ch2-l18-resistors.jpg",
+        alt: "Reading values off real components",
+        fileName: "Electronic-Axial-Lead-Resistors-Array.jpg",
+        credit: "Evan-Amos",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electronic-Axial-Lead-Resistors-Array.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'SPICE Simulator Syntax Rules: In SPICE (LTspice, PSpice, NGspice), lowercase "m" means milli (10⁻³), and "meg" means Mega (10⁶). If you type a 1 Megaohm feedback resistor as "1M", SPICE interprets it as 1 milliohm (0.001 Ω), shorting out your amplifier feedback loop!',
     'Decoupling Capacitor Stacking: High-speed digital ICs place a 100 nF (0.1 μF) ceramic capacitor in parallel with a 10 μF tantalum capacitor to provide low impedance across both high-frequency (MHz) and low-frequency (kHz) switching transients.'

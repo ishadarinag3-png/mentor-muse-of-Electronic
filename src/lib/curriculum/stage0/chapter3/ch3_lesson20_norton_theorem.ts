@@ -116,6 +116,57 @@ export const ch3_lesson20_norton_theorem: CurriculumLesson = {
       commonMistake: 'Calculating I_N by dividing open-circuit voltage by load resistance instead of internal Thévenin resistance.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l20-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A current source in a box: an LED driver",
+      caption: "This little driver is bought precisely because it behaves as a current source: it holds its output current steady while the voltage adjusts itself to the load. Norton's theorem says every network has such a current-source portrait, and this lesson draws it.",
+      photo: {
+        src: "/photos/ch3-l20-led-driver.jpg",
+        alt: "A current source in a box: an LED driver",
+        fileName: "10W LED driver.JPG",
+        credit: "Dmitry G",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:10W_LED_driver.JPG",
+      },
+    },
+    {
+      id: "ch3-l20-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The Norton equivalent at work",
+      caption: "The lesson's network — 40 V, three resistors and a 5 A source — becomes a 4.44 A source in parallel with 10.8 Ω. Current division then hands the 10 Ω load 2.31 A: the same answer Thévenin's form gives, reached by the current road instead of the voltage road.",
+      primary: true,
+      diagramId: "ch3-d-norton-equivalent",
+    },
+    {
+      id: "ch3-l20-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The Norton recipe",
+      caption: "Remove the load, short the terminals on paper, and the current through that short is I_N; R_N is the same looking-back resistance as R_th, found with the sources off. Choose Norton when the load sits in parallel and current division is the natural tool.",
+      diagramId: "ch3-p-norton-recipe",
+    },
+    {
+      id: "ch3-l20-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Parallel loads sharing current: an LED strip installation",
+      caption: "The strip behind this television is many LED sections in parallel, dividing the driver's current between them — current division in the wild. Norton's form, a current source in parallel with its resistance, is the native language of circuits like this one.",
+      photo: {
+        src: "/photos/ch3-l20-led-strip.jpg",
+        alt: "Parallel loads sharing current: an LED strip installation",
+        fileName: "LED strip light on the backside of a TV.jpg",
+        credit: "Stilfehler",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:LED_strip_light_on_the_backside_of_a_TV.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'BJT and MOSFET Transistor Output Stages: In analog IC design, transistor collectors and drains behave as high-impedance Norton current sources (I_out = g_m · v_in, R_N = r_o ≈ 50 kΩ to 1 MΩ).',
     'Photodiode Equivalent Circuits: In optical communications, a photodiode under reverse bias is modeled as a light-dependent Norton current source (I_photo = R · P_opt) in parallel with junction resistance and capacitance.'

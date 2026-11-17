@@ -114,6 +114,57 @@ export const LESSON_15_TEMPERATURE_AND_RESISTANCE: CurriculumLesson = {
       commonMistake: 'Assuming all resistors increase resistance when heated (carbon film and semiconductors decrease resistance with heat).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-temperature-and-resistance-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A thermistor bead: resistance as thermometer",
+      caption: "This tiny glass bead is an NTC thermistor — a semiconductor pellet whose resistance falls steeply as it warms. Temperature and resistance are locked together in every material; this lesson quantifies the lock.",
+      photo: {
+        src: "/photos/ch2-l15-ntc-bead.jpg",
+        alt: "A thermistor bead: resistance as thermometer",
+        fileName: "NTC bead.jpg",
+        credit: "Ansgar Hellwig",
+        license: "CC BY-SA 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:NTC_bead.jpg",
+      },
+    },
+    {
+      id: "ch2-temperature-and-resistance-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Three families of R–T behaviour",
+      caption: "Plot resistance against temperature and three personalities appear: metals climb in a straight line, NTC semiconductors plunge along a curve, and PTC devices stay flat until they trip sharply upward. One graph organises the whole lesson.",
+      primary: true,
+      diagramId: "ch2-d-rt-curves",
+    },
+    {
+      id: "ch2-temperature-and-resistance-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The RTD measurement chain",
+      caption: "Follow a temperature through the chain: heat sets the platinum element's resistance, a bridge and converter turn ohms into digits, and the display turns digits back into degrees. Every link must be honest or the reading lies.",
+      diagramId: "ch2-p-rtd-chain",
+    },
+    {
+      id: "ch2-temperature-and-resistance-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A Pt100 probe, ready for industry",
+      caption: "This three-wire Pt100 sensor is the workhorse of industrial temperature measurement: 100 Ω at 0 °C, rising a predictable 0.385 Ω per degree. The third wire exists to cancel lead resistance — a trick Lesson 16 generalises.",
+      photo: {
+        src: "/photos/ch2-l15-pt100.jpg",
+        alt: "A Pt100 probe, ready for industry",
+        fileName: "3 wire PT100 Sensor.jpg",
+        credit: "Suyash Dwivedi",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:3_wire_PT100_Sensor.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Inrush Current Limiting with NTC Thermistors: Power supplies place a power NTC thermistor in series with the AC mains input. When cold at startup, its high resistance (e.g. 10 Ω) limits huge capacitor charging inrush current. Within seconds, steady operating current heats the NTC, causing its resistance to drop to < 0.2 Ω, minimizing continuous power loss.',
     'PTC Polyfuse (Resettable Fuse): Polymer PTC devices have a sharp non-linear resistance spike at 85°C. Under short-circuit overcurrent, Joule self-heating trips the polymer into a high-resistance state (kΩ), choking current to safe microamps. When power is removed and the device cools, it automatically resets to < 0.1 Ω.'

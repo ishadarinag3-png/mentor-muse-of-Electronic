@@ -107,6 +107,57 @@ export const LESSON_9_ELECTRICAL_ENERGY: CurriculumLesson = {
       commonMistake: 'Confusing power with energy: a 300 J energy pulse delivered in 4 ms produces 75,000 W of instantaneous power, but the total energy is still only 300 Joules.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-electrical-energy-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The meter that counts your joules",
+      caption: "A household electricity meter totals the energy a home consumes, billing by the kilowatt-hour. Energy — not voltage, not current — is what you actually pay for, and this lesson defines how it accumulates.",
+      photo: {
+        src: "/photos/ch2-l09-meter.jpg",
+        alt: "The meter that counts your joules",
+        fileName: "Electricity meter in India.jpg",
+        credit: "GautamSudhanshu",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electricity_meter_in_India.jpg",
+      },
+    },
+    {
+      id: "ch2-electrical-energy-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Energy = power × time",
+      caption: "Compare three bars: a 10 W lamp for an hour uses 36 kJ; a 2 kW kettle for three minutes uses ten times more; one billed unit, a kilowatt-hour, is 3.6 MJ. Power tells the rate — energy is the accumulated total.",
+      primary: true,
+      diagramId: "ch2-d-energy-bars",
+    },
+    {
+      id: "ch2-electrical-energy-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Store slowly, spend instantly",
+      caption: "A capacitor charges gently over seconds, banking half-CV-squared of energy, then releases it in a millisecond flash. Separating the charging rate from the spending rate is the whole trick behind flash lamps, defibrillators and pulse lasers.",
+      diagramId: "ch2-p-capacitor-pulse",
+    },
+    {
+      id: "ch2-electrical-energy-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Three minutes of 2,000 watts",
+      caption: "An electric kettle is the energy equation you can hear: roughly 2 kW for about three minutes is 360 kJ — enough to bring a litre of water close to boiling. Its rating plate states power; the meter bills the energy.",
+      photo: {
+        src: "/photos/ch2-l09-kettle.jpg",
+        alt: "Three minutes of 2,000 watts",
+        fileName: "2023 Czajnik elektryczny Bosch (1).jpg",
+        credit: "Jacek Halicki",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:2023_Czajnik_elektryczny_Bosch_(1).jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Supercapacitors in Energy Harvesting: In solar and vibration IoT nodes, supercapacitors (e.g. 5.0 F, 3.3V) store W = 1/2 · (5) · (3.3)² = 27.2 Joules of energy, providing enough energy to keep an MCU running for hours during dark periods without battery replacement.',
     'Utility Energy Metering: Household electricity meters measure kilowatt-hours (kWh). If a 1500 W space heater runs for 4 hours each day for 30 days, the total energy consumed is W = 1.5 kW × 4 h × 30 = 180 kWh (costing $27 at $0.15/kWh).'

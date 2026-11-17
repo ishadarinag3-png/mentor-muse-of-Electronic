@@ -1,0 +1,293 @@
+import React from 'react';
+import {
+  EnergyCycleDiagram, DriftVsFieldDiagram, AtomShellsDiagram, FreeElectronDiagram,
+  ChargeQuantizationDiagram, ChargingProcessDiagram, CoulombForcesDiagram,
+  InverseSquareDiagram, FieldLinesDiagram, ParallelPlatesDiagram,
+} from './chapter1DiagramsA';
+import {
+  PotentialHillDiagram, CapacitorChargingDiagram, VoltageStaircaseDiagram,
+  VoltmeterDiagram, DrudeLatticeDiagram, DriftCollisionsDiagram,
+  PolarizationDiagram, BreakdownDiagram,
+} from './chapter1DiagramsB';
+import {
+  SiLatticeDiagram, BandGenerationDiagram, CarrierAvailabilityDiagram,
+  ResistivitySpectrumDiagram, BandgapSpectrumDiagram, OctetBondingDiagram,
+  ZoomChainDiagram, TierFlowDiagram,
+} from './chapter1DiagramsC';
+import {
+  ChargeAccumulationDiagram, ChargeCountingDiagram, CurrentCrossSectionDiagram,
+  CurrentDirectionsDiagram, TwoSpeedsDiagram, SwitchSequenceDiagram,
+  CurrentDensityDiagram, TraceHeatingDiagram,
+} from './chapter2DiagramsA';
+import {
+  PotentialProfileDiagram, LoopWalkDiagram, EnergyPerChargeDiagram,
+  LoopEnergyLedgerDiagram, DifferentialVoltageDiagram, FloatingMeasurementDiagram,
+  RealBatteryDiagram, TerminalSagDiagram,
+} from './chapter2DiagramsB';
+import {
+  EnergyBarsDiagram, CapacitorPulseDiagram, PassiveSignDiagram,
+  PowerBalanceDiagram, ThermalOhmsLawDiagram, FuseOperationDiagram,
+  GeometryLawDiagram, CollisionPathDiagram,
+} from './chapter2DiagramsC';
+import {
+  UnitCubeDiagram, MaterialRankingDiagram, ParallelConductanceDiagram,
+  CurrentDividerFlowDiagram, RtCurvesDiagram, RtdChainDiagram,
+  KelvinDiagram, SneakPathDiagram,
+} from './chapter2DiagramsD';
+import {
+  UnitsWebDiagram, UnitDerivationDiagram, PrefixLadderDiagram,
+  CodeDecodingDiagram, UnitCancellationDiagram, ErrorHuntDiagram,
+  EnergyChainMapDiagram, CoulombJourneyDiagram,
+} from './chapter2DiagramsE';
+import {
+  OhmWheelDiagram, WheelUsageDiagram, MythRealityDiagram,
+  ReturnLoopDiagram, RoundingDiagram, EstimationFlowDiagram,
+  EvPowertrainDiagram, EvEnergyFlowDiagram,
+} from './chapter2DiagramsF';
+import {
+  CircuitAnatomyDiagram, EnergyRoundTripDiagram, NodesBranchesDiagram,
+  CountingMethodDiagram, SymbolGalleryDiagram, BenchToPaperDiagram,
+  SeriesCircuitDiagram, SeriesReductionDiagram,
+} from './chapter3DiagramsA';
+import {
+  ParallelCircuitDiagram, ParallelReductionDiagram, SeriesParallelNetworkDiagram,
+  ReductionStepsDiagram, VoltageDividerDiagram, WiperSweepDiagram,
+  CurrentShuntDiagram, InverseProportionDiagram,
+} from './chapter3DiagramsB';
+import {
+  KclNodeDiagram, KclMethodDiagram, KvlLoopDiagram, KvlLoopWalkDiagram,
+  TwoNodeNetworkDiagram, SystematicMethodDiagram, TellegenBalanceDiagram,
+  PowerAuditDiagram,
+} from './chapter3DiagramsC';
+import {
+  OpenCircuitDiagram, VoltageHuntDiagram, ShortCircuitDiagram,
+  ShortEventDiagram, WireResistanceDiagram, WireTheftDiagram,
+  LoadedDividerDiagram, LoadingStepsDiagram,
+} from './chapter3DiagramsD';
+import {
+  SourceEquivalenceDiagram, EquivalenceTestDiagram, SuperpositionCircuitDiagram,
+  TurnOffRulesDiagram, TheveninEquivalentDiagram, TheveninRecipeDiagram,
+  NortonEquivalentDiagram, NortonRecipeDiagram,
+} from './chapter3DiagramsE';
+import {
+  MaxPowerCurveDiagram, MaxPowerRecipeDiagram, DeltaWyeDiagram,
+  DeltaWyeStepsDiagram, WheatstoneBridgeDiagram, BridgeBalanceDiagram,
+  FaultyBoardDiagram, HalfSplitDiagram,
+} from './chapter3DiagramsF';
+import {
+  TwoRolesDiagram, RolePickerDiagram, MetalFilmCutawayDiagram, LaserTrimDiagram,
+} from './chapter4DiagramsA';
+import {
+  ColorBandsDiagram, FiveBandDecodeDiagram, SmdMarkingsDiagram, PackageLadderDiagram,
+} from './chapter4DiagramsB';
+import {
+  DeratingCurveDiagram, HeatPathDiagram, RfModelDiagram, ZVsFreqDiagram,
+} from './chapter4DiagramsC';
+import {
+  NoiseCircuitDiagram, SulfurFailureDiagram, HvStringDiagram, SelectionFlowDiagram,
+} from './chapter4DiagramsD';
+import {
+  DriftToCircuitDiagram, FieldChainDiagram, ViQuadrantsDiagram, StaticVsDynamicDiagram,
+} from './chapter5DiagramsA';
+import {
+  NonOhmicCurvesDiagram, InrushTimelineDiagram, BenchSetupDiagram, RegressionPlotDiagram,
+} from './chapter5DiagramsB';
+import {
+  DmmArchitectureDiagram, DualSlopeDiagram,
+} from './chapter6DiagramsA';
+import {
+  LoadingCircuitDiagram, RmsVsAverageDiagram, BurdenCircuitDiagram, ParallelDisasterDiagram,
+} from './chapter6DiagramsB';
+import {
+  KelvinSetupDiagram, TwoWireErrorDiagram, CatChainDiagram, SurgeJourneyDiagram,
+} from './chapter6DiagramsC';
+import {
+  Lab1SetupDiagram, Lab1PlotDiagram, LabLoadedDividerDiagram, TheveninMethodDiagram,
+} from './chapter7DiagramsA';
+import {
+  SharedGroundDiagram, StarFixDiagram,
+} from './chapter7DiagramsB';
+import {
+  FndOhmsCircuitDiagram, FndOhmsTriangleDiagram, FndDividerCircuitDiagram, FndLoadingSagDiagram,
+} from './foundationalDiagramsA';
+import {
+  FndRcLowpassDiagram, FndBodePlotDiagram, FndInvertingAmpDiagram, FndSignalJourneyDiagram,
+} from './foundationalDiagramsB';
+
+/**
+ * Diagram registry for the Visual-First mechanism: lesson data references a
+ * diagram by string id (`visuals[].diagramId`); the reader resolves it here.
+ * Future chapters register their diagrams in this same map.
+ */
+export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
+  'ch1-d-energy-cycle': EnergyCycleDiagram,
+  'ch1-p-drift-vs-field': DriftVsFieldDiagram,
+  'ch1-d-atom-shells': AtomShellsDiagram,
+  'ch1-p-free-electron': FreeElectronDiagram,
+  'ch1-d-charge-quantization': ChargeQuantizationDiagram,
+  'ch1-p-charging-process': ChargingProcessDiagram,
+  'ch1-d-coulomb-forces': CoulombForcesDiagram,
+  'ch1-p-inverse-square': InverseSquareDiagram,
+  'ch1-d-field-lines': FieldLinesDiagram,
+  'ch1-p-parallel-plates': ParallelPlatesDiagram,
+  'ch1-d-potential-hill': PotentialHillDiagram,
+  'ch1-p-capacitor-charging': CapacitorChargingDiagram,
+  'ch1-d-voltage-staircase': VoltageStaircaseDiagram,
+  'ch1-p-voltmeter': VoltmeterDiagram,
+  'ch1-d-drude-lattice': DrudeLatticeDiagram,
+  'ch1-p-drift-collisions': DriftCollisionsDiagram,
+  'ch1-d-polarization': PolarizationDiagram,
+  'ch1-p-breakdown': BreakdownDiagram,
+  'ch1-d-si-lattice': SiLatticeDiagram,
+  'ch1-p-band-generation': BandGenerationDiagram,
+  'ch1-d-carrier-availability': CarrierAvailabilityDiagram,
+  'ch1-p-resistivity-spectrum': ResistivitySpectrumDiagram,
+  'ch1-d-bandgap-spectrum': BandgapSpectrumDiagram,
+  'ch1-p-octet-bonding': OctetBondingDiagram,
+  'ch1-d-zoom-chain': ZoomChainDiagram,
+  'ch1-p-tier-flow': TierFlowDiagram,
+  'ch2-d-charge-accumulation': ChargeAccumulationDiagram,
+  'ch2-p-charge-counting': ChargeCountingDiagram,
+  'ch2-d-current-cross-section': CurrentCrossSectionDiagram,
+  'ch2-p-current-directions': CurrentDirectionsDiagram,
+  'ch2-d-two-speeds': TwoSpeedsDiagram,
+  'ch2-p-switch-sequence': SwitchSequenceDiagram,
+  'ch2-d-current-density': CurrentDensityDiagram,
+  'ch2-p-trace-heating': TraceHeatingDiagram,
+  'ch2-d-potential-profile': PotentialProfileDiagram,
+  'ch2-p-loop-walk': LoopWalkDiagram,
+  'ch2-d-energy-per-charge': EnergyPerChargeDiagram,
+  'ch2-p-loop-energy-ledger': LoopEnergyLedgerDiagram,
+  'ch2-d-differential-voltage': DifferentialVoltageDiagram,
+  'ch2-p-floating-measurement': FloatingMeasurementDiagram,
+  'ch2-d-real-battery': RealBatteryDiagram,
+  'ch2-p-terminal-sag': TerminalSagDiagram,
+  'ch2-d-energy-bars': EnergyBarsDiagram,
+  'ch2-p-capacitor-pulse': CapacitorPulseDiagram,
+  'ch2-d-passive-sign': PassiveSignDiagram,
+  'ch2-p-power-balance': PowerBalanceDiagram,
+  'ch2-d-thermal-ohms-law': ThermalOhmsLawDiagram,
+  'ch2-p-fuse-operation': FuseOperationDiagram,
+  'ch2-d-geometry-law': GeometryLawDiagram,
+  'ch2-p-collision-path': CollisionPathDiagram,
+  'ch2-d-unit-cube': UnitCubeDiagram,
+  'ch2-p-material-ranking': MaterialRankingDiagram,
+  'ch2-d-parallel-conductance': ParallelConductanceDiagram,
+  'ch2-p-current-divider-flow': CurrentDividerFlowDiagram,
+  'ch2-d-rt-curves': RtCurvesDiagram,
+  'ch2-p-rtd-chain': RtdChainDiagram,
+  'ch2-d-kelvin': KelvinDiagram,
+  'ch2-p-sneak-path': SneakPathDiagram,
+  'ch2-d-units-web': UnitsWebDiagram,
+  'ch2-p-unit-derivation': UnitDerivationDiagram,
+  'ch2-d-prefix-ladder': PrefixLadderDiagram,
+  'ch2-p-code-decoding': CodeDecodingDiagram,
+  'ch2-d-unit-cancellation': UnitCancellationDiagram,
+  'ch2-p-error-hunt': ErrorHuntDiagram,
+  'ch2-d-energy-chain-map': EnergyChainMapDiagram,
+  'ch2-p-coulomb-journey': CoulombJourneyDiagram,
+  'ch2-d-ohm-wheel': OhmWheelDiagram,
+  'ch2-p-wheel-usage': WheelUsageDiagram,
+  'ch2-d-myth-reality': MythRealityDiagram,
+  'ch2-p-return-loop': ReturnLoopDiagram,
+  'ch2-d-rounding': RoundingDiagram,
+  'ch2-p-estimation-flow': EstimationFlowDiagram,
+  'ch2-d-ev-powertrain': EvPowertrainDiagram,
+  'ch2-p-ev-energy-flow': EvEnergyFlowDiagram,
+  'ch3-d-circuit-anatomy': CircuitAnatomyDiagram,
+  'ch3-p-energy-round-trip': EnergyRoundTripDiagram,
+  'ch3-d-nodes-branches': NodesBranchesDiagram,
+  'ch3-p-counting-method': CountingMethodDiagram,
+  'ch3-d-symbol-gallery': SymbolGalleryDiagram,
+  'ch3-p-bench-to-paper': BenchToPaperDiagram,
+  'ch3-d-series-circuit': SeriesCircuitDiagram,
+  'ch3-p-series-reduction': SeriesReductionDiagram,
+  'ch3-d-parallel-circuit': ParallelCircuitDiagram,
+  'ch3-p-parallel-reduction': ParallelReductionDiagram,
+  'ch3-d-series-parallel-network': SeriesParallelNetworkDiagram,
+  'ch3-p-reduction-steps': ReductionStepsDiagram,
+  'ch3-d-voltage-divider': VoltageDividerDiagram,
+  'ch3-p-wiper-sweep': WiperSweepDiagram,
+  'ch3-d-current-shunt': CurrentShuntDiagram,
+  'ch3-p-inverse-proportion': InverseProportionDiagram,
+  'ch3-d-kcl-node': KclNodeDiagram,
+  'ch3-p-kcl-method': KclMethodDiagram,
+  'ch3-d-kvl-loop': KvlLoopDiagram,
+  'ch3-p-loop-walk': KvlLoopWalkDiagram,
+  'ch3-d-two-node-network': TwoNodeNetworkDiagram,
+  'ch3-p-systematic-method': SystematicMethodDiagram,
+  'ch3-d-power-balance': TellegenBalanceDiagram,
+  'ch3-p-power-audit': PowerAuditDiagram,
+  'ch3-d-open-circuit': OpenCircuitDiagram,
+  'ch3-p-voltage-hunt': VoltageHuntDiagram,
+  'ch3-d-short-circuit': ShortCircuitDiagram,
+  'ch3-p-short-event': ShortEventDiagram,
+  'ch3-d-wire-resistance': WireResistanceDiagram,
+  'ch3-p-wire-theft': WireTheftDiagram,
+  'ch3-d-loaded-divider': LoadedDividerDiagram,
+  'ch3-p-loading-steps': LoadingStepsDiagram,
+  'ch3-d-source-equivalence': SourceEquivalenceDiagram,
+  'ch3-p-equivalence-test': EquivalenceTestDiagram,
+  'ch3-d-superposition-circuit': SuperpositionCircuitDiagram,
+  'ch3-p-turn-off-rules': TurnOffRulesDiagram,
+  'ch3-d-thevenin-equivalent': TheveninEquivalentDiagram,
+  'ch3-p-thevenin-recipe': TheveninRecipeDiagram,
+  'ch3-d-norton-equivalent': NortonEquivalentDiagram,
+  'ch3-p-norton-recipe': NortonRecipeDiagram,
+  'ch3-d-max-power-curve': MaxPowerCurveDiagram,
+  'ch3-p-max-power-recipe': MaxPowerRecipeDiagram,
+  'ch3-d-delta-wye': DeltaWyeDiagram,
+  'ch3-p-delta-wye-steps': DeltaWyeStepsDiagram,
+  'ch3-d-wheatstone-bridge': WheatstoneBridgeDiagram,
+  'ch3-p-bridge-balance': BridgeBalanceDiagram,
+  'ch3-d-faulty-board': FaultyBoardDiagram,
+  'ch3-p-half-split': HalfSplitDiagram,
+  'ch4-d-two-roles': TwoRolesDiagram,
+  'ch4-p-role-picker': RolePickerDiagram,
+  'ch4-d-metal-film-cutaway': MetalFilmCutawayDiagram,
+  'ch4-p-laser-trim': LaserTrimDiagram,
+  'ch4-d-color-bands': ColorBandsDiagram,
+  'ch4-p-five-band-decode': FiveBandDecodeDiagram,
+  'ch4-d-smd-markings': SmdMarkingsDiagram,
+  'ch4-p-package-ladder': PackageLadderDiagram,
+  'ch4-d-derating-curve': DeratingCurveDiagram,
+  'ch4-p-heat-path': HeatPathDiagram,
+  'ch4-d-rf-model': RfModelDiagram,
+  'ch4-p-z-vs-freq': ZVsFreqDiagram,
+  'ch4-d-noise-circuit': NoiseCircuitDiagram,
+  'ch4-p-sulfur-failure': SulfurFailureDiagram,
+  'ch4-d-hv-string': HvStringDiagram,
+  'ch4-p-selection-flow': SelectionFlowDiagram,
+  'ch5-d-drift-to-circuit': DriftToCircuitDiagram,
+  'ch5-p-field-chain': FieldChainDiagram,
+  'ch5-d-vi-quadrants': ViQuadrantsDiagram,
+  'ch5-p-static-vs-dynamic': StaticVsDynamicDiagram,
+  'ch5-d-nonohmic-curves': NonOhmicCurvesDiagram,
+  'ch5-p-inrush-timeline': InrushTimelineDiagram,
+  'ch5-d-bench-setup': BenchSetupDiagram,
+  'ch5-p-regression-plot': RegressionPlotDiagram,
+  'ch6-d-dmm-architecture': DmmArchitectureDiagram,
+  'ch6-p-dual-slope': DualSlopeDiagram,
+  'ch6-d-loading-circuit': LoadingCircuitDiagram,
+  'ch6-p-rms-vs-average': RmsVsAverageDiagram,
+  'ch6-d-burden-circuit': BurdenCircuitDiagram,
+  'ch6-p-parallel-disaster': ParallelDisasterDiagram,
+  'ch6-d-kelvin-setup': KelvinSetupDiagram,
+  'ch6-p-two-wire-error': TwoWireErrorDiagram,
+  'ch6-d-cat-chain': CatChainDiagram,
+  'ch6-p-surge-journey': SurgeJourneyDiagram,
+  'ch7-d-lab1-setup': Lab1SetupDiagram,
+  'ch7-p-lab1-plot': Lab1PlotDiagram,
+  'ch7-d-loaded-divider': LabLoadedDividerDiagram,
+  'ch7-p-thevenin-method': TheveninMethodDiagram,
+  'ch7-d-shared-ground': SharedGroundDiagram,
+  'ch7-p-star-fix': StarFixDiagram,
+  'fnd-d-ohms-circuit': FndOhmsCircuitDiagram,
+  'fnd-p-ohms-triangle': FndOhmsTriangleDiagram,
+  'fnd-d-divider-circuit': FndDividerCircuitDiagram,
+  'fnd-p-loading-sag': FndLoadingSagDiagram,
+  'fnd-d-rc-lowpass': FndRcLowpassDiagram,
+  'fnd-p-bode-plot': FndBodePlotDiagram,
+  'fnd-d-inverting-amp': FndInvertingAmpDiagram,
+  'fnd-p-signal-journey': FndSignalJourneyDiagram,
+};

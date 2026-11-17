@@ -102,6 +102,57 @@ export const LESSON_22_MISCONCEPTIONS: CurriculumLesson = {
       commonMistake: 'Believing that electricity flows into a load and stops or gets "used up" inside the device.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-misconceptions-quantities-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "What wrong mental models cost",
+      caption: "Fire damage traced to an electrical fault. Behind many real failures sits a wrong mental model — current 'used up', voltage 'in' a wire, a bigger fuse 'for safety'. This lesson dissects the fallacies before they cost anything.",
+      photo: {
+        src: "/photos/ch2-l22-fire-damage.jpg",
+        alt: "What wrong mental models cost",
+        fileName: "Electrical fire damage.jpg",
+        credit: "craignoble666",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrical_fire_damage.jpg",
+      },
+    },
+    {
+      id: "ch2-misconceptions-quantities-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Myth versus reality, measured",
+      caption: "The myth says the lamp consumes current, so the ammeter after it should read less. Reality, measured: 2.0 A in, 2.0 A out — what the lamp consumed was energy. Couriers are never eaten; only their cargo is unloaded.",
+      primary: true,
+      diagramId: "ch2-d-myth-reality",
+    },
+    {
+      id: "ch2-misconceptions-quantities-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Three ammeters, one verdict",
+      caption: "Place ammeters anywhere in a single loop — before the lamp, after the motor, beside the battery — and all three read the same 1.5 A. A series loop has exactly one current; the return path is not optional plumbing, it is half the circuit.",
+      diagramId: "ch2-p-return-loop",
+    },
+    {
+      id: "ch2-misconceptions-quantities-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Protection built on correct models",
+      caption: "An open breaker panel: every breaker rating assumes the loop model — the same current flows out and back through each circuit, so one device in the loop can guard the whole loop. The engineering works because the misconception is false.",
+      photo: {
+        src: "/photos/ch2-l22-breaker-panel.jpg",
+        alt: "Protection built on correct models",
+        fileName: "Eaton circuit breaker panel open.JPG",
+        credit: "BrokenSphere",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Eaton_circuit_breaker_panel_open.JPG",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Multimeter Lead Connection Safety: Because voltage is an ACROSS measurement and current is a THROUGH measurement, DMM voltage mode has high input impedance (10 MΩ), while current mode has near-zero impedance (0.01 Ω shunt). Connecting a DMM in current mode across a 12V car battery shorts the battery directly through the meter, instantly vaporizing the internal 10A ceramic fuse with a loud bang.',
     'Current Sharing in Parallel Resistors: When selecting parallel bypass caps or resistors, current splits across all branches based on G_k / G_total. Even a 10 MΩ leakage path carries small microamperes.'

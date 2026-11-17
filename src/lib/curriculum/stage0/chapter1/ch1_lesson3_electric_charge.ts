@@ -102,6 +102,56 @@ export const LESSON_3_ELECTRIC_CHARGE: CurriculumLesson = {
       commonMistake: 'Thinking that a charged capacitor has a net non-zero charge overall.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-electric-charge-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Charge you can see: static attraction",
+      caption: "Rubbing transfers electrons onto the balloon, giving it a net negative charge. The charged balloon then pulls the neutral hair toward it — charge at work, with no wires and no battery.",
+      photo: {
+        src: "/photos/ch1-l03-hair-balloon.jpg",
+        alt: "Charge you can see: static attraction",
+        fileName: "Attractive-electric-force-between-hair-and-balloon.jpg",
+        credit: "MikeRun",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Attractive-electric-force-between-hair-and-balloon.jpg",
+      },
+    },
+    {
+      id: "ch1-electric-charge-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Charge comes in packets of e",
+      caption: "There is no such thing as half an electron's charge: every free charge is a whole multiple of e = 1.602 × 10⁻¹⁹ C. One coulomb — the unit used in circuit work — is the charge of about 6.24 × 10¹⁸ electrons.",
+      primary: true,
+      diagramId: "ch1-d-charge-quantization",
+    },
+    {
+      id: "ch1-electric-charge-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Three ways to charge an object",
+      caption: "Friction moves electrons between materials, contact shares charge by touch, and induction rearranges charge inside a neutral object without touching it. In all three, total charge is conserved — it is only ever moved, never made.",
+      diagramId: "ch1-p-charging-process",
+    },
+    {
+      id: "ch1-electric-charge-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A machine for piling up charge: the Van de Graaff generator",
+      caption: "A moving belt carries charge up to the metal dome, where it accumulates — the same friction-and-transport idea as the balloon, engineered to reach hundreds of thousands of volts for physics experiments.",
+      photo: {
+        src: "/photos/ch1-l03-van-de-graaff.jpg",
+        alt: "A machine for piling up charge: the Van de Graaff generator",
+        fileName: "Muller Van de Graaff generator demonstration.jpg",
+        credit: "Drbaker171 at English Wikipedia",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Muller_Van_de_Graaff_generator_demonstration.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Battery capacity is universally rated in milliampere-hours (mAh) or Ampere-hours (Ah), which are simply direct units of total electric charge (1 Ah = 3600 Coulombs). A 5000 mAh battery stores 18,000 Coulombs of movable charge.',
     'Electrostatic Discharge (ESD): Walking across a carpet can separate a tiny charge of just 1.0 μC (10⁻⁶ C), but on the low parasitic capacitance of a human body (~100 pF), this small charge generates V = Q/C = 10⁻⁶ / 10⁻¹⁰ = 10,000 Volts, which can instantly puncture the 5nm gate oxide of a MOSFET.'

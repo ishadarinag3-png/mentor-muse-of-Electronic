@@ -104,6 +104,57 @@ export const LESSON_3_DRIFT_AND_SIGNAL_PROPAGATION: CurriculumLesson = {
       commonMistake: 'Believing electricity works like an empty pipe that must be filled with electrons from the battery before the light can turn on.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-drift-and-signal-propagation-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The switch that seems instant",
+      caption: "Flick a light switch and the lamp responds immediately — yet the electrons inside the wire crawl slower than a snail. Resolving that paradox is this lesson: two very different speeds live in the same wire.",
+      photo: {
+        src: "/photos/ch2-l03-light-switch.jpg",
+        alt: "The switch that seems instant",
+        fileName: "White light switch.jpg",
+        credit: "Santeri Viinamäki",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:White_light_switch.jpg",
+      },
+    },
+    {
+      id: "ch2-drift-and-signal-propagation-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The two speeds in a wire",
+      caption: "The electric field races along the wire at about two-thirds the speed of light, while each electron drifts at roughly a tenth of a millimetre per second. The lamp obeys the field, not the individual electrons.",
+      primary: true,
+      diagramId: "ch2-d-two-speeds",
+    },
+    {
+      id: "ch2-drift-and-signal-propagation-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The moment the switch closes",
+      caption: "Watch three snapshots: electrons jiggling randomly; the field wavefront sweeping along the wire; then every electron in the whole circuit drifting together at once. That simultaneity is why distant lamps light without waiting for electrons to arrive.",
+      diagramId: "ch2-p-switch-sequence",
+    },
+    {
+      id: "ch2-drift-and-signal-propagation-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Seeing the signal arrive",
+      caption: "An oscilloscope makes propagation visible: waveforms appear on screen nanoseconds after a signal is launched. Instruments like this one measure the field's journey — the drift of individual electrons is far too slow to see.",
+      photo: {
+        src: "/photos/ch2-l03-oscilloscope.jpg",
+        alt: "Seeing the signal arrive",
+        fileName: "Screen of Hameg Oscilloscope HMO3004 Series.jpg",
+        credit: "Ordercrazy",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Screen_of_Hameg_Oscilloscope_HMO3004_Series.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Length Matching in DDR RAM / High-Speed Buses: Because signals propagate at ~6 inches/nanosecond (150 ps/inch) on PCB traces, traces in a high-speed parallel bus (like DDR4/DDR5) must have matched trace lengths within ±0.5 mm to prevent data skew.',
     'Poynting Energy Flow: High-voltage transmission lines transfer gigawatts of power through the air and electromagnetic fields around the conductors, not inside the physical copper itself.'

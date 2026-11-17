@@ -101,6 +101,57 @@ export const LESSON_2_ELECTRIC_CURRENT: CurriculumLesson = {
       commonMistake: 'Worrying that conventional current being "backwards" from electron flow will invalidate circuit calculations (it does not; standard engineering conventions are 100% self-consistent).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-electric-current-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Measuring current without cutting the wire",
+      caption: "A clamp meter reads current by sensing the magnetic field around a conductor — no need to break the circuit. Current is the first quantity an engineer reaches for when a board misbehaves, because it reveals what the circuit is actually doing.",
+      photo: {
+        src: "/photos/ch2-l02-clamp-meter.jpg",
+        alt: "Measuring current without cutting the wire",
+        fileName: "Clamp-on ammeter.jpg",
+        credit: "K. Krallis SV1XV",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Clamp-on_ammeter.jpg",
+      },
+    },
+    {
+      id: "ch2-electric-current-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Current is a rate of flow",
+      caption: "Fix a cross-section of wire and count charge per second: that rate is the current. Half a coulomb passing in a quarter of a second is a current of two amperes — the ampere is defined by flow, not by how much charge exists.",
+      primary: true,
+      diagramId: "ch2-d-current-cross-section",
+    },
+    {
+      id: "ch2-electric-current-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Two arrows, one circuit",
+      caption: "Conventional current leaves the positive terminal; electrons physically drift out of the negative. Both descriptions predict identical voltages, powers and heating, which is why engineering keeps the conventional arrow everywhere.",
+      diagramId: "ch2-p-current-directions",
+    },
+    {
+      id: "ch2-electric-current-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Thick copper for serious current",
+      caption: "Cut through an EV charging cable and the lesson becomes visible: many square millimetres of copper are needed because charging currents run to tens of amperes. Conductor size is chosen by the current it must carry.",
+      photo: {
+        src: "/photos/ch2-l02-ev-cable.jpg",
+        alt: "Thick copper for serious current",
+        fileName: "Cross-cut of an electric vehicle charging cable.jpg",
+        credit: "Votpuske",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Cross-cut_of_an_electric_vehicle_charging_cable.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Measuring In-Circuit Current: Unlike voltage (which is measured in parallel across two nodes), current MUST be measured in series by breaking the circuit path and inserting the ammeter so that all charges pass through the meter shunt resistor.',
     'Ammeter Fuse Protection: Inserting an ammeter in parallel across a power supply creates a dead short circuit across the low-resistance meter shunt (~0.01 Ω), instantly blowing the meter’s internal ceramic fuse or destroying the multimeter.'

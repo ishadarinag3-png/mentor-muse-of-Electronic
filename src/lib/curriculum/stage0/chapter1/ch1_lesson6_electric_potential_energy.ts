@@ -107,6 +107,57 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
       commonMistake: 'Forgetting the 1/2 factor and calculating energy as Q * V instead of 1/2 Q * V.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-electric-potential-energy-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Stored potential energy, packaged: lithium cells",
+      caption: "These 18650 and 21700 lithium-ion cells are reservoirs of electric potential energy — chemistry holds separated charge ready to do work. Connect a circuit and the stored energy per charge (the voltage) drives the flow.",
+      photo: {
+        src: "/photos/ch1-l06-battery-cells.jpg",
+        alt: "Stored potential energy, packaged: lithium cells",
+        fileName: "18650 and 21700 lithium ion battery cell.jpg",
+        credit: "Sevenethics",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:18650_and_21700_lithium_ion_battery_cell.jpg",
+      },
+    },
+    {
+      id: "ch1-electric-potential-energy-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Potential energy is a hill",
+      caption: "Pushing a positive charge against the field is like pushing a ball uphill: you do work, and the charge gains potential energy ΔU = q·ΔV. Let go, and the field does the work back — that stored energy is what a load later spends.",
+      primary: true,
+      diagramId: "ch1-d-potential-hill",
+    },
+    {
+      id: "ch1-electric-potential-energy-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Charging a capacitor banks energy in the field",
+      caption: "As charge accumulates on the plates, the voltage climbs with it, so the stored energy is the triangular area under the V–Q line: U = ½·C·V². Double the voltage and you store four times the energy — the V² is why high-voltage capacitors demand respect.",
+      diagramId: "ch1-p-capacitor-charging",
+    },
+    {
+      id: "ch1-electric-potential-energy-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Energy on standby: electrolytic capacitors",
+      caption: "These capacitors hold energy in the electric field between their plates, ready to release it in a burst — smoothing power supplies, flashing camera strobes, or powering a starter motor’s control circuit. No chemistry involved: just separated charge waiting on either side of an insulator.",
+      photo: {
+        src: "/photos/ch1-l06-capacitors.jpg",
+        alt: "Energy on standby: electrolytic capacitors",
+        fileName: "Electrolytic capacitors-P1090328.JPG",
+        credit: "Elcap",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Power Rail Decoupling: Local ceramic bypass capacitors store potential energy adjacent to IC power pins, supplying instant current spikes (di/dt) during logic transitions before inductance in long PCB traces can starve the chip.',
     'Supercapacitor Energy Storage: 3000 Farad supercapacitors store substantial potential energy (U = ½CV² ≈ 10 kJ at 2.7V) for regenerative braking in electric trains and hybrid buses.'

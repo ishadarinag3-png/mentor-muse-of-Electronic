@@ -102,6 +102,57 @@ export const LESSON_12_VALENCE_ELECTRONS_MATERIALS: CurriculumLesson = {
       commonMistake: 'Assuming Silicon Carbide (SiC) is just silicon with carbon impurities (it is a completely distinct stoichiometric crystalline compound).'
     }
   },
+  visuals: [
+    {
+      id: "ch1-valence-electrons-materials-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Silicon crystals, grown and sliced",
+      caption: "The rainbow sheen on this multicrystalline silicon wafer comes from its crystal grains — regions where the lattice points one way, meeting neighbours pointing another. The valence electrons inside those grains decide everything the material can do.",
+      photo: {
+        src: "/photos/ch1-l12-silicon-wafer-grains.jpg",
+        alt: "Silicon crystals, grown and sliced",
+        fileName: "Multicrystalline silicon wafer with thin film iridescence.jpg",
+        credit: "Radiotrefoil",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Multicrystalline_silicon_wafer_with_thin_film_iridescence.jpg",
+      },
+    },
+    {
+      id: "ch1-valence-electrons-materials-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Materials by bandgap",
+      caption: "An electron needs at least E_g of energy to escape its bond and conduct. Metals need none; silicon needs 1.12 eV; wide-bandgap SiC and GaN need over 3 eV — and repay it by surviving voltages and temperatures that would destroy silicon.",
+      primary: true,
+      diagramId: "ch1-d-bandgap-spectrum",
+    },
+    {
+      id: "ch1-valence-electrons-materials-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Why four valence electrons bond the way they do",
+      caption: "Silicon’s four valence electrons pair up with one electron from each of four neighbours, so every atom is surrounded by eight — the stable octet. Sharing (covalent bonding) rather than donating is why pure silicon at 0 K has no free carriers at all.",
+      diagramId: "ch1-p-octet-bonding",
+    },
+    {
+      id: "ch1-valence-electrons-materials-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Valence electrons harvesting sunlight",
+      caption: "Each panel in this array is silicon doing the trick from the diagram: photons with more than 1.12 eV knock valence electrons free, and the cell's internal field sweeps them out as useful current.",
+      photo: {
+        src: "/photos/ch1-l12-solar-array.jpg",
+        alt: "Valence electrons harvesting sunlight",
+        fileName: "SunGen Sharon Solar 15.jpg",
+        credit: "SayCheeeeeese",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:SunGen_Sharon_Solar_15.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'USB-C Fast Chargers: Modern 65W GaN wall adapters are 3x smaller than older Silicon chargers because GaN transistors switch at 500 kHz (vs 65 kHz for Si), allowing tiny high-frequency flyback transformers and inductors.',
     'EV Inverter Range: Tesla and other EV manufacturers switched from Silicon IGBTs to SiC MOSFETs in traction inverters, reducing inverter losses by 75% and extending vehicle driving range by 5% to 8% on the exact same battery pack.'

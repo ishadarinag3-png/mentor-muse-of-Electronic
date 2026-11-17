@@ -122,6 +122,56 @@ export const ch3_lesson17_source_transformations: CurriculumLesson = {
       commonMistake: 'Flipping voltage polarity during transformation (e.g. putting the + terminal on the bottom when current was flowing upward).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l17-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "One box, two personalities: an ATX power supply",
+      caption: "Inside its case this supply is a complicated network, but at its terminals it behaves like one source with one resistance — which is why it can be modelled in two different ways. This lesson proves the voltage form and the current form of a source are interchangeable.",
+      photo: {
+        src: "/photos/ch3-l17-atx-psu.jpg",
+        alt: "One box, two personalities: an ATX power supply",
+        fileName: "ATX Computer power supply unit.jpg",
+        credit: "Dmitry Makeev",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:ATX_Computer_power_supply_unit.jpg",
+      },
+    },
+    {
+      id: "ch3-l17-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Two forms, one terminal line",
+      caption: "A 30 V source in series with 6 Ω and a 5 A source in parallel with 6 Ω trace the identical terminal line, I = 5 − V/6: the same open-circuit voltage, the same short-circuit current, the same behaviour into any load. Only the terminals can tell a source's story.",
+      diagramId: "ch3-d-source-equivalence",
+    },
+    {
+      id: "ch3-l17-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The equivalence test",
+      caption: "Doubt the equivalence? Connect the same 10 Ω load to both forms: the series form gives 30 ÷ 16 = 1.875 A, and current division in the parallel form gives 5 × 6/16 = 1.875 A. Equal answers for every load is what the word equivalent means.",
+      diagramId: "ch3-p-equivalence-test",
+    },
+    {
+      id: "ch3-l17-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A source in your pocket: a USB power adapter",
+      caption: "This little adapter is specified exactly like the lesson's model: a rated voltage, a maximum current, and an internal resistance that makes its voltage sag as the load grows. The two numbers on its label are the endpoints of its terminal line.",
+      photo: {
+        src: "/photos/ch3-l17-usb-adapter.jpg",
+        alt: "A source in your pocket: a USB power adapter",
+        fileName: "USB power adapter for Apple iPod, Model A1205, by Foxlink Technology Ltd-1048.jpg",
+        credit: "Raimond Spekking",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:USB_power_adapter_for_Apple_iPod,_Model_A1205,_by_Foxlink_Technology_Ltd-1048.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Solar Photovoltaic Cell Modeling: A physical silicon solar cell is fundamentally a light-generated current source (I_ph) in parallel with a diode and shunt resistance (R_sh). For inverter grid-tie analysis, engineers use source transformation to convert it into a voltage source model.',
     'BJT Transistor Small-Signal Models: Converting a transistor’s collector current source (g_m · v_be) in parallel with output resistance (r_o) into a series Thévenin equivalent simplifies multistage amplifier gain calculations.'

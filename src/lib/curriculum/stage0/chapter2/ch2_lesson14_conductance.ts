@@ -103,6 +103,57 @@ export const LESSON_14_CONDUCTANCE: CurriculumLesson = {
       commonMistake: 'Using the two-resistor formula R1·R2/(R1+R2) repeatedly for 3 or more resistors, which creates tedious arithmetic errors compared to adding conductances directly.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-conductance-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Parallel paths in a real panel",
+      caption: "Inside a distribution panel, every circuit is another parallel path for current. Conductance — how easily a path accepts current, measured in siemens — is the natural language for parallel networks like this one.",
+      photo: {
+        src: "/photos/ch2-l14-panel.jpg",
+        alt: "Parallel paths in a real panel",
+        fileName: "Correct TN-C in old apartment building.JPG",
+        credit: "Dmitry G",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Correct_TN-C_in_old_apartment_building.JPG",
+      },
+    },
+    {
+      id: "ch2-conductance-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "In parallel, conductances add",
+      caption: "Three branches of 2, 4 and 4 Ω become 0.50, 0.25 and 0.25 siemens — and parallel conductances simply add: 1.00 S total, an equivalent resistance of 1 Ω. No reciprocal-of-reciprocals gymnastics required.",
+      primary: true,
+      diagramId: "ch2-d-parallel-conductance",
+    },
+    {
+      id: "ch2-conductance-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Current splits by conductance share",
+      caption: "Ten amperes arrive at a junction shared by 3 S and 1 S branches: the flow divides 7.5 A and 2.5 A, exactly in proportion to conductance. The wider the door, the larger the share of the crowd.",
+      diagramId: "ch2-p-current-divider-flow",
+    },
+    {
+      id: "ch2-conductance-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Sharing load across parallel cables",
+      caption: "Temporary festival power distribution runs several cables in parallel to share a heavy load. Each added cable adds its conductance, drops the total resistance, and takes its proportional share of the current.",
+      photo: {
+        src: "/photos/ch2-l14-festival-power.jpg",
+        alt: "Sharing load across parallel cables",
+        fileName: "ZveraFestivalPower.jpg",
+        credit: "Staffan Vilcans",
+        license: "CC BY-SA 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:ZveraFestivalPower.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Transistor Transconductance (g_m): In MOSFETs and BJTs, gain is quantified as transconductance g_m = dI_out / dV_in measured in milliSiemens (mS) or Amperes/Volt (e.g. g_m = 25 mS means a 10 mV gate voltage change produces a 0.25 mA drain current change).',
     'RF Admittance Parameters (Y-Parameters): In microwave circuit design, parallel circuit elements and transmission line stubs are analyzed using complex admittance Y = G + jB on Smith charts.'

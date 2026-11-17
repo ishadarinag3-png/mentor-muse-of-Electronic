@@ -134,6 +134,57 @@ export const LESSON_20_ALL_QUANTITIES_TOGETHER: CurriculumLesson = {
       commonMistake: 'Treating a battery as an ideal voltage source that outputs fixed voltage regardless of load current.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-all-quantities-together-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "All quantities at landscape scale",
+      caption: "The Three Gorges Dam converts the energy of falling water into electrical energy for a region. Yet the same chain from this chapter — charge, current, voltage, power, energy — describes it completely. Scale changes; the quantities do not.",
+      photo: {
+        src: "/photos/ch2-l20-dam.jpg",
+        alt: "All quantities at landscape scale",
+        fileName: "ThreeGorgesDam-China2009.jpg",
+        credit: "Le Grand Portage (source file); Rehman (derivative work)",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:ThreeGorgesDam-China2009.jpg",
+      },
+    },
+    {
+      id: "ch2-all-quantities-together-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The complete chain on one page",
+      caption: "Charge divided by time is current; current times voltage is power; power times time is energy; energy in a resistor becomes heat. Five boxes and three arrows contain nearly every formula in Chapter 2.",
+      primary: true,
+      diagramId: "ch2-d-energy-chain-map",
+    },
+    {
+      id: "ch2-all-quantities-together-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Ride one coulomb through the chain",
+      caption: "Follow a single coulomb: the battery loads it with 12 J, the wire takes nothing, the lamp unloads 9 J, the motor 3 J, and it returns empty to be loaded again. Charge circulates forever; energy makes a one-way trip.",
+      diagramId: "ch2-p-coulomb-journey",
+    },
+    {
+      id: "ch2-all-quantities-together-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The inverter: chain manager of a solar plant",
+      caption: "A photovoltaic station's inverter juggles the whole chain at once — DC current from the panels, AC voltage for the grid, power tracked every second, energy totalled every day. It is this lesson's map, built as a product.",
+      photo: {
+        src: "/photos/ch2-l20-inverter.jpg",
+        alt: "The inverter: chain manager of a solar plant",
+        fileName: "Suzu Photovoltaic Power Station Inverter.jpg",
+        credit: "Qurren",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Suzu_Photovoltaic_Power_Station_Inverter.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Automotive Battery Cranking Drop: When an automobile starter motor draws 250 A from a battery with R_int = 0.02 Ω, the terminal voltage drops from 12.6 V down to V_term = 12.6 - (250 × 0.02) = 7.6 V. All vehicle electronics must be designed to withstand this cold-crank voltage dip without rebooting.',
     'Solar Photovoltaic Maximum Power Point (MPPT): Solar arrays balance voltage and current dynamically. An MPPT charge controller continuously adjusts load resistance to match the internal impedance of the solar panel, maximizing energy harvest (P = V · I).'

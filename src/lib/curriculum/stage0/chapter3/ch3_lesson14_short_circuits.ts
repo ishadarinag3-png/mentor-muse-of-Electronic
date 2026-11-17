@@ -117,6 +117,57 @@ export const ch3_lesson14_short_circuits: CurriculumLesson = {
       commonMistake: 'Believing that a short circuit has 0 Watts of power (the short itself drops low voltage, but the entire circuit dissipates massive kilowatt power).'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l14-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A short circuit's signature: a heat-damaged plug",
+      caption: "This plug's melted, scorched body is what uncontrolled current does to plastic and copper. A short circuit removes the load that was supposed to limit the current — and this lesson calculates just how violent the result can be.",
+      photo: {
+        src: "/photos/ch3-l14-burnt-plug.jpg",
+        alt: "A short circuit's signature: a heat-damaged plug",
+        fileName: "Failed schuko plug.jpg",
+        credit: "Phiarc",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Failed_schuko_plug.jpg",
+      },
+    },
+    {
+      id: "ch3-l14-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Anatomy of a short circuit",
+      caption: "A wrench across a car battery leaves only milliohms in the loop: 15 mΩ total lets 800 A flow. The battery's own internal resistance drops 8 V inside the case, the terminals collapse to 4 V, and kilowatts turn into heat where no heat was designed for.",
+      primary: true,
+      diagramId: "ch3-d-short-circuit",
+    },
+    {
+      id: "ch3-l14-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The first second of a short",
+      caption: "A short is a race: current leaps within microseconds, heating follows the square of the current, and the protection — fuse or breaker — must clear the fault before insulation melts. The event is won or lost in the first cycles, which is why clearing ratings are specified in milliseconds.",
+      diagramId: "ch3-p-short-event",
+    },
+    {
+      id: "ch3-l14-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The short's opponent: a circuit breaker",
+      caption: "This DIN-rail breaker is the engineered answer to the short circuit: a magnetic trip senses the fault current's surge and snaps the contacts open in milliseconds. Where a fuse sacrifices itself once, a breaker can be reset and returned to duty.",
+      photo: {
+        src: "/photos/ch3-l14-circuit-breaker.jpg",
+        alt: "The short's opponent: a circuit breaker",
+        fileName: "Circuit breaker 2 pole on DIN rail.JPG",
+        credit: "Kae",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Circuit_breaker_2_pole_on_DIN_rail.JPG",
+      },
+    },
+  ],
   practicalInterpretation: [
     'PCB Solder Bridges (Tin Whiskers / Solder Blobs): During SMD reflow soldering, excess solder paste can bridge adjacent 0.5 mm pitch pins (e.g. bridging 3.3V power to GND). A bench supply with current-limiting (CC mode set to 100 mA) prevents frying the IC during initial bring-up.',
     'Thermal Camera Short Localization: Technicians inject 1.0 V at 500 mA into a shorted power plane and use an infrared thermal camera (FLIR) to spot the glowing hot shorted ceramic capacitor in seconds.'

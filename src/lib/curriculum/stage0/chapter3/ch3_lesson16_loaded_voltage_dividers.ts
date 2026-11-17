@@ -125,6 +125,57 @@ export const ch3_lesson16_loaded_voltage_dividers: CurriculumLesson = {
       commonMistake: 'Designing a voltage divider on paper assuming ideal V_out, then connecting a low-impedance circuit and wondering why the voltage collapsed.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l16-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Meters are loads too: a bench of multimeters",
+      caption: "Every instrument in this row has a finite input resistance, and connecting one to a circuit changes the circuit it measures. This lesson is about that universal effect — loading — first met in the humble voltage divider.",
+      photo: {
+        src: "/photos/ch3-l16-multimeters.jpg",
+        alt: "Meters are loads too: a bench of multimeters",
+        fileName: "All multimeters.jpg",
+        credit: "Ecomponents",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:All_multimeters.jpg",
+      },
+    },
+    {
+      id: "ch3-l16-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The loading effect, side by side",
+      caption: "The unloaded divider promises 5.00 V, but a 10 kΩ load parallels the lower 10 kΩ leg, halving it to 5 kΩ and re-ratioing the output to 3.33 V. The load is not a passive observer: it joins the divider and rewrites it.",
+      primary: true,
+      diagramId: "ch3-d-loaded-divider",
+    },
+    {
+      id: "ch3-l16-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Four steps to the loaded answer",
+      caption: "The method never changes: parallel the load with the leg it touches, recompute the ratio with the combined value, sanity-check the direction (loading a divider's output always pulls it down), and only then measure — with the meter's own resistance kept in mind.",
+      diagramId: "ch3-p-loading-steps",
+    },
+    {
+      id: "ch3-l16-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "A divider you can turn: potentiometer into a microcontroller",
+      caption: "This potentiometer wired to a microcontroller is a loaded divider in daily service: the analogue input draws a small current, and the wiper's reading is the loaded voltage. It works because the input resistance dwarfs the potentiometer's — the ten-times rule in action.",
+      photo: {
+        src: "/photos/ch3-l16-pot-arduino.jpg",
+        alt: "A divider you can turn: potentiometer into a microcontroller",
+        fileName: "PotentiometerToArduino.jpg",
+        credit: "Dmoreno1899",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:PotentiometerToArduino.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Microcontroller ADC Sampling Loading: Microcontroller ADCs have an internal sampling capacitor (e.g. 15 pF) and switch resistance that requires source impedance < 10 kΩ; high-resistance sensor dividers (>100 kΩ) must be buffered by an op-amp or bypassed with an external capacitor.',
     'Audio Volume Potentiometer Loading: If a 100 kΩ audio volume pot drives a power amplifier with a low 10 kΩ input impedance, the volume response curve becomes severely distorted and non-linear.'

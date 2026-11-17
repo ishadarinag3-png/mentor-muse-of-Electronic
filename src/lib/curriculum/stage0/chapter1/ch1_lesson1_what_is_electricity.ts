@@ -99,6 +99,57 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
       commonMistake: 'Believing that electrons are "used up" in the load.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-what-is-electricity-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Electricity at full power: a lightning strike",
+      caption: "A lightning bolt is electricity with no circuit at all — charge separated inside a storm cloud discharges through the air in a fraction of a second. Everything in this course is about controlling the same phenomenon, gently, inside wires.",
+      photo: {
+        src: "/photos/ch1-l01-lightning.jpg",
+        alt: "Electricity at full power: a lightning strike",
+        fileName: "Lightning Strike new.jpg",
+        credit: "Mark Coldren",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Lightning_Strike_new.jpg",
+      },
+    },
+    {
+      id: "ch1-what-is-electricity-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "The energy conversion cycle",
+      caption: "Follow one trip around the loop. The source (battery, solar cell) lifts charges to high potential energy; the load spends that energy as light, heat or motion; the charges themselves return unchanged to be lifted again. Energy is delivered — charge is not consumed.",
+      primary: true,
+      diagramId: "ch1-d-energy-cycle",
+    },
+    {
+      id: "ch1-what-is-electricity-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Why the lamp lights instantly",
+      caption: "Electrons in a wire barely drift — about 0.1 mm/s — yet a lamp lights the moment you flip the switch. The push (the electric field) races through the wire at roughly 0.7× the speed of light and starts every electron moving at once.",
+      diagramId: "ch1-p-drift-vs-field",
+    },
+    {
+      id: "ch1-what-is-electricity-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Energy conversion you can hold: LED bulbs",
+      caption: "Each of these bulbs is a load in the cycle above: electrical energy in, light (and a little heat) out. LEDs convert a far larger share into light than old filament bulbs — the same cycle, run more efficiently.",
+      photo: {
+        src: "/photos/ch1-l01-led-bulbs.jpg",
+        alt: "Energy conversion you can hold: LED bulbs",
+        fileName: "LED bulbs.jpg",
+        credit: "Geoffrey.landis at English Wikipedia",
+        license: "CC BY 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:LED_bulbs.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'In consumer electronics, electrical energy efficiency directly dictates battery life and heatsink thermal design.',
     'Understanding electricity as electromagnetic field propagation explains why shielding (Faraday cages) is necessary to protect sensitive microcontrollers from radiated electromagnetic pulses (EMP) and static discharge.'

@@ -34,6 +34,7 @@ import { CurriculumLesson, DepthClassification, PracticeProblem } from '../../li
 import { MathRenderer, MathTextRenderer } from '../common/MathRenderer';
 import { LaTeXRenderer } from '../common/LaTeXRenderer';
 import { TeachMeAgainModal } from './TeachMeAgainModal';
+import { VisualsBlock, VisualCard, primaryVisual } from './LessonVisuals';
 import { LessonIntegrityModal } from './LessonIntegrityModal';
 import { LearningFootprintModal } from './LearningFootprintModal';
 import { auditLessonIntegrity, sanitizeLessonText, LessonValidationReport, getLessonIntegrityStatusLabel } from '../../lib/curriculum/validationEngine';
@@ -399,7 +400,10 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
             {/* STEP 1: OBJECTIVES, PREREQUISITES & INTUITIVE ANALOGY */}
             {currentStep === 1 && (
               <div className="space-y-8 animate-fadeIn">
-                
+
+                {/* Visual-First: introductory real-world visual (Stage 1 of the standard) */}
+                <VisualsBlock lesson={activeLesson} placement="INTRO" />
+
                 {/* Non-blocking Prerequisite Advisory Banner */}
                 {!prereqStatus.isMet && (
                   <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -528,6 +532,9 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                     </p>
                   </div>
                 )}
+
+                {/* Visual-First: labelled explanatory diagram for the theory step */}
+                <VisualsBlock lesson={activeLesson} placement="THEORY" excludePrimary />
 
               </div>
             )}
@@ -681,8 +688,20 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
             {/* STEP 4: CIRCUIT DIAGRAM, WORKBENCH, SIMULATION & MEASUREMENT */}
             {currentStep === 4 && (
               <div className="space-y-8 animate-fadeIn">
-                
-                {/* Circuit Schematic Card */}
+
+                {/* Visual-First: the lesson's MAIN visual — an original SVG diagram.
+                    When a lesson has a primary visual it replaces the legacy ASCII
+                    schematic card below as the main visual (the ASCII data is kept
+                    in the lesson file; it is simply no longer the headline visual). */}
+                {primaryVisual(activeLesson) && (
+                  <VisualCard visual={primaryVisual(activeLesson)!} />
+                )}
+
+                {/* Visual-First: process / mechanism diagrams */}
+                <VisualsBlock lesson={activeLesson} placement="MECHANISM" excludePrimary />
+
+                {/* Circuit Schematic Card (legacy ASCII — shown only when no primary visual replaces it) */}
+                {!primaryVisual(activeLesson) && (
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2 text-sky-400 font-bold text-lg sm:text-xl">
@@ -725,6 +744,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                     </div>
                   )}
                 </div>
+                )}
 
                 {/* Simulation Procedure (if available) */}
                 {activeLesson.simulationProcedure && (
@@ -862,6 +882,9 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                     ))}
                   </div>
                 </div>
+
+                {/* Visual-First: practical-application visual */}
+                <VisualsBlock lesson={activeLesson} placement="APPLICATION" />
 
               </div>
             )}

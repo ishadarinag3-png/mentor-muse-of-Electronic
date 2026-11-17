@@ -111,6 +111,57 @@ export const LESSON_16_RESISTANCE_MEASURABLE_QUANTITY: CurriculumLesson = {
       commonMistake: 'Attempting to measure milliohm current shunts or PCB trace resistances using standard 2-wire multimeter probes.'
     }
   },
+  visuals: [
+    {
+      id: "ch2-resistance-measurable-quantity-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A precision shunt: a resistor you can trust",
+      caption: "This Philips measurement shunt is a resistor built to be measured — a known, stable value with terminals arranged for accurate work. Resistance sounds simple to measure; at low values it becomes an art this lesson teaches.",
+      photo: {
+        src: "/photos/ch2-l16-shunt.jpg",
+        alt: "A precision shunt: a resistor you can trust",
+        fileName: "Philips Shunt PM 9244.jpg",
+        credit: "Harke",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Philips_Shunt_PM_9244.jpg",
+      },
+    },
+    {
+      id: "ch2-resistance-measurable-quantity-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Two wires lie, four wires tell the truth",
+      caption: "Measure a 0.1 Ω part with two wires and the leads add their own 0.4 Ω: the meter reads 0.50 Ω. Add a separate sense pair carrying almost no current and the lead drops vanish — the Kelvin connection reads the part itself.",
+      primary: true,
+      diagramId: "ch2-d-kelvin",
+    },
+    {
+      id: "ch2-resistance-measurable-quantity-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The in-circuit sneak path",
+      caption: "Clip an ohmmeter across a resistor still soldered into its board and the test current splits: some through the part, some sneaking through the rest of the circuit. The meter reports the parallel combination and swears it was your resistor.",
+      diagramId: "ch2-p-sneak-path",
+    },
+    {
+      id: "ch2-resistance-measurable-quantity-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Kelvin shunts on production boards",
+      caption: "These surface-mount shunt resistors carry four terminals for exactly the Kelvin reason: two to carry the load current, two to sense the voltage. Milliohm current sensing in motor drives and battery monitors depends on them.",
+      photo: {
+        src: "/photos/ch2-l16-smd-shunts.jpg",
+        alt: "Kelvin shunts on production boards",
+        fileName: "SMD Shunt Resistors.jpg",
+        credit: "wdwd",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:SMD_Shunt_Resistors.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Testing Resistors In-Circuit (Desoldering Rule): When troubleshooting a PCB, if a 10 kΩ resistor reads 2.2 kΩ in-circuit, desolder ONE pin (lift leg) and remeasure. If it now reads 10.0 kΩ, the resistor is good and an adjacent IC or capacitor is loading the node.',
     'Kelvin Clips for Battery Testing: Battery internal resistance testers use dual-conductor spring clips (Kelvin clips) where one jaw carries force current and the opposing insulated jaw carries the voltage sense connection.'

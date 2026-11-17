@@ -107,6 +107,55 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
       commonMistake: 'Connecting an oscilloscope ground clip (which is earth-grounded) to an intermediate circuit node like Node B, causing a destructive short circuit.'
     }
   },
+  visuals: [
+    {
+      id: "ch1-electric-potential-voltage-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Voltage is measured, not guessed",
+      caption: "A digital multimeter in volts mode reports the potential difference between its two probes. Every voltage in this course is exactly this: a comparison between two points, never a property of a single point.",
+      photo: {
+        src: "/photos/ch1-l07-multimeter.jpg",
+        alt: "Voltage is measured, not guessed",
+        fileName: "SE MM2003 Digital Multimeter VoltandAmp.jpg",
+        credit: "Emspangler at English Wikiversity",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:SE_MM2003_Digital_Multimeter_VoltandAmp.jpg",
+      },
+    },
+    {
+      id: "ch1-electric-potential-voltage-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Node voltages as a staircase",
+      caption: "In the divider in this lesson's schematic below, each resistor is a step down: 24 V at the top, 8 V after R1, 0 V at ground. A node's voltage is simply its height on this staircase, measured from the ground step you choose as zero.",
+      diagramId: "ch1-d-voltage-staircase",
+    },
+    {
+      id: "ch1-electric-potential-voltage-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "How a voltmeter takes its reading",
+      caption: "Clip the probes across a component and the meter reports the potential difference between those two points. Swap red and black and only the sign changes — the size of the step between the points is the same.",
+      diagramId: "ch1-p-voltmeter",
+    },
+    {
+      id: "ch1-electric-potential-voltage-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Probing a real circuit",
+      caption: "Here a meter measures the voltage in a small working circuit built around a battery and a diode — probes on two points, reading their difference, exactly as in the diagram above. This humble two-probe measurement is the most-used act in all of electronics troubleshooting.",
+      photo: {
+        src: "/photos/ch1-l07-measuring-circuit.jpg",
+        alt: "Probing a real circuit",
+        fileName: "Biasing battery diode vom 1000.jpg",
+        credit: "Cyril Mechkov -- Circuit-fantasist",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Biasing_battery_diode_vom_1000.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Oscilloscope Grounding Hazard: Standard oscilloscope probe ground leads are internally bonded to mains Earth ground. Attaching the ground lead to any node other than circuit 0V creates a direct dead short through the mains ground wire, destroying the circuit trace and oscilloscope probe.',
     'Differential Voltage Measurement: To measure floating voltages across high-side MOSFETs (e.g. in an H-bridge motor driver), a dedicated isolated differential probe must be used.'

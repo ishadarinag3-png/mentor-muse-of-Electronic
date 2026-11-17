@@ -112,6 +112,57 @@ export const LESSON_8_CONDUCTORS: CurriculumLesson = {
       commonMistake: 'Thinking that electrical signals travel at the electron drift velocity (signals travel at ~0.7c via the surrounding electromagnetic field).'
     }
   },
+  visuals: [
+    {
+      id: "ch1-conductors-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The conductor itself: a copper cable, cut open",
+      caption: "Slice a power cable and you see the whole design: bright copper strands in the middle to carry current, wrapped in insulation to keep it in. Almost every conductor you will ever use is copper — cheap, flexible, and second only to silver in conductivity.",
+      photo: {
+        src: "/photos/ch1-l08-copper-cable.jpg",
+        alt: "The conductor itself: a copper cable, cut open",
+        fileName: "Electric guide 3×2.5 mm.jpg",
+        credit: "Petar Milošević",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electric_guide_3%C3%972.5_mm.jpg",
+      },
+    },
+    {
+      id: "ch1-conductors-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Inside copper: the Drude picture",
+      caption: "Copper ions sit in a fixed lattice while free electrons wander through it. Their collisions with the ions are not a detail — they ARE electrical resistance, and the energy lost in each collision appears as heat (Joule heating, P = I²R).",
+      primary: true,
+      diagramId: "ch1-d-drude-lattice",
+    },
+    {
+      id: "ch1-conductors-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "From random walk to drift",
+      caption: "With no field, an electron's frantic thermal zigzag ends where it began. Apply a field and the same zigzag leans: a slow net drift (∼0.1 mm/s) rides on top of the randomness — and that small lean, shared by countless electrons, is the current.",
+      diagramId: "ch1-p-drift-collisions",
+    },
+    {
+      id: "ch1-conductors-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Conductors at national scale",
+      caption: "Overhead lines are aluminium-based conductors strung for kilometres — the Drude picture stretched across a landscape. Their resistance is why grids transmit at hundreds of thousands of volts: higher voltage means less current for the same power, and less I²R wasted as heat.",
+      photo: {
+        src: "/photos/ch1-l08-transmission-towers.jpg",
+        alt: "Conductors at national scale",
+        fileName: "Transmission towers at sunset in East Texas.jpg",
+        credit: "Matthew T Rader",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Transmission_towers_at_sunset_in_East_Texas.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'PCB Power Rail Sizing: In high-current DC-DC buck converters supplying 30A to an FPGA core at 0.9V, even a tiny 10 mΩ trace resistance drops 300 mV (33% of supply voltage!) and burns 9 Watts of heat, necessitating thick 2-oz or 3-oz copper planes and multiple parallel vias.',
     'Contact Resistance & Gold Plating: Unplated copper oxidizes into semiconducting Cu₂O. Gold plating (ENIG) provides inert zero-oxidation contact interfaces for mating edge connectors and test points.'

@@ -106,6 +106,57 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
       commonMistake: 'Believing that electricity flows only along the "positive" wire and does not need a complete, continuous return conductor.'
     }
   },
+  visuals: [
+    {
+      id: "ch3-l01-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "A circuit you can hold: the flashlight",
+      caption: "Inside this torch is the simplest useful circuit: cells, a switch and a lamp joined in one unbroken loop. Break the loop anywhere — a flat cell, a loose contact — and the light dies, which is exactly the closed-loop rule this lesson builds on.",
+      photo: {
+        src: "/photos/ch3-l01-flashlight.jpg",
+        alt: "A circuit you can hold: the flashlight",
+        fileName: "Flashlight.jpg",
+        credit: "KMJ at German Wikipedia",
+        license: "CC BY-SA 3.0",
+        licenseUrl: "http://creativecommons.org/licenses/by-sa/3.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Flashlight.jpg",
+      },
+    },
+    {
+      id: "ch3-l01-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Anatomy of a circuit",
+      caption: "Every circuit, however complex, is this loop wearing more clothes: a source that pushes, conductors that carry, a load that converts, and a return path that completes the circle. The ammeter sits in series and reads the same current everywhere in the loop.",
+      primary: true,
+      diagramId: "ch3-d-circuit-anatomy",
+    },
+    {
+      id: "ch3-l01-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "The energy round trip",
+      caption: "Follow one delivery: the battery's chemistry becomes electrical push, the drifting charges carry that energy to the lamp, and light and heat leave. The charges themselves are not consumed — they circulate and are ready to carry the next delivery.",
+      diagramId: "ch3-p-energy-round-trip",
+    },
+    {
+      id: "ch3-l01-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The loop at work: a desk lamp",
+      caption: "A mains lamp is the same four parts at higher voltage: the plug and flex are the forward and return conductors, the switch breaks the loop, and the filament converts electrical energy into light and heat — the flashlight's circuit, scaled up.",
+      photo: {
+        src: "/photos/ch3-l01-desk-lamp.jpg",
+        alt: "The loop at work: a desk lamp",
+        fileName: "Incandescent bulb lamp glowing on a desk at night.jpg",
+        credit: "Sihyeon0621",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Incandescent_bulb_lamp_glowing_on_a_desk_at_night.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Automotive Chassis Grounding: In cars, the metal vehicle chassis serves as the shared physical return path (Ground) for all electrical circuits, cutting the required copper wire harness mass in half.',
     'Broken Ground Wire Symptoms: When an automotive tail-light ground connection corrodes, current from the brake light finds alternative sneak paths through the turn signal filament, causing strange ghost illumination when braking.'

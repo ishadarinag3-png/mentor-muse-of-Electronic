@@ -102,6 +102,57 @@ export const LESSON_1_CHARGE_CIRCUIT_QUANTITY: CurriculumLesson = {
       commonMistake: 'Thinking that a resistor "consumes" charge (it only dissipates energy; every Coulomb entering one pin exits the other pin).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-charge-circuit-quantity-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Charge on the move: an electric spark",
+      caption: "A spark is separated charge rushing back together — a tiny, violent transfer of coulombs through air that a strong field had pushed apart. This chapter treats charge like money in an account: counted, conserved, and tracked as it moves.",
+      photo: {
+        src: "/photos/ch2-l01-spark.jpg",
+        alt: "Charge on the move: an electric spark",
+        fileName: "Electric spark.jpg",
+        credit: "Sagadattolembay",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Electric_spark.jpg",
+      },
+    },
+    {
+      id: "ch2-charge-circuit-quantity-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Where charge gathers: capacitor plates",
+      caption: "Push electrons onto one plate of a capacitor and an equal positive charge is left behind on the other. The pair holds +Q and −Q while the total stays zero — charge is separated and stored, never created.",
+      primary: true,
+      diagramId: "ch2-d-charge-accumulation",
+    },
+    {
+      id: "ch2-charge-circuit-quantity-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Counting coulombs with a stopwatch",
+      caption: "Stand at one cross-section of a wire and count what passes: charge transferred is simply current multiplied by time. Two amperes for three seconds delivers exactly six coulombs past your counting plane.",
+      diagramId: "ch2-p-charge-counting",
+    },
+    {
+      id: "ch2-charge-circuit-quantity-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Supercapacitors: charge warehouses",
+      caption: "These commercial supercapacitors store charge the way the diagram shows — separated across enormous internal surface areas — holding farads instead of microfarads, ready to release their coulombs in seconds rather than hours.",
+      photo: {
+        src: "/photos/ch2-l01-supercapacitors.jpg",
+        alt: "Supercapacitors: charge warehouses",
+        fileName: "Supercapacitor - ultracapacitor products of SECH SA.jpg",
+        credit: "Sechsa",
+        license: "CC0",
+        licenseUrl: "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Supercapacitor_-_ultracapacitor_products_of_SECH_SA.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'MOSFET Gate Charge (Q_g): Power MOSFET datasheets specify gate charge in nanocoulombs (e.g. Q_g = 45 nC). Gate driver ICs must supply this exact amount of charge to charge the gate capacitance C_iss and switch the transistor ON rapidly.',
     'Battery Fuel Gauges (Coulomb Counting): Modern battery management ICs (like Texas Instruments BQ27441) do not merely measure voltage—they integrate current over time (Coulomb counting, Q = ∫ i dt) to calculate remaining state of charge (SoC) with ±1% precision.'

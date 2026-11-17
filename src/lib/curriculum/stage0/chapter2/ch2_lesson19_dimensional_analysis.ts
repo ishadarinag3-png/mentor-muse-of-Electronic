@@ -100,6 +100,56 @@ export const LESSON_19_DIMENSIONAL_ANALYSIS: CurriculumLesson = {
       commonMistake: 'Forgetting that dimensionless numbers like 2, π, e, and angles (radians) have unit dimension [1].'
     }
   },
+  visuals: [
+    {
+      id: "ch2-dimensional-analysis-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "The engineer who checked the units",
+      caption: "Electrical engineer Kitty Joyner at work for NACA in the 1940s, in an era when every calculation was checked by hand. Dimensional analysis was the hand-checker's sharpest tool — it still catches errors that computers happily compute.",
+      photo: {
+        src: "/photos/ch2-l19-engineer.jpg",
+        alt: "The engineer who checked the units",
+        fileName: "Kitty Joyner - Electrical Engineer - GPN-2000-001933.jpg",
+        credit: "NACA",
+        license: "Public domain",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Kitty_Joyner_-_Electrical_Engineer_-_GPN-2000-001933.jpg",
+      },
+    },
+    {
+      id: "ch2-dimensional-analysis-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Units cancel like algebra",
+      caption: "Test Ohm's law with units alone: amperes times ohms, where ohms are volts per ampere, and the amperes cancel leaving volts. The equation survives because its units balance — treat units as algebra and they audit every formula.",
+      primary: true,
+      diagramId: "ch2-d-unit-cancellation",
+    },
+    {
+      id: "ch2-dimensional-analysis-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Executing wrong formulas on sight",
+      caption: "Run two candidate power formulas through the audit: V/R yields amperes — executed on the spot. V²/R yields volt-amperes, which are watts — allowed to live. Dimensional analysis cannot prove a formula right, but it disposes of wrong ones instantly.",
+      diagramId: "ch2-p-error-hunt",
+    },
+    {
+      id: "ch2-dimensional-analysis-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Instruments enforce the audit",
+      caption: "A modern oscilloscope, multimeter and supply in laboratory use: every reading arrives wearing its unit, and mixing them — millivolts for volts, peak for RMS — is the laboratory version of the errors this lesson hunts.",
+      photo: {
+        src: "/photos/ch2-l19-lab-instruments.jpg",
+        alt: "Instruments enforce the audit",
+        fileName: "Keysight InfiniiVision DSOX 4024A and digital multimeter and power supply in laboratory use.jpg",
+        credit: "Radarvector",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Keysight_InfiniiVision_DSOX_4024A_and_digital_multimeter_and_power_supply_in_laboratory_use.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Validating Analog Filter Poles: In active op-amp filter design, poles are defined by expressions like s = -1/(R1·C1 + R2·C2). Dimensional verification ensures every term in the denominator has units of seconds [s], meaning 1/s is in radians/second.',
     'RF Transmission Line Impedance: Coaxial cable characteristic impedance is given by Z_0 = √(L\'/C\'), where L\' is inductance per meter (H/m) and C\' is capacitance per meter (F/m). Because the "per meter" lengths cancel in the ratio (H/m) / (F/m) = H/F, the resulting characteristic impedance Z_0 is purely in Ohms (50 Ω).'

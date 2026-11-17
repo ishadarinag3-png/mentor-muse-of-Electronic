@@ -102,6 +102,56 @@ export const LESSON_11_MATERIALS_COMPARISON: CurriculumLesson = {
       commonMistake: 'Confusing the terms "Bandgap" (energy in eV) and "Resistivity" (resistance to current flow in Ω·m).'
     }
   },
+  visuals: [
+    {
+      id: "ch1-materials-comparison-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "All three material classes on one board",
+      caption: "A single circuit board is this lesson in hardware: copper tracks (conductor) carry current, the green board and chip packages (insulators) keep it apart, and the black chips (semiconductors) do the thinking. Materials are chosen by where they sit in this lesson's comparison.",
+      photo: {
+        src: "/photos/ch1-l11-circuit-board.jpg",
+        alt: "All three material classes on one board",
+        fileName: "Macro circuit board.JPG",
+        credit: "Ingo Dierking",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Macro_circuit_board.JPG",
+      },
+    },
+    {
+      id: "ch1-materials-comparison-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Conductivity is a head-count",
+      caption: "The deepest difference between the three classes is how many electrons are free to move: a metal offers around 10²⁸ per cubic metre, pure silicon about 10¹⁶ — and an insulator effectively none. The band comparison in the schematic below explains WHY the counts differ so wildly.",
+      diagramId: "ch1-d-carrier-availability",
+    },
+    {
+      id: "ch1-materials-comparison-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "One scale for every material",
+      caption: "Resistivity spans some 24 orders of magnitude from copper to the best insulators — no other common engineering property varies so much. Semiconductors sit in the middle, and their position can be moved by doping and temperature: that adjustability is their superpower.",
+      diagramId: "ch1-p-resistivity-spectrum",
+    },
+    {
+      id: "ch1-materials-comparison-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "The comparison, earning its keep: a solar panel",
+      caption: "A photovoltaic panel stacks all three classes on purpose: semiconductor silicon absorbs sunlight and frees carriers, metal conductors collect them, and glass plus polymer insulation protects the stack from weather for decades.",
+      photo: {
+        src: "/photos/ch1-l11-solar-panel.jpg",
+        alt: "The comparison, earning its keep: a solar panel",
+        fileName: "Close-up of a polycrystalline solar PV panel.jpg",
+        credit: "Guilhem Vellut",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Close-up_of_a_polycrystalline_solar_PV_panel.jpg",
+      },
+    }
+  ],
   practicalInterpretation: [
     'Self-Heating Compensation: Copper coil windings in motors and electromagnets heat up under load, causing their resistance to rise (+PTC). Circuit designers must account for this resistance increase to ensure adequate coil pull-in current at maximum operating temperatures.',
     'Inrush Current Limiting: NTC power thermistors start with high resistance at cold startup (limiting initial capacitor inrush surge current), and then self-heat under operating current, dropping their resistance to near-zero for high running efficiency.'

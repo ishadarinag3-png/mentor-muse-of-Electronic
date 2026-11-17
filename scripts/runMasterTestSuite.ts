@@ -40,6 +40,14 @@ import {
   SYLLABUS_ONLY_LESSON_ID_SET
 } from '../src/lib/curriculum/curriculumIndex';
 import { getLessonById as getCanonicalLessonById } from '../src/lib/curriculum/lessonStore';
+import { CHAPTER_1_LESSONS } from '../src/lib/curriculum/stage0/chapter1_intro';
+import { CHAPTER_2_LESSONS } from '../src/lib/curriculum/stage0/chapter2_quantities';
+import { CHAPTER_3_LESSONS } from '../src/lib/curriculum/stage0/chapter3_circuits';
+import { CHAPTER_4_LESSONS } from '../src/lib/curriculum/stage0/chapter4_resistors';
+import { CHAPTER_5_LESSONS } from '../src/lib/curriculum/stage0/chapter5_ohms_law';
+import { CHAPTER_6_LESSONS } from '../src/lib/curriculum/stage0/chapter6_measurement';
+import { CHAPTER_7_LESSONS } from '../src/lib/curriculum/stage0/chapter7_labs';
+import { LESSON_DIAGRAM_COMPONENTS } from '../src/components/study/diagrams/index';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -985,6 +993,348 @@ async function main() {
       }
     }
     log(`All ${SYLLABUS_ONLY_LESSON_ID_SET.size} syllabus-only IDs still return null (Syllabus routing preserved)`);
+  });
+
+  // Visual-First Teaching Standard: Chapter 1 is the pilot chapter. Every
+  // lesson must carry the full visual set (intro photo, labelled diagram,
+  // process diagram, application photo), every photo must carry a Commons
+  // credit + license and have a decodable base64 source in photos-src/, and
+  // every diagramId must resolve in the diagram registry.
+  await runSuite('Visual-First Chapter 1 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_1_LESSONS.length, 13, 'Chapter 1 must contain exactly 13 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_1_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 1: 13 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 2 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_2_LESSONS.length, 24, 'Chapter 2 must contain exactly 24 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_2_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 2: 24 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 3 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_3_LESSONS.length, 24, 'Chapter 3 must contain exactly 24 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_3_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 3: 24 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 4 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_4_LESSONS.length, 8, 'Chapter 4 must contain exactly 8 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_4_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 4: 8 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 5 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_5_LESSONS.length, 4, 'Chapter 5 must contain exactly 4 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_5_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 5: 4 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 6 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_6_LESSONS.length, 5, 'Chapter 6 must contain exactly 5 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_6_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 6: 5 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Chapter 7 (Photos, Diagrams, Credits)', (log) => {
+    assert.equal(CHAPTER_7_LESSONS.length, 3, 'Chapter 7 must contain exactly 3 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of CHAPTER_7_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Chapter 7: 3 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
+  });
+
+  await runSuite('Visual-First Foundational Topics (Photos, Diagrams, Credits)', (log) => {
+    const FOUNDATIONAL_LESSONS = CURRICULUM_LESSONS.filter((l) => ['lesson-ohms-law', 'lesson-voltage-dividers', 'lesson-rc-filters', 'lesson-opamps'].includes(l.id));
+    assert.equal(FOUNDATIONAL_LESSONS.length, 4, 'Foundational set must contain exactly 4 lessons');
+    const seenVisualIds = new Set<string>();
+    let photoCount = 0;
+    let diagramCount = 0;
+    for (const lesson of FOUNDATIONAL_LESSONS) {
+      const visuals = lesson.visuals ?? [];
+      assert.ok(visuals.length >= 4, `${lesson.id}: expected at least 4 visuals, found ${visuals.length}`);
+      const byKind = (k: string) => visuals.filter((v) => v.kind === k);
+      assert.ok(byKind('PHOTO').length >= 2, `${lesson.id}: expected at least 2 photos (intro + application)`);
+      assert.ok(byKind('DIAGRAM').length >= 1, `${lesson.id}: expected at least 1 labelled diagram`);
+      assert.ok(byKind('PROCESS').length >= 1, `${lesson.id}: expected at least 1 process diagram`);
+      assert.ok(visuals.filter((v) => v.primary).length <= 1, `${lesson.id}: at most one primary visual`);
+      assert.ok(visuals.some((v) => v.placement === 'INTRO' && v.kind === 'PHOTO'), `${lesson.id}: missing INTRO photo`);
+      assert.ok(visuals.some((v) => v.placement === 'APPLICATION' && v.kind === 'PHOTO'), `${lesson.id}: missing APPLICATION photo`);
+      for (const v of visuals) {
+        assert.ok(!seenVisualIds.has(v.id), `Duplicate visual id ${v.id}`);
+        seenVisualIds.add(v.id);
+        assert.ok(v.caption.length >= 40, `${v.id}: caption too short to explain the visual`);
+        if (v.kind === 'PHOTO') {
+          photoCount++;
+          assert.ok(v.photo, `${v.id}: PHOTO visual missing photo metadata`);
+          assert.ok(/^\/photos\/[a-z0-9-]+\.jpg$/.test(v.photo!.src), `${v.id}: bad photo src ${v.photo!.src}`);
+          assert.ok(v.photo!.credit.length > 0, `${v.id}: photo credit missing`);
+          assert.ok(v.photo!.license.length > 0, `${v.id}: photo license missing`);
+          assert.ok(v.photo!.sourceUrl.includes('commons.wikimedia.org'), `${v.id}: photo source must be Wikimedia Commons`);
+          const b64Name = path.basename(v.photo!.src).replace(/\.jpg$/, '.b64');
+          const b64Path = path.join(process.cwd(), 'photos-src', b64Name);
+          assert.ok(fs.existsSync(b64Path), `${v.id}: missing base64 source photos-src/${b64Name}`);
+          const buf = Buffer.from(fs.readFileSync(b64Path, 'utf8').replace(/\s+/g, ''), 'base64');
+          assert.ok(buf[0] === 0xff && buf[1] === 0xd8, `${v.id}: photos-src/${b64Name} does not decode to a JPEG`);
+          assert.ok(buf.length <= 300 * 1024, `${v.id}: photo too large (${buf.length} bytes)`);
+        } else {
+          diagramCount++;
+          assert.ok(v.diagramId, `${v.id}: diagram visual missing diagramId`);
+          assert.ok(LESSON_DIAGRAM_COMPONENTS[v.diagramId!], `${v.id}: diagramId ${v.diagramId} not in registry`);
+        }
+      }
+    }
+    log(`Foundational topics: 4 lessons × visuals verified — ${photoCount} photos (credits + licenses + decodable .b64 sources), ${diagramCount} original diagrams (all ids resolve in the registry)`);
   });
 
 

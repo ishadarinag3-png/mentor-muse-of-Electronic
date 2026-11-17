@@ -100,6 +100,56 @@ export const LESSON_5_ELECTRIC_POTENTIAL: CurriculumLesson = {
       commonMistake: 'Confusing the potential at a point (V_B = 4V) with the voltage drop across the upper resistor (V_R1 = 8V).'
     }
   },
+  visuals: [
+    {
+      id: "ch2-electric-potential-v1",
+      kind: "PHOTO",
+      placement: "INTRO",
+      title: "Potential at the top of the grid",
+      caption: "Transmission lines carry energy at hundreds of thousands of volts. Potential is always measured against a chosen reference — for the grid, that reference is the earth itself, and every voltage quoted is a height above it.",
+      photo: {
+        src: "/photos/ch2-l05-transmission.jpg",
+        alt: "Potential at the top of the grid",
+        fileName: "High voltage transmission towers and lines.jpg",
+        credit: "Stefan Andrej Shambora (St_A_Sh)",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:High_voltage_transmission_towers_and_lines.jpg",
+      },
+    },
+    {
+      id: "ch2-electric-potential-v2",
+      kind: "DIAGRAM",
+      placement: "THEORY",
+      title: "Potential profile around a loop",
+      caption: "Walk around a circuit and plot the potential: the battery is a lift, wires are level corridors, and each resistor is a staircase down. You always return to the ground floor — the sum of rises equals the sum of drops.",
+      diagramId: "ch2-d-potential-profile",
+    },
+    {
+      id: "ch2-electric-potential-v3",
+      kind: "PROCESS",
+      placement: "MECHANISM",
+      title: "Walking the loop with a running total",
+      caption: "Keep a running potential as you tour the loop: 0 at ground, 12 after the battery, 7 after the first resistor, 0 again at the end. If your total does not return to zero, you have made an arithmetic error — the loop never does.",
+      diagramId: "ch2-p-loop-walk",
+    },
+    {
+      id: "ch2-electric-potential-v4",
+      kind: "PHOTO",
+      placement: "APPLICATION",
+      title: "Installing the reference itself",
+      caption: "A ground rod being driven into the soil creates the physical 0 V reference for a building's wiring. Every ground-referenced measurement in this course ultimately trusts a piece of metal in the earth like this one.",
+      photo: {
+        src: "/photos/ch2-l05-ground-rod.jpg",
+        alt: "Installing the reference itself",
+        fileName: "Ground rod installation.jpg",
+        credit: "Anibal Maysonet",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Ground_rod_installation.jpg",
+      },
+    },
+  ],
   practicalInterpretation: [
     'Star Grounding: In mixed-signal circuit boards, sensitive analog circuits and noisy digital switching circuits must connect to the ground plane at a single point (star ground) to prevent digital return currents from shifting the analog 0V reference potential.',
     'Floating Measurements: If you place an oscilloscope probe ground clip on Node B (+4V) while the oscilloscope chassis is connected to mains Earth (0V), you will create a dead short circuit across R2 through the probe cable shielding.'
