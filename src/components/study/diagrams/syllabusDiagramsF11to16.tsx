@@ -538,7 +538,7 @@ export const CmosEdgesDiagram: React.FC = () => (
 /* ============ Folder 16: return current over solid plane vs gap, primary ============ */
 
 export const ReturnCurrentDiagram: React.FC = () => (
-  <Svg title="High-speed trace over a ground plane in cross-section and plan view: above 100 kilohertz the return current flows in the plane directly underneath the trace, hugging it within a strip about three dielectric heights wide, keeping the loop area microscopic at 0.1 millimetre dielectric height; where the plane is cut by a gap the return must detour around the slot, the loop area explodes and the board radiates like a slot antenna" h={855}>
+  <Svg title="High-speed trace over a ground plane in cross-section and plan view: above 100 kilohertz the return current flows in the plane directly underneath the trace, hugging it within a strip about three dielectric heights wide, keeping the loop area microscopic at 0.1 millimetre dielectric height; where the plane is cut by a gap the return must detour around the slot, the loop area explodes and the board radiates like a slot antenna" h={980}>
     <Title>The golden rule: the return must hug the trace</Title>
     {/* cross-section: trace y120, plane y190, h=0.1mm */}
     <text x="24" y="78" fontSize="16" fontWeight="700" fill={INK}>CROSS-SECTION — solid plane (the correct board)</text>
@@ -566,12 +566,17 @@ export const ReturnCurrentDiagram: React.FC = () => (
         { t: 'L1 signals + parts · L2 CONTINUOUS GND (never route on it)', b: true },
         { t: 'L3 power (3.3 V / 5 V / 1.2 V) · L4 slow signals', c: DIM },
         { t: 'Layer change? GND via beside the signal via, so the return changes too.', c: DIM },
-        { t: 'Keep ≥ 0.5 mm clearance between mains-voltage traces and low-voltage signals.', c: DIM },
+        { t: 'Mains-to-low-voltage separation is set by insulation standards, not rules of', c: DIM },
+        { t: 'thumb. For 230 V mains, IEC 62368-1 / IEC 60664-1 require millimetre-scale', c: DIM },
+        { t: 'clearance (≈3 mm or more) and much larger creepage (≈6–8 mm for reinforced', c: DIM },
+        { t: 'insulation, pollution degree 2) between mains traces and low-voltage circuits.', c: DIM },
+        { t: 'Never use sub-millimetre spacing anywhere near mains — and do not build', c: DIM },
+        { t: 'mains-connected boards until you can apply the standard\'s tables.', c: DIM },
       ]}
     />
-    <text x="24" y="767" fontSize="15.5" fill={INK}>Measured (Measure It): solid plane {'<'} −60 dBm; over a split +25 dB EMI — FCC fails.</text>
-    <text x="24" y="793" fontSize="15.5" fill={INK}>Fixes: reroute over solid copper, bridge with stitching caps, soften with 22–33 Ω.</text>
-    <text x="24" y="825" fontSize="15" fill={DIM}>Below ~1 kHz: least RESISTANCE. Above ~100 kHz: inductance rules (ωL ≫ R).</text>
+    <text x="24" y="892" fontSize="15.5" fill={INK}>Measured (Measure It): solid plane {'<'} −60 dBm; over a split +25 dB EMI — FCC fails.</text>
+    <text x="24" y="918" fontSize="15.5" fill={INK}>Fixes: reroute over solid copper, bridge with stitching caps, soften with 22–33 Ω.</text>
+    <text x="24" y="950" fontSize="15" fill={DIM}>Below ~1 kHz: least RESISTANCE. Above ~100 kHz: inductance rules (ωL ≫ R).</text>
   </Svg>
 );
 

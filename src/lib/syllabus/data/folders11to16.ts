@@ -1311,7 +1311,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         'Place a ground via right next to any signal via that transitions from Layer 1 to Layer 4.'
                       ],
                       powerSupply: 'Passive PCB Architecture',
-                      safetyNotes: ['Maintain at least 0.5mm clearance between high-voltage AC mains traces and low-voltage DC signals on the PCB!']
+                      safetyNotes: ['Mains-to-low-voltage separation is set by insulation standards, not rules of thumb. For 230 V mains, IEC 62368-1 / IEC 60664-1 require millimetre-scale clearance (≈3 mm or more) and much larger creepage (≈6–8 mm for reinforced insulation, pollution degree 2) between mains traces and low-voltage circuits. Never use sub-millimetre spacing anywhere near mains — and do not build mains-connected boards until you can apply the standard\'s tables.']
                     },
                     measureIt: {
                       tool: 'Near-Field Magnetic Probe & Spectrum Analyzer',
