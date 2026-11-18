@@ -9,15 +9,16 @@ import { solveCircuitMNA } from '../solvers/mnaEngine';
 import { Complex } from '../math/complex';
 import { Matrix, solveLinearSystem } from '../math/matrixSolver';
 import { toSIValue, fromSIValue, formatEngineeringSI, parseQuantityString } from '../units/unitEngine';
-import { calcADCResolutionLSB, calcBatteryEnergy, calcOpAmpInverting } from '../../calculator/engine';
+import { calcADCResolutionLSB, calcBatteryEnergy, calcBatteryRuntime, calcBJTCollectorCurrent, calcLEDResistor, calcOpAmpInverting } from '../../calculator/engine';
 import { CIRCUIT_PRESETS } from '../circuitsData';
 import { formatEngineering, normalize } from '../../calculator/units';
 import { FORMULA_REGISTRY } from '../../calculator/formulaRegistry';
 import { calculateSeriesCapacitors, calculateParallelCapacitors } from '../../componentLibrary/calculators/capacitorCalculatorEngine';
 import { decodeResistorColorCode } from '../../componentLibrary/calculators/resistorCalculatorEngine';
 import { 
-  solveOhmsLawDeterministic, 
-  solveVoltageDividerDeterministic, 
+  solveOhmsLawDeterministic,
+  findNearestStandardResistor,
+  solveVoltageDividerDeterministic,
   solveEquivalentResistanceDeterministic,
   solveLEDBallastResistorDeterministic,
   solveTimeConstantDeterministic,
@@ -252,7 +253,13 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
   // ----------------------------------------------------
   test('diode-shockley-forward', 'Diode: Shockley Forward Conduction Current', 'Semiconductors', () => {
     // 5V supply, 220Ω resistor, Shockley model
-    const res = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'SHOCKLEY', isSaturationCurrent: 1e-14 });
+    // C4-08 (G-CALC-001) NOTE: this test always specified Is = 1e-14
+    // explicitly but relied on the implicit default n = 1.0. The
+    // mandated default-pair change (Is = 2.52 nA, n = 1.752) made
+    // that hidden reliance visible (mixed pair → Vd = 1.276 V). The
+    // test now states n = 1.0 explicitly; its assertions
+    // (0.6 V < Vd < 0.8 V, 15 mA < Id < 25 mA) are UNCHANGED.
+    const res = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'SHOCKLEY', isSaturationCurrent: 1e-14, idealityFactor: 1.0 });
     const vd = res.nodeVoltages['N_ANODE'];
     const id = res.branchCurrents['I_Diode'];
     return {
@@ -1138,6 +1145,182 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
       message: `Series: V_R = ${sR?.voltageMagnitude.toFixed(2)} ∠${sR?.voltagePhaseDeg.toFixed(2)}°, V_L = ${sL?.voltageMagnitude.toFixed(2)} ∠${sL?.voltagePhaseDeg.toFixed(2)}°, KVL sum = ${kvlReal.toFixed(2)} + j${kvlImag.toFixed(2)}; Parallel: I_R = ${pR?.currentMagnitude.toFixed(3)} ∠${pR?.currentPhaseDeg.toFixed(2)}°, I_C = ${pC?.currentMagnitude.toFixed(3)} ∠${pC?.currentPhaseDeg.toFixed(2)}°`,
       expected: 'V_R = 72 ∠-53.13°, V_L = 96 ∠36.87°, sum = 120 V; I_R = 1 ∠0°, I_C = 1 ∠+90°',
       actual: `V_R=${sR?.voltageMagnitude}∠${sR?.voltagePhaseDeg}; V_L=${sL?.voltageMagnitude}∠${sL?.voltagePhaseDeg}; I_R=${pR?.currentMagnitude}∠${pR?.currentPhaseDeg}; I_C=${pC?.currentMagnitude}∠${pC?.currentPhaseDeg}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // CORRECTION C4-08: Workbench/Calculator LOW cluster
+  // ----------------------------------------------------
+  test('c408-divider-negative-vin-sag', 'C4-08 / D-CALC-006: Divider loading sag is reported for negative Vin (33.33 %, not 0 %)', 'Correction C4-08', () => {
+    const res = solveVoltageDivider({ vin: -10, r1: 1000, r2: 1000, rLoad: 1000 });
+    const sag = res.metrics?.find(m => m.id === 'sag')?.value ?? NaN;
+    const passed = Math.abs(sag - 100 / 3) < 0.01;
+    return {
+      passed,
+      message: `Vin = −10 V, 1k/1k, RL = 1k: sag = ${sag.toFixed(2)} % (unloaded −5 V, loaded −3.333 V)`,
+      expected: '33.33 %',
+      actual: `${sag} %`
+    };
+  });
+
+  test('c408-ohms-negative-resistance-rejected', 'C4-08 / D-CALC-007: Ohm\'s-law V&I branch rejects a negative resistance instead of presenting −4 Ω', 'Correction C4-08', () => {
+    let errMsg = '';
+    try { solveOhmsLaw({ voltage: -12, current: 3 }); } catch (e: any) { errMsg = e?.message || String(e); }
+    const consistent = solveOhmsLaw({ voltage: -12, current: -3 });
+    const rOk = consistent.metrics?.find(m => m.id === 'r')?.value ?? NaN;
+    const passed = errMsg.includes('RESISTANCE_CANNOT_BE_NEGATIVE') && Math.abs(rOk - 4) < 1e-9;
+    return {
+      passed,
+      message: `V = −12, I = 3 → "${errMsg}"; V = −12, I = −3 → R = ${rOk} Ω`,
+      expected: 'RESISTANCE_CANNOT_BE_NEGATIVE thrown; consistent pair gives R = 4 Ω',
+      actual: `${errMsg}; R=${rOk}`
+    };
+  });
+
+  test('c408-deterministic-ohms-inconsistency-disclosed', 'C4-08 / D-CALC-008 + J-CALC-003: Deterministic Ohm\'s law discloses an inconsistent extra input (V=10, R=5, P=999)', 'Correction C4-08', () => {
+    const res = solveOhmsLawDeterministic({ voltage: 10, resistance: 5, power: 999 });
+    const disclosed = res.warnings.some(w => w.includes('Inconsistent inputs') && w.includes('Power'));
+    const quiet = solveOhmsLawDeterministic({ voltage: 10, resistance: 5 });
+    const passed = res.isValid && res.numericOutputs.power === 20 && disclosed && !quiet.warnings.some(w => w.includes('Inconsistent inputs'));
+    return {
+      passed,
+      message: `V=10, R=5, P=999 → P = ${res.numericOutputs.power} W, warnings: ${res.warnings.filter(w => w.includes('Inconsistent')).length} inconsistency note(s)`,
+      expected: 'P = 20 W with an inconsistency disclosure naming the supplied Power',
+      actual: `P=${res.numericOutputs.power}; disclosed=${disclosed}`
+    };
+  });
+
+  test('c408-diode-default-1n4148-model', 'C4-08 / G-CALC-001 + D-CALC-010: Shockley defaults are the LTspice 1N4148 pair (Is = 2.52 nA, n = 1.752), labelled TYPICAL with Is(T) disclosed', 'Correction C4-08', () => {
+    const def = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'SHOCKLEY' });
+    const vd = def.nodeVoltages['N_ANODE'];
+    const explicit = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'SHOCKLEY', isSaturationCurrent: 1e-14, idealityFactor: 1.0 });
+    const passed =
+      def.modelType === 'TYPICAL' &&
+      def.modelAssumptions.some(a => a.includes('2.52e-9') || a.includes('2.52')) &&
+      def.modelAssumptions.some(a => a.includes('constant with temperature')) &&
+      vd > 0.65 && vd < 0.80 &&
+      Math.abs(explicit.nodeVoltages['N_ANODE'] - 0.7318) < 0.001;
+    return {
+      passed,
+      message: `Default Shockley (5 V, 220 Ω): Vd = ${vd.toFixed(4)} V, modelType = ${def.modelType}; explicit Is = 1e-14 / n = 1 case unchanged at Vd = ${explicit.nodeVoltages['N_ANODE'].toFixed(4)} V`,
+      expected: 'Default Vd ≈ 0.72 V (1N4148 pair), TYPICAL label, Is(T) simplification disclosed; explicit-parameter case still 0.7318 V',
+      actual: `Vd=${vd}; modelType=${def.modelType}; explicitVd=${explicit.nodeVoltages['N_ANODE']}`
+    };
+  });
+
+  test('c408-rlc-parallel-equation', 'C4-08 / D-CALC-011: RLC resonance prints the parallel Q formula for PARALLEL topology', 'Correction C4-08', () => {
+    const par = solveRLCResonance({ r: 10, l: 1e-3, c: 100e-9, topology: 'PARALLEL' });
+    const ser = solveRLCResonance({ r: 10, l: 1e-3, c: 100e-9, topology: 'SERIES' });
+    const passed = par.primaryEquation!.includes('Q_{\\text{parallel}}') && !par.primaryEquation!.includes('Q_{\\text{series}}') && ser.primaryEquation!.includes('Q_{\\text{series}}');
+    return {
+      passed,
+      message: `PARALLEL equation: ${par.primaryEquation}`,
+      expected: 'Q_{parallel} = R√(C/L) for PARALLEL; Q_{series} retained for SERIES',
+      actual: par.primaryEquation
+    };
+  });
+
+  test('c408-calculator-approx-statuses', 'C4-08 / D-CALC-013: Idealised calculator results are COMPUTED_APPROX (LED constant-Vf, battery runtime, BJT IC = βIB)', 'Correction C4-08', () => {
+    const led = calcLEDResistor({ name: 'Vs', value: 5, unit: 'V' }, { name: 'Vf', value: 2, unit: 'V' }, { name: 'If', value: 20, unit: 'mA' });
+    const runtime = calcBatteryRuntime({ name: 'Q', value: 1000, unit: 'mAh' }, { name: 'I', value: 100, unit: 'mA' });
+    const bjt = calcBJTCollectorCurrent({ name: 'beta', value: 100, unit: 'ratio' }, { name: 'Ib', value: 1, unit: 'mA' });
+    const exact = calcBatteryEnergy({ name: 'Vnom', value: 3.7, unit: 'V' }, { name: 'Q', value: 1000, unit: 'mAh' });
+    const passed =
+      led.record?.status === 'COMPUTED_APPROX' && runtime.record?.status === 'COMPUTED_APPROX' &&
+      bjt.record?.status === 'COMPUTED_APPROX' && exact.record?.status === 'COMPUTED_EXACT';
+    return {
+      passed,
+      message: `LED = ${led.record?.status}, runtime = ${runtime.record?.status}, BJT = ${bjt.record?.status}, battery energy (identity) = ${exact.record?.status}`,
+      expected: 'APPROX / APPROX / APPROX / EXACT',
+      actual: `${led.record?.status}/${runtime.record?.status}/${bjt.record?.status}/${exact.record?.status}`
+    };
+  });
+
+  test('c408-formatter-overflow-and-ratio', 'C4-08 / D-CALC-014: Formatters bump a rounding overflow to the next prefix (999.9 V → 1 kV) and never prefix a ratio', 'Correction C4-08', () => {
+    const cases: [string, string][] = [
+      [formatEngineeringSI(999.9, 'V'), '1 kV'],
+      [formatEngineeringSI(999, 'V'), '999 V'],
+      [formatEngineeringSI(1000, 'V'), '1 kV'],
+      [formatEngineering(999950, 'V'), '1 MV'],
+      [formatEngineering(1500, 'ratio'), '1500 ratio']
+    ];
+    const passed = cases.every(([a, e]) => a === e);
+    return {
+      passed,
+      message: cases.map(([a, e]) => `${a} (want ${e})`).join('; '),
+      expected: '1 kV / 999 V / 1 kV / 1 MV / 1500 ratio',
+      actual: cases.map(([a]) => a).join(' / ')
+    };
+  });
+
+  test('c408-filter-bode-span-and-label', 'C4-08 / D-CALC-016 + F-CALC-001/002: Bode span starts at 0.01·fc for fc < 100 Hz and the waveform is labelled steady-state', 'Correction C4-08', () => {
+    const res = solveRCFilter({ r: 15915.5, c: 1e-6, filterType: 'LOW_PASS', signalFrequency: 10 });
+    const firstF = res.bodeData?.[0]?.frequency ?? NaN;
+    const labelled = res.statusNotes.some(n => n.includes('steady-state')) && res.modelAssumptions.some(a => a.includes('steady-state'));
+    const passed = Math.abs(firstF - 0.1) < 0.011 && labelled;
+    return {
+      passed,
+      message: `fc ≈ 10 Hz: Bode starts at ${firstF} Hz (0.01·fc = 0.1 Hz); steady-state label present = ${labelled}`,
+      expected: 'First Bode point ≈ 0.1 Hz; steady-state label in notes and assumptions',
+      actual: `firstF=${firstF}; labelled=${labelled}`
+    };
+  });
+
+  test('c408-nearest-resistor-log-and-led-guidance', 'C4-08 / D-CALC-017: E24 nearest is by logarithmic distance (140 Ω → 150 Ω) and the LED solver gives round-up guidance', 'Correction C4-08', () => {
+    const nearest = findNearestStandardResistor(140, 'E24');
+    const led = solveLEDBallastResistorDeterministic({ vSupply: '5V', vForward: '2V', iForward: '22.22mA' });
+    const guidance = led.warnings.some(w => w.includes('round UP') && w.includes('150'));
+    const passed = nearest.standardValue === 150 && led.isValid && guidance;
+    return {
+      passed,
+      message: `findNearest(140) = ${nearest.standardValue} Ω; LED exact ≈ ${led.numericOutputs.rExact?.toFixed(1)} Ω → E24 ${led.numericOutputs.rStandardE24} Ω, round-up guidance = ${guidance}`,
+      expected: '150 Ω; guidance names the next E24 value up (150 Ω)',
+      actual: `${nearest.standardValue}; guidance=${guidance}`
+    };
+  });
+
+  test('c408-preset-parameters-and-discharge', 'C4-08 / E-CALC-004/005/006: Filter frequency and LED Vf are PARAMETER records; the RC preset can discharge via its initial-voltage control', 'Correction C4-08', () => {
+    const lp = CIRCUIT_PRESETS.find(p => p.id === 'rc-lowpass-filter')!;
+    const hp = CIRCUIT_PRESETS.find(p => p.id === 'rc-highpass-filter')!;
+    const ledP = CIRCUIT_PRESETS.find(p => p.id === 'led-resistor-circuit')!;
+    const rcP = CIRCUIT_PRESETS.find(p => p.id === 'rc-transient-curve')!;
+    const lpFreq = lp.components.find(c => c.id === 'freq');
+    const hpFreq = hp.components.find(c => c.id === 'freq');
+    const vf = ledP.components.find(c => c.id === 'vf');
+    const vInit = rcP.components.find(c => c.id === 'v_init');
+    const discharge = rcP.solveCircuit({ v_step: 0, v_init: 10, r: 10000, c: 100e-6 });
+    const v0 = discharge.metrics?.find(m => m.id === 'v0')?.value ?? NaN;
+    const v5 = discharge.metrics?.find(m => m.id === 'v5tau')?.value ?? NaN;
+    const defaults = rcP.solveCircuit(Object.fromEntries(rcP.components.map(c => [c.id, c.value])));
+    const v0Default = defaults.metrics?.find(m => m.id === 'v0')?.value ?? NaN;
+    const ledRes = ledP.solveCircuit(Object.fromEntries(ledP.components.map(c => [c.id, c.value])));
+    const ledI = ledRes.branchCurrents['I_Diode'];
+    const passed =
+      lpFreq?.type === 'PARAMETER' && hpFreq?.type === 'PARAMETER' && vf?.type === 'PARAMETER' && vInit?.type === 'PARAMETER' &&
+      v0 === 10 && v5 < 0.1 && v0Default === 0 && Math.abs(ledI - 3 / 220) < 1e-9;
+    return {
+      passed,
+      message: `freq types = ${lpFreq?.type}/${hpFreq?.type}, vf = ${vf?.type}, v_init = ${vInit?.type}; discharge V(0) = ${v0} V → V(5τ) = ${v5.toFixed(3)} V; defaults V(0) = ${v0Default} V; LED preset ID = ${(ledI * 1000).toFixed(2)} mA`,
+      expected: 'All PARAMETER; discharge 10 V → ≈0 V reachable; defaults unchanged; LED ID ≈ 13.64 mA',
+      actual: `${lpFreq?.type}/${hpFreq?.type}/${vf?.type}/${vInit?.type}; v0=${v0}; v5=${v5}; ledI=${ledI}`
+    };
+  });
+
+  test('c408-semiconductor-safety-notices', 'C4-08 / M-CALC-004: BJT and MOSFET solvers give rating guidance at high dissipation and stay silent at safe points', 'Correction C4-08', () => {
+    const mosPreset = solveMOSFETSwitch({ vdd: 12, vgs: 5.0, rLoad: 10, vTh: 2.5, rdsOn: 0.05 });
+    const mosQuiet = solveMOSFETSwitch({ vdd: 5, vgs: 5.0, rLoad: 1000, vTh: 2.5, rdsOn: 0.05 });
+    const bjtHot = solveBJTDCEmitter({ vcc: 12, vin: 5, rb: 1000, rc: 100, beta: 100 });
+    const bjtQuiet = solveBJTDCEmitter({ vcc: 12, vin: 3.3, rb: 10000, rc: 1000, beta: 100 });
+    const passed =
+      mosPreset.safetyNotices.some(n => n.hazard === 'EXCESSIVE_RESISTOR_POWER_DISSIPATION') &&
+      mosQuiet.safetyNotices.length === 0 &&
+      bjtHot.safetyNotices.some(n => n.hazard === 'EXCESSIVE_RESISTOR_POWER_DISSIPATION') &&
+      bjtQuiet.safetyNotices.length === 0;
+    return {
+      passed,
+      message: `MOSFET preset (PLoad 14.26 W) notices: ${mosPreset.safetyNotices.map(n => n.hazard).join(', ') || 'none'}; BJT hot (PRc 1.39 W): ${bjtHot.safetyNotices.map(n => n.hazard).join(', ') || 'none'}; quiet cases: ${mosQuiet.safetyNotices.length}/${bjtQuiet.safetyNotices.length}`,
+      expected: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION on both hot cases; no notices on either quiet case',
+      actual: `${mosPreset.safetyNotices.map(n => n.hazard).join(',')}; ${bjtHot.safetyNotices.map(n => n.hazard).join(',')}; quiet=${mosQuiet.safetyNotices.length}/${bjtQuiet.safetyNotices.length}`
     };
   });
 

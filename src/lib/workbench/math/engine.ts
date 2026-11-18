@@ -53,21 +53,21 @@ export function findNearestStandardResistor(targetResistance: number, series: 'E
   const decadeMultiplier = Math.pow(10, decadeExponent);
   const normalizedValue = targetResistance / decadeMultiplier;
 
-  let closestNormalized = table[0];
-  let minDiff = Math.abs(normalizedValue - closestNormalized);
+  // C4-08 (D-CALC-017): "nearest" is by LOGARITHMIC distance —
+  // standard values are geometrically spaced, so linear distance
+  // biased the pick low (140 Ω → 130 Ω, putting an LED 7.7 % over
+  // its target current). A tie now resolves UP to the higher value,
+  // the safe direction for current-limiting duty.
+  const candidates = [...table, table[0] * 10]; // include next-decade wrap
+  let closestNormalized = candidates[0];
+  let minLogDiff = Math.abs(Math.log10(normalizedValue / closestNormalized));
 
-  for (const val of table) {
-    const diff = Math.abs(normalizedValue - val);
-    if (diff < minDiff) {
-      minDiff = diff;
+  for (const val of candidates) {
+    const diff = Math.abs(Math.log10(normalizedValue / val));
+    if (diff < minLogDiff - 1e-12 || (Math.abs(diff - minLogDiff) <= 1e-12 && val > closestNormalized)) {
+      minLogDiff = diff;
       closestNormalized = val;
     }
-  }
-
-  // Also check wrapping to next decade
-  const nextDecadeFirst = table[0] * 10;
-  if (Math.abs(normalizedValue - nextDecadeFirst) < minDiff) {
-    closestNormalized = nextDecadeFirst;
   }
 
   const standardValue = closestNormalized * decadeMultiplier;
@@ -192,6 +192,17 @@ export function solveOhmsLawDeterministic(params: {
       throw new Error("At least 2 variables among Voltage (V), Current (I), Resistance (R), and Power (P) must be specified.");
     }
 
+    // C4-08 (D-CALC-008 / J-CALC-003): keep the SUPPLIED values
+    // before the branch chain overwrites them. With 3–4 knowns the
+    // branch order previously discarded the extras silently (e.g.
+    // V = 10, R = 5, P = 999 returned P = 20 with no note). The
+    // check after solving discloses any supplied value that does
+    // not match — the same disclosure the Workbench Ohm's-law
+    // solver makes under FA-036.
+    const suppliedValues: Record<string, number | undefined> = {
+      voltage: v, current: i, resistance: r, power: p
+    };
+
     if (v !== undefined && r !== undefined) {
       if (r <= 0) throw new Error("Resistance must be greater than zero.");
       i = v / r;
@@ -309,6 +320,24 @@ export function solveOhmsLawDeterministic(params: {
     // NaN / ±∞ outputs (e.g. from any unguarded branch combination).
     if ([v, i, r, p].some((x) => x === undefined || !Number.isFinite(x))) {
       throw new Error("Calculation produced a non-finite result (NaN or infinity); check the input values.");
+    }
+
+    // C4-08 (D-CALC-008 / J-CALC-003): disclose over-specified,
+    // inconsistent inputs instead of silently discarding them.
+    if (knowns > 2) {
+      const solvedValues: Record<string, number> = { voltage: v!, current: i!, resistance: r!, power: p! };
+      const suppliedLabels: Record<string, string> = {
+        voltage: 'Voltage (V)', current: 'Current (I)', resistance: 'Resistance (R)', power: 'Power (P)'
+      };
+      const suppliedUnits: Record<string, string> = { voltage: 'V', current: 'A', resistance: 'Ω', power: 'W' };
+      for (const key of Object.keys(suppliedValues)) {
+        const supplied = suppliedValues[key];
+        if (supplied === undefined) continue;
+        const solved = solvedValues[key];
+        if (Math.abs(supplied - solved) > 1e-6 * Math.max(1, Math.abs(supplied), Math.abs(solved))) {
+          warnings.push(`Inconsistent inputs: supplied ${suppliedLabels[key]} = ${formatEngineeringSI(supplied, suppliedUnits[key])} does not satisfy Ohm's law with the other inputs (computed ${suppliedLabels[key]} = ${formatEngineeringSI(solved, suppliedUnits[key])}). The supplied ${suppliedLabels[key]} was not used; results are computed from the remaining inputs.`);
+        }
+      }
     }
 
     // Safety checks
@@ -675,6 +704,18 @@ export function solveLEDBallastResistorDeterministic(params: {
       substitution: `I_actual = ${formatEngineeringSI(vResistor, 'V')} / ${formatEngineeringSI(e24.standardValue, 'Ω')}; P_R = ${formatEngineeringSI(vResistor, 'V')} · ${formatEngineeringSI(iActual, 'A')}`,
       result: `I = ${formatEngineeringSI(iActual, 'A')}, P = ${formatEngineeringSI(pActual, 'W')}`
     });
+
+    // C4-08 (D-CALC-017): round-up guidance for current-limiting
+    // duty. When the selected standard value sits BELOW the exact
+    // resistance, the LED runs ABOVE its target current — say so
+    // and name the next E24 value up.
+    if (e24.standardValue < rExact) {
+      const decadeMultiplier = Math.pow(10, Math.floor(Math.log10(rExact)));
+      const normalizedExact = rExact / decadeMultiplier;
+      const upNormalized = [...E24_VALUES, 10].find(val => val > normalizedExact * (1 + 1e-12)) ?? 10;
+      const nextUp = upNormalized * decadeMultiplier;
+      warnings.push(`Current-limiting guidance: the nearest E24 value (${formatEngineeringSI(e24.standardValue, 'Ω')}) is below the exact resistance (${formatEngineeringSI(rExact, 'Ω')}), so the actual LED current (${formatEngineeringSI(iActual, 'A')}) exceeds the target (${formatEngineeringSI(iForward, 'A')}). For current-limiting duty, round UP to the next E24 value (${formatEngineeringSI(nextUp, 'Ω')}) to keep the current at or below target.`);
+    }
 
     // Recommended package rating: at least 2x actual power dissipation for reliability
     let recommendedWattage = '1/8 W (0.125 W)';
