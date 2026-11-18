@@ -307,8 +307,8 @@ const DiagramFlagship = () => (
     {/* diode branch */}
     <Wire x1={240} y1={96} x2={240} y2={112} />
     <polygon points="240,112 228,132 252,132" fill="#f8fafc" />
-    <line x1={226} y1={140} x2={254} y2={140} stroke="#f8fafc" strokeWidth="3" />
-    <Wire x1={240} y1={140} x2={240} y2={176} />
+    <line x1={226} y1={112} x2={254} y2={112} stroke="#f8fafc" strokeWidth="3" />
+    <Wire x1={240} y1={132} x2={240} y2={176} />
     <Fmt x={262} y={130} size={10.5} fill="#38bdf8" anchor="start">D1 1N4007 cl.</Fmt>
     <Fmt x={262} y={148} size={9.5} fill="#94a3b8" anchor="start">cathode → +5 V</Fmt>
     <Wire x1={110} y1={160} x2={110} y2={176} />

@@ -48,7 +48,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
         title: 'Lab 6.1: 2nd-Order Sallen-Key Active Low-Pass Filter Bode Measurement',
         objective: 'Construct a 1 kHz 2nd-order Butterworth low-pass filter using a TL072 op-amp, sweep frequency from 100 Hz to 100 kHz, and plot attenuation.',
         equipment: ['Function Generator', '2-Channel Oscilloscope', 'Breadboard'],
-        components: ['TL072 Dual Op-Amp', '2x 16 kΩ 1% resistors', '1x 10 nF film cap', '1x 20 nF film cap (or 2x 10nF parallel)'],
+        components: ['TL072 Dual Op-Amp', '2x 11.3 kΩ 1% resistors (E96)', '1x 10 nF film cap', '1x 20 nF film cap (or 2x 10nF parallel)'],
         safetyWarnings: ['Keep input test signal amplitude within ±5V to avoid op-amp saturation clipping.'],
         procedureSteps: [
           '1. Build 2nd-order Sallen-Key low-pass filter with fc = 1.0 kHz.',
@@ -271,7 +271,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 35,
                     prerequisites: ['05 Operational Amplifiers', '06 Analog Filters & Signal Processing'],
-                    keyComponents: ['TL072 / NE5532 Dual Op-Amp', 'Resistors (16 kΩ 1%)', 'Film Capacitors (10 nF, 20 nF)'],
+                    keyComponents: ['TL072 / NE5532 Dual Op-Amp', 'Resistors (11.3 kΩ 1% E96)', 'Film Capacitors (10 nF, 20 nF)'],
                     whatIsIt: 'A Sallen-Key filter is an active filter topology that uses an op-amp configured as a unity-gain buffer to implement a 2nd-order (two-pole) transfer function with -40 dB per decade roll-off slope.',
                     whyDoWeNeedIt: 'Cascading two passive RC filters causes the second stage to heavily load the first stage, rounding off the knee and causing early signal loss. An active filter buffers the signal and uses positive feedback bootstrap capacitance to maintain a razor-flat passband.',
                     physicalIntuition: 'Think of a double-chamber sound muffler: the first chamber absorbs the shockwave, and the active acoustic baffle prevents reflection back into the input pipe.',
@@ -301,9 +301,9 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       description: 'C1 bootstraps high frequencies from output back to node between R1 and R2; C2 grounds high frequencies from (+) input.',
                       asciiArt: `                               +---------[ C1 = 20 nF ]---------+
                                |                                |
-  Vin ---[ R1 = 16 kΩ ]---+----+---[ R2 = 16 kΩ ]----+----> (+) |
+  Vin ---[ R1 = 11.3 kΩ ]---+----+---[ R2 = 11.3 kΩ ]----+----> (+) |
                           |                             |   \\   |
-                          |                        [ C2 = 10 nF] >--+---> Vout (fc = 1.0 kHz)
+                          |                        [ C2 = 10 nF] >--+---> Vout (fc ≈ 996 Hz ≈ 1.0 kHz)
                           |                             |   /
                           |                           (GND)(-)
                           |                                 |
@@ -316,7 +316,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Sallen-Key low-pass: R1, R2, C1, C2 and the TL072 buffer',
-                        caption: 'The lesson’s filter drawn properly: Vin reaches Pin 3 (+) of the TL072 through R1 = R2 = 16 kΩ, C2 = 10 nF shunts Pin 3 to GND, and C1 = 20 nF returns from the R1–R2 node (node A) to the output — the bootstrap that keeps the passband flat near fc. Pin 1 is tied straight back to Pin 2, so the op-amp is a unity-gain buffer: the second RC stage can no longer load the first, the failure of two cascaded passive filters. With C1 = 2 × C2 the alignment is Butterworth (Q = 0.707) at the lesson’s fc = 1.0 kHz.',
+                        caption: 'The lesson’s filter drawn properly: Vin reaches Pin 3 (+) of the TL072 through R1 = R2 = 11.3 kΩ, C2 = 10 nF shunts Pin 3 to GND, and C1 = 20 nF returns from the R1–R2 node (node A) to the output — the bootstrap that keeps the passband flat near fc. Pin 1 is tied straight back to Pin 2, so the op-amp is a unity-gain buffer: the second RC stage can no longer load the first, the failure of two cascaded passive filters. With C1 = 2 × C2 the alignment is Butterworth (Q = 0.707) at fc ≈ 996 Hz ≈ 1.0 kHz.',
                         primary: true,
                         diagramId: 'syl-f06-d-sallen-key'
                       },
@@ -332,12 +332,12 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     buildIt: {
                       components: [
                         { name: 'Dual Low-Noise Op-Amp', value: 'TL072 or OPA2134' },
-                        { name: 'R1, R2 Resistors', value: '16 kΩ 1% Metal Film' },
+                        { name: 'R1, R2 Resistors', value: '11.3 kΩ 1% Metal Film (E96)' },
                         { name: 'C1 Capacitor', value: '20 nF (two 10 nF in parallel)' },
                         { name: 'C2 Capacitor', value: '10 nF Film' },
                         { name: 'Power Decoupling Caps', value: '2x 100 nF Ceramic' }
                       ],
-                      schematicAscii: `  Vin ---[ 16k ]---+---[ 16k ]---+--- (+) Pin 3
+                      schematicAscii: `  Vin ---[ 11.3k ]---+---[ 11.3k ]---+--- (+) Pin 3
                    |             |
                  [ C1 ]        [ C2 ]
                    |             |
@@ -345,8 +345,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       wiringSteps: [
                         'Power TL072 with ±12V dual supply (Pin 8 to +12V, Pin 4 to -12V). Decouple each power pin to GND with 100 nF ceramic capacitor.',
                         'Connect Pin 1 (Output) directly to Pin 2 (Inverting Input -) for unity gain buffer configuration.',
-                        'Connect R1 (16 kΩ) from signal source to central node.',
-                        'Connect R2 (16 kΩ) from central node to Pin 3 (Non-inverting Input +).',
+                        'Connect R1 (11.3 kΩ) from signal source to central node.',
+                        'Connect R2 (11.3 kΩ) from central node to Pin 3 (Non-inverting Input +).',
                         'Connect C2 (10 nF) from Pin 3 to GND.',
                         'Connect C1 (20 nF) from central node to Pin 1 (Output).',
                         'Apply 1.0 Vpp sine wave: observe flat output up to 1 kHz, 0.707 Vpp at 1.0 kHz, and only 0.01 Vpp at 10 kHz!'
@@ -373,7 +373,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'An active filter uses a computer chip to filter out noise twice as steeply as a regular resistor and capacitor.',
-                      level2Engineering: 'For Butterworth alignment (Q = 1/√2 ≈ 0.7071), choose equal resistors R1 = R2 = R and set C1 = 2 × C2. The cutoff frequency is fc = 1 / (2π R √(C1 C2)) = 1 / (2√2 π R C2). The transfer function is H(s) = ω0² / (s² + (ω0/Q)s + ω0²).',
+                      level2Engineering: 'For Butterworth alignment (Q = 1/√2 ≈ 0.7071), choose equal resistors R1 = R2 = R and set C1 = 2 × C2. The cutoff frequency is fc = 1 / (2π R √(C1 C2)) = 1 / (2√2 π R C2). Design for fc = 1.0 kHz with C1 = 20 nF and C2 = 10 nF: R = 1 / (2π·fc·√(C1C2)) = 11.25 kΩ → fit 11.3 kΩ E96 (1%), giving fc ≈ 996 Hz ≈ 1.0 kHz. The transfer function is H(s) = ω0² / (s² + (ω0/Q)s + ω0²).',
                       level3Physics: 'Positive feedback via C1 injects an in-phase charge back into the R1-R2 node as frequency nears cutoff, canceling the signal loss that typically rounds off a passive filter knee.',
                       level4Math: 'Damping factor ζ = 1 / (2Q). The phase response is φ(ω) = -arctan[ (ω/ω0) / (Q * (1 - (ω/ω0)²)) ]. At ω = ω0, the phase shift is exactly -90° regardless of Q.',
                       level5Research: 'Continuous-time OTA-C (Operational Transconductance Amplifier-Capacitor) and Gm-C filters replace physical resistors with voltage-tuned MOS differential transconductors, allowing dynamic software tuning of cutoff frequencies across decades in monolithic RF transceivers.'
@@ -1662,13 +1662,13 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
         id: 'lab-10-buck-converter',
         folderId: 'folder-10-power-electronics',
         title: 'Lab 10.1: Building a Discrete Buck Step-Down Converter on a Breadboard',
-        objective: 'Construct a 12V to 5V DC-DC step-down buck converter using a 555 timer for PWM, an N-channel MOSFET, power inductor, and fast Schottky diode, and measure electrical efficiency.',
+        objective: 'Construct a 12V to 5V DC-DC step-down buck converter using a 555 timer for PWM, a high-side gate driver (bootstrap) stage driving an N-channel MOSFET, power inductor, and fast Schottky diode, and measure electrical efficiency.',
         equipment: ['Oscilloscope', 'Bench DC Supply (12V 2A)', 'DMM (Input & Output Current)', 'Variable Load Resistor'],
-        components: ['IRLZ44N Logic-Level MOSFET', '1N5822 3A Schottky Diode', '100 μH 3A Power Inductor', '470 μF Low-ESR Capacitor', 'NE555 Timer IC'],
+        components: ['IRLZ44N Logic-Level MOSFET', 'High-Side Gate Driver IC (bootstrap, e.g. IR2104)', '1N5822 3A Schottky Diode', '100 μH 3A Power Inductor', '470 μF Low-ESR Capacitor', 'NE555 Timer IC'],
         safetyWarnings: ['Inductor and MOSFET can reach > 70°C under heavy load! Do not touch with bare fingers during operation.'],
         procedureSteps: [
-          '1. Configure NE555 timer to produce a 50 kHz PWM signal with 45% duty cycle.',
-          '2. Connect 555 output to the gate of the MOSFET switch.',
+          '1. Configure NE555 timer to produce a 50 kHz PWM signal with 41.7% duty cycle (D = Vout / Vin = 5 V / 12 V).',
+          '2. Connect the 555 output to the input of a high-side gate driver (bootstrap) stage, and connect the driver output to the gate of the MOSFET switch. Do NOT connect the 555 (logic-level PWM) output directly to the gate of the high-side MOSFET.',
           '3. Connect 12V input -> MOSFET switch -> 100 μH inductor -> 470 μF filter cap -> Output load.',
           '4. Install 1N5822 Schottky freewheeling diode between inductor input node and GND (cathode to inductor).',
           '5. Measure input power Pin = Vin × Iin and output power Pout = Vout × Iout; calculate efficiency η = Pout / Pin.'
@@ -1769,21 +1769,24 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     buildIt: {
                       components: [
                         { name: 'N-Channel MOSFET', value: 'IRLZ44N' },
+                        { name: 'High-Side Gate Driver (bootstrap)', value: 'e.g. IR2104 — required between PWM source and Q1 gate' },
                         { name: 'Schottky Rectifier Diode', value: '1N5822 (3A 40V)' },
                         { name: 'Toroid Power Inductor', value: '100 μH 3A' },
                         { name: 'Output Electrolytic Cap', value: '470 μF 25V Low-ESR' }
                       ],
-                      schematicAscii: `  Vin ---[ Switch ]---+---[ L ]---+--- Vout
+                      schematicAscii: `  Vin ---[ Switch Q1 ]---+---[ L ]---+--- Vout
                       |           |
                    [Diode]       [ C ]
                       |           |
-                     GND         GND`,
+                     GND         GND
+  PWM source ---[ High-side gate driver (bootstrap) ]---> Gate of Q1 — do NOT connect PWM directly to the gate`,
                       wiringSteps: [
                         'Place 100 μH inductor between switching node and Vout rail.',
                         'Connect 470 μF capacitor across Vout and GND.',
                         'Connect 1N5822 Schottky diode with anode to GND and cathode to switching node.',
-                        'Connect MOSFET switch between Vin and switching node.',
-                        'Apply 50 kHz PWM to switch: measure smooth 5.0V DC across output capacitor.'
+                        'Connect MOSFET switch Q1 (IRLZ44N) between Vin and switching node — Q1 is the high-side switch, so its source rides on the switching node.',
+                        'Fit a high-side gate driver (bootstrap) stage between the PWM source and Q1 gate, wired PWM source → driver → Q1 gate. Do NOT connect the logic-level PWM directly to the gate of the high-side FET: with its source on the switch node it would act only as a source follower, could never fully enhance, and the build cannot regulate as a direct-drive build.',
+                        'Apply 50 kHz PWM to the switch via the gate driver at D = 41.7%: measure smooth 5.0V DC across output capacitor.'
                       ],
                       powerSupply: '12V DC Supply',
                       safetyNotes: ['Never run without the freewheeling diode! The inductive kickback will exceed 80V and instantly destroy the MOSFET switch.']

@@ -298,24 +298,34 @@ const DiagramRectifiers = () => (
     <Fmt x={185} y={238} size={11} fill="#94a3b8" weight={500}>one arch per cycle · ripple at f = 50 Hz</Fmt>
     {/* Bridge */}
     <Fmt x={590} y={64} size={13} fill="#38bdf8">BRIDGE: 4 × D · C1 2200 µF · 0.50 A</Fmt>
-    <Wire x1={470} y1={92} x2={520} y2={92} /><Wire x1={470} y1={168} x2={520} y2={168} />
+    <Wire x1={470} y1={92} x2={520} y2={92} />
     <Fmt x={478} y={84} size={11} fill="#fbbf24" anchor="start">AC 12 Vrms</Fmt>
-    {/* diamond */}
-    <DiodeSymbol cx={565} cy={107} />
-    <g transform="rotate(90 610 130)"><DiodeSymbol cx={610} cy={130} /></g>
-    <g transform="rotate(180 565 153)"><DiodeSymbol cx={565} cy={153} /></g>
+    {/* bridge rectangle: corners TL = AC1, TR = + OUT, BR = AC2, BL = − OUT; one diode ON each side */}
+    <DiodeSymbol cx={566} cy={92} />
+    <g transform="rotate(270 612 130)"><DiodeSymbol cx={612} cy={130} /></g>
+    <DiodeSymbol cx={566} cy={168} />
     <g transform="rotate(270 520 130)"><DiodeSymbol cx={520} cy={130} /></g>
-    <Wire x1={520} y1={92} x2={554} y2={92} /><Wire x1={576} y1={92} x2={610} y2={92} />
-    <Wire x1={520} y1={168} x2={554} y2={168} /><Wire x1={576} y1={168} x2={610} y2={168} />
-    <Wire x1={610} y1={92} x2={610} y2={168} /><Wire x1={520} y1={92} x2={520} y2={168} />
-    <Fmt x={565} y={84} size={11} fill="#fca5a5">+ OUT</Fmt>
-    <Wire x1={610} y1={110} x2={700} y2={110} /><Wire x1={610} y1={150} x2={700} y2={150} />
-    <line x1={648} y1={110} x2={648} y2={150} stroke="#f8fafc" strokeWidth="2.4" /><line x1={660} y1={110} x2={660} y2={150} stroke="#f8fafc" strokeWidth="2.4" />
-    <Fmt x={654} y={102} size={11} fill="#e2e8f0">C1</Fmt>
-    <rect x={676} y={118} width={44} height={24} rx="4" fill="none" stroke="#f8fafc" strokeWidth="2" />
-    <Fmt x={698} y={112} size={10.5} fill="#e2e8f0">LOAD</Fmt>
-    <SvgGround x={610} y={176} />
-    <Fmt x={565} y={196} size={11} fill="#93c5fd">− OUT = 0 V</Fmt>
+    <Wire x1={520} y1={92} x2={555} y2={92} /><Wire x1={577} y1={92} x2={612} y2={92} />
+    <Wire x1={612} y1={92} x2={612} y2={119} /><Wire x1={612} y1={141} x2={612} y2={168} />
+    <Wire x1={520} y1={168} x2={555} y2={168} /><Wire x1={577} y1={168} x2={612} y2={168} />
+    <Wire x1={520} y1={92} x2={520} y2={119} /><Wire x1={520} y1={141} x2={520} y2={168} />
+    <SvgDot x={520} y={92} /><SvgDot x={612} y={92} /><SvgDot x={612} y={168} /><SvgDot x={520} y={168} />
+    <Wire x1={612} y1={196} x2={612} y2={168} />
+    <Fmt x={624} y={192} size={11} fill="#fbbf24" anchor="start">AC in</Fmt>
+    <Fmt x={664} y={84} size={11} fill="#fca5a5">+ OUT</Fmt>
+    <Wire x1={612} y1={92} x2={716} y2={92} />
+    <Wire x1={520} y1={168} x2={520} y2={210} /><Wire x1={520} y1={210} x2={716} y2={210} />
+    <Wire x1={660} y1={92} x2={660} y2={140} />
+    <line x1={646} y1={140} x2={674} y2={140} stroke="#f8fafc" strokeWidth="2.4" /><line x1={646} y1={148} x2={674} y2={148} stroke="#f8fafc" strokeWidth="2.4" />
+    <Wire x1={660} y1={148} x2={660} y2={210} />
+    <Fmt x={642} y={144} size={11} fill="#e2e8f0" anchor="end">C1</Fmt>
+    <Wire x1={700} y1={92} x2={700} y2={128} />
+    <rect x={688} y={128} width={24} height={36} rx="4" fill="none" stroke="#f8fafc" strokeWidth="2" />
+    <Wire x1={700} y1={164} x2={700} y2={210} />
+    <Fmt x={724} y={150} size={10.5} fill="#e2e8f0" anchor="start">LOAD</Fmt>
+    <Wire x1={565} y1={210} x2={565} y2={218} />
+    <SvgGround x={565} y={218} />
+    <Fmt x={565} y={248} size={11} fill="#93c5fd">− OUT = 0 V</Fmt>
     {/* waveform with ripple */}
     <Fmt x={400} y={282} size={13} fill="#e2e8f0">OUTPUT WITH RESERVOIR — RIPPLE AT 2f = 100 Hz</Fmt>
     <line x1={70} y1={300} x2={730} y2={440} stroke="none" />
@@ -370,8 +380,8 @@ const DiagramLedZener = () => (
     <Wire x1={640} y1={98} x2={640} y2={128} />
     <g stroke="#f8fafc" strokeWidth="2.2" fill="none" strokeLinejoin="round">
       <polygon points="629,150 651,150 640,128" fill="#1e293b" />
-      <line x1={629} y1={150} x2={651} y2={150} />
-      <path d="M 629 150 l 0 6 l -7 0 M 651 150 l 0 6 l 7 0" />
+      <line x1={629} y1={128} x2={651} y2={128} />
+      <path d="M 629 128 l 0 -6 l -7 0 M 651 128 l 0 -6 l 7 0" />
     </g>
     <Fmt x={640} y={176} size={11.5} fill="#c084fc">DZ — REVERSE breakdown</Fmt>
     <Wire x1={640} y1={182} x2={640} y2={206} /><SvgGround x={640} y={214} />
@@ -408,7 +418,7 @@ const DiagramClampFreewheel = () => (
     <Wire x1={255} y1={90} x2={255} y2={128} />
     <g stroke="#4ade80" strokeWidth="2.4" fill="none" strokeLinejoin="round">
       <polygon points="244,150 266,150 255,128" fill="#052e16" />
-      <line x1={244} y1={150} x2={266} y2={150} />
+      <line x1={244} y1={128} x2={266} y2={128} />
     </g>
     <Wire x1={255} y1={150} x2={255} y2={214} />
     <Fmt x={285} y={146} size={11.5} fill="#4ade80" anchor="start">D_FW — K up to +12 V</Fmt>
@@ -436,14 +446,14 @@ const DiagramClampFreewheel = () => (
     {/* upper clamp diode: anode at node, cathode to rail */}
     <Wire x1={640} y1={190} x2={640} y2={152} />
     <g stroke="#f8fafc" strokeWidth="2.2" fill="none" strokeLinejoin="round">
-      <polygon points="629,130 651,130 640,152" fill="#1e293b" /><line x1={629} y1={130} x2={651} y2={130} />
+      <polygon points="629,152 651,152 640,130" fill="#1e293b" /><line x1={629} y1={130} x2={651} y2={130} />
     </g>
     <Wire x1={640} y1={130} x2={640} y2={110} />
     <Fmt x={664} y={140} size={11} fill="#e2e8f0" anchor="start">D_UP</Fmt>
     {/* lower clamp diode: anode gnd, cathode node */}
     <Wire x1={640} y1={190} x2={640} y2={228} />
     <g stroke="#f8fafc" strokeWidth="2.2" fill="none" strokeLinejoin="round">
-      <polygon points="629,250 651,250 640,228" fill="#1e293b" /><line x1={629} y1={250} x2={651} y2={250} />
+      <polygon points="629,250 651,250 640,228" fill="#1e293b" /><line x1={629} y1={228} x2={651} y2={228} />
     </g>
     <Wire x1={640} y1={250} x2={640} y2={272} /><SvgGround x={640} y={280} />
     <Fmt x={664} y={240} size={11} fill="#e2e8f0" anchor="start">D_DN</Fmt>

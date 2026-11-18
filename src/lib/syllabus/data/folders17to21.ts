@@ -999,7 +999,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     estimatedMinutes: 30,
                     prerequisites: ['01 Electronics Foundations', '05 Operational Amplifiers'],
                     keyComponents: ['PIN Photodiode (BPW34)', 'JFET Op-Amp (TL072)', '1MΩ Resistor', '5pF Cap'],
-                    whatIsIt: 'A Transimpedance Amplifier (TIA) is an operational amplifier circuit that converts an input current (such as the photocurrent produced by a photodiode) into a proportional output voltage: Vout = -I_in * Rf.',
+                    whatIsIt: 'A Transimpedance Amplifier (TIA) is an operational amplifier circuit that converts an input current (such as the photocurrent produced by a photodiode) into a proportional output voltage: Vout = +I_ph * Rf. The sign is positive for this lesson\'s wiring (BPW34 cathode to Pin 2, anode to GND) because the photocurrent flows out of the summing node toward ground, so the feedback current through Rf must flow from the output into the node, which makes the output positive.',
                     whyDoWeNeedIt: 'Photodiodes produce tiny currents (nanoamps to microamps) that are linear with optical power. Simply passing this current through a large resistor causes non-linearity because the voltage across the photodiode changes. A TIA holds the photodiode at virtual ground (0.00V), guaranteeing perfect linearity over 6 orders of magnitude.',
                     physicalIntuition: 'Think of catching drops of rain in a funnel: if the funnel has a narrow exit, water backs up and spills. The op-amp acts like an active pump, instantly siphoning away every drop of charge as fast as it arrives so no pressure builds up.',
                     realWorldAnalogy: 'A conveyor belt that whisks away packages the instant they land on the loading dock, keeping the dock completely clear.',
@@ -1043,7 +1043,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'The TIA circuit: light in, voltage out, diode held at zero',
-                        caption: 'The lesson’s circuit drawn properly: BPW34 cathode to the TL072 inverting input (Pin 2), anode to GND, non-inverting input grounded, and Rf = 1 MΩ in parallel with Cf = 5 pF between output (Pin 6) and Pin 2. The op-amp holds Pin 2 at virtual ground — 0.000 V on the meter — so the diode never develops its own voltage and the response stays linear over 6 orders of magnitude. Gain is one resistor: Vout = −Iph·Rf, and with Rf = 1 MΩ the Lab’s rule is 1 µA in → 1 V out; Cf sets the pole f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Bench magnitudes (Measure It): dark < 5 mV, flashlight ≈ +3.50 V.',
+                        caption: 'The lesson’s circuit drawn properly: BPW34 cathode to the TL072 inverting input (Pin 2), anode to GND, non-inverting input grounded, and Rf = 1 MΩ in parallel with Cf = 5 pF between output (Pin 1) and Pin 2. The op-amp holds Pin 2 at virtual ground — 0.000 V on the meter — so the diode never develops its own voltage and the response stays linear over 6 orders of magnitude. Gain is one resistor: Vout = +Iph·Rf, and with Rf = 1 MΩ the Lab’s rule is 1 µA in → 1 V out; Cf sets the pole f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Bench magnitudes (Measure It): dark < 5 mV, flashlight ≈ +3.50 V.',
                         primary: true,
                         diagramId: 'syl-f21-d-tia-circuit'
                       },
@@ -1066,12 +1066,12 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                       schematicAscii: `  BPW34 Cathode ---> Op-Amp Pin 2 (Inverting Input)
   BPW34 Anode   ---> GND
   Op-Amp Pin 3  ---> GND (Non-Inverting Input)
-  Rf (1M) || Cf (5pF) across Pin 2 and Pin 6 (Output)`,
+  Rf (1M) || Cf (5pF) across Pin 2 and Pin 1 (Output)`,
                       wiringSteps: [
                         'Power TL072 with ±12V (or ±5V) dual supply; bypass each rail with 100 nF caps.',
                         'Connect non-inverting input (Pin 3) solidly to GND.',
                         'Connect photodiode cathode to inverting input (Pin 2) and anode to GND.',
-                        'Connect 1 MΩ resistor and 5 pF capacitor in parallel between Pin 2 and Pin 6.',
+                        'Connect 1 MΩ resistor and 5 pF capacitor in parallel between Pin 2 and Pin 1 (the TL072 amplifier-1 output).',
                         'Wave your hand over the photodiode in room light: observe output voltage swing between 0.2V and 2.5V.'
                       ],
                       powerSupply: 'Dual ±12V DC Rails',
@@ -1082,8 +1082,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                       mode: 'DC Coupled 1V/div',
                       testPoints: [
                         { point: 'Inverting Input (Pin 2)', probeConnection: 'Ch1 on Pin 2', expectedValue: '0.000 V (Virtual Ground)' },
-                        { point: 'Output in complete darkness', probeConnection: 'Ch2 on Pin 6', expectedValue: '< 5 mV (Dark offset)' },
-                        { point: 'Output under room flashlight', probeConnection: 'Ch2 on Pin 6', expectedValue: '+3.50 V (Clean linear response)' }
+                        { point: 'Output in complete darkness', probeConnection: 'Ch2 on Pin 1', expectedValue: '< 5 mV (Dark offset)' },
+                        { point: 'Output under room flashlight', probeConnection: 'Ch2 on Pin 1', expectedValue: '+3.50 V (Clean linear response)' }
                       ],
                       abnormalReadingNotes: 'If the output oscillates continuously at ~500 kHz, C_f is missing or too small. Increase C_f to 10 pF.'
                     },
@@ -1123,7 +1123,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         difficulty: 'HARD'
                       }
                     ],
-                    oneLineRevisionNote: 'A TIA converts photocurrent into voltage (Vout = -Iph × Rf); adding Cf in parallel with Rf is mandatory to prevent capacitance-induced oscillation.'
+                    oneLineRevisionNote: 'A TIA converts photocurrent into voltage (Vout = +Iph × Rf for this wiring — photocurrent flows out of the summing node); adding Cf in parallel with Rf is mandatory to prevent capacitance-induced oscillation.'
                   }
                 ]
               }

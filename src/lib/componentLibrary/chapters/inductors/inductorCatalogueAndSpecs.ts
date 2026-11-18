@@ -1240,7 +1240,7 @@ export const INDUCTOR_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     groundReference: 'Secondary Reference Node',
     components: [
       { refDes: 'T_inphase', type: 'transformer', value: 'Dots Both Top (0° Phase)', description: 'V_s is in-phase with V_p' },
-      { refDes: 'T_inverted', type: 'transformer', value: 'Dot Top / Dot Bottom (180°)', description: 'V_s is inverted 180° relative to V_p' },
+      { refDes: 'T_inverted', type: 'transformer', value: 'Dot Top / Dot Bottom (180°)', description: 'Same dot rule: v_s at its dotted (bottom) terminal is positive when v_p(•) > 0; the output taken from the undotted top terminal is inverted because the dotted end is the grounded/loaded end (flyback connection)' },
     ],
     nodeVoltages: [
       { nodeName: 'Dotted Terminal Rule', nominalValue: 'v_p(•) > 0 ⟹ v_s(•) > 0', meaning: 'All dotted terminals share the exact same instantaneous voltage polarity' },

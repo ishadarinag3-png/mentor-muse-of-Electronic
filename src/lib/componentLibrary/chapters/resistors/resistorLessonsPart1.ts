@@ -880,7 +880,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
         engineeringCallout: {
           type: 'safety-warning',
           title: 'High-Voltage Capacitor Safety & Redundant Series Bleeder Chains',
-          text: 'Never rely on a single resistor across a 400 V+ DC bus: if a single resistor fails open or arcs across its pads, the capacitor remains lethally charged. Always use at least 3 to 4 series high-voltage resistors with adequate PCB creepage distance (≥ 2 mm–4 mm between pads) and verify V_bus < 5 V with a CAT III/IV voltmeter before touching any circuit node.',
+          text: 'Never rely on a single resistor across a 400 V+ DC bus: if a single resistor fails open or arcs across its pads, the capacitor remains lethally charged. Always use at least 3 to 4 series high-voltage resistors with adequate PCB creepage distance — per IEC 60664-1 Table F.5 (basic insulation, pollution degree 2, at 400 V) that means at least 4.0 mm between pads on standard FR-4 (material group IIIa); the smaller figures of 2.8 mm (material group II) and 2.0 mm (material group I) apply only to those higher-CTI materials, never to ordinary FR-4 — and verify V_bus < 5 V with a CAT III/IV voltmeter before touching any circuit node.',
         },
       },
       {

@@ -394,9 +394,9 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             <circle cx="525" cy="148" r="4.5" fill="#f59e0b" />
             <line x1="513" y1="160" x2="570" y2="160" stroke="#64748b" strokeWidth="2" />
             <text x="545" y="124" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace">L₂ (sec)</text>
-            <text x="467" y="185" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontFamily="monospace">v_p(•) &gt; 0 ⟹ v_s(•) &lt; 0 — inverted</text>
+            <text x="467" y="185" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontFamily="monospace">v_p(•) &gt; 0 ⟹ v_s(•) &gt; 0 — dots same sign</text>
             <text x="467" y="205" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace">Series-opposing: L_opp = L₁ + L₂ − 2M</text>
-            <text x="467" y="222" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace">energy transfers on switch OFF (flyback)</text>
+            <text x="467" y="222" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace">inversion from grounded end, not dots</text>
             <FormulaPanel y={242} lines={['FORMULA — Measure both: M = (L_aid − L_opp) ÷ 4 · k = M ÷ √(L₁·L₂) (coupling coefficient)', 'Dot rule (spec): current entering a dotted terminal makes the other dotted terminal positive']} />
           </svg>
         );

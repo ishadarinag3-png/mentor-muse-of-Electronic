@@ -105,7 +105,7 @@ const StateBoxes: React.FC<{ y: number; left: { h: string; lines: string[]; c: s
 /* ============ Folder 10: buck converter, primary ============ */
 
 export const BuckConverterDiagram: React.FC = () => (
-  <Svg title="Buck converter schematic: 12 volt input through an IRLZ44N MOSFET switch and a 100 microhenry inductor to a 5 volt output with a 470 microfarad capacitor and load; a 1N5822 Schottky freewheeling diode connects the switching node to ground; with the switch on, current flows from the input through the inductor to the load, and with the switch off the inductor current freewheels through the diode; duty cycle 41.7 percent gives Vout equals D times Vin equals 5 volts" h={838}>
+  <Svg title="Buck converter schematic: 12 volt input through an IRLZ44N MOSFET switch whose gate is driven through a high-side bootstrap gate driver stage, not directly by the PWM source, and a 100 microhenry inductor to a 5 volt output with a 470 microfarad capacitor and load; a 1N5822 Schottky freewheeling diode connects the switching node to ground; with the switch on, current flows from the input through the inductor to the load, and with the switch off the inductor current freewheels through the diode; duty cycle 41.7 percent gives Vout equals D times Vin equals 5 volts" h={838}>
     <Title>Buck converter: 12 V in, 5 V out — the switch does the work</Title>
     {/* top rail: Vin -> switch -> SW node -> L -> Vout -> load */}
     <path d="M70 140 H150 M238 140 H300 M452 140 H656" stroke={WIRE} strokeWidth="3" fill="none" />
@@ -118,7 +118,8 @@ export const BuckConverterDiagram: React.FC = () => (
     <rect x="150" y="116" width="88" height="48" rx="8" fill={PANEL2} stroke={GREEN} strokeWidth="2.5" />
     <text x="194" y="146" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>S · MOSFET</text>
     <text x="194" y="188" textAnchor="middle" fontSize="15" fill={DIM}>IRLZ44N · PWM 50 kHz</text>
-    <text x="194" y="210" textAnchor="middle" fontSize="15" fill={DIM}>gate driven ON / OFF</text>
+    <text x="194" y="210" textAnchor="middle" fontSize="15" fill={DIM}>gate via bootstrap driver</text>
+    <text x="194" y="240" textAnchor="middle" fontSize="15" fontWeight="700" fill={COPPER}>PWM → gate driver → gate</text>
     {/* switching node */}
     <Dot cx={300} cy={140} />
     <text x="300" y="110" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={COPPER}>SW node</text>

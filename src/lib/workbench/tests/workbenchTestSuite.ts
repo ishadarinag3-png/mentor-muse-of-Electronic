@@ -852,6 +852,79 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
     };
   });
 
+  // ----------------------------------------------------
+  // 25. CORRECTION C2-21 REGRESSIONS (D-CALC-001, D-CALC-002, D-CALC-003)
+  // ----------------------------------------------------
+  test('c221-noninverting-saturation-vminus', 'C2-21 / D-CALC-001: Non-inverting op-amp V- from divider in saturation (2.16 V)', 'Correction C2-21', () => {
+    // Audit case: Vin = 3 V, Rg = 10 kΩ, Rf = 40 kΩ, rails ±12 V.
+    // Gain = 5 → theoretical Vout = 15 V, clamped at 12 − 1.2 = 10.8 V;
+    // V- = Vout · Rg/(Rg + Rf) = 10.8 · 10k/50k = 2.16 V (was 3.0 V = Vin).
+    const sat = solveNonInvertingOpAmp({ vin: 3, rGround: 10000, rFeedback: 40000, vSupplyPos: 12, vSupplyNeg: -12 });
+    const lin = solveNonInvertingOpAmp({ vin: 1, rGround: 10000, rFeedback: 40000, vSupplyPos: 12, vSupplyNeg: -12 });
+    const vMinusSat = sat.nodeVoltages['V_INV_INPUT'];
+    const passed =
+      Math.abs(sat.nodeVoltages['V_OUT'] - 10.8) < 1e-9 &&
+      Math.abs(vMinusSat - 2.16) < 1e-9 &&
+      lin.nodeVoltages['V_INV_INPUT'] === 1 && lin.nodeVoltages['V_OUT'] === 5;
+    return {
+      passed,
+      message: `Saturated: Vout = ${sat.nodeVoltages['V_OUT']} V, V- = ${vMinusSat} V; Linear unchanged: V- = Vin = ${lin.nodeVoltages['V_INV_INPUT']} V, Vout = ${lin.nodeVoltages['V_OUT']} V`,
+      expected: 'V- = 2.16 V in saturation; V- = Vin in linear region',
+      actual: `V- = ${vMinusSat} V (sat), ${lin.nodeVoltages['V_INV_INPUT']} V (linear)`
+    };
+  });
+
+  test('c221-mosfet-near-threshold-saturation', 'C2-21 / D-CALC-002: MOSFET near threshold uses square-law saturation (≈0.010 A)', 'Correction C2-21', () => {
+    // Audit case: kn = 1 A/V², Vgs − Vth = 0.1 V (Vgs = 2.6 V, Vth = 2.5 V)
+    // on the preset load → ID = kn·(0.1)² = 0.010 A in SATURATION
+    // (was the full Rds(on)-class 1.194 A, "fully ENHANCED ON").
+    const near = solveMOSFETSwitch({ vdd: 12, vgs: 2.6, rLoad: 10, vTh: 2.5, rdsOn: 0.05, knTransconductance: 1.0 });
+    const nearId = near.branchCurrents['I_Drain'];
+    const nearMode = near.metrics?.find((m: any) => m.id === 'mode')?.formatted;
+    // Fully enhanced preset behaviour is preserved: Vgs = 5 V ≥ 4.5 V
+    // full-enhancement gate drive keeps the Rds(on) result 1.194 A.
+    const full = solveMOSFETSwitch({ vdd: 12, vgs: 5.0, rLoad: 10, vTh: 2.5, rdsOn: 0.05 });
+    const fullId = full.branchCurrents['I_Drain'];
+    const cutoff = solveMOSFETSwitch({ vdd: 12, vgs: 2.0, rLoad: 10, vTh: 2.5, rdsOn: 0.05 });
+    const passed =
+      Math.abs(nearId - 0.010) < 1e-9 && nearMode === 'SATURATION' &&
+      !near.statusNotes.some((n: string) => n.includes('fully ENHANCED ON')) &&
+      Math.abs(fullId - 12 / 10.05) < 1e-9 &&
+      full.statusNotes.some((n: string) => n.includes('fully ENHANCED ON')) &&
+      cutoff.branchCurrents['I_Drain'] === 0;
+    return {
+      passed,
+      message: `Near-threshold: ID = ${nearId} A (${nearMode}); Fully enhanced: ID = ${fullId.toFixed(4)} A; Cutoff: ID = ${cutoff.branchCurrents['I_Drain']} A`,
+      expected: 'ID ≈ 0.010 A SATURATION; 1.194 A fully enhanced; 0 A cutoff',
+      actual: `ID = ${nearId} A (${nearMode}); ${fullId} A; ${cutoff.branchCurrents['I_Drain']} A`
+    };
+  });
+
+  test('c221-expression-dimension-mismatch', "C2-21 / D-CALC-003: Expression evaluator rejects '12V + 20mA' across dimensions", 'Correction C2-21', () => {
+    const bad = evaluateEngineeringExpressionDeterministic('12V + 20mA');
+    const badSpaced = evaluateEngineeringExpressionDeterministic('12 V + 20 mA');
+    const badSub = evaluateEngineeringExpressionDeterministic('12V - 20mA');
+    // Documented formats must keep working.
+    const divR = evaluateEngineeringExpressionDeterministic('(12V - 2V) / 20mA');
+    const divI = evaluateEngineeringExpressionDeterministic('12V / 1k');
+    const mulP = evaluateEngineeringExpressionDeterministic('5V * 20mA');
+    const addOk = evaluateEngineeringExpressionDeterministic('12V + 500mV');
+    const passed =
+      !bad.isValid && !!bad.errorMessage && bad.errorMessage.includes('Dimension mismatch') &&
+      !badSpaced.isValid && !!badSpaced.errorMessage && badSpaced.errorMessage.includes('Dimension mismatch') &&
+      !badSub.isValid &&
+      divR.isValid && Math.abs(divR.numericOutputs.result - 500) < 1e-6 &&
+      divI.isValid && Math.abs(divI.numericOutputs.result - 0.012) < 1e-9 &&
+      mulP.isValid && Math.abs(mulP.numericOutputs.result - 0.1) < 1e-9 &&
+      addOk.isValid && Math.abs(addOk.numericOutputs.result - 12.5) < 1e-9;
+    return {
+      passed,
+      message: `'12V + 20mA' valid=${bad.isValid} (${bad.errorMessage || ''}); '(12V - 2V) / 20mA' = ${divR.outputs['Result']}; '12V / 1k' = ${divI.outputs['Result']}; '5V * 20mA' = ${mulP.outputs['Result']}`,
+      expected: 'dimension-mismatch error; 500 Ω; 12 mA; 100 mW preserved',
+      actual: `${bad.isValid} (${bad.errorMessage}); ${divR.outputs['Result']}; ${divI.outputs['Result']}; ${mulP.outputs['Result']}`
+    };
+  });
+
   const passedCount = items.filter(i => i.passed).length;
   return {
     timestamp: new Date().toISOString(),

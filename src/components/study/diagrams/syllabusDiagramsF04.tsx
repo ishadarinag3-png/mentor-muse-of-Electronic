@@ -152,7 +152,7 @@ export const MosfetSwitchDiagram: React.FC = () => (
 /* ============ Folder 04: threshold trap, process ============ */
 
 export const MosfetThresholdDiagram: React.FC = () => (
-  <Svg title="The threshold trap: gate voltage zones from 0 to 10 volts, the threshold band 2.0 to 4.0 volts where only 250 microamps flows, a 3.3 volt microcontroller pin inside the danger zone, and full enhancement at 10 volts where 18 milli-ohms is guaranteed" h={512}>
+  <Svg title="The threshold trap, two parts kept separate: the IRFZ44N threshold band 2.0 to 4.0 volts where only 250 microamps flows, its on-resistance specified only at 10 volts (17.5 milli-ohms maximum, no 5 volt promise), and the IRLZ44N logic-level part whose on-resistance is promised at 5 volts, 25 milli-ohms maximum" h={512}>
     <Title>V_GS(th) is where it wakes — not where it works</Title>
     {/* zones: px(v) = 80 + v*58, band y 150..205 */}
     <rect x="80" y="150" width="116" height="55" fill={PANEL} stroke={LINE} strokeWidth="2" />
@@ -177,11 +177,11 @@ export const MosfetThresholdDiagram: React.FC = () => (
     <text x="271" y="98" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={SKY}>3.3 V GPIO pin</text>
     <text x="271" y="120" textAnchor="middle" fontSize="15" fill={SKY}>inside the band — danger</text>
     <path d="M370 120 V150" stroke={GREEN} strokeWidth="3" />
-    <text x="420" y="98" fontSize="15.5" fontWeight="700" fill={GREEN}>5 V GPIO</text>
-    <text x="420" y="120" fontSize="15" fill={DIM}>R_DS(on) promised at ≈4.5–5 V</text>
+    <text x="420" y="98" fontSize="15.5" fontWeight="700" fill={GREEN}>5 V GPIO — IRLZ44N only</text>
+    <text x="420" y="120" fontSize="15" fill={DIM}>IRLZ44N: 25 mΩ max at 5 V</text>
     <path d="M660 112 V150" stroke={COPPER} strokeWidth="3" />
-    <text x="660" y="84" textAnchor="end" fontSize="15.5" fontWeight="700" fill={COPPER}>10 V drive</text>
-    <text x="660" y="106" textAnchor="end" fontSize="15" fill={DIM}>18 mΩ guaranteed here</text>
+    <text x="660" y="84" textAnchor="end" fontSize="15.5" fontWeight="700" fill={COPPER}>10 V drive — IRFZ44N</text>
+    <text x="660" y="106" textAnchor="end" fontSize="15" fill={DIM}>17.5 mΩ max guaranteed here</text>
     {/* three states */}
     <rect x="24" y="312" width="208" height="86" rx="10" fill={PANEL} stroke={EDGE} strokeWidth="2" />
     <text x="44" y="342" fontSize="15.5" fontWeight="700" fill={DIM}>V_GS below band</text>
@@ -195,9 +195,9 @@ export const MosfetThresholdDiagram: React.FC = () => (
     <text x="508" y="342" fontSize="15.5" fontWeight="700" fill={GREEN}>Fully enhanced</text>
     <text x="508" y="368" fontSize="15" fill={INK}>V_DS &lt; 0.05 V only</text>
     <text x="508" y="390" fontSize="15" fill={INK}>drops almost nothing</text>
-    <text x="24" y="442" fontSize="15.5" fill={INK}>Datasheet trap (practice question): V_GS(th) = 2.0–4.0 V is tested at I_D = 250 µA.</text>
-    <text x="24" y="468" fontSize="15.5" fill={INK}>The R_DS(on) line — 18 mΩ at V_GS = 10 V — is the promise that matters at 10 A.</text>
-    <text x="24" y="494" fontSize="15" fill={DIM}>Fixes (Troubleshoot It): pick a part guaranteed at your GPIO voltage, or add a gate driver.</text>
+    <text x="24" y="442" fontSize="15.5" fill={INK}>IRFZ44N trap (practice question): its V_GS(th) band, 2.0–4.0 V, is tested at I_D = 250 µA.</text>
+    <text x="24" y="468" fontSize="15.5" fill={INK}>IRFZ44N R_DS(on) is specified at V_GS = 10 V only (17.5 mΩ max) — no 5 V promise.</text>
+    <text x="24" y="494" fontSize="15" fill={DIM}>Fixes: pick a part guaranteed at your GPIO voltage (IRLZ44N at 5 V), or add a gate driver.</text>
   </Svg>
 );
 

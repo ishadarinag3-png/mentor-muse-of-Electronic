@@ -233,7 +233,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
     intuitionAnalogy: 'Think of measuring tire air pressure with a tiny pocket gauge: every time you press the gauge onto the valve stem, a small puff of air escapes into the gauge. If the tire is huge (low impedance), that tiny lost air changes nothing; if the tire is a tiny bicycle tube (high impedance), the gauge itself deflates the tire, giving a false reading.',
     microscopicPhysics: 'When a voltmeter is placed across a circuit node, electrostatic charge flows from the circuit into the meter’s internal resistive ladder network until potential equilibrium is reached. In high-impedance networks, this current draw drains node potential, creating an inescapable loading perturbation described by Thévenin’s theorem.',
     formalDefinition: 'Voltmeter Loading Error is the systematic measurement discrepancy that occurs when the internal input resistance ($R_m$) of a voltmeter shunts the Thévenin output resistance ($R_{\\text{th}}$) of the circuit under test, reducing the measured terminal voltage below its open-circuit value: $V_{\\text{measured}} = V_{\\text{th}} \\cdot \\frac{R_m}{R_m + R_{\\text{th}}}$.',
-    coreTheory: 'Parallel Connection Rule: Voltage is a potential difference between two nodes; therefore, a voltmeter is placed in PARALLEL. Loading Error Formula: $\\text{Error}\\% = \\left( \\frac{V_{\\text{measured}} - V_{\\text{open}}}{V_{\\text{open}}} \\right) \\times 100\\% = -\\frac{R_{\\text{th}}}{R_m + R_{\\text{th}}} \\times 100\\%$. True-RMS vs Average: (1) Average-Responding Meters: Rectify AC to DC average and multiply by $1.1107$ (valid ONLY for pure sinusoidal waves); (2) True-RMS Meters: Internally compute the true root-mean-square heating value: $V_{\\text{rms}} = \\sqrt{\\frac{1}{T} \\int_0^T v^2(t) dt}$, measuring distorted waveforms (PWM, triac dimmers, square waves) with 100% accuracy.',
+    coreTheory: 'Parallel Connection Rule: Voltage is a potential difference between two nodes; therefore, a voltmeter is placed in PARALLEL. Loading Error Formula: $\\text{Error}\\% = \\left( \\frac{V_{\\text{measured}} - V_{\\text{open}}}{V_{\\text{open}}} \\right) \\times 100\\% = -\\frac{R_{\\text{th}}}{R_m + R_{\\text{th}}} \\times 100\\%$. True-RMS vs Average: (1) Average-Responding Meters: Rectify AC to DC average and multiply by $1.1107$ (valid ONLY for pure sinusoidal waves); (2) True-RMS Meters: Internally compute the true root-mean-square heating value: $V_{\\text{rms}} = \\sqrt{\\frac{1}{T} \\int_0^T v^2(t) dt}$. A true-RMS meter measures distorted waveforms correctly within its crest-factor rating and bandwidth; beyond the rated crest factor its accuracy is not specified and readings can be significantly in error.',
     mathematicalModel: [
       {
         id: 'eq-voltmeter-loading-formula',
@@ -921,7 +921,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
                      |
                      v
   +-------------------------------------------------------------+
-  |  CAT I: Protected Electronic Secondary Circuits & Batteries  | (1,500V Transient)
+  |  CAT I: Protected Electronic Secondary Circuits & Batteries  | (2,500V Transient)
   +-------------------------------------------------------------+`,
       schematicNodes: ['CAT IV Utility Grid', 'CAT III Distribution Panel', 'CAT II Wall Receptacle', 'CAT I Electronic Circuit'],
       diagramExplanation: {

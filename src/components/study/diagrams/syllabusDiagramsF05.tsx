@@ -71,7 +71,7 @@ const ResistorH: React.FC<{ cx: number; y: number; w?: number }> = ({ cx, y, w =
 /* ============ Folder 05: inverting amplifier / golden rules, primary ============ */
 
 export const OpAmpInvertingDiagram: React.FC = () => (
-  <Svg title="Inverting amplifier with virtual ground: input through Rin 10 kilo-ohms to Pin 2 of an LM358, feedback resistor Rf 100 kilo-ohms from output Pin 1 back to Pin 2, Pin 3 grounded, gain minus 10, Pin 2 held at 0.00 volts plus or minus 2 millivolts" h={656}>
+  <Svg title="Inverting amplifier with virtual ground: input through Rin 10 kilo-ohms to Pin 2 of an LM358, feedback resistor Rf 100 kilo-ohms from output Pin 1 back to Pin 2, Pin 3 grounded, gain minus 10, Pin 2 held at 0.00 volts plus or minus 2 millivolts, powered by a dual plus/minus 12 volt supply with Pin 8 to plus 12 volts and Pin 4 to minus 12 volts" h={656}>
     <Title>Inverting amplifier: the virtual-ground machine</Title>
     {/* feedback path (drawn first, behind labels) */}
     <path d="M250 175 V130 H520 V215" stroke={WIRE} strokeWidth="3" fill="none" />
@@ -104,6 +104,7 @@ export const OpAmpInvertingDiagram: React.FC = () => (
     <text x="520" y="242" textAnchor="middle" fontSize="15" fontWeight="700" fill={SKY}>Pin 1 (output)</text>
     <text x="520" y="268" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={GREEN}>−5.0 V for Vin = +0.5 V</text>
     {/* notes */}
+    <text x="24" y="356" fontSize="15.5" fontWeight="700" fill={COPPER}>Power (dual ±12 V supply): Pin 8 → +12 V · Pin 4 → −12 V · Pin 3 stays at GND (0 V)</text>
     <text x="24" y="392" fontSize="15.5" fill={INK}>Rule 1: NO current enters Pin 2 or Pin 3 — so the current I through Rin has</text>
     <text x="24" y="418" fontSize="15.5" fill={INK}>nowhere else to go: ALL of it flows through Rf into the output.</text>
     <text x="24" y="452" fontSize="15.5" fill={INK}>Rule 2: negative feedback forces Pin 2 = Pin 3. Pin 3 is 0 V, so Pin 2 sits at</text>
@@ -115,7 +116,7 @@ export const OpAmpInvertingDiagram: React.FC = () => (
       lines={[
         { t: 'Av = −100 kΩ / 10 kΩ = −10 · Vin = +0.5 V → Vout = −5.0 V (Build It check)', b: true },
         { t: 'Practice check: Rf = 47 kΩ → Av = −4.7 · Vin = +0.5 V → Vout = −2.35 V' },
-        { t: 'Negative Vout needs the dual ±12 V supply — or bias Pin 3 to +6 V on single +12 V.', c: DIM },
+        { t: 'Negative Vout is possible because Pin 4 goes to −12 V: this build uses a dual ±12 V supply.', c: DIM },
       ]}
     />
   </Svg>
@@ -184,7 +185,7 @@ export const OpAmpFeedbackDiagram: React.FC = () => (
 /* ============ Folder 05: Schmitt trigger circuit, primary ============ */
 
 export const SchmittCircuitDiagram: React.FC = () => (
-  <Svg title="Non-inverting Schmitt trigger: a 10 kilo-ohm and 10 kilo-ohm divider across 12 volts sets Vref 6.0 volts at Pin 2, the sensor signal enters Pin 3 through Rin 10 kilo-ohms, and Rf 100 kilo-ohms feeds the output back to Pin 3 as positive feedback, giving UTP 6.55 volts and LTP 5.45 volts" h={688}>
+  <Svg title="Non-inverting Schmitt trigger: a 10 kilo-ohm and 10 kilo-ohm divider across 12 volts sets Vref 6.0 volts at Pin 2, the sensor signal enters Pin 3 through Rin 10 kilo-ohms, and Rf 100 kilo-ohms feeds the output back to Pin 3 as positive feedback, giving UTP 6.60 volts and LTP 5.50 volts" h={688}>
     <Title>Schmitt trigger: positive feedback, two thresholds</Title>
     {/* reference divider */}
     <path d="M60 110 H200" stroke={COPPER} strokeWidth="3.5" />
@@ -224,34 +225,34 @@ export const SchmittCircuitDiagram: React.FC = () => (
     <text x="622" y="256" fontSize="16" fontWeight="700" fill={GREEN}>Vout</text>
     <text x="520" y="286" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={GREEN}>0 V or +11 V</text>
     {/* notes */}
-    <text x="24" y="452" fontSize="15.5" fill={INK}>Output HIGH → Rf lifts Pin 3: the trip point rises to UTP = 6.55 V.</text>
-    <text x="24" y="478" fontSize="15.5" fill={INK}>Output LOW → Rf pulls Pin 3 down: the trip point falls to LTP = 5.45 V.</text>
+    <text x="24" y="452" fontSize="15.5" fill={INK}>Output HIGH → Rf lifts Pin 3: the trip point rises to UTP = 6.60 V.</text>
+    <text x="24" y="478" fontSize="15.5" fill={INK}>Output LOW → Rf pulls Pin 3 down: the trip point falls to LTP = 5.50 V.</text>
     <text x="24" y="504" fontSize="15" fill={DIM}>Power (Build It): Pin 8 → +12 V · Pin 4 → GND · single 12 V supply.</text>
     <FormulaPanel
       y={524}
       header="HYSTERESIS — Vh = UTP − LTP · the noise-immunity deadband"
       lines={[
-        { t: 'UTP = 6.55 V (rising) · LTP = 5.45 V (falling) · Vh = 1.10 V', b: true },
+        { t: 'UTP = 6.60 V (rising) · LTP = 5.50 V (falling) · Vh = 1.10 V', b: true },
         { t: 'Noise smaller than the 1.10 V band cannot retrigger the output.' },
         { t: 'LM393 note (Build It): open-collector output needs a 4.7 kΩ pull-up to +12 V.', c: DIM },
       ]}
     />
-    <text x="24" y="672" fontSize="15" fill={DIM}>Between 5.45 V and 6.55 V is no-man's land: the output simply keeps its last state.</text>
+    <text x="24" y="672" fontSize="15" fill={DIM}>Between 5.50 V and 6.60 V is no-man's land: the output simply keeps its last state.</text>
   </Svg>
 );
 
 /* ============ Folder 05: hysteresis waveforms + transfer curve, process ============ */
 
 export const SchmittHysteresisDiagram: React.FC = () => (
-  <Svg title="Hysteresis in action: a noisy slow sensor signal hovering near the 6.0 volt reference crosses the reference many times but the output switches only at UTP 6.55 volts rising and LTP 5.45 volts falling, with the transfer curve showing the 1.10 volt memory loop" h={684}>
+  <Svg title="Hysteresis in action: a noisy slow sensor signal hovering near the 6.0 volt reference crosses the reference many times but the output switches only at UTP 6.60 volts rising and LTP 5.50 volts falling, with the transfer curve showing the 1.10 volt memory loop" h={684}>
     <Title>Hysteresis: two thresholds, one clean snap</Title>
     <text x="24" y="80" fontSize="15.5" fontWeight="700" fill={SKY}>TOP — Vin: a slow, noisy sensor signal hovering near Vref = 6.0 V</text>
     {/* threshold + reference lines */}
     <path d="M90 138 H560 M90 162 H560" stroke={COPPER2} strokeWidth="2" strokeDasharray="6 4" />
     <path d="M90 150 H560" stroke={LINE} strokeWidth="2" strokeDasharray="3 4" />
     <text x="82" y="155" textAnchor="end" fontSize="15" fill={DIM}>6.0 V</text>
-    <text x="568" y="142" fontSize="15" fontWeight="700" fill={COPPER}>UTP 6.55 V</text>
-    <text x="568" y="166" fontSize="15" fontWeight="700" fill={COPPER}>LTP 5.45 V</text>
+    <text x="568" y="142" fontSize="15" fontWeight="700" fill={COPPER}>UTP 6.60 V</text>
+    <text x="568" y="166" fontSize="15" fontWeight="700" fill={COPPER}>LTP 5.50 V</text>
     {/* noisy input wave: rises through UTP at x=398, falls through LTP at x=535 */}
     <path d="M90 192 L130 178 L165 186 L200 168 L235 176 L270 158 L300 166 L330 150 L360 158 L390 142 L398 139 L420 148 L455 132 L490 138 L520 152 L535 162 L560 176" fill="none" stroke={SKY} strokeWidth="3.5" />
     <Dot cx={398} cy={139} />
@@ -274,9 +275,9 @@ export const SchmittHysteresisDiagram: React.FC = () => (
     <text x="310" y="538" fontSize="15" fontWeight="700" fill={GREEN}>HIGH (+11 V)</text>
     <text x="300" y="500" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={COPPER}>UTP</text>
     <text x="219" y="500" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={COPPER}>LTP</text>
-    <text x="219" y="664" textAnchor="middle" fontSize="15" fill={DIM}>5.45</text>
+    <text x="219" y="664" textAnchor="middle" fontSize="15" fill={DIM}>5.50</text>
     <text x="260" y="664" textAnchor="middle" fontSize="15" fill={DIM}>6.0</text>
-    <text x="300" y="664" textAnchor="middle" fontSize="15" fill={DIM}>6.55</text>
+    <text x="300" y="664" textAnchor="middle" fontSize="15" fill={DIM}>6.60</text>
     <path d="M260 634 V646" stroke={LINE} strokeWidth="2.5" />
     <text x="438" y="645" fontSize="15" fill={DIM}>Vin →</text>
     <text x="138" y="520" textAnchor="end" fontSize="15" fontWeight="700" fill={INK}>Vout</text>

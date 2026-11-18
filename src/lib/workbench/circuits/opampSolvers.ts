@@ -127,16 +127,32 @@ export function solveNonInvertingOpAmp(params: {
   const maxOutput = vSupplyPos - 1.2;
   const minOutput = vSupplyNeg + 1.2;
   let actualVout = theoreticalVout;
+  let isSaturated = false;
   const statusNotes: string[] = [];
 
   if (theoreticalVout > maxOutput) {
     actualVout = maxOutput;
+    isSaturated = true;
     statusNotes.push(`Op-Amp SATURATED at positive rail (+${maxOutput.toFixed(2)} V).`);
   } else if (theoreticalVout < minOutput) {
     actualVout = minOutput;
+    isSaturated = true;
     statusNotes.push(`Op-Amp SATURATED at negative rail (${minOutput.toFixed(2)} V).`);
   } else {
     statusNotes.push(`Linear Closed-Loop Operation: Vout = ${actualVout.toFixed(3)} V. Feedback enforces V- = V+ = ${vin.toFixed(3)} V.`);
+  }
+
+  // D-CALC-001 (C2-21): V- = Vin holds only in the linear region, where
+  // negative feedback enforces the virtual short. In saturation the
+  // output is clamped, the virtual short is lost, and the feedback
+  // divider (Rg to ground, Rf to the clamped output) sets the
+  // inverting-node voltage instead: V- = Vout · Rg / (Rg + Rf), using
+  // the solver's own saturated output (rail − 1.2 V headroom). Audit
+  // case: Vin = 3 V, Rg = 10 kΩ, Rf = 40 kΩ, rails ±12 V → Vout_sat =
+  // 10.8 V, V- = 10.8 · 10k / 50k = 2.16 V (previously reported 3.0 V).
+  const vInv = isSaturated ? actualVout * (rGround / (rGround + rFeedback)) : vin;
+  if (isSaturated) {
+    statusNotes.push(`Saturation: virtual short is LOST — feedback divider sets V- = Vout · Rg/(Rg + Rf) = ${vInv.toFixed(3)} V (not Vin = ${vin.toFixed(3)} V).`);
   }
 
   const iFeedback = actualVout / (rGround + rFeedback);
@@ -154,7 +170,7 @@ export function solveNonInvertingOpAmp(params: {
     modelAssumptions: ['Infinite input impedance', 'Infinite open-loop gain', 'Zero offset voltage', 'V- tracks V+ via negative feedback'],
     primaryEquation: 'A_v = 1 + \\frac{R_f}{R_g}, \\quad V_{out} = \\left(1 + \\frac{R_f}{R_g}\\right) V_{in}',
     substitutedEquation: `V_{out} = \\left(1 + \\frac{${rFeedback}}{${rGround}}\\right) (${vin} \\text{ V}) = ${theoreticalVout.toFixed(3)} \\text{ V}`,
-    nodeVoltages: { 'V_IN': vin, 'V_INV_INPUT': vin, 'V_OUT': actualVout, 'GND': 0 },
+    nodeVoltages: { 'V_IN': vin, 'V_INV_INPUT': vInv, 'V_OUT': actualVout, 'GND': 0 },
     branchCurrents: { 'I_Feedback': iFeedback },
     powerDissipation: { 'P_Feedback': Math.pow(iFeedback, 2) * (rGround + rFeedback) },
     metrics,

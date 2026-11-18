@@ -486,27 +486,77 @@ export function solveMOSFETSwitch(params: {
 }): WorkbenchAnalysisResult {
   const { vdd, vgs, rLoad, vTh, rdsOn, knTransconductance = 1.0 } = params;
   if (rLoad <= 0) throw new Error('LOAD_RESISTANCE_MUST_BE_GREATER_THAN_ZERO');
+  if (!Number.isFinite(knTransconductance) || knTransconductance <= 0) throw new Error('INVALID_TRANSCONDUCTANCE_KN');
 
   const statusNotes: string[] = [];
   const metrics: TelemetryMetric[] = [];
   let mode: 'CUTOFF' | 'LINEAR_ON' | 'SATURATION';
   let iDrain = 0;
   let vDS = vdd;
+  let primaryEquation = '';
+  let substitutedEquation = '';
 
-  if (vgs < vTh) {
+  // D-CALC-002 (C2-21): Rds(on) is a datasheet figure specified only at
+  // full gate enhancement — typically Vgs = 4.5 V or 10 V. Just above
+  // threshold the device is NOT a fixed Rds(on) resistor: it sits in
+  // the square-law SATURATION region, ID = kn·(Vgs − Vth)², using the
+  // knTransconductance parameter this solver accepts. Fully-enhanced /
+  // Rds(on) behaviour is therefore claimed only when Vgs reaches the
+  // stated full-enhancement gate drive AND the load line places the
+  // device in the triode region. Audit case: kn = 1 A/V², Vgs − Vth =
+  // 0.1 V → ID = 1 · 0.1² = 0.010 A (previously the full Rds(on)-class
+  // current, 1.194 A on the preset load, was reported).
+  const FULL_ENHANCEMENT_VGS = 4.5; // V — lowest Vgs at which datasheets typically specify Rds(on)
+  const vOverdrive = vgs - vTh;
+
+  if (vOverdrive <= 0) {
     mode = 'CUTOFF';
     iDrain = 0;
     vDS = vdd;
-    statusNotes.push(`MOSFET is in CUTOFF (Vgs < Vth=${vTh}V). Drain current ID = 0, switch is OPEN.`);
+    primaryEquation = 'I_D = 0 \\quad (V_{GS} \\le V_{th})';
+    substitutedEquation = `V_{GS} = ${vgs} \\text{ V} \\le V_{th} = ${vTh} \\text{ V} \\Rightarrow I_D = 0`;
+    statusNotes.push(`MOSFET is in CUTOFF (Vgs ≤ Vth = ${vTh} V). Drain current ID = 0, switch is OPEN.`);
   } else {
-    mode = 'LINEAR_ON';
-    // When fully turned on, MOSFET operates as Rds(on)
-    iDrain = vdd / (rLoad + rdsOn);
-    vDS = iDrain * rdsOn;
-    statusNotes.push(`MOSFET is fully ENHANCED ON. Vds = ${(vDS * 1000).toFixed(1)} mV, Rds(on) = ${rdsOn} Ω.`);
+    const iSat = knTransconductance * vOverdrive * vOverdrive;
+    const vDSatTrial = vdd - iSat * rLoad; // Vds the load line would give at the saturation current
+    if (vDSatTrial >= vOverdrive) {
+      // The load line leaves Vds ≥ Vgs − Vth, so the channel stays
+      // pinched off: square-law saturation governs the current.
+      mode = 'SATURATION';
+      iDrain = iSat;
+      vDS = vDSatTrial;
+      primaryEquation = 'I_D = k_n (V_{GS} - V_{th})^2, \\quad V_{DS} = V_{DD} - I_D R_{\\text{Load}}';
+      substitutedEquation = `I_D = ${knTransconductance} \\text{ A/V}^2 \\times (${vgs} - ${vTh})^2 = ${formatEngineeringSI(iDrain, 'A')}, \\quad V_{DS} = ${vdd} - (${formatEngineeringSI(iDrain, 'A')})(${rLoad} \\text{ }\\Omega) = ${vDS.toFixed(3)} \\text{ V}`;
+      statusNotes.push(`MOSFET is in SATURATION (square-law region): overdrive Vgs − Vth = ${vOverdrive.toFixed(2)} V is far below full enhancement (Vgs ≥ ${FULL_ENHANCEMENT_VGS} V), so Rds(on) does not apply. ID = kn·(Vgs − Vth)² = ${formatEngineeringSI(iDrain, 'A')}, Vds = ${vDS.toFixed(3)} V.`);
+    } else if (vgs >= FULL_ENHANCEMENT_VGS) {
+      // Fully enhanced and load-limited into the triode region: the
+      // datasheet Rds(on) model applies exactly as before.
+      mode = 'LINEAR_ON';
+      iDrain = vdd / (rLoad + rdsOn);
+      vDS = iDrain * rdsOn;
+      primaryEquation = 'I_D = \\frac{V_{DD}}{R_{\\text{Load}} + R_{DS(\\text{on})}}, \\quad P_{\\text{loss}} = I_D^2 R_{DS(\\text{on})}';
+      substitutedEquation = `I_D = \\frac{${vdd} \\text{ V}}{${rLoad} \\text{ }\\Omega + ${rdsOn} \\text{ }\\Omega} = ${formatEngineeringSI(iDrain, 'A')}`;
+      statusNotes.push(`MOSFET is fully ENHANCED ON (Vgs = ${vgs} V ≥ ${FULL_ENHANCEMENT_VGS} V full-enhancement gate drive, so the datasheet Rds(on) model applies). Vds = ${(vDS * 1000).toFixed(1)} mV, Rds(on) = ${rdsOn} Ω.`);
+    } else {
+      // Triode (linear) region below full enhancement: solve the
+      // square-law triode characteristic against the load line,
+      // kn·Rload·Vds² − (2·kn·Rload·Vov + 1)·Vds + Vdd = 0, taking the
+      // smaller root (the physical root, with Vds < Vov).
+      mode = 'LINEAR_ON';
+      const qa = knTransconductance * rLoad;
+      const qb = -(2 * knTransconductance * rLoad * vOverdrive + 1);
+      const disc = Math.max(0, qb * qb - 4 * qa * vdd);
+      vDS = (-qb - Math.sqrt(disc)) / (2 * qa);
+      iDrain = (vdd - vDS) / rLoad;
+      primaryEquation = 'I_D = k_n [2 (V_{GS} - V_{th}) V_{DS} - V_{DS}^2], \\quad V_{DS} = V_{DD} - I_D R_{\\text{Load}}';
+      substitutedEquation = `I_D = ${knTransconductance} \\times [2 \\times ${vOverdrive.toFixed(3)} \\times ${vDS.toFixed(3)} - (${vDS.toFixed(3)})^2] = ${formatEngineeringSI(iDrain, 'A')}`;
+      statusNotes.push(`MOSFET is in the LINEAR (triode) region but NOT fully enhanced (Vgs = ${vgs} V < ${FULL_ENHANCEMENT_VGS} V): drain current follows the square-law triode characteristic, not the datasheet Rds(on) value. ID = ${formatEngineeringSI(iDrain, 'A')}, Vds = ${vDS.toFixed(3)} V.`);
+    }
   }
 
-  const pMosfet = Math.pow(iDrain, 2) * rdsOn;
+  // Device dissipation is Vds · ID in every region (this reduces to
+  // ID² · Rds(on) in the fully-enhanced branch, where Vds = ID·Rds(on)).
+  const pMosfet = vDS * iDrain;
   const pLoad = Math.pow(iDrain, 2) * rLoad;
   const pTotal = vdd * iDrain;
 
@@ -522,9 +572,9 @@ export function solveMOSFETSwitch(params: {
     mode: 'DC',
     solverType: 'ANALYTICAL',
     modelType: 'TYPICAL',
-    modelAssumptions: [`N-Channel Enhancement MOSFET model`, `Threshold Vth = ${vTh} V`, `Rds(on) = ${rdsOn} Ω`],
-    primaryEquation: 'I_D = \\frac{V_{DD}}{R_{\\text{Load}} + R_{DS(\\text{on})}}, \\quad P_{\\text{loss}} = I_D^2 R_{DS(\\text{on})}',
-    substitutedEquation: `I_D = \\frac{${vdd} \\text{ V}}{${rLoad} \\text{ }\\Omega + ${rdsOn} \\text{ }\\Omega} = ${formatEngineeringSI(iDrain, 'A')}`,
+    modelAssumptions: [`N-Channel Enhancement MOSFET model`, `Threshold Vth = ${vTh} V`, `Square-law transconductance kn = ${knTransconductance} A/V²`, `Rds(on) = ${rdsOn} Ω, specified only at full enhancement (Vgs ≥ ${FULL_ENHANCEMENT_VGS} V)`],
+    primaryEquation,
+    substitutedEquation,
     nodeVoltages: { 'V_DD': vdd, 'V_GATE': vgs, 'V_DRAIN': vDS, 'GND': 0 },
     branchCurrents: { 'I_Drain': iDrain },
     powerDissipation: { 'P_MOSFET': pMosfet, 'P_Load': pLoad },

@@ -786,7 +786,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'Always install 0.1 µF ceramic bypass capacitors directly adjacent to the V+ and V- supply pins to prevent high-frequency oscillation.',
-      'Observe output voltage swing limitations: Standard non-rail-to-rail op-amps (e.g. LM741, LM358) cannot swing closer than ~1.5V to their supply rails.'
+      'Observe output voltage swing limitations: An LM358\'s output can swing to within a few millivolts of its negative rail (5 mV typ, 20 mV max) but stays about 1.5 V short of its positive rail.'
     ],
     measurementProcedure: {
       tool: 'OSCILLOSCOPE',

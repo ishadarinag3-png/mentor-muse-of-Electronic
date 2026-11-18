@@ -404,7 +404,7 @@ const DiagramSwitchAmp = () => (
     <Wire x1={248} y1={86} x2={248} y2={122} />
     <g stroke="#4ade80" strokeWidth="2.4" fill="none" strokeLinejoin="round">
       <polygon points="237,144 259,144 248,122" fill="#052e16" />
-      <line x1={237} y1={144} x2={259} y2={144} />
+      <line x1={237} y1={122} x2={259} y2={122} />
     </g>
     <Wire x1={248} y1={144} x2={248} y2={214} />
     <Fmt x={272} y={140} size={11} fill="#4ade80" anchor="start">D_FW — K to +12 V</Fmt>

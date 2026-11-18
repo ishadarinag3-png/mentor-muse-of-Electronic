@@ -478,10 +478,13 @@ const DiagramProtection = () => (
     <Fmt x={60} y={318} size={11} fill="#f87171" anchor="start">+12 V (pin 8)</Fmt>
     <Wire x1={120} y1={330} x2={120} y2={352} /><ResV x={120} y={352} h={40} />
     <Wire x1={120} y1={392} x2={120} y2={414} /><ResV x={120} y={414} h={40} />
+    <Wire x1={120} y1={454} x2={120} y2={470} />
+    <Fmt x={104} y={376} size={10.5} fill="#e2e8f0" anchor="end">16 kΩ</Fmt>
+    <Fmt x={104} y={438} size={10.5} fill="#e2e8f0" anchor="end">12 kΩ</Fmt>
     <Wire x1={60} y1={470} x2={300} y2={470} />
     <SvgGround x={180} y={478} />
     <SvgDot x={120} y={403} />
-    <Wire x1={120} y1={403} x2={196} y2={387} />
+    <Wire x1={120} y1={403} x2={196} y2={387} /><Wire x1={196} y1={387} x2={226} y2={387} />
     <Fmt x={140} y={346} size={10} fill="#94a3b8" anchor="start">divider</Fmt>
     <Fmt x={150} y={364} size={10.5} fill="#e2e8f0" anchor="start">monitored V → IN−</Fmt>
     {/* comparator triangle (opamp glyph reused, labelled comparator) */}
@@ -489,7 +492,15 @@ const DiagramProtection = () => (
     <Fmt x={335} y={446} size={10.5} fill="#fcd34d">LM393 (1/2)</Fmt>
     <Wire x1={196} y1={413} x2={226} y2={413} />
     <Fmt x={190} y={450} size={10.5} fill="#e2e8f0" anchor="start">Vref → IN+</Fmt>
-    <Wire x1={180} y1={470} x2={180} y2={430} /><Wire x1={180} y1={430} x2={196} y2={413} />
+    <SvgDot x={180} y={330} />
+    <Wire x1={180} y1={330} x2={180} y2={344} /><ResV x={180} y={344} h={36} />
+    <Wire x1={180} y1={380} x2={180} y2={410} /><ResV x={180} y={410} h={50} />
+    <Wire x1={180} y1={460} x2={180} y2={470} />
+    <line x1={164} y1={420} x2={180} y2={435} stroke="#94a3b8" strokeWidth="2.2" strokeLinecap="round" />
+    <Wire x1={180} y1={435} x2={196} y2={413} />
+    <Fmt x={196} y={342} size={10.5} fill="#e2e8f0" anchor="start">10 kΩ</Fmt>
+    <Fmt x={190} y={440} size={10.5} fill="#e2e8f0" anchor="start">10 kΩ POT</Fmt>
+    <Fmt x={200} y={492} size={10.5} fill="#e2e8f0" anchor="start">Vref 3.0 V</Fmt>
     <Wire x1={264} y1={362} x2={264} y2={330} stroke="#f87171" />
     <Wire x1={264} y1={438} x2={264} y2={470} />
     {/* output + pull-up + LED */}
@@ -500,13 +511,19 @@ const DiagramProtection = () => (
     <Wire x1={380} y1={322} x2={560} y2={322} stroke="#4ade80" />
     <Fmt x={568} y={326} size={11.5} fill="#4ade80" anchor="start">+5 V LOGIC</Fmt>
     <Fmt x={452} y={352} size={10.5} fill="#e2e8f0" anchor="start">R_PU 4.7 kΩ</Fmt>
-    <Wire x1={430} y1={400} x2={430} y2={440} />
+    <SvgDot x={500} y={322} />
+    <Wire x1={500} y1={322} x2={500} y2={348} />
     <g stroke="#fbbf24" strokeWidth="2.2" fill="none" strokeLinejoin="round">
-      <polygon points="418,462 442,462 430,440" fill="#451a03" />
-      <line x1={418} y1={462} x2={442} y2={462} />
+      <polygon points="488,348 512,348 500,370" fill="#451a03" />
+      <line x1={488} y1={370} x2={512} y2={370} />
     </g>
-    <Wire x1={430} y1={462} x2={430} y2={470} />
-    <Fmt x={452} y={456} size={10.5} fill="#fbbf24" anchor="start">LED: ON when LOW</Fmt>
+    <Wire x1={500} y1={370} x2={500} y2={380} /><ResV x={500} y={380} h={40} />
+    <Wire x1={500} y1={420} x2={500} y2={444} />
+    <Wire x1={500} y1={444} x2={430} y2={444} />
+    <Wire x1={430} y1={444} x2={430} y2={400} />
+    <Fmt x={514} y={366} size={10.5} fill="#fbbf24" anchor="start">LED</Fmt>
+    <Fmt x={514} y={404} size={10.5} fill="#e2e8f0" anchor="start">1 kΩ</Fmt>
+    <Fmt x={500} y={464} size={10.5} fill="#fbbf24">LED: ON when LOW</Fmt>
     {/* waveform inset */}
     <rect x={560} y={366} width={200} height={104} rx="8" fill="#020617" stroke="#334155" />
     <Fmt x={660} y={386} size={10.5} fill="#94a3b8">OUT WAVEFORM</Fmt>

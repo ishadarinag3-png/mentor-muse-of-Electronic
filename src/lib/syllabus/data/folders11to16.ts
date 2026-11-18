@@ -63,13 +63,13 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
       {
         id: 'proj-11-isolated-flyback-supply',
         folderId: 'folder-11-smps-engineering',
-        title: 'Project 11: 15W Universal Offline Isolated Flyback Power Supply',
-        level: 'Intermediate',
-        description: 'Design a high-efficiency isolated flyback converter converting 85V-265V AC to 12V 1.25A DC with RCD primary clamp, customized gapped EE20 transformer, and safety clearance compliant PCB.',
-        specifications: ['Input: 85V - 265V AC 50/60Hz', 'Output: 12.0V DC ± 2% at 1.25A', 'Isolation rating: 3000V AC dielectric withstand', 'Efficiency: > 82%'],
-        schematicConcept: 'AC bridge rectifier -> Bulk cap -> UC3842 controller -> 650V MOSFET -> Gapped Flyback transformer -> Secondary Schottky -> TL431/Opto feedback.',
-        billOfMaterials: ['UC3842 PWM IC', 'STP10NK60Z MOSFET', 'EE20/10/6 Ferrite core & bobbin', 'TL431 & PC817', 'UF4007 fast diodes'],
-        status: 'AVAILABLE',
+        title: 'Project 11: 15W Universal Offline Isolated Flyback Power Supply — Simulation Study (Simulation-Only)',
+        level: 'Simulation-Only',
+        description: 'SIMULATION-ONLY in this course — a simulation study only; do not build this mains project. Study a high-efficiency isolated flyback converter converting 85V-265V AC to 12V 1.25A DC with RCD primary clamp and customized gapped EE20 transformer in a circuit simulator. The 320V primary-side version is SIMULATION-ONLY in this course; it is not a supervised-bench option for app learners — learners build only the isolated low-voltage (<24V) demonstrator or use circuit simulators. Mains-to-low-voltage separation is set by IEC 62368-1 / IEC 60664-1 (≈3 mm or more clearance and ≈6–8 mm creepage for reinforced insulation at 230 V mains); no learner-built PCB is clearance-compliant by assertion.',
+        specifications: ['Simulation input: 85V - 265V AC 50/60Hz', 'Simulated output: 12.0V DC ± 2% at 1.25A', 'Isolation rating (design target in simulation): 3000V AC dielectric withstand', 'Efficiency (design target in simulation): > 82%'],
+        schematicConcept: 'AC bridge rectifier -> Bulk cap -> UC3842 controller -> 650V MOSFET -> Gapped Flyback transformer -> Secondary Schottky -> TL431/Opto feedback. (Simulation schematic only — not a bench build.)',
+        billOfMaterials: ['Simulation only — no bill of materials: do not purchase or build mains hardware for this project.'],
+        status: 'PLANNED',
         estimatedHours: 12
       }
     ],

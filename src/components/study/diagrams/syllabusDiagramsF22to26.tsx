@@ -67,8 +67,8 @@ const Gnd: React.FC<{ x: number; y: number }> = ({ x, y }) => (
 /* ============ Folder 22: TVS protected pin, primary ============ */
 
 export const TvsClampDiagram: React.FC = () => (
-  <Svg title="TVS protection of a 3.3 volt microcontroller GPIO pin: the PESD3V3L1BA unidirectional TVS sits at Node X directly at the connector, cathode to the signal line and anode on the widest trace straight to chassis ground, before the 100 ohm series resistor to the MCU pin; an ESD strike of 2,000 to 8,000 volts in 1 nanosecond at the pin is avalanched to ground in under a nanosecond so the protected node stays clamped flat below 7 volts, while in normal 3.3 volt operation the TVS is off with leakage under 1 microamp; the formula panel shows V peak equals V br plus I pp times R dyn plus L trace times di dt, and that 5 nanohenries at 30 amps per nanosecond alone induces 150 volts across a careless ground trace" h={566}>
-    <Title>The TVS spillway: idle at 3.3 V, clamps below 7 V</Title>
+  <Svg title="TVS protection of a 3.3 volt microcontroller GPIO pin: the PESD3V3L1BA bidirectional TVS (pins K1/K2 — it fits either way round) sits at Node X directly at the connector, one pin to the signal line and the other on the widest trace straight to chassis ground, before the 100 ohm series resistor to the MCU pin; an ESD strike of 2,000 to 8,000 volts in 1 nanosecond at the pin is avalanched to ground in under a nanosecond so the protected node is clamped at the part's clamping voltage, V_CL about 8 volts at a 1 amp pulse and rising with pulse current, while in normal 3.3 volt operation the TVS is off with leakage under 1 microamp; the formula panel shows V peak equals V br plus I pp times R dyn plus L trace times di dt, and that 5 nanohenries at 30 amps per nanosecond alone induces 150 volts across a careless ground trace" h={566}>
+    <Title>The TVS spillway: idle at 3.3 V, clamps at V_CL (≈8 V @ 1 A)</Title>
     <rect x="24" y="70" width="672" height="266" rx="10" fill={PANEL} stroke={EDGE} strokeWidth="2" />
     <text x="40" y="98" fontSize="15.5" fontWeight="700" fill={COPPER}>THE BUILD-IT CIRCUIT — 3.3 V GPIO PIN (PESD3V3L1BA)</text>
     <text x="40" y="126" fontSize="15.5" fontWeight="700" fill={RED}>ESD at pin: 2,000–8,000 V / 1 ns</text>
@@ -94,29 +94,29 @@ export const TvsClampDiagram: React.FC = () => (
     <path d="M300 296 V304" stroke={WIRE} strokeWidth="3" />
     <Gnd x={300} y={304} />
     <text x="262" y="252" textAnchor="end" fontSize="15.5" fontWeight="700" fill={COPPER}>TVS · PESD3V3L1BA</text>
-    <text x="262" y="276" textAnchor="end" fontSize="15" fill={DIM}>unidirectional</text>
-    <text x="262" y="300" textAnchor="end" fontSize="15" fill={DIM}>cathode to signal line</text>
-    <text x="338" y="276" fontSize="15" fill={DIM}>anode → widest trace</text>
+    <text x="262" y="276" textAnchor="end" fontSize="15" fill={DIM}>bidirectional (K1/K2)</text>
+    <text x="262" y="300" textAnchor="end" fontSize="15" fill={DIM}>one pin to signal line</text>
+    <text x="338" y="276" fontSize="15" fill={DIM}>other pin → widest trace</text>
     <text x="338" y="300" fontSize="15" fill={DIM}>straight to chassis GND</text>
     <FormulaPanel
       y={360}
       header="WHAT THE CHIP ACTUALLY SEES (Measure It + Go Deeper)"
       lines={[
         { t: 'Connector pin (Ch 1): spike > 50 V — the unprotected world.', b: true },
-        { t: 'Protected node (Ch 2): clamped flat below 7 V. Above 10 V = layout failed.', c: DIM },
+        { t: 'Protected node (Ch 2): clamped at V_CL — 8 V max @ 1 A, 26 V max @ 18 A for this part. Volts above V_CL = layout inductance.', c: DIM },
         { t: 'V_peak = V_br + I_pp·R_dyn + L_trace·(di/dt) — the trace term is not small:', c: DIM },
         { t: 'L = 5 nH × di/dt = 30 A / 1 ns → 150 V across a careless ground trace!', c: RED },
       ]}
     />
     <text x="24" y="532" fontSize="15.5" fill={INK}>Place the TVS directly at the connector — lead inductance defeats fast clamping.</text>
-    <text x="24" y="556" fontSize="15" fill={DIM}>Gate oxides rupture at 10–20 V: clamped below 7 V is safe; above 10 V is not.</text>
+    <text x="24" y="556" fontSize="15" fill={DIM}>Gate oxides rupture at 10–20 V: what the pin sees is V_CL plus the trace term — this part alone reaches 26 V max at an 18 A pulse.</text>
   </Svg>
 );
 
 /* ============ Folder 22: TVS thresholds + capacitance trap, process ============ */
 
 export const TvsThresholdDiagram: React.FC = () => (
-  <Svg title="The three TVS selection thresholds on one voltage axis: below the reverse standoff voltage Vrwm, which must exceed the maximum working voltage, the TVS is off with leakage under 1 microamp; at the breakdown voltage Vbr, specified at 1 milliamp, avalanche starts across a field of about 300 kilovolts per centimetre; at the peak pulse current Ipp the device clamps at Vc, below 7 volts on this lesson's bench, safely under the 10 to 20 volt region where CMOS gate oxides rupture; the panel below warns that junction capacitance loads high-speed lines, 50 picofarads causing packet loss on 480 megabit USB 2.0, fixed by an ultra-low capacitance array under 0.5 picofarads" h={530}>
+  <Svg title="The three TVS selection thresholds on one voltage axis: below the reverse standoff voltage Vrwm, which must exceed the maximum working voltage, the TVS is off with leakage under 1 microamp; at the breakdown voltage Vbr, specified at 1 milliamp, avalanche starts across a field of about 300 kilovolts per centimetre; at the peak pulse current Ipp the device clamps at Vc — 8 volts max at 1 amp for this lesson's PESD3V3L1BA, rising to 26 volts max at 18 amps — against the 10 to 20 volt region where CMOS gate oxides rupture; the panel below warns that junction capacitance loads high-speed lines, 50 picofarads causing packet loss on 480 megabit USB 2.0, fixed by an ultra-low capacitance array under 0.5 picofarads" h={530}>
     <Title>Three voltages decide every TVS choice</Title>
     <text x="24" y="84" fontSize="15.5" fill={INK}>Selection is three thresholds on one axis — plus one capacitance budget.</text>
     <text x="24" y="108" fontSize="15.5" fill={INK}>Vrwm must clear the working rail; Vc is what the chip must survive.</text>
@@ -143,7 +143,7 @@ export const TvsThresholdDiagram: React.FC = () => (
     {[
       { x: 24, c: GREEN, h: 'BELOW Vrwm', l1: 'TVS off', l2: 'leakage < 1 µA' },
       { x: 252, c: COPPER, h: 'AT Vbr (1 mA)', l1: 'avalanche starts', l2: 'field ≈ 300 kV/cm' },
-      { x: 480, c: GREEN, h: 'AT Ipp', l1: 'clamped at Vc', l2: "this bench: < 7 V" },
+      { x: 480, c: GREEN, h: 'AT Ipp', l1: 'clamped at Vc', l2: "this part: 8 V @ 1 A" },
     ].map((b, k) => (
       <g key={k}>
         <rect x={b.x} y="292" width="216" height="92" rx="10" fill={PANEL} stroke={b.c} strokeWidth="2" />

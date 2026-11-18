@@ -659,7 +659,7 @@ export const CatRatingsTableDiagram: React.FC = () => {
     { cat: 'CAT IV', c: ROSE, bg: '#7A1F1F', where: 'Origin of the installation', ex: 'utility meter · service entrance · overhead lines', v: '8,000 V' },
     { cat: 'CAT III', c: COPPER, bg: '#7A4416', where: 'Building distribution', ex: 'panels · circuit breakers · fixed motors', v: '6,000 V' },
     { cat: 'CAT II', c: SKY, bg: '#14425E', where: 'Receptacle circuits', ex: 'wall outlets · domestic appliances · TV', v: '4,000 V' },
-    { cat: 'CAT I', c: GREEN, bg: '#14532D', where: 'Protected electronic circuits', ex: 'secondary DC circuits · battery devices', v: '1,500 V' },
+    { cat: 'CAT I', c: GREEN, bg: '#14532D', where: 'Protected electronic circuits', ex: 'secondary DC circuits · battery devices', v: '2,500 V' },
   ];
   return (
     <Svg title="IEC 61010 CAT ratings table: category, location and transient withstand voltage" h={500}>

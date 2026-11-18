@@ -972,7 +972,54 @@ export function solveDecibelsDeterministic(params: {
  * Evaluates basic mathematical and electrical expressions with unit preservation.
  * E.g., "(12V - 2V) / 20mA" -> 500 Ω
  *       "5V * 100mA" -> 500 mW
+ *
+ * D-CALC-003 (C2-21): the evaluator is dimension-aware. Addition and
+ * subtraction require matching dimensions and are REJECTED across
+ * differing dimensions (previously '12V + 20mA' silently returned
+ * "12.02 V"). Multiplication and division produce derived dimensions
+ * (V·A → W, V/A → Ω, V/Ω → A, P/V → A, P/A → V, I·Ω → V, …; a
+ * dimension divided by itself yields a dimensionless ratio), and any
+ * other ×/÷ combination fails with an explicit unsupported-operation
+ * error instead of a bare, unit-less number.
  */
+type ExprDimension = UnitDimension | 'DIMENSIONLESS';
+
+const EXPR_DIMENSION_BASE_UNIT: Record<ExprDimension, string> = {
+  VOLTAGE: 'V', CURRENT: 'A', RESISTANCE: 'Ω', IMPEDANCE: 'Ω', POWER: 'W',
+  CAPACITANCE: 'F', INDUCTANCE: 'H', FREQUENCY: 'Hz', TIME: 's',
+  CHARGE: 'C', ENERGY: 'J', CONDUCTANCE: 'S', TEMPERATURE: '°C',
+  RATIO: '', ANGLE: 'deg', DECIBEL: 'dB', DIMENSIONLESS: ''
+};
+
+function exprDimensionOf(q: { dimension?: UnitDimension }): ExprDimension {
+  return q.dimension ?? 'DIMENSIONLESS';
+}
+
+function multiplyExprDimensions(a: ExprDimension, b: ExprDimension): { dimension: ExprDimension; unit: string } | null {
+  if (a === 'DIMENSIONLESS') return { dimension: b, unit: EXPR_DIMENSION_BASE_UNIT[b] };
+  if (b === 'DIMENSIONLESS') return { dimension: a, unit: EXPR_DIMENSION_BASE_UNIT[a] };
+  const pair = [a, b].sort().join('|');
+  if (pair === 'CURRENT|VOLTAGE') return { dimension: 'POWER', unit: 'W' };
+  if (pair === 'CURRENT|RESISTANCE' || pair === 'CURRENT|IMPEDANCE') return { dimension: 'VOLTAGE', unit: 'V' };
+  if (pair === 'CAPACITANCE|VOLTAGE') return { dimension: 'CHARGE', unit: 'C' };
+  if (pair === 'CURRENT|TIME') return { dimension: 'CHARGE', unit: 'C' };
+  return null;
+}
+
+function divideExprDimensions(a: ExprDimension, b: ExprDimension): { dimension: ExprDimension; unit: string } | null {
+  if (b === 'DIMENSIONLESS') return { dimension: a, unit: EXPR_DIMENSION_BASE_UNIT[a] };
+  if (a === b) return { dimension: 'RATIO', unit: '' };
+  if (a === 'DIMENSIONLESS' && b === 'TIME') return { dimension: 'FREQUENCY', unit: 'Hz' };
+  if (a === 'VOLTAGE' && b === 'CURRENT') return { dimension: 'RESISTANCE', unit: 'Ω' };
+  if (a === 'VOLTAGE' && (b === 'RESISTANCE' || b === 'IMPEDANCE')) return { dimension: 'CURRENT', unit: 'A' };
+  if (a === 'POWER' && b === 'VOLTAGE') return { dimension: 'CURRENT', unit: 'A' };
+  if (a === 'POWER' && b === 'CURRENT') return { dimension: 'VOLTAGE', unit: 'V' };
+  if (a === 'CURRENT' && b === 'VOLTAGE') return { dimension: 'CONDUCTANCE', unit: 'S' };
+  if (a === 'ENERGY' && b === 'POWER') return { dimension: 'TIME', unit: 's' };
+  if (a === 'ENERGY' && b === 'CHARGE') return { dimension: 'VOLTAGE', unit: 'V' };
+  if (a === 'CHARGE' && b === 'CURRENT') return { dimension: 'TIME', unit: 's' };
+  return null;
+}
 export function evaluateEngineeringExpressionDeterministic(expression: string): DeterministicCalculationResult {
   const steps: EngineeringCalculationStep[] = [];
   const warnings: string[] = [];
@@ -981,25 +1028,49 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
   try {
     const raw = expression.trim();
     if (!raw) throw new Error("Expression is empty.");
+    // Accept the spaced spellings of the documented formats as well
+    // ("12 V + 20 mA" as well as "12V + 20mA"): collapse the space
+    // between a digit and its unit before pattern matching, so both
+    // spellings reach the same dimension checks below.
+    const normalized = raw.replace(/(\d)\s+([a-zA-ZµΩ])/g, '$1$2');
 
     // Simple division rule: Voltage / Resistance -> Current; Voltage / Current -> Resistance; Voltage * Current -> Power
     // Matches expressions like: (12 - 2) / 20mA or 12V / 4.7k
-    const ohmsMatch = raw.match(/^\(?\s*([\d\.]+(?:[kKmMuUµnNpP]?[vV])?)\s*([\+\-\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[vV])?)\s*\)?\s*([\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[aA]|(?:[kKmMuUµnNpP]?[ΩrRoOhHmMeE]+))?)$/);
+    const ohmsMatch = normalized.match(/^\(?\s*([\d\.]+(?:[kKmMuUµnNpP]?[vV])?)\s*([\+\-\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[vV])?)\s*\)?\s*([\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[aA]|(?:[kKmMuUµnNpP]?[ΩrRoOhHmMeE]+))?)$/);
 
     if (ohmsMatch) {
-      const val1 = parseEngineeringValue(ohmsMatch[1]).valueSI;
+      const q1 = parseEngineeringValue(ohmsMatch[1]);
       const op1 = ohmsMatch[2];
-      const val2 = parseEngineeringValue(ohmsMatch[3]).valueSI;
+      const q2 = parseEngineeringValue(ohmsMatch[3]);
       const op2 = ohmsMatch[4];
-      const val3 = parseEngineeringValue(ohmsMatch[5]);
+      const q3 = parseEngineeringValue(ohmsMatch[5]);
+      const val1 = q1.valueSI;
+      const val2 = q2.valueSI;
 
+      // D-CALC-003: the sub-expression is dimension-checked exactly
+      // like the binary path below — +/− require matching dimensions,
+      // ×/÷ must yield a supported derived dimension.
       let numerator = 0;
-      if (op1 === '+') numerator = val1 + val2;
-      else if (op1 === '-') numerator = val1 - val2;
-      else if (op1 === '*') numerator = val1 * val2;
-      else if (op1 === '/') {
+      let numeratorDim: ExprDimension = 'DIMENSIONLESS';
+      if (op1 === '+' || op1 === '-') {
+        const d1 = exprDimensionOf(q1);
+        const d2 = exprDimensionOf(q2);
+        if (d1 !== d2) {
+          throw new Error(`Dimension mismatch: cannot ${op1 === '+' ? 'add' : 'subtract'} ${d1} and ${d2}. Addition and subtraction require quantities with the same dimension.`);
+        }
+        numerator = op1 === '+' ? val1 + val2 : val1 - val2;
+        numeratorDim = d1;
+      } else if (op1 === '*') {
+        const m = multiplyExprDimensions(exprDimensionOf(q1), exprDimensionOf(q2));
+        if (!m) throw new Error(`Unsupported operation: multiplying ${exprDimensionOf(q1)} by ${exprDimensionOf(q2)} does not produce a supported derived dimension.`);
+        numerator = val1 * val2;
+        numeratorDim = m.dimension;
+      } else if (op1 === '/') {
         if (val2 === 0) throw new Error("Division by zero in expression."); // FA-033
+        const d = divideExprDimensions(exprDimensionOf(q1), exprDimensionOf(q2));
+        if (!d) throw new Error(`Unsupported operation: dividing ${exprDimensionOf(q1)} by ${exprDimensionOf(q2)} does not produce a supported derived dimension.`);
         numerator = val1 / val2;
+        numeratorDim = d.dimension;
       }
 
       let resultSI = 0;
@@ -1007,16 +1078,16 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
       if (op2 === '/') {
         // FA-033: the parenthesised path previously lacked the
         // division-by-zero guard the binary path below has.
-        if (val3.valueSI === 0) throw new Error("Division by zero in expression.");
-        resultSI = numerator / val3.valueSI;
-        if (val3.dimension === 'CURRENT') {
-          resultUnit = 'Ω';
-        } else if (val3.dimension === 'RESISTANCE') {
-          resultUnit = 'A';
-        }
+        if (q3.valueSI === 0) throw new Error("Division by zero in expression.");
+        const d = divideExprDimensions(numeratorDim, exprDimensionOf(q3));
+        if (!d) throw new Error(`Unsupported operation: dividing ${numeratorDim} by ${exprDimensionOf(q3)} does not produce a supported derived dimension.`);
+        resultSI = numerator / q3.valueSI;
+        resultUnit = d.unit;
       } else if (op2 === '*') {
-        resultSI = numerator * val3.valueSI;
-        resultUnit = 'W';
+        const m = multiplyExprDimensions(numeratorDim, exprDimensionOf(q3));
+        if (!m) throw new Error(`Unsupported operation: multiplying ${numeratorDim} by ${exprDimensionOf(q3)} does not produce a supported derived dimension.`);
+        resultSI = numerator * q3.valueSI;
+        resultUnit = m.unit;
       }
 
       if (!Number.isFinite(resultSI)) throw new Error("Expression produced a non-finite result."); // FA-033
@@ -1030,8 +1101,8 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
       });
       steps.push({
         description: 'Evaluate Final Operation',
-        formula: `${numerator} ${op2} ${val3.valueSI}`,
-        substitution: `${numerator} ${op2} ${val3.valueSI}`,
+        formula: `${numerator} ${op2} ${q3.valueSI}`,
+        substitution: `${numerator} ${op2} ${q3.valueSI}`,
         result: formattedRes
       });
 
@@ -1052,47 +1123,52 @@ export function evaluateEngineeringExpressionDeterministic(expression: string): 
     }
 
     // Direct binary expression: e.g. "12V / 1k" or "5V * 20mA"
-    const binaryMatch = raw.match(/^([\d\.]+(?:[kKmMuUµnNpP]?[a-zA-ZΩ]*)?)\s*([\+\-\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[a-zA-ZΩ]*)?)$/);
+    const binaryMatch = normalized.match(/^([\d\.]+(?:[kKmMuUµnNpP]?[a-zA-ZΩ]*)?)\s*([\+\-\*\/])\s*([\d\.]+(?:[kKmMuUµnNpP]?[a-zA-ZΩ]*)?)$/);
     if (binaryMatch) {
       const q1 = parseEngineeringValue(binaryMatch[1]);
       const op = binaryMatch[2];
       const q2 = parseEngineeringValue(binaryMatch[3]);
+      const d1 = exprDimensionOf(q1);
+      const d2 = exprDimensionOf(q2);
 
       let resVal = 0;
       let outUnit = '';
 
-      if (op === '+') {
-        resVal = q1.valueSI + q2.valueSI;
-        outUnit = q1.unit || q2.unit || '';
-      } else if (op === '-') {
-        resVal = q1.valueSI - q2.valueSI;
-        outUnit = q1.unit || q2.unit || '';
-      } else if (op === '*') {
-        resVal = q1.valueSI * q2.valueSI;
-        if ((q1.dimension === 'VOLTAGE' && q2.dimension === 'CURRENT') || (q1.dimension === 'CURRENT' && q2.dimension === 'VOLTAGE')) {
-          outUnit = 'W';
+      if (op === '+' || op === '-') {
+        // D-CALC-003: +/− across differing dimensions is dimensionally
+        // meaningless and is rejected with a clear error (previously
+        // '12V + 20mA' returned "12.02 V"). Matching dimensions add in
+        // SI and are reported in the dimension's base unit, so mixed
+        // prefixes (12V + 500mV) stay correct.
+        if (d1 !== d2) {
+          throw new Error(`Dimension mismatch: cannot ${op === '+' ? 'add' : 'subtract'} ${d1} and ${d2}. Addition and subtraction require quantities with the same dimension (e.g. V + V, A + A).`);
         }
+        resVal = op === '+' ? q1.valueSI + q2.valueSI : q1.valueSI - q2.valueSI;
+        outUnit = EXPR_DIMENSION_BASE_UNIT[d1];
+      } else if (op === '*') {
+        const m = multiplyExprDimensions(d1, d2);
+        if (!m) throw new Error(`Unsupported operation: multiplying ${d1} by ${d2} does not produce a supported derived dimension.`);
+        resVal = q1.valueSI * q2.valueSI;
+        outUnit = m.unit;
       } else if (op === '/') {
         if (q2.valueSI === 0) throw new Error("Division by zero in expression.");
+        const d = divideExprDimensions(d1, d2);
+        if (!d) throw new Error(`Unsupported operation: dividing ${d1} by ${d2} does not produce a supported derived dimension.`);
         resVal = q1.valueSI / q2.valueSI;
-        if (q1.dimension === 'VOLTAGE' && q2.dimension === 'CURRENT') {
-          outUnit = 'Ω';
-        } else if (q1.dimension === 'VOLTAGE' && q2.dimension === 'RESISTANCE') {
-          outUnit = 'A';
-        } else if (q1.dimension === 'POWER' && q2.dimension === 'VOLTAGE') {
-          outUnit = 'A';
-        } else if (q1.dimension === 'POWER' && q2.dimension === 'CURRENT') {
-          outUnit = 'V';
-        }
+        outUnit = d.unit;
       }
 
       if (!Number.isFinite(resVal)) throw new Error("Expression produced a non-finite result."); // FA-033
       const formattedRes = outUnit ? formatEngineeringSI(resVal, outUnit as any) : String(resVal);
 
+      const fmtOperand = (v: number, d: ExprDimension) => {
+        const u = EXPR_DIMENSION_BASE_UNIT[d];
+        return u ? formatEngineeringSI(v, u as any) : String(v);
+      };
       steps.push({
         description: 'Binary Operator Evaluation',
         formula: `${q1.valueSI} ${op} ${q2.valueSI}`,
-        substitution: `${formatEngineeringSI(q1.valueSI, q1.unit as any || 'V')} ${op} ${formatEngineeringSI(q2.valueSI, q2.unit as any || 'V')}`,
+        substitution: `${fmtOperand(q1.valueSI, d1)} ${op} ${fmtOperand(q2.valueSI, d2)}`,
         result: formattedRes
       });
 

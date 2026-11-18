@@ -49,10 +49,10 @@ const TvsShunt = ({ x, yTop, yGnd }: { x: number; yTop: number; yGnd: number }) 
   <g>
     <line x1={x} y1={yTop} x2={x} y2={yTop + 26} stroke="#94a3b8" strokeWidth="2.2" />
     <polygon points={`${x},${yTop + 26} ${x - 11},${yTop + 46} ${x + 11},${yTop + 46}`} fill="#f8fafc" />
-    <line x1={x - 13} y1={yTop + 52} x2={x + 13} y2={yTop + 52} stroke="#f8fafc" strokeWidth="3" />
-    <line x1={x - 13} y1={yTop + 52} x2={x - 19} y2={yTop + 46} stroke="#f8fafc" strokeWidth="2.4" />
-    <line x1={x + 13} y1={yTop + 52} x2={x + 19} y2={yTop + 46} stroke="#f8fafc" strokeWidth="2.4" />
-    <line x1={x} y1={yTop + 52} x2={x} y2={yGnd} stroke="#94a3b8" strokeWidth="2.2" />
+    <line x1={x - 13} y1={yTop + 26} x2={x + 13} y2={yTop + 26} stroke="#f8fafc" strokeWidth="3" />
+    <line x1={x - 13} y1={yTop + 26} x2={x - 19} y2={yTop + 32} stroke="#f8fafc" strokeWidth="2.4" />
+    <line x1={x + 13} y1={yTop + 26} x2={x + 19} y2={yTop + 32} stroke="#f8fafc" strokeWidth="2.4" />
+    <line x1={x} y1={yTop + 46} x2={x} y2={yGnd} stroke="#94a3b8" strokeWidth="2.2" />
     <SvgGround x={x} y={yGnd} />
   </g>
 );

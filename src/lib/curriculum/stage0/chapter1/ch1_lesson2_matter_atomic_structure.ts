@@ -155,7 +155,7 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
     steps: [
       'Take three material samples: a copper wire, an intrinsic silicon wafer slice, and a glass/FR4 rod of equal dimensions (10 cm length, 1 mm² cross section).',
       'Set DMM to 2-wire resistance mode (or 4-wire for copper).',
-      'Measure resistance across the ends: Copper reads < 0.01 Ω, Silicon reads ~10⁴ to 10⁵ Ω, FR4 reads Overload (> 100 MΩ).'
+      'Measure resistance across the ends: Copper reads < 0.01 Ω. Intrinsic silicon\'s expected resistance is ≈2.3 × 10⁸ Ω (R = ρL/A = 2.27 × 10⁵ Ω·cm × 10 cm / 0.01 cm² = 2.27 × 10⁸ Ω) — beyond a typical handheld DMM\'s range, so the meter reads Overload, which itself demonstrates that intrinsic silicon is a very poor conductor. FR4 also reads Overload (> 100 MΩ).'
     ],
     expectedReading: 'Dramatic 10¹⁴-fold difference in measured resistance purely due to valence electron binding energies.',
     safetyPrecautions: ['Silicon wafers are brittle; handle with ESD-safe tweezers.']

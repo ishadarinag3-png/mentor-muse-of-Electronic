@@ -186,7 +186,7 @@ export const RcBodeDiagram: React.FC = () => (
 /* ============ Folder 06: Sallen-Key circuit, primary ============ */
 
 export const SallenKeyDiagram: React.FC = () => (
-  <Svg title="Unity-gain Sallen-Key low-pass filter: input through R1 16 kilo-ohms to node A, through R2 16 kilo-ohms to pin 3 of a TL072, C2 10 nanofarads from pin 3 to ground, C1 20 nanofarads from node A back to the output, pin 1 tied to pin 2 for unity gain, cutoff 1.0 kilohertz and minus 40 decibels per decade" h={692}>
+  <Svg title="Unity-gain Sallen-Key low-pass filter: input through R1 11.3 kilo-ohms to node A, through R2 11.3 kilo-ohms to pin 3 of a TL072, C2 10 nanofarads from pin 3 to ground, C1 20 nanofarads from node A back to the output, pin 1 tied to pin 2 for unity gain, cutoff 1.0 kilohertz and minus 40 decibels per decade" h={692}>
     <Title>Sallen-Key low-pass: two poles, no inductors</Title>
     {/* C1 bootstrap path (behind labels) */}
     <path d="M250 200 V120 H413 M439 120 H610" stroke={WIRE} strokeWidth="3" fill="none" />
@@ -197,8 +197,8 @@ export const SallenKeyDiagram: React.FC = () => (
     <path d="M64 200 H108 M192 200 H288 M372 200 H395 V252 H440" stroke={WIRE} strokeWidth="3" fill="none" />
     <ResistorH cx={150} y={200} w={84} />
     <ResistorH cx={330} y={200} w={84} />
-    <text x="150" y="176" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={INK}>R1 = 16 kΩ</text>
-    <text x="330" y="176" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={INK}>R2 = 16 kΩ</text>
+    <text x="150" y="176" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={INK}>R1 = 11.3 kΩ</text>
+    <text x="330" y="176" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={INK}>R2 = 11.3 kΩ</text>
     <Dot cx={250} cy={200} />
     <text x="250" y="238" textAnchor="middle" fontSize="15" fill={DIM}>node A</text>
     {/* C2 branch from the (+) node */}
@@ -242,7 +242,7 @@ export const SallenKeyDiagram: React.FC = () => (
       y={554}
       header="DESIGN — fc = 1 / (2π√(R1·R2·C1·C2)) · Butterworth Q = 0.707"
       lines={[
-        { t: 'Lesson values: R1 = R2 = 16 kΩ · C1 = 20 nF = 2 × C2 · C2 = 10 nF → fc = 1.0 kHz', b: true },
+        { t: 'R1 = R2 = 11.3 kΩ E96 · C1 = 20 nF · C2 = 10 nF → fc ≈ 996 Hz ≈ 1.0 kHz', b: true },
         { t: 'Roll-off: two poles × −20 dB/decade = −40 dB/decade (−12 dB/octave).' },
         { t: 'Measure It warning: a peak > 1.5 Vpp near fc means Q > 1.0 — C1 too large.', c: COPPER },
       ]}

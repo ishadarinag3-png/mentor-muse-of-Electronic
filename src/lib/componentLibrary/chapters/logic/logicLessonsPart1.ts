@@ -155,7 +155,7 @@ export const LOG_LESSONS_PART_1: ComponentLesson[] = [
         id: 'log-l02-s2',
         heading: '2. PIN IDENTIFICATION I: 74HC00 DIP-14, Full Pinout',
         bodyParagraphs: [
-          '74HC00 — quad 2-input NAND, DIP-14, top view, notch up. Left side, top to bottom: pin 1 = 1A (gate 1 input A), pin 2 = 1B, pin 3 = 1Y (gate 1 output), pin 4 = 2A, pin 5 = 2B, pin 6 = 2Y, pin 7 = GND. Right side, bottom to top: pin 8 = 3Y, pin 9 = 3B, pin 10 = 3A, pin 11 = 4Y, pin 12 = 4B, pin 13 = 4A, pin 14 = VCC. Note the pattern shared by most quad-gate DIP-14s: gates 1 and 2 read down the left, gates 3 and 4 read up the right with their pin order mirrored (outputs and inputs swap ends) — which is exactly why "the pinout I remember from the 7408" is a starting guess for a 7400-class part, and why the exact function table is still opened for the fitted part.',
+          '74HC00 — quad 2-input NAND, DIP-14, top view, notch up. Left side, top to bottom: pin 1 = 1A (gate 1 input A), pin 2 = 1B, pin 3 = 1Y (gate 1 output), pin 4 = 2A, pin 5 = 2B, pin 6 = 2Y, pin 7 = GND. Right side, bottom to top: pin 8 = 3Y, pin 9 = 3A, pin 10 = 3B, pin 11 = 4Y, pin 12 = 4A, pin 13 = 4B, pin 14 = VCC. Note the pattern shared by most quad-gate DIP-14s: gates 1 and 2 read down the left, gates 3 and 4 read up the right with their pin order mirrored (outputs and inputs swap ends) — which is exactly why "the pinout I remember from the 7408" is a starting guess for a 7400-class part, and why the exact function table is still opened for the fitted part.',
           'Unused gates are not free: every unused CMOS INPUT must be tied to a defined level (VCC or GND, directly or via a resistor) — an unused NAND with floating inputs is Lesson 7\'s first failure mode living inside a working board. Unused outputs are left open.',
         ],
         engineeringCallout: { type: 'safety-warning', title: 'Check Every Part — Exceptions Exist', text: 'Power-pin convention (7/14, 8/16) plus a remembered gate layout will get most 74-series DIPs right — and will eventually burn a board on the exception. The audit is cheap: notch orientation, datasheet pin diagram open, continuity from the labelled GND pin to the ground pour, then power.' },
@@ -173,7 +173,7 @@ export const LOG_LESSONS_PART_1: ComponentLesson[] = [
       {
         id: 'eq-log-03-pin-maps',
         title: 'The Two Anchor Pin Maps (Identification Reference, DIP Top View, Notch Up)',
-        latex: '\\text{74HC00: } 1A{=}1,\\; 1B{=}2,\\; 1Y{=}3,\\; 2A{=}4,\\; 2B{=}5,\\; 2Y{=}6,\\; GND{=}7,\\; 3Y{=}8,\\; 3B{=}9,\\; 3A{=}10,\\; 4Y{=}11,\\; 4B{=}12,\\; 4A{=}13,\\; V_{CC}{=}14',
+        latex: '\\text{74HC00: } 1A{=}1,\\; 1B{=}2,\\; 1Y{=}3,\\; 2A{=}4,\\; 2B{=}5,\\; 2Y{=}6,\\; GND{=}7,\\; 3Y{=}8,\\; 3A{=}9,\\; 3B{=}10,\\; 4Y{=}11,\\; 4A{=}12,\\; 4B{=}13,\\; V_{CC}{=}14',
         plainText: '74HC00 DIP-14: pins as listed, GND 7, VCC 14 · 74HC595 DIP-16: Q1–Q7 = pins 1–7, GND 8, Q7S 9, SRCLR 10, SRCLK 11, RCLK 12, OE 13, SER 14, Q0 15, VCC 16 · NE555 DIP-8: GND 1, TRIG 2, OUT 3, RESET 4, CTRL 5, THRES 6, DISCH 7, VCC 8',
         variables: [
           { symbol: 'Q7S', name: '74HC595 Serial Output (pin 9)', unit: '—', description: 'The Q7 stage output brought out for cascading to the next register\'s SER pin' },

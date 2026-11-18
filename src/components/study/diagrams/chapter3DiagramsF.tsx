@@ -374,7 +374,7 @@ export const FaultyBoardDiagram: React.FC = () => (
       ]}
     />
     <text x="24" y="640" fontSize="15" fill={DIM}>Measurement points TP1/TP2: two probe readings (24 V, 0.0 V) convicted R3 without desoldering.</text>
-    <text x="24" y="666" fontSize="15" fill={DIM}>Healthy reference: with both branches whole, Node A would sit near 16.7 V, not 24 V.</text>
+    <text x="24" y="666" fontSize="15" fill={DIM}>Healthy reference: with both branches whole, Node A would sit near 15.4 V, not 24 V.</text>
   </Svg>
 );
 

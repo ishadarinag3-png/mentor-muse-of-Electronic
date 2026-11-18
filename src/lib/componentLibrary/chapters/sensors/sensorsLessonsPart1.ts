@@ -432,7 +432,7 @@ export const SEN_LESSONS_PART_1: ComponentLesson[] = [
           { symbol: '\\mathcal{R}', name: 'Responsivity', unit: 'A/W', description: 'Wavelength-dependent; the exact part’s curve at your source’s wavelength governs' },
           { symbol: 'P_{opt}', name: 'Incident Optical Power', unit: 'W', description: 'Power actually landing on the active area — geometry and filtering included' },
         ],
-        engineeringNotes: 'Lesson 6 turns Iph into volts with the TIA (Vout = −Iph·Rf, Folder 21 sign convention) and prices the feedback-capacitor stability fix from the same source.',
+        engineeringNotes: 'Lesson 6 turns Iph into volts with the TIA (Vout = +Iph·Rf for this wiring — cathode at the virtual earth, anode at GND) and prices the feedback-capacitor stability fix from the same source.',
         operatingAssumptions: ['Photodiode at zero or reverse bias within its rated limits.', 'Uniform illumination of the active area.'],
         linkedCalculatorId: 'calc-sen-05-bridge-output',
       },

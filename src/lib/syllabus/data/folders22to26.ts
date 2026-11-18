@@ -157,8 +157,8 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         id: 'syl-f22-v-tvs-diagram',
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
-                        title: 'The TVS spillway: idle at 3.3 V, clamps below 7 V',
-                        caption: 'The Build It circuit drawn properly: connector pin to Node X, the PESD3V3L1BA unidirectional TVS at Node X — cathode to the signal line, anode on the widest trace straight to chassis ground — then the 100 Ω series resistor to the MCU GPIO pin. In normal 3.3 V operation the TVS is off (leakage < 1 µA); an ESD strike of 2,000–8,000 V in 1 ns avalanches to ground in under a nanosecond, so Measure It sees > 50 V at the connector but the protected node clamped flat below 7 V. The panel carries the real ceiling: V_peak = V_br + I_pp·R_dyn + L_trace·(di/dt), and 5 nH at 30 A / 1 ns alone induces 150 V — which is why the TVS lives at the connector, never near the IC.',
+                        title: 'The TVS spillway: idle at 3.3 V, clamps at the datasheet V_CL',
+                        caption: 'The Build It circuit drawn properly: connector pin to Node X, the PESD3V3L1BA bidirectional TVS at Node X — it fits either way round (pins K1/K2, no orientation): one pin to the signal line, the other on the widest trace straight to chassis ground — then the 100 Ω series resistor to the MCU GPIO pin. In normal 3.3 V operation the TVS is off (leakage < 1 µA); an ESD strike of 2,000–8,000 V in 1 ns avalanches to ground in under a nanosecond, so Measure It sees > 50 V at the connector but the protected node held to roughly the part\'s clamping voltage — about 8 V at a 1 A pulse (V_CL max 8 V @ 1 A, rising to 26 V max at 18 A). The panel carries the real ceiling: V_peak = V_br + I_pp·R_dyn + L_trace·(di/dt), and 5 nH at 30 A / 1 ns alone induces 150 V — which is why the TVS lives at the connector, never near the IC.',
                         primary: true,
                         diagramId: 'syl-f22-d-tvs-clamp'
                       },
@@ -167,21 +167,21 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Three voltages decide every TVS choice',
-                        caption: 'The selection thresholds from Go Deeper on one axis: below Vrwm (which must exceed the maximum working voltage) the TVS is off with leakage < 1 µA; at Vbr — specified at 1 mA, across a field of ≈ 300 kV/cm — avalanche starts; at the peak pulse current Ipp the device clamps at Vc, below 7 V on this bench and safely under the 10–20 V region where CMOS gate oxides rupture. The second trap is capacitance: 50 pF of Cj on 480 Mbps USB 2.0 causes the packet loss in Troubleshoot It, fixed by an ultra-low-capacitance array < 0.5 pF; a 1N4007 is no substitute (µs-slow, Cj ≈ 15 pF).',
+                        caption: 'The selection thresholds from Go Deeper on one axis: below Vrwm (which must exceed the maximum working voltage) the TVS is off with leakage < 1 µA; at Vbr — specified at 1 mA, across a field of ≈ 300 kV/cm — avalanche starts; at the peak pulse current Ipp the device clamps at Vc — for the bench part V_CL is 8 V max at 1 A, rising to 26 V max at 18 A, so the clamp level rises with pulse current toward the 10–20 V region where CMOS gate oxides rupture. The second trap is capacitance: 50 pF of Cj on 480 Mbps USB 2.0 causes the packet loss in Troubleshoot It, fixed by an ultra-low-capacitance array < 0.5 pF; a 1N4007 is no substitute (µs-slow, Cj ≈ 15 pF).',
                         diagramId: 'syl-f22-p-tvs-thresholds'
                       }
                     ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller GPIO input pin', value: '3.3V logic' },
-                        { name: 'TVS Diode', value: 'PESD3V3L1BA (3.3V unidirectional)' },
+                        { name: 'TVS Diode', value: 'PESD3V3L1BA (3.3V bidirectional)' },
                         { name: 'Series current limiting resistor', value: '100 Ω' }
                       ],
                       schematicAscii: 'Pin In -> [100 Ohm] -> Node X -> MCU Pin; Node X -> [TVS to GND].',
                       wiringSteps: [
                         '1. Place the TVS diode physically directly adjacent to the external connector pin.',
-                        '2. Connect the cathode of the TVS to the signal line before any series resistor.',
-                        '3. Route the anode of the TVS with the widest possible trace directly to the chassis/shield ground.'
+                        '2. Connect one pin of the bidirectional TVS (K1 or K2 — it fits either way round) to the signal line before any series resistor.',
+                        '3. Route the other pin of the TVS (the remaining K1/K2 pin) with the widest possible trace directly to the chassis/shield ground.'
                       ],
                       powerSupply: '3.3V DC rail',
                       safetyNotes: ['Never place the TVS diode far away on the PCB near the IC; lead inductance prevents fast clamping.']
@@ -191,7 +191,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       mode: 'Single-shot trigger (10 ns/div)',
                       testPoints: [
                         { point: 'Connector pin', probeConnection: 'Channel 1 (10x)', expectedValue: 'High voltage spike (>50V)' },
-                        { point: 'Protected node behind TVS', probeConnection: 'Channel 2 (10x)', expectedValue: 'Clamped flat below 7V' }
+                        { point: 'Protected node behind TVS', probeConnection: 'Channel 2 (10x)', expectedValue: 'Expect the clamp to hold the pulse to roughly the part\'s clamping voltage — about 8 V at a 1 A pulse for this device (V_CL max 8 V @ 1 A, rising to 26 V max at 18 A); it does not hold the line below 7 V.' }
                       ],
                       abnormalReadingNotes: 'If voltage exceeds 10V, ground trace inductance is too high or TVS dynamic resistance is excessive.'
                     },

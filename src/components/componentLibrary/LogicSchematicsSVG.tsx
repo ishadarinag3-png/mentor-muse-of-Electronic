@@ -119,7 +119,7 @@ const DiagramPackages = () => (
     <Fmt x={480} y={34} size={16} fill="#f8fafc">PIN IDENTIFICATION — 74HC00 DIP-14 & 74HC595 DIP-16 (TOP VIEW, NOTCH UP)</Fmt>
     <DipBody x={110} y={90} w={230} h={330} title="74HC00 — QUAD NAND, DIP-14"
       leftPins={['1 · 1A', '2 · 1B', '3 · 1Y', '4 · 2A', '5 · 2B', '6 · 2Y', '7 · GND']}
-      rightPins={['14 · VCC', '13 · 4A', '12 · 4B', '11 · 4Y', '10 · 3A', '9 · 3B', '8 · 3Y']}
+      rightPins={['14 · VCC', '13 · 4B', '12 · 4A', '11 · 4Y', '10 · 3B', '9 · 3A', '8 · 3Y']}
       note="pin 1 top-left · anti-clockwise" />
     <DipBody x={560} y={90} w={230} h={330} title="74HC595 — SHIFT REGISTER, DIP-16"
       leftPins={['1 · Q1', '2 · Q2', '3 · Q3', '4 · Q4', '5 · Q5', '6 · Q6', '7 · Q7', '8 · GND']}
@@ -322,13 +322,13 @@ const DiagramFlagship = () => (
     <Wire x1={119} y1={120} x2={119} y2={160} />
     <line x1={104} y1={160} x2={134} y2={160} stroke="#f8fafc" strokeWidth="2.2" /><line x1={104} y1={168} x2={134} y2={168} stroke="#f8fafc" strokeWidth="2.2" />
     <Wire x1={119} y1={168} x2={119} y2={186} /><SvgGround x={119} y={186} />
-    <Fmt x={140} y={164} size={10.5} fill="#e2e8f0" anchor="start">C 100 nF · τ 4.7 ms</Fmt>
+    <Fmt x={140} y={164} size={10.5} fill="#e2e8f0" anchor="start">C 330 nF · τ 15.51 ms</Fmt>
     <path d="M 196 92 L 234 112 L 196 132 Z" fill="none" stroke="#f8fafc" strokeWidth="2.2" />
     <circle cx={239} cy={112} r="5" fill="none" stroke="#f8fafc" strokeWidth="2" />
     <Fmt x={210} y={84} size={10} fill="#c084fc">HC14</Fmt>
     <Wire x1={119} y1={120} x2={196} y2={112} stroke="#94a3b8" />
-    <Fmt x={60} y={226} size={10.5} fill="#4ade80" anchor="start">t+ = t− = 5.66 ms &gt; bounce 5 ms ✓</Fmt>
-    <Fmt x={60} y={246} size={10.5} fill="#fcd34d" anchor="start">check −20% C corner: 4.5 ms ✗ → fit 150 nF</Fmt>
+    <Fmt x={60} y={226} size={10.5} fill="#4ade80" anchor="start">worst case: t+ 6.60 · t− 9.56 ms &gt; bounce 5 ms ✓</Fmt>
+    <Fmt x={60} y={246} size={10.5} fill="#fcd34d" anchor="start">at −20% C corner: 5.28 ms / 7.65 ms — still covers ✓</Fmt>
     {/* B 595 LEDs */}
     <Fmt x={430} y={68} size={12.5} fill="#4ade80" anchor="start">B · 74HC595 LED ARRAY</Fmt>
     <IcBox x={450} y={92} w={110} h={56} label="74HC595" />
@@ -356,7 +356,7 @@ const DiagramFlagship = () => (
     <Fmt x={60} y={492} size={11.5} fill="#4ade80" anchor="start">1 · Ideal law with the design's own numbers (threshold times / LED current / window)</Fmt>
     <Fmt x={60} y={516} size={11.5} fill="#fcd34d" anchor="start">2 · Real limits at the CORNER (tolerance · per-pin AND package · both window ends)</Fmt>
     <Fmt x={60} y={540} size={11.5} fill="#38bdf8" anchor="start">3 · Verdict with its margin named — never a bare "it works"</Fmt>
-    <FormulaPanel x={70} y={566} w={660} lines={['A: 5.66 ms vs 5 ms bounce · B: 1 kΩ/LED, 24 mA total · C: 398 ns, 0.62 mA LOW']} />
+    <FormulaPanel x={70} y={566} w={660} lines={['A: worst-case 6.60 / 9.56 ms vs 5 ms bounce · B: 1 kΩ/LED, 24 mA total · C: 398 ns, 0.62 mA LOW']} />
   </svg>
 );
 

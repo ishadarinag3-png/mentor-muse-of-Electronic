@@ -309,6 +309,9 @@ const DiagramFlagship = () => (
     <line x1={580} y1={138} x2={580} y2={177} stroke="#f8fafc" strokeWidth="2.6" />
     <Fmt x={551} y={196} size={10.5} fill="#e2e8f0">BPW34</Fmt>
     <Wire x1={580} y1={157} x2={640} y2={157} />
+    <Wire x1={540} y1={157} x2={515} y2={157} />
+    <Wire x1={515} y1={157} x2={515} y2={230} />
+    <SvgGround x={515} y={230} />
     <SvgDot x={640} y={157} />
     <polygon points="640,120 640,195 715,157" fill="#1e293b" stroke="#f8fafc" strokeWidth="2.2" />
     <Fmt x={652} y={140} size={13} fill="#f8fafc" anchor="start">−</Fmt>
@@ -323,7 +326,7 @@ const DiagramFlagship = () => (
     <Fmt x={715} y={98} size={10.5} fill="#fbbf24">Rf 100 kΩ ∥ Cf 5 pF class</Fmt>
     <Wire x1={715} y1={157} x2={830} y2={157} />
     <Fmt x={836} y={161} size={11} fill="#38bdf8" anchor="start">Vout</Fmt>
-    <Fmt x={710} y={258} size={11} fill="#38bdf8">Vout = −Iph·Rf : 10 µA → −1.00 V</Fmt>
+    <Fmt x={710} y={258} size={11} fill="#38bdf8">Vout = +Iph·Rf : 10 µA → +1.00 V</Fmt>
     <Fmt x={710} y={280} size={10.5} fill="#94a3b8" weight={500}>cathode → virtual earth · anode → GND</Fmt>
     <Fmt x={710} y={300} size={10.5} fill="#94a3b8" weight={500}>Cf = stability, not an option</Fmt>
     <Fmt x={710} y={320} size={10.5} fill="#94a3b8" weight={500}>full treatment: Folder 21 / Op-Amps</Fmt>
@@ -360,7 +363,7 @@ const DiagramFlagship = () => (
     <Fmt x={836} y={522} size={10.5} fill="#4ade80" anchor="start">→ 1.00 V</Fmt>
     <Fmt x={620} y={566} size={10.5} fill="#f87171">active arm: gauge ΔR/R = GF·ε = 0.002</Fmt>
     <Fmt x={620} y={590} size={10.5} fill="#94a3b8" weight={500}>gain multiplies OFFSET too — null first</Fmt>
-    <FormulaPanel x={150} y={640} w={660} lines={['A: divider+beta · B: −Iph·Rf (Folder 21) · C: t·c/2 · D: Vex·(ΔR/R)/4 × G']} />
+    <FormulaPanel x={150} y={640} w={660} lines={['A: divider+beta · B: +Iph·Rf · C: t·c/2 · D: Vex·(ΔR/R)/4 × G']} />
     <Fmt x={480} y={726} size={10.5} fill="#94a3b8" weight={500}>sensors fail at their interfaces — flagships are designed at them</Fmt>
   </svg>
 );

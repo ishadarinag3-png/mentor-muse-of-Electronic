@@ -1617,7 +1617,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Connect 100 Ω resistor from Gate to MCU output pin.'
                       ],
                       powerSupply: '12V 2A DC Supply for Load; 3.3V/5V for Gate logic',
-                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.']
+                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.', 'Pinout warning for the alternative part: an IRLZ44N (TO-220) is Gate-Drain-Source from the front, while a 2N7000 (TO-92) is Source-Gate-Drain — a different package and a different leg order. Wire whichever part you fit by pin NAME (Source to GND, Drain to the load, Gate through the 100 Ω resistor), never by leg position, and check the datasheet of the exact part in your hand.']
                     },
                     measureIt: {
                       tool: 'DMM',
@@ -1812,7 +1812,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Inject a 100 mV peak-to-peak 1 kHz sine wave at Base through 10 μF capacitor: observe ~470 mV inverted output at Collector.'
                       ],
                       powerSupply: '12V DC regulated',
-                      safetyNotes: ['Verify transistor pinout: holding flat face toward you, pins are Emitter (1), Base (2), Collector (3) on 2N3904.']
+                      safetyNotes: ['Verify transistor pinout: holding flat face toward you, pins are Emitter (1), Base (2), Collector (3) on 2N3904.', 'BC547 is electrically suitable but its TO-92 pinout is C-B-E — the reverse of the 2N3904’s E-B-C. If you fit a BC547, it goes in rotated 180° relative to the 2N3904 positions shown. Always check the pinout on the datasheet of the exact part in your hand.']
                     },
                     measureIt: {
                       tool: 'DMM & Oscilloscope',
@@ -2060,18 +2060,18 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       ],
                       schematicAscii: `  LM358 Pinout:
   Pin 8 = Vcc (+12V)
-  Pin 4 = GND (0V)
+  Pin 4 = Negative supply (-12V)
   Pin 3 = Non-inverting (+) -> Connect to GND
   Pin 2 = Inverting (-) -> Junction of Rin and Rf
   Pin 1 = Output -> Connected to other side of Rf`,
                       wiringSteps: [
-                        'Power the LM358: Pin 8 to +12V, Pin 4 to GND.',
-                        'Connect Pin 3 directly to GND (0V).',
+                        'Power the LM358 from a dual ±12V supply: Pin 8 to +12V, Pin 4 to -12V.',
+                        'Connect Pin 3 directly to GND (0V, the midpoint of the ±12V supply).',
                         'Connect 10 kΩ resistor from signal source to Pin 2.',
                         'Connect 100 kΩ resistor from Pin 2 to Pin 1.',
-                        'Apply +0.5V DC to the input: measure Pin 1 output (should read -5.0V if dual supply, or near 0V on single supply). For single supply, bias Pin 3 to +6V midpoint!'
+                        'Apply +0.5V DC to the input: measure Pin 1 output — it should read -5.0V. The ±12V dual supply is what lets the output swing below 0V to reach it.'
                       ],
-                      powerSupply: 'Dual Supply ±12V (or Single +12V with midpoint bias)',
+                      powerSupply: 'Dual Supply ±12V',
                       safetyNotes: ['Never exceed supply voltage ratings (LM358 max 32V). Always decouple Pin 8 to Pin 4 with a 100 nF capacitor.']
                     },
                     measureIt: {
@@ -2088,7 +2088,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       symptom: 'Op-amp output is locked at the positive supply rail (+12V) and does not respond',
                       steps: [
                         { stepNumber: 1, checkDescription: 'Is feedback resistor Rf connected to the INVERTING input (-), NOT the non-inverting (+)?', yesNext: 'Proceed to step 2', noNext: 'Swap input connections: feedback to non-inverting creates positive feedback (latch-up comparator)!' },
-                        { stepNumber: 2, checkDescription: 'Measure voltage at (+) and (-). Is (+) higher than (-)?', yesNext: 'Check input voltage; if expected gain drives Vout beyond power rail, circuit is clipped', noNext: 'Check if IC has blown or is missing ground connection on Pin 4' }
+                        { stepNumber: 2, checkDescription: 'Measure voltage at (+) and (-). Is (+) higher than (-)?', yesNext: 'Check input voltage; if expected gain drives Vout beyond power rail, circuit is clipped', noNext: 'Check if IC has blown or is missing its Pin 4 supply connection (-12V)' }
                       ]
                     },
                     goDeeper: {
@@ -2215,7 +2215,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Non-inverting Schmitt trigger: reference, input, positive feedback',
-                        caption: 'The lesson’s build drawn properly: two 10 kΩ resistors divide the 12 V rail to set Vref = 6.0 V at Pin 2 (−); the sensor signal reaches Pin 3 (+) through Rin = 10 kΩ; and Rf = 100 kΩ feeds the output back to Pin 3 — positive feedback, the opposite pin from the golden-rules amplifier. That feedback moves the threshold with the output state: HIGH lifts the trip point to UTP = 6.55 V, LOW drops it to LTP = 5.45 V.',
+                        caption: 'The lesson’s build drawn properly: two 10 kΩ resistors divide the 12 V rail to set Vref = 6.0 V at Pin 2 (−); the sensor signal reaches Pin 3 (+) through Rin = 10 kΩ; and Rf = 100 kΩ feeds the output back to Pin 3 — positive feedback, the opposite pin from the golden-rules amplifier. That feedback moves the threshold with the output state: HIGH lifts the trip point to UTP = 6.60 V, LOW drops it to LTP = 5.50 V.',
                         primary: true,
                         diagramId: 'syl-f05-d-schmitt-trigger'
                       },
@@ -2224,7 +2224,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Noisy signal in, clean square wave out — and the memory loop',
-                        caption: 'Why the two thresholds matter: the noisy sensor signal wiggles across the 6.0 V reference again and again, which would make a plain comparator chatter hundreds of times — but the Schmitt output switches only once, at UTP = 6.55 V on the way up, and once back at LTP = 5.45 V on the way down. The transfer curve underneath shows the same memory as a loop: the 1.10 V gap between the thresholds is the hysteresis band, and noise smaller than it cannot retrigger the output.',
+                        caption: 'Why the two thresholds matter: the noisy sensor signal wiggles across the 6.0 V reference again and again, which would make a plain comparator chatter hundreds of times — but the Schmitt output switches only once, at UTP = 6.60 V on the way up, and once back at LTP = 5.50 V on the way down. The transfer curve underneath shows the same memory as a loop: the 1.10 V gap between the thresholds is the hysteresis band, and noise smaller than it cannot retrigger the output.',
                         diagramId: 'syl-f05-p-schmitt-hysteresis'
                       }
                     ],
@@ -2245,7 +2245,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Connect a 10 kΩ potentiometer across 12V to supply adjustable Vin from 0V to 12V.',
                         'Connect wiper of potentiometer through a 10 kΩ resistor to Pin 3 (Non-inverting input +).',
                         'Connect a 100 kΩ resistor between Pin 1 (Output) and Pin 3 (+ input) for positive feedback.',
-                        'Slowly turn pot up: output stays LOW until Vin reaches ~6.55V (UTP), snapping HIGH instantly to +11V. Slowly turn pot down: output stays HIGH until Vin drops below ~5.45V (LTP), snapping LOW to 0V!'
+                        'Slowly turn pot up: output stays LOW until Vin reaches ~6.60V (UTP), snapping HIGH instantly to +11V. Slowly turn pot down: output stays HIGH until Vin drops below ~5.50V (LTP), snapping LOW to 0V!'
                       ],
                       powerSupply: '12V DC single supply',
                       safetyNotes: ['If using open-collector comparator LM393, you must connect a 4.7 kΩ pull-up resistor from Pin 1 (Output) to +12V!']
@@ -2255,8 +2255,8 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       mode: 'DC Volts',
                       testPoints: [
                         { point: 'V_ref (Pin 2 Inverting input)', probeConnection: 'Red on Pin 2, Black on GND', expectedValue: '6.00 V DC' },
-                        { point: 'Upper Trigger Point (UTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '6.55 V (point where output switches high)' },
-                        { point: 'Lower Trigger Point (LTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '5.45 V (point where output switches low)' },
+                        { point: 'Upper Trigger Point (UTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '6.60 V (point where output switches high)' },
+                        { point: 'Lower Trigger Point (LTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '5.50 V (point where output switches low)' },
                         { point: 'Hysteresis Band (Vh)', probeConnection: 'Calculated: UTP - LTP', expectedValue: '1.10 V noise immunity deadband!' }
                       ],
                       abnormalReadingNotes: 'If output switches at exactly 6.0V in both directions, the 100 kΩ positive feedback resistor is disconnected or connected to the wrong pin.'
@@ -2272,7 +2272,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       level1Simple: 'A Schmitt trigger snaps like a mouse trap: once it trips, it will not reset until the signal moves well back in the other direction.',
                       level2Engineering: 'Positive feedback shifts the effective threshold voltage at the (+) pin depending on output state: when Vout = Vhigh, threshold is elevated to UTP; when Vout = Vlow, threshold is lowered to LTP. Noise with peak-to-peak amplitude less than Vh cannot trigger false state transitions.',
                       level3Physics: 'The loop gain with positive feedback exceeds unity (Aol * β > 1), creating a regenerative unstable equilibrium point. The circuit undergoes rapid avalanche switching driven by device transconductance, limited only by internal slew rate and capacitive charging.',
-                      level4Math: 'For inverting Schmitt trigger with reference Vref: UTP = [ Vref * Rf + Voh * Rin ] / [ Rin + Rf ], LTP = [ Vref * Rf + Vol * Rin ] / [ Rin + Rf ]. Hysteresis width ΔV = (Voh - Vol) * [ Rin / (Rin + Rf) ].',
+                      level4Math: 'For this non-inverting Schmitt trigger, the output switches when the Pin-3 node voltage V+ crosses Vref at Pin 2. Superposition at Pin 3 gives the node voltage V+ = [ Vin * Rf + Vout * Rin ] / [ Rin + Rf ] — that expression is the Pin-3 node voltage, NOT the input threshold. Setting V+ = Vref and solving for the input gives the threshold form: Vin_trip = Vref(1 + Rin/Rf) − Vout·(Rin/Rf). With Vref = 6.0 V and Rin/Rf = 10 kΩ / 100 kΩ = 0.1: Vin_trip = 6.6 − 0.1·Vout. While the output is LOW (Vout = Vol = 0 V), the rising input trips at UTP = 6.60 V. While the output is HIGH (Vout = Voh = +11 V, the output HIGH level this lesson assumes), the falling input trips at LTP = 6.6 − 1.1 = 5.50 V. Hysteresis width ΔV = (Voh − Vol) * [ Rin / (Rin + Rf) ] = 11 V * 0.1 = 1.10 V.',
                       level5Research: 'High-speed sub-micron digital CMOS standard cell libraries implement Schmitt-trigger buffers at input pads using stacked cross-coupled nMOS/pMOS transistors with modulated substrate back-bias to suppress ground-bounce jitter.'
                     },
                     punjabiGuide: {

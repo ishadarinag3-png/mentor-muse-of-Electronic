@@ -180,8 +180,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           '330 Ω',
           '500 Ω'
         ],
-        correctOptionIndex: 1,
-        explanation: 'R = (V_supply - V_F) / I_F = (5.0 V - 1.8 V) / 0.010 A = 3.2 V / 0.010 A = 320 Ω. (Nearest standard E24 value is 330 Ω or 320 Ω).',
+        correctOptionIndex: 2,
+        explanation: 'R = (V_supply - V_F) / I_F = (5.0 V - 1.8 V) / 0.010 A = 3.2 V / 0.010 A = 320 Ω exactly — but 320 Ω is not a standard 5% value (it is in neither the E24 nor the E96 series), so it is not a value you can fit as a standard part. The nearest E24 value is 330 Ω, which is what you fit.',
         hint: 'Subtract forward drop from supply, then divide by target current in Amperes.'
       }
     ],

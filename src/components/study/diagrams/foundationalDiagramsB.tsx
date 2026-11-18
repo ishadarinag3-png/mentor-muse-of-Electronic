@@ -200,7 +200,6 @@ export const FndInvertingAmpDiagram: React.FC = () => (
     <text x="346" y="262" fontSize="22" fontWeight="700" fill={GREEN}>+</text>
     <text x="395" y="228" textAnchor="middle" fontSize="16" fill={DIM}>U1</text>
     {/* + input to ground */}
-    <line x1="290" y1="196" x2="290" y2="254" stroke={WIRE} strokeWidth="3.5" />
     <line x1="290" y1="254" x2="330" y2="254" stroke={WIRE} strokeWidth="3.5" />
     <line x1="290" y1="254" x2="290" y2="330" stroke={WIRE} strokeWidth="3.5" />
     <Gnd x={290} y={330} />

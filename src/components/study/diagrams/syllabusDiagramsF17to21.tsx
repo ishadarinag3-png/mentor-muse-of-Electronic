@@ -414,7 +414,7 @@ export const NyquistSpectrumDiagram: React.FC = () => (
 /* ============ Folder 21: photodiode TIA circuit, primary ============ */
 
 export const TiaCircuitDiagram: React.FC = () => (
-  <Svg title="Photodiode transimpedance amplifier: the BPW34 photodiode has its cathode at the op-amp inverting input and its anode grounded, light creates photocurrent Iph, the TL072 holds its inverting input at virtual ground 0.000 volts, and the feedback network of Rf equals 1 megaohm in parallel with Cf equals 5 picofarads sets the gain Vout equals minus Iph times Rf, one volt per microamp, with the compensation pole at about 31.8 kilohertz" h={716}>
+  <Svg title="Photodiode transimpedance amplifier: the BPW34 photodiode has its cathode at the op-amp inverting input and its anode grounded, light creates photocurrent Iph, the TL072 holds its inverting input at virtual ground 0.000 volts, and the feedback network of Rf equals 1 megaohm in parallel with Cf equals 5 picofarads sets the gain Vout equals plus Iph times Rf, one volt per microamp, with the compensation pole at about 31.8 kilohertz" h={716}>
     <Title>The TIA: every charge swept away the instant it arrives</Title>
     {/* light arrows */}
     <path d="M84 120 L128 168 M124 104 L168 152 M164 120 L208 168" stroke={COPPER} strokeWidth="3" />
@@ -452,14 +452,15 @@ export const TiaCircuitDiagram: React.FC = () => (
     {/* output */}
     <path d="M580 290 H660" stroke={GREEN} strokeWidth="3.5" />
     <text x="620" y="272" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>Vout</text>
-    <text x="620" y="322" textAnchor="middle" fontSize="15" fill={DIM}>Pin 6</text>
+    <text x="620" y="322" textAnchor="middle" fontSize="15" fill={DIM}>Pin 1</text>
     <text x="24" y="428" fontSize="15.5" fill={INK}>The op-amp pumps every photo-charge through Rf instantly, so the photodiode never</text>
     <text x="24" y="452" fontSize="15.5" fill={INK}>develops a voltage of its own — that is why the response stays perfectly linear.</text>
     <FormulaPanel
       y={478}
       header="THE GAIN IS ONE RESISTOR (lesson numbers)"
       lines={[
-        { t: 'Vout = −Iph · Rf · Rf = 1 MΩ → 1 µA of photocurrent gives 1 V out (Lab gain).', b: true },
+        { t: 'Vout = +Iph · Rf — positive for this wiring: photocurrent flows out of', b: true },
+        { t: 'the summing node. Rf = 1 MΩ → 1 µA gives +1 V out (Lab gain).', b: true },
         { t: 'Cf pole: f_pole = 1/(2π·Rf·Cf) = 1/(2π · 1 MΩ · 5 pF) ≈ 31.8 kHz.', c: DIM },
         { t: 'Bench magnitudes (Measure It): dark < 5 mV · flashlight ≈ +3.50 V · Pin 2 = 0.000 V.', c: DIM },
       ]}

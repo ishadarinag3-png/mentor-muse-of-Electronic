@@ -43,7 +43,7 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
   derivationSteps: [
     'Mechanical work done by an electrostatic force moving a charge q from point A to B: W = int_A^B F_e · dl.',
     'Substitute electrostatic force F_e = q · E: W = q · int_A^B E · dl.',
-    'By definition of electric potential difference, Delta V = - int_A^B E · dl, so work done by the field is W = q · Delta V.',
+    'By definition of electric potential difference, Delta V = - int_A^B E · dl, so work done by the field is W_field = -q · Delta V (W_field = -Delta U); the energy an external agent must deliver to move the charge against the field is W_ext = +q · Delta V.',
     'Expressing charge as integrated current q = int I(t) dt yields instantaneous electrical energy: W = int V(t) I(t) dt.'
   ],
   assumptions: [
