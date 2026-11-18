@@ -499,11 +499,21 @@ export function calculateCapacitiveReactance(params: {
   if (!isPositiveFinite(params.capacitanceUf)) {
     return { valid: false, error: 'Capacitance C must be > 0 µF.', warnings, assumptions, limitations, steps: [], reactanceOhms: 0, inductiveReactanceOhms: 0, netReactanceOhms: 0, impedanceMagnitudeOhms: 0, phaseAngleDeg: -90 };
   }
+  // C3L-05(a) / D-LIBC-002: ESR and ESL must be validated, never silently
+  // clamped. Math.max(0, NaN) propagates NaN into a "valid" result, and
+  // clamping a negative ESR/ESL to 0 silently answers for a different
+  // (non-physical) component. Reject non-finite or negative values instead.
+  if (params.esrOhms !== undefined && !isNonNegativeFinite(params.esrOhms)) {
+    return { valid: false, error: 'ESR must be a finite number ≥ 0 Ω (a negative or non-numeric ESR is not a physical capacitor).', warnings, assumptions, limitations, steps: [], reactanceOhms: 0, inductiveReactanceOhms: 0, netReactanceOhms: 0, impedanceMagnitudeOhms: 0, phaseAngleDeg: -90 };
+  }
+  if (params.eslNh !== undefined && !isNonNegativeFinite(params.eslNh)) {
+    return { valid: false, error: 'ESL must be a finite number ≥ 0 nH (a negative or non-numeric ESL is not a physical capacitor).', warnings, assumptions, limitations, steps: [], reactanceOhms: 0, inductiveReactanceOhms: 0, netReactanceOhms: 0, impedanceMagnitudeOhms: 0, phaseAngleDeg: -90 };
+  }
 
   const f = params.frequencyHz;
   const cF = params.capacitanceUf * 1e-6;
-  const esr = Math.max(0, params.esrOhms ?? 0);
-  const eslH = Math.max(0, params.eslNh ?? 0) * 1e-9;
+  const esr = params.esrOhms ?? 0;
+  const eslH = (params.eslNh ?? 0) * 1e-9;
 
   const xC = 1 / (2 * Math.PI * f * cF);
   const xL = 2 * Math.PI * f * eslH;
@@ -621,6 +631,10 @@ export function calculateCapacitorAcCurrent(params: {
       formulaLatex: 'I_{\\text{pulse}} = C \\frac{dV}{dt}',
       valueDisplay: `${pulseCurrentAmps.toPrecision(4)} A`,
     });
+  } else if (params.dvDtVoltsPerUs !== undefined) {
+    warnings.push(
+      `The dV/dt value (${params.dvDtVoltsPerUs} V/µs) was ignored: the pulse-current step needs a positive, finite slew rate.`,
+    );
   }
 
   return {
@@ -651,6 +665,7 @@ export function calculateSeriesCapacitors(params: {
   capacitancesUf: number[];
   totalVoltageV: number;
   maxLeakageDiffMicroA?: number;
+  maxImbalanceVolts?: number;
 }): SeriesCapacitorResult {
   const warnings: string[] = [];
   const assumptions = [
@@ -728,12 +743,45 @@ export function calculateSeriesCapacitors(params: {
   }
 
   let recommendedBalancingResistorKohm: number | undefined;
+  let balancingStep: CapacitorCalcStep | undefined;
+  if (params.maxImbalanceVolts !== undefined && !isPositiveFinite(params.maxImbalanceVolts)) {
+    return {
+      valid: false,
+      error: 'Maximum imbalance ΔV_max, when provided, must be a finite number greater than 0 V.',
+      warnings,
+      assumptions,
+      limitations,
+      steps: [],
+      equivalentCapacitanceUf: 0,
+      totalChargeMicroC: 0,
+      capacitorVoltages: [],
+    };
+  }
   if (params.totalVoltageV > 0) {
     const vPerStage = params.totalVoltageV / validCaps.length;
     const iLeakDiffUa = params.maxLeakageDiffMicroA && params.maxLeakageDiffMicroA > 0 ? params.maxLeakageDiffMicroA : 50;
-    // Balancing current ~ 10x leakage mismatch so voltage imbalance < 10%
-    const rBalOhms = (0.1 * vPerStage) / (iLeakDiffUa * 1e-6);
+    // C3L-05(c) / J-LIBC-003 — balancing rule aligned to the lesson's
+    // leakage-current derivation (wc-cap-05). KCL at the series midpoint:
+    // V_1/R + I_leak,1 = V_2/R + I_leak,2, so with V_1 = V_stage + δ and
+    // V_2 = V_stage − δ, the imbalance is δ = R_bal·ΔI_leak / 2, giving the
+    // exact bound R_bal ≤ 2·ΔV_max / ΔI_leak. The former engine rule
+    // R = 0.1·V_stage/ΔI_leak is that same bound with ΔV_max silently set
+    // to 5% of the stage voltage (17.5 V at the lesson's 350 V stage),
+    // which exceeds the lesson's stated ΔV_max = 15 V specification and
+    // returned 140 kΩ where the lesson requires ≤ 120 kΩ. The lesson's
+    // spec-driven bound is the defensible one, so the engine now uses it:
+    // ΔV_max is taken from maxImbalanceVolts when supplied, and otherwise
+    // defaults to the smaller of 15 V and 5% of the stage voltage (the
+    // lesson's absolute allowance, scaled down for low-voltage stages).
+    const deltaVMax =
+      params.maxImbalanceVolts ?? Math.min(15, 0.05 * vPerStage);
+    const rBalOhms = (2 * deltaVMax) / (iLeakDiffUa * 1e-6);
     recommendedBalancingResistorKohm = rBalOhms / 1e3;
+    balancingStep = {
+      label: 'Balancing Resistor Bound (Leakage-Mismatch Derivation)',
+      formulaLatex: 'R_{\\text{bal}} \\le \\frac{2 \\cdot \\Delta V_{\\max}}{\\Delta I_{\\text{leak}}}',
+      valueDisplay: `R_bal ≤ ${recommendedBalancingResistorKohm.toPrecision(4)} kΩ (ΔV_max = ${deltaVMax.toPrecision(3)} V, ΔI_leak = ${iLeakDiffUa} µA, V_stage = ${vPerStage.toPrecision(4)} V)`,
+    };
   }
 
   return {
@@ -752,6 +800,7 @@ export function calculateSeriesCapacitors(params: {
         formulaLatex: 'Q = C_{\\text{eq}} V_{\\text{total}}, \\quad V_k = \\frac{Q}{C_k}',
         valueDisplay: `Q = ${qMicroC.toPrecision(4)} µC`,
       },
+      ...(balancingStep ? [balancingStep] : []),
     ],
     equivalentCapacitanceUf: cEqUf,
     totalChargeMicroC: qMicroC,
@@ -834,6 +883,16 @@ export function calculateParallelCapacitors(params: {
   let equivalentEsrMilliohms: number | undefined;
   if (params.esrMilliohmsPerCap && params.esrMilliohmsPerCap.length > 0) {
     const validEsrs = params.esrMilliohmsPerCap.filter((r) => isPositiveFinite(r));
+    if (validEsrs.length < params.esrMilliohmsPerCap.length) {
+      warnings.push(
+        `${params.esrMilliohmsPerCap.length - validEsrs.length} of the ${params.esrMilliohmsPerCap.length} ESR entries are not positive numbers and were ignored — the equivalent ESR below covers only the ${validEsrs.length} valid entries.`,
+      );
+    }
+    if (params.esrMilliohmsPerCap.length !== validCaps.length) {
+      warnings.push(
+        `The ESR list has ${params.esrMilliohmsPerCap.length} entries for ${validCaps.length} capacitors — the equivalent ESR is computed over the ESR entries given and does not describe branches with no ESR entry.`,
+      );
+    }
     if (validEsrs.length > 0) {
       const gSum = validEsrs.reduce((acc, r) => acc + 1 / r, 0);
       equivalentEsrMilliohms = 1 / gSum;
@@ -983,9 +1042,11 @@ export function calculateRippleVoltageEstimator(params: {
   const assumptions = [
     'For rectifiers, uses the constant-current discharge approximation ΔV_C ≈ I_load / (f_ripple · C).',
     'For a buck converter, ΔI_L is the peak-to-peak inductor ripple current and ΔV_C = ΔI_L / (8 · f_sw · C).',
+    'For rectifiers, ΔV_ESR is computed from the typical peak charging current (≈3.5 × I_load half-wave, ≈3.0 × I_load full-wave), so the current input is the load current — not a measured peak ripple current.',
   ];
   const limitations = [
     'At large ripple percentages (> 20%), rectifier diode conduction angle widens and exact trigonometric discharge equations slightly reduce peak-to-peak ripple compared to I/(fC).',
+    'The RMS figure treats the summed ripple as a triangular/sawtooth wave (V_rms = ΔV_total / (2√3)); it is an estimate, not an exact integral of the true ripple waveform.',
   ];
 
   if (
@@ -1056,7 +1117,12 @@ export function calculateRippleVoltageEstimator(params: {
       },
       {
         label: 'ESR Resistive Step Ripple Component ΔV_ESR',
-        formulaLatex: '\\Delta V_{\\text{ESR}} = I_{\\text{ripple,pk-pk}} \\cdot \\text{ESR}',
+        formulaLatex:
+          params.topology === 'buck-converter-output'
+            ? '\\Delta V_{\\text{ESR}} = \\Delta I_L \\cdot \\text{ESR}'
+            : params.topology === 'half-wave-rectifier'
+              ? '\\Delta V_{\\text{ESR}} \\approx 3.5 \\cdot I_{\\text{load}} \\cdot \\text{ESR}'
+              : '\\Delta V_{\\text{ESR}} \\approx 3.0 \\cdot I_{\\text{load}} \\cdot \\text{ESR}',
         valueDisplay: `${vEsrVpp.toPrecision(4)} Vpp`,
       },
       {
@@ -1125,6 +1191,12 @@ export function calculateCapacitorBankEnergy(params: {
       bankTotalEnergyJoules: 0,
       bankEquivalentEsrMilliohms: 0,
     };
+  }
+
+  if (params.seriesCountNs !== ns || params.parallelBranchesNp !== np) {
+    warnings.push(
+      `Cell counts must be whole numbers — non-integer counts are floored: computed with N_s = ${ns} and N_p = ${np} (you entered N_s = ${params.seriesCountNs}, N_p = ${params.parallelBranchesNp}).`,
+    );
   }
 
   const totalUnits = ns * np;
@@ -1426,8 +1498,25 @@ export function calculateEsrRippleHeating(params: {
   const tCore = params.ambientTempDegC + deltaT;
 
   const tempMargin = params.ratedTempDegC - tCore;
-  const estHours = params.ratedEnduranceHours * Math.pow(2, tempMargin / 10);
+  const rawEstHours = params.ratedEnduranceHours * Math.pow(2, tempMargin / 10);
+  // C3L-05(b) / D-LIBC-003 — sanity bound on the Arrhenius extrapolation.
+  // The 10 °C law is an extrapolation fitted near the rated temperature;
+  // far below it, it predicts non-credible lives (e.g. 46,340,950 h
+  // ≈ 5,290 years at T_core = −40 °C) because seal ageing, electrolyte
+  // loss mechanisms and other wear-out paths do not follow the same law
+  // indefinitely. Cap the reported life at 15 years of continuous
+  // operation (131,400 h) and warn explicitly whenever the raw
+  // extrapolation exceeds that bound.
+  const MAX_CREDIBLE_LIFETIME_HOURS = 131400; // 15 years × 8,760 h/year
+  const lifetimeExtrapolated = rawEstHours > MAX_CREDIBLE_LIFETIME_HOURS;
+  const estHours = lifetimeExtrapolated ? MAX_CREDIBLE_LIFETIME_HOURS : rawEstHours;
   const estYears = estHours / 8760;
+
+  if (lifetimeExtrapolated) {
+    warnings.push(
+      `EXTRAPOLATION WARNING: The raw Arrhenius 10 °C-law extrapolation gives ${Math.round(rawEstHours).toLocaleString()} hours (≈ ${(rawEstHours / 8760).toFixed(0)} years), which is not a credible service life — the law is only an approximation near the rated temperature and other ageing mechanisms (seals, electrolyte loss) dominate far below it. The reported lifetime is capped at ${MAX_CREDIBLE_LIFETIME_HOURS.toLocaleString()} hours (15 years); treat any figure at this cap as "beyond the model's credible range" and design to the manufacturer's stated endurance instead.`,
+    );
+  }
 
   if (tCore > params.ratedTempDegC) {
     warnings.push(
@@ -1458,7 +1547,9 @@ export function calculateEsrRippleHeating(params: {
       {
         label: 'Arrhenius 10°C Law Estimated Service Life L',
         formulaLatex: 'L = L_0 \\times 2^{\\frac{T_{\\text{rated}} - T_{\\text{core}}}{10^\\circ\\text{C}}}',
-        valueDisplay: `${Math.round(estHours).toLocaleString()} hours (${estYears.toFixed(2)} years)`,
+        valueDisplay: lifetimeExtrapolated
+          ? `${Math.round(estHours).toLocaleString()} hours (${estYears.toFixed(2)} years) — CAPPED: raw extrapolation ${Math.round(rawEstHours).toLocaleString()} hours is beyond the credible range of the 10 °C law (see warning)`
+          : `${Math.round(estHours).toLocaleString()} hours (${estYears.toFixed(2)} years)`,
       },
     ],
     dissipatedPowerWatts: pWatts,

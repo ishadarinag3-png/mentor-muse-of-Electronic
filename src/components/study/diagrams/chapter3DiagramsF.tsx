@@ -355,7 +355,7 @@ export const FaultyBoardDiagram: React.FC = () => (
     <text x="170" y="136" textAnchor="middle" fontSize="15.5" fill={DIM}>R1 = 100 Ω · ΔV = 0 V → no supply current</text>
     <text x="300" y="92" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>NODE A = 24 V · TP1</text>
     <text x="372" y="158" textAnchor="end" fontSize="15.5" fill={DIM}>R2 200 Ω</text>
-    <text x="372" y="252" textAnchor="end" fontSize="15.5" fill={DIM}>LED dark (V_f 2.0 V):</text>
+    <text x="372" y="252" textAnchor="end" fontSize="15.5" fill={DIM}>LED dark (V_f ≈ 2.0 V typ.):</text>
     <text x="372" y="276" textAnchor="end" fontSize="15.5" fill={DIM}>branch open somewhere</text>
     <text x="508" y="140" textAnchor="end" fontSize="15.5" fontWeight="700" fill={ROSE}>R3 = 300 Ω BLOWN OPEN</text>
     <text x="508" y="164" textAnchor="end" fontSize="15.5" fill={ROSE}>full 24 V across it</text>
@@ -374,7 +374,7 @@ export const FaultyBoardDiagram: React.FC = () => (
       ]}
     />
     <text x="24" y="640" fontSize="15" fill={DIM}>Measurement points TP1/TP2: two probe readings (24 V, 0.0 V) convicted R3 without desoldering.</text>
-    <text x="24" y="666" fontSize="15" fill={DIM}>Healthy reference: with both branches whole, Node A would sit near 16.7 V, not 24 V.</text>
+    <text x="24" y="666" fontSize="15" fill={DIM}>Healthy reference: with both branches whole, Node A would sit near 15.4 V, not 24 V.</text>
   </Svg>
 );
 

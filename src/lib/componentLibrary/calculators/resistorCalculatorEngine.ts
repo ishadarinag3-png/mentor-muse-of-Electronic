@@ -166,6 +166,24 @@ export function calculateOhmsLawAndPower(input: OhmsLawInput): CalculatorExecuti
       `Applied voltage (${V.toFixed(1)} V) exceeds typical 0603/0805 SMD maximum working voltage (75 V–150 V). Verify dielectric working voltage limit or use a series HV chain.`,
     );
   }
+  // Solved-output range check (D-LIBR-007): each quantity is input-capped in the
+  // modes that take it as an input (V ≤ 100 kV, I ≤ 10,000 A, R ≤ 1 TΩ); a solved
+  // value beyond its own cap is an arithmetic extrapolation, not a usable result.
+  if (input.mode === 'solve-v' && V > 100_000) {
+    warnings.push(
+      `Solved voltage (${V.toExponential(3)} V) exceeds this calculator's 100 kV range for voltage (the cap applied when V is an input). Treat it as an arithmetic extrapolation from the entered I and R, not as a realisable resistor voltage — re-check the entered current/resistance magnitudes.`,
+    );
+  }
+  if (input.mode === 'solve-i' && I > 10_000) {
+    warnings.push(
+      `Solved current (${I.toExponential(3)} A) exceeds this calculator's 10,000 A range for current (the cap applied when I is an input). Treat it as an arithmetic extrapolation, not as a realisable resistor current — re-check the entered voltage/resistance magnitudes.`,
+    );
+  }
+  if (input.mode === 'solve-r' && R > 1e12) {
+    warnings.push(
+      `Solved resistance (${R.toExponential(3)} Ω) exceeds this calculator's 1 TΩ range for resistance (the cap applied when R is an input). Treat it as an arithmetic extrapolation, not as a selectable resistor value — re-check the entered voltage/current magnitudes.`,
+    );
+  }
 
   return {
     valid: true,
@@ -231,6 +249,12 @@ export function calculateResistorPowerDerating(
   if (!Number.isFinite(actualPowerW) || actualPowerW < 0) {
     return { valid: false, errorMessage: 'Actual dissipated power must be ≥ 0 W.', warnings, steps };
   }
+  if (!Number.isFinite(appliedVoltageV) || appliedVoltageV < 0) {
+    return { valid: false, errorMessage: 'Applied voltage V_app must be a finite value ≥ 0 V.', warnings, steps };
+  }
+  if (!Number.isFinite(ambientTempC) || !Number.isFinite(ratedCornerTempC) || !Number.isFinite(maxOperatingTempC)) {
+    return { valid: false, errorMessage: 'Ambient, rated-corner and maximum operating temperatures must all be finite values.', warnings, steps };
+  }
   if (!Number.isFinite(ratedPowerAt70CW) || ratedPowerAt70CW <= 0) {
     return { valid: false, errorMessage: 'Rated power must be strictly positive (P_rated > 0 W).', warnings, steps };
   }
@@ -274,7 +298,7 @@ export function calculateResistorPowerDerating(
   const effectiveMaxSafePowerW = Math.min(allowablePowerAtAmbientW, voltageLimitedMaxPowerW);
 
   const powerUtilizationPercentOfAllowable =
-    effectiveMaxSafePowerW > 0 ? (actualPowerW / effectiveMaxSafePowerW) * 100 : 999;
+    effectiveMaxSafePowerW > 0 ? (actualPowerW / effectiveMaxSafePowerW) * 100 : 0;
 
   steps.push({
     stepNumber: 1,
@@ -321,7 +345,7 @@ export function calculateResistorPowerDerating(
     warnings.push(
       `Actual power (${actualPowerW.toFixed(3)} W) exceeds the derated/voltage-limited maximum safe power (${effectiveMaxSafePowerW.toFixed(3)} W). Select a higher wattage package or improve PCB copper thermal relief.`,
     );
-  } else if (powerUtilizationPercentOfAllowable > 75 || estimatedHotspotTempC > maxOperatingTempC - 20) {
+  } else if (effectiveMaxSafePowerW > 0 && (powerUtilizationPercentOfAllowable > 75 || estimatedHotspotTempC > maxOperatingTempC - 20)) {
     if (status !== 'OVERLOAD') status = 'MARGINAL';
     warnings.push(
       `Resistor operates at ${powerUtilizationPercentOfAllowable.toFixed(1)}% of its derated limit with estimated hot-spot ${estimatedHotspotTempC.toFixed(1)}°C. Verify PCB copper pad area, enclosure airflow, and TCR drift at elevated temperature.`,
@@ -490,7 +514,8 @@ export interface LedCurrentLimiterOutput {
   powerPerResistorW: number;
   totalSupplyCurrentMa: number;
   totalCircuitPowerW: number;
-  opticalEfficiencyPercent: number;
+  /** Electrical forward-voltage fraction: (N·V_F / V_S) × 100 for a series string (V_F / V_S for parallel branches). This is the fraction of supply voltage (and, at the same current, supply power) delivered electrically to the LED(s) — it is NOT optical (light-output) efficiency, which would require luminous-efficacy data. Renamed from the misleading `opticalEfficiencyPercent` in C3L-04 (2026-11-18). */
+  electricalForwardVoltageFractionPercent: number;
 }
 
 export function calculateLedCurrentLimiter(
@@ -577,7 +602,7 @@ export function calculateLedCurrentLimiter(
         powerPerResistorW: powerR,
         totalSupplyCurrentMa: actualIfA * 1000,
         totalCircuitPowerW: totalPower,
-        opticalEfficiencyPercent: efficiency,
+        electricalForwardVoltageFractionPercent: efficiency,
       },
     };
   }
@@ -631,7 +656,7 @@ export function calculateLedCurrentLimiter(
         powerPerResistorW,
         totalSupplyCurrentMa: totalCurrentA * 1000,
         totalCircuitPowerW,
-        opticalEfficiencyPercent: efficiency,
+        electricalForwardVoltageFractionPercent: efficiency,
       },
     };
   }
@@ -681,7 +706,7 @@ export function calculateLedCurrentLimiter(
       powerPerResistorW,
       totalSupplyCurrentMa: actualTotalCurrentA * 1000,
       totalCircuitPowerW,
-      opticalEfficiencyPercent: efficiency,
+      electricalForwardVoltageFractionPercent: efficiency,
     },
   };
 }
@@ -902,24 +927,36 @@ const EIA96_CODE_TABLE: Record<string, number> = {
   '89': 825, '90': 845, '91': 866, '92': 887, '93': 909, '94': 931, '95': 953, '96': 976,
 };
 
+// D-LIBR-010: the canonical EIA-96 multiplier letters are exactly
+// Z/Y/X/A/B/C/D/E/F — the same set comp-res-lesson-14 now teaches.
 const EIA96_MULTIPLIERS: Record<string, number> = {
   Z: 0.001,
   Y: 0.01,
-  R: 0.01,
   X: 0.1,
-  S: 0.1,
   A: 1,
   B: 10,
-  H: 10,
   C: 100,
   D: 1_000,
   E: 10_000,
   F: 100_000,
 };
 
+// D-LIBR-010 (documented extension): R, S and H are NOT EIA-96
+// multipliers. They appear in a legacy marking scheme used by some
+// manufacturers (R = ×0.01, S = ×0.1, H = ×10). The decoder still
+// reads them — via the separate legacy branch in
+// decodeSmdResistorMarking below — but reports them explicitly as
+// legacy-scheme readings, never as EIA-96, because makers who use
+// these letters do not all use them the same way.
+const EIA96_LEGACY_MULTIPLIERS: Record<string, number> = {
+  R: 0.01,
+  S: 0.1,
+  H: 10,
+};
+
 export interface SmdDecodeOutput {
   codeNormalized: string;
-  formatDetected: 'Zero-Ohm Jumper' | 'Radix Point (R/K/M)' | '3-Digit Standard EIA (5%)' | '4-Digit Precision EIA (1%)' | 'EIA-96 (1% E96)';
+  formatDetected: 'Zero-Ohm Jumper' | 'Radix Point (R/K/M)' | '3-Digit Standard EIA (5%)' | '4-Digit Precision EIA (1%)' | 'EIA-96 (1% E96)' | 'Legacy Letter Scheme (not EIA-96)';
   nominalOhms: number;
   formattedValue: string;
   typicalTolerance: string;
@@ -957,8 +994,8 @@ export function decodeSmdResistorMarking(rawCode: string): CalculatorExecutionRe
     };
   }
 
-  // 2. Check EIA-96 BEFORE Radix R/S if pattern is strictly 2 digits (01–96) + 1 letter
-  if (/^\d{2}[ZYRXSABHCDEF]$/.test(code)) {
+  // 2. Check EIA-96 BEFORE Radix if pattern is strictly 2 digits (01–96) + 1 canonical letter
+  if (/^\d{2}[ZYXABCDEF]$/.test(code)) {
     const digits = code.slice(0, 2);
     const letter = code.slice(2, 3);
     const baseVal = EIA96_CODE_TABLE[digits];
@@ -973,11 +1010,6 @@ export function decodeSmdResistorMarking(rawCode: string): CalculatorExecutionRe
         substitutionText: `Index "${digits}" → ${baseVal} | Letter "${letter}" → ×${mult}`,
         resultText: `R = ${formatResistanceEngineering(ohms)} (±1% E96 series)`,
       });
-      if (letter === 'R') {
-        warnings.push(
-          `Note: "${code}" matches both EIA-96 (${formatResistanceEngineering(ohms)}) and trailing-R radix notation (${digits} Ω). On 0603 1% E96 parts, "${digits}R" is ${formatResistanceEngineering(ohms)}.`,
-        );
-      }
       return {
         valid: true,
         warnings,
@@ -988,6 +1020,50 @@ export function decodeSmdResistorMarking(rawCode: string): CalculatorExecutionRe
           nominalOhms: ohms,
           formattedValue: formatResistanceEngineering(ohms),
           typicalTolerance: '±1%',
+        },
+      };
+    }
+  }
+
+  // 2b. Legacy letter scheme (D-LIBR-010, documented extension):
+  // 2 digits + R/S/H. These letters are NOT EIA-96 multipliers;
+  // some manufacturers use them in a legacy scheme (R = ×0.01,
+  // S = ×0.1, H = ×10). Decode on that basis, but say so plainly —
+  // the reading is scheme-dependent and must be checked against
+  // the exact part's datasheet.
+  if (/^\d{2}[RSH]$/.test(code)) {
+    const digits = code.slice(0, 2);
+    const letter = code.slice(2, 3);
+    const baseVal = EIA96_CODE_TABLE[digits];
+    const mult = EIA96_LEGACY_MULTIPLIERS[letter];
+
+    if (baseVal !== undefined && mult !== undefined) {
+      const ohms = Number((baseVal * mult).toPrecision(5));
+      steps.push({
+        stepNumber: 1,
+        title: 'Decode Legacy Letter Marking (R/S/H — not EIA-96)',
+        formulaLatex: 'R = \\text{Index}[d_1 d_2] \\times M_{\\text{legacy letter}}',
+        substitutionText: `Index "${digits}" → ${baseVal} | Legacy letter "${letter}" → ×${mult}`,
+        resultText: `R = ${formatResistanceEngineering(ohms)} (legacy-scheme reading — NOT an EIA-96 decode)`,
+      });
+      warnings.push(
+        `Legacy marking scheme: "${letter}" is not an EIA-96 multiplier letter (the canonical EIA-96 set is Z/Y/X/A/B/C/D/E/F). The value above uses the legacy scheme (R = ×0.01, S = ×0.1, H = ×10) that some manufacturers use for these letters; because makers do not all use them the same way, verify "${code}" against the exact part's datasheet before relying on it.`,
+      );
+      if (letter === 'R') {
+        warnings.push(
+          `Ambiguity: "${code}" also reads as trailing-R radix notation (${digits} Ω). The legacy-scheme reading is ${formatResistanceEngineering(ohms)}; the radix reading is ${digits} Ω — the part's datasheet marking specification decides which applies.`,
+        );
+      }
+      return {
+        valid: true,
+        warnings,
+        steps,
+        data: {
+          codeNormalized: code,
+          formatDetected: 'Legacy Letter Scheme (not EIA-96)',
+          nominalOhms: ohms,
+          formattedValue: formatResistanceEngineering(ohms),
+          typicalTolerance: 'Per datasheet (legacy scheme)',
         },
       };
     }
@@ -1276,8 +1352,14 @@ export function calculateKelvinShuntSense(
   if (!Number.isFinite(shuntResistanceMilliOhms) || shuntResistanceMilliOhms <= 0 || shuntResistanceMilliOhms > 100_000) {
     return { valid: false, errorMessage: 'Shunt resistance R_shunt must be strictly positive (0 < R_shunt ≤ 100 Ω).', warnings, steps };
   }
-  if (!Number.isFinite(amplifierGainVPerV) || amplifierGainVPerV <= 0 || amplifierGainVPerV > 10_000) {
+  if (!Number.isFinite(amplifierGainVPerV) || amplifierGainVPerV < 1 || amplifierGainVPerV > 10_000) {
     return { valid: false, errorMessage: 'Current-sense amplifier gain A_v must be between 1 V/V and 10,000 V/V.', warnings, steps };
+  }
+  if (!Number.isFinite(shuntTcrPpmPerC) || Math.abs(shuntTcrPpmPerC) > 100_000) {
+    return { valid: false, errorMessage: 'Shunt TCR must be a finite value within ±100,000 ppm/°C.', warnings, steps };
+  }
+  if (!Number.isFinite(tempRiseDeltaC) || Math.abs(tempRiseDeltaC) > 1000) {
+    return { valid: false, errorMessage: 'Temperature rise ΔT must be a finite value within ±1000 °C.', warnings, steps };
   }
   if (!Number.isFinite(parasitic2WireLeadMilliOhms) || parasitic2WireLeadMilliOhms < 0) {
     return { valid: false, errorMessage: 'Parasitic 2-wire solder/trace resistance must be ≥ 0 mΩ.', warnings, steps };

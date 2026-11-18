@@ -14,14 +14,14 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
     'Describe the structure of an atom comprising the nucleus (protons, neutrons) and quantized electron energy shells.',
     'Apply the 2n² rule to determine electron shell capacities (K, L, M, N shells).',
     'Explain why valence electrons dictate electrical conductivity, chemical bonding, and bandgap formation.',
-    'Classify materials into conductors (1-3 valence electrons), semiconductors (4 valence electrons), and insulators (7-8 valence electrons).'
+    'Classify materials into conductors (1-3 valence electrons), semiconductors (4 valence electrons), and insulators — noting that a valence-count rule for insulators is only an elemental-solid heuristic, and that the operative criterion is bandgap and bond structure.'
   ],
   prerequisites: ['ch1-what-is-electricity'],
   whyItMatters: 'Every modern electronic component—from a copper wire trace to a 3nm FinFET transistor—derives its electrical properties entirely from the arrangement and binding energy of its valence electrons. Without atomic physics, silicon semiconductors and p-n junctions cannot be understood.',
   intuitionAnalogy: 'Think of an atom like a multi-tier amphitheater around a central stage (the nucleus). The inner rows (inner electron shells) are tightly guarded, packed full, and their occupants cannot leave. The outermost row (valence shell) is furthest from the stage; people sitting there can easily be coaxed to leave the theater or move between seats with minimal added energy (thermal or electrical voltage).',
   microscopicPhysics: 'An atom consists of a compact central nucleus (radius ~10⁻¹⁵ m) containing positively charged protons and neutral neutrons, surrounded by negatively charged electrons orbiting in quantized spatial orbitals (Bohr/Schrödinger model, radius ~10⁻¹⁰ m). Electrons occupy discrete energy levels with maximum occupancy per principal quantum shell n given by 2n² (K shell n=1: 2e⁻; L shell n=2: 8e⁻; M shell n=3: 18e⁻; N shell n=4: 32e⁻). The electrostatic Coulomb attraction between positive protons in the nucleus and negative orbital electrons falls off as 1/r². Consequently, outer valence electrons experience the weakest binding force (and are partially shielded by inner core electrons), allowing them to participate in electrical conduction and interatomic covalent bonding.',
   formalDefinition: 'The atomic structure for electronics describes matter in terms of positively charged atomic cores (nucleus plus core electrons) and outer valence electrons whose binding energy determines whether the material behaves as an electrical conductor, semiconductor, or insulator.',
-  coreTheory: 'Electronic materials are classified by valence electron count:\n1. Conductors (e.g., Copper Z=29: 1 valence electron, Aluminum Z=13: 3 valence electrons): The single outer electron is so loosely bound that at room temperature it detaches from the parent atom, joining a delocalized "electron gas" free to drift through the crystal lattice.\n2. Semiconductors (e.g., Silicon Z=14: 4 valence electrons, Germanium Z=32: 4 valence electrons): Atoms share valence electrons through covalent bonds in a diamond-cubic lattice. At 0 Kelvin, all valence electrons are locked; at room temperature (300K), thermal agitation breaks a tiny fraction of bonds, creating mobile conduction electrons and positive vacancies called "holes".\n3. Insulators (e.g., Diamond/Carbon, Quartz/SiO₂, Polymers): Atoms possess tightly filled outer shells (typically 8 valence electrons) or extremely strong covalent/ionic bonds requiring large energy (> 5 to 9 eV) to dislodge an electron.',
+  coreTheory: 'Electronic materials are classified by valence electron count:\n1. Conductors (e.g., Copper Z=29: 1 valence electron, Aluminum Z=13: 3 valence electrons): The single outer electron is so loosely bound that at room temperature it detaches from the parent atom, joining a delocalized "electron gas" free to drift through the crystal lattice.\n2. Semiconductors (e.g., Silicon Z=14: 4 valence electrons, Germanium Z=32: 4 valence electrons): Atoms share valence electrons through covalent bonds in a diamond-cubic lattice. At 0 Kelvin, all valence electrons are locked; at room temperature (300K), thermal agitation breaks a tiny fraction of bonds, creating mobile conduction electrons and positive vacancies called "holes".\n3. Insulators (e.g., Diamond/Carbon, Quartz/SiO₂, Polymers): The valence-count rule (7-8 valence electrons) is only a heuristic for elemental solids — diamond is an insulator with just 4 valence electrons, and compounds such as SiO₂ and polymers have no single valence count. The operative criterion is bandgap and bond structure: extremely strong covalent/ionic bonds and a large bandgap (> 5 to 9 eV) leave essentially no free carriers.',
   mathematicalModel: [
     {
       id: 'eq-shell-capacity',
@@ -72,7 +72,7 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
       'Step 1: Fill the inner shells according to Pauli capacity rules: K-shell (n=1) takes 2e⁻; L-shell (n=2) takes 8e⁻; M-shell (n=3) takes 18e⁻. Total inner core electrons = 2 + 8 + 18 = 28 electrons.',
       'Step 2: Calculate remaining electrons for outer N-shell (n=4): Remaining = 29 - 28 = 1 electron. Full electron configuration: 1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹.',
       'Step 3: Identify valence electrons: The single 4s¹ electron sits isolated in the outermost N-shell.',
-      'Step 4: Conduction analysis: Because the 4s electron is far from the nucleus and shielded by 28 inner electrons, its ionization energy in metallic solid state is effectively zero (~0.025 eV). It detaches freely to form the conduction electron sea, providing ~8.5 x 10²⁸ free carriers/m³.'
+      'Step 4: Conduction analysis: Because the 4s electron is far from the nucleus and shielded by 28 inner electrons, it needs no activation energy to move in the metal: in metallic copper the highest band is only partially filled, so there is no energy gap above the Fermi level for it to cross, and it is already part of the conduction electron sea, providing ~8.5 x 10²⁸ free carriers/m³. Note: ~0.025 eV is NOT an ionization energy — it is the thermal energy scale kT ≈ 0.026 eV at 300 K, a different quantity. Bound-electron energies such as silicon\'s 1.12 eV bandgap are far larger than kT; thermal carrier generation in a semiconductor happens only through the exponential tail of the thermal distribution (n_i proportional to exp(-E_g / 2kT)) — thermal energy does not have to equal the gap.'
     ],
     finalAnswer: 'Configuration: 2, 8, 18, 1; Valence Electrons = 1; Provides massive free carrier density (~8.5 x 10²⁸ m⁻³)'
   },
@@ -88,7 +88,7 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
        V                                V                                    V
   [ Very loosely bound ]           [ Covalent bonded lattice ]          [ Extremely tight covalent bond ]
   [ Easily detached at 300K ]      [ Requires 1.12 eV bandgap ]         [ Requires > 5.5 eV bandgap ]
-  [ Conductivity: 5.96 x 10⁷ S/m ] [ Conductivity: 1.5 x 10⁻³ S/m ]    [ Conductivity: < 10⁻¹³ S/m ]`,
+  [ Conductivity: 5.96 x 10⁷ S/m ] [ Conductivity: 4.4 x 10⁻⁴ S/m ]    [ Conductivity: < 10⁻¹³ S/m ]`,
     diagramExplanation: {
       whatItRepresents: 'Valence shell architecture comparing copper conductor, silicon semiconductor, and diamond insulator.',
       keyParts: ['Positive nuclear core', 'Shielding inner shells', 'Outer valence ring and binding strength'],
@@ -155,7 +155,7 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
     steps: [
       'Take three material samples: a copper wire, an intrinsic silicon wafer slice, and a glass/FR4 rod of equal dimensions (10 cm length, 1 mm² cross section).',
       'Set DMM to 2-wire resistance mode (or 4-wire for copper).',
-      'Measure resistance across the ends: Copper reads < 0.01 Ω, Silicon reads ~10⁴ to 10⁵ Ω, FR4 reads Overload (> 100 MΩ).'
+      'Measure resistance across the ends: Copper reads < 0.01 Ω. Intrinsic silicon\'s expected resistance is ≈2.3 × 10⁸ Ω (R = ρL/A = 2.27 × 10⁵ Ω·cm × 10 cm / 0.01 cm² = 2.27 × 10⁸ Ω) — beyond a typical handheld DMM\'s range, so the meter reads Overload, which itself demonstrates that intrinsic silicon is a very poor conductor. FR4 also reads Overload (> 100 MΩ).'
     ],
     expectedReading: 'Dramatic 10¹⁴-fold difference in measured resistance purely due to valence electron binding energies.',
     safetyPrecautions: ['Silicon wafers are brittle; handle with ESD-safe tweezers.']
@@ -209,5 +209,5 @@ export const LESSON_2_MATTER_ATOMIC_STRUCTURE: CurriculumLesson = {
       sectionTitle: '1.2 Atomic Structure and Semiconductor Materials'
     }
   ],
-  punjabiSummary: 'ਪਦਾਰਥ ਦਾ ਹਰ ਐਟਮ ਨਿਊਕਲੀਅਸ (ਪ੍ਰੋਟੋਨ + ਨਿਊਟ੍ਰੋਨ) ਅਤੇ ਆਲੇ-ਦੁਆਲੇ ਘੁੰਮ ਰਹੇ ਇਲੈਕਟ੍ਰੌਨਾਂ ਦਾ ਬਣਿਆ ਹੁੰਦਾ ਹੈ। ਸਭ ਤੋਂ ਬਾਹਰੀ ਸ਼ੈੱਲ ਵਾਲੇ "ਵੈਲੈਂਸ ਇਲੈਕਟ੍ਰੌਨ" (Valence Electrons) ਹੀ ਇਹ ਤੈਅ ਕਰਦੇ ਹਨ ਕਿ ਕੋਈ ਚੀਜ਼ ਕੰਡਕਟਰ ਬਣੇਗੀ (1-3 ਇਲੈਕਟ੍ਰੌਨ), ਸੈਮੀਕੰਡਕਟਰ ਬਣੇਗੀ (4 ਇਲੈਕਟ੍ਰੌਨ), ਜਾਂ ਇੰਸੂਲੇਟਰ ਬਣੇਗੀ (7-8 ਇਲੈਕਟ੍ਰੌਨ)।'
+  punjabiSummary: 'ਪਦਾਰਥ ਦਾ ਹਰ ਐਟਮ ਨਿਊਕਲੀਅਸ (ਪ੍ਰੋਟੋਨ + ਨਿਊਟ੍ਰੋਨ) ਅਤੇ ਆਲੇ-ਦੁਆਲੇ ਘੁੰਮ ਰਹੇ ਇਲੈਕਟ੍ਰੌਨਾਂ ਦਾ ਬਣਿਆ ਹੁੰਦਾ ਹੈ। ਸਭ ਤੋਂ ਬਾਹਰੀ ਸ਼ੈੱਲ ਵਾਲੇ "ਵੈਲੈਂਸ ਇਲੈਕਟ੍ਰੌਨ" (Valence Electrons) ਹੀ ਇਹ ਤੈਅ ਕਰਦੇ ਹਨ ਕਿ ਕੋਈ ਚੀਜ਼ ਕੰਡਕਟਰ ਬਣੇਗੀ (1-3 ਇਲੈਕਟ੍ਰੌਨ), ਸੈਮੀਕੰਡਕਟਰ ਬਣੇਗੀ (4 ਇਲੈਕਟ੍ਰੌਨ), ਜਾਂ ਇੰਸੂਲੇਟਰ ਬਣੇਗੀ (ਅਸਲ ਮਾਪਦੰਡ ਵੱਡਾ ਬੈਂਡਗੈਪ ਅਤੇ ਮਜ਼ਬੂਤ ਬਾਂਡ ਹੈ; 7-8 ਵੈਲੈਂਸ ਵਾਲਾ ਨਿਯਮ ਸਿਰਫ਼ ਤੱਤਾਂ ਲਈ ਇੱਕ ਅੰਦਾਜ਼ਾ ਹੈ)।'
 };

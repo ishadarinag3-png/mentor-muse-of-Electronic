@@ -16,7 +16,7 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
     'Distinguish between physical reality (Maxwell electrodynamics) and the Lumped Matter Element Circuit Model.',
     'Explain how electrical energy is converted into mechanical, thermal, optical, and computational work.'
   ],
-  prerequisites: ['Basic high school physics concept of force and energy'],
+  prerequisites: [],
   whyItMatters: 'Electricity is not a single tangible fluid or substance; it is the physical manifestation of stationary or moving electric charge carriers and their electromagnetic fields. Treating electricity solely as "current flowing like water in a pipe" leads to catastrophic failure when analyzing high-speed digital buses, electrostatic discharge (ESD), and electromagnetic interference (EMI).',
   intuitionAnalogy: 'Think of electricity not as water moving through a pipe, but as a rigid bicycle chain or a line of billiard balls touching end-to-end. When you push the first ball on one end, a ball pops out at the far end almost instantaneously (field propagation at ~0.7c), even though each individual ball only moved a microscopic fraction of a millimeter (slow electron drift velocity).',
   microscopicPhysics: 'At the microscopic scale, electricity arises from the fundamental intrinsic property of subatomic particles called electric charge. Protons carry positive charge (+e), while electrons carry negative charge (-e). In neutral matter, charges cancel out. When an external energy source (chemical in a battery, optical in a solar cell, or mechanical in a generator) expends work to separate these charges, it establishes a localized electrostatic potential difference and a vector electric field E. Any mobile charge carrier placed in this field experiences a Lorentz force F = q(E + v x B), causing net directed acceleration superposed on random thermal Brownian motion.',
@@ -43,7 +43,7 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
   derivationSteps: [
     'Mechanical work done by an electrostatic force moving a charge q from point A to B: W = int_A^B F_e · dl.',
     'Substitute electrostatic force F_e = q · E: W = q · int_A^B E · dl.',
-    'By definition of electric potential difference, Delta V = - int_A^B E · dl, so work done by the field is W = q · Delta V.',
+    'By definition of electric potential difference, Delta V = - int_A^B E · dl, so work done by the field is W_field = -q · Delta V (W_field = -Delta U); the energy an external agent must deliver to move the charge against the field is W_ext = +q · Delta V.',
     'Expressing charge as integrated current q = int I(t) dt yields instantaneous electrical energy: W = int V(t) I(t) dt.'
   ],
   assumptions: [

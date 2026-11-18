@@ -17,6 +17,24 @@ import { CapacitorSchematicsCard } from './CapacitorSchematicsSVG';
 import { CapacitorInteractiveCalculators } from './CapacitorInteractiveCalculators';
 import { InductorSchematicsCard } from './InductorSchematicsSVG';
 import { InductorInteractiveCalculators } from './InductorInteractiveCalculators';
+import { DiodesSchematicsCard } from './DiodesSchematicsSVG';
+import { DiodesInteractiveCalculators } from './DiodesInteractiveCalculators';
+import { BjtSchematicsCard } from './BjtSchematicsSVG';
+import { BjtInteractiveCalculators } from './BjtInteractiveCalculators';
+import { MosfetsSchematicsCard } from './MosfetsSchematicsSVG';
+import { MosfetsInteractiveCalculators } from './MosfetsInteractiveCalculators';
+import { OpampsSchematicsCard } from './OpampsSchematicsSVG';
+import { OpampsInteractiveCalculators } from './OpampsInteractiveCalculators';
+import { PowerSchematicsCard } from './PowerSchematicsSVG';
+import { PowerInteractiveCalculators } from './PowerInteractiveCalculators';
+import { LogicSchematicsCard } from './LogicSchematicsSVG';
+import { LogicInteractiveCalculators } from './LogicInteractiveCalculators';
+import { SensorsSchematicsCard } from './SensorsSchematicsSVG';
+import { SensorsInteractiveCalculators } from './SensorsInteractiveCalculators';
+import { ElectromechanicalSchematicsCard } from './ElectromechanicalSchematicsSVG';
+import { ElectromechanicalInteractiveCalculators } from './ElectromechanicalInteractiveCalculators';
+import { ProtectionSchematicsCard } from './ProtectionSchematicsSVG';
+import { ProtectionInteractiveCalculators } from './ProtectionInteractiveCalculators';
 import {
   BookOpen,
   Bookmark,
@@ -73,6 +91,15 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   onOpenMentorWithPrompt,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<ComponentCategoryId>(() => {
+    if (initialLessonId?.startsWith('comp-pro-')) return 'comp-cat-12-protection-components';
+    if (initialLessonId?.startsWith('comp-em-')) return 'comp-cat-11-electromechanical-frequency';
+    if (initialLessonId?.startsWith('comp-sen-')) return 'comp-cat-10-sensors-transducers';
+    if (initialLessonId?.startsWith('comp-log-')) return 'comp-cat-08-logic-digital-ics';
+    if (initialLessonId?.startsWith('comp-pwr-')) return 'comp-cat-09-power-management-ics';
+    if (initialLessonId?.startsWith('comp-op-')) return 'comp-cat-07-op-amps';
+    if (initialLessonId?.startsWith('comp-mos-')) return 'comp-cat-06-mosfets-jfets';
+    if (initialLessonId?.startsWith('comp-bjt-')) return 'comp-cat-05-bjt-transistors';
+    if (initialLessonId?.startsWith('comp-dio-')) return 'comp-cat-04-diodes';
     if (initialLessonId?.startsWith('comp-ind-')) return 'comp-cat-03-inductors-transformers';
     if (initialLessonId?.startsWith('comp-cap-')) return 'comp-cat-02-capacitors';
     if (initialLessonId?.startsWith('comp-res-')) return 'comp-cat-01-resistors';
@@ -178,7 +205,43 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   // Sync external initialLessonId if navigated from Global Search
   useEffect(() => {
     if (initialLessonId) {
-      if (initialLessonId.startsWith('comp-ind-')) {
+      if (initialLessonId.startsWith('comp-pro-')) {
+        setSelectedCategoryId('comp-cat-12-protection-components');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-em-')) {
+        setSelectedCategoryId('comp-cat-11-electromechanical-frequency');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-sen-')) {
+        setSelectedCategoryId('comp-cat-10-sensors-transducers');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-log-')) {
+        setSelectedCategoryId('comp-cat-08-logic-digital-ics');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-pwr-')) {
+        setSelectedCategoryId('comp-cat-09-power-management-ics');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-op-')) {
+        setSelectedCategoryId('comp-cat-07-op-amps');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-mos-')) {
+        setSelectedCategoryId('comp-cat-06-mosfets-jfets');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-bjt-')) {
+        setSelectedCategoryId('comp-cat-05-bjt-transistors');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-dio-')) {
+        setSelectedCategoryId('comp-cat-04-diodes');
+        setActiveSubTab('lessons');
+        setActiveLessonId(initialLessonId);
+      } else if (initialLessonId.startsWith('comp-ind-')) {
         setSelectedCategoryId('comp-cat-03-inductors-transformers');
         setActiveSubTab('lessons');
         setActiveLessonId(initialLessonId);
@@ -268,6 +331,231 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
             setLoadedChapters((prev) => ({
               ...prev,
               'comp-cat-03-inductors-transformers': mod.INDUCTOR_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-04-diodes') {
+      if (!activeLessonId.startsWith('comp-dio-')) {
+        setActiveLessonId('comp-dio-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-dio-')) {
+        setActiveCalculatorId('calc-dio-01-led-series-resistor');
+      }
+      if (loadedChapters['comp-cat-04-diodes']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/diodes')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-04-diodes': mod.DIODE_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-12-protection-components') {
+      if (!activeLessonId.startsWith('comp-pro-')) {
+        setActiveLessonId('comp-pro-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-pro-')) {
+        setActiveCalculatorId('calc-pro-01-fuse-selection-i2t');
+      }
+      if (loadedChapters['comp-cat-12-protection-components']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/protection')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-12-protection-components': mod.PRO_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-11-electromechanical-frequency') {
+      if (!activeLessonId.startsWith('comp-em-')) {
+        setActiveLessonId('comp-em-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-em-')) {
+        setActiveCalculatorId('calc-em-01-crystal-load-capacitance');
+      }
+      if (loadedChapters['comp-cat-11-electromechanical-frequency']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/electromechanical')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-11-electromechanical-frequency': mod.EM_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-10-sensors-transducers') {
+      if (!activeLessonId.startsWith('comp-sen-')) {
+        setActiveLessonId('comp-sen-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-sen-')) {
+        setActiveCalculatorId('calc-sen-01-ntc-beta');
+      }
+      if (loadedChapters['comp-cat-10-sensors-transducers']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/sensors')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-10-sensors-transducers': mod.SEN_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-08-logic-digital-ics') {
+      if (!activeLessonId.startsWith('comp-log-')) {
+        setActiveLessonId('comp-log-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-log-')) {
+        setActiveCalculatorId('calc-log-01-noise-margins');
+      }
+      if (loadedChapters['comp-cat-08-logic-digital-ics']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/logic')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-08-logic-digital-ics': mod.LOG_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-09-power-management-ics') {
+      if (!activeLessonId.startsWith('comp-pwr-')) {
+        setActiveLessonId('comp-pwr-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-pwr-')) {
+        setActiveCalculatorId('calc-pwr-01-lm317-output');
+      }
+      if (loadedChapters['comp-cat-09-power-management-ics']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/power')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-09-power-management-ics': mod.PWR_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-07-op-amps') {
+      if (!activeLessonId.startsWith('comp-op-')) {
+        setActiveLessonId('comp-op-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-op-')) {
+        setActiveCalculatorId('calc-op-01-inverting-amplifier');
+      }
+      if (loadedChapters['comp-cat-07-op-amps']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/opamps')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-07-op-amps': mod.OP_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-06-mosfets-jfets') {
+      if (!activeLessonId.startsWith('comp-mos-')) {
+        setActiveLessonId('comp-mos-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-mos-')) {
+        setActiveCalculatorId('calc-mos-01-conduction-loss-thermal');
+      }
+      if (loadedChapters['comp-cat-06-mosfets-jfets']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/mosfets')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-06-mosfets-jfets': mod.MOS_COMPLETE_CHAPTER,
+            }));
+            setIsLoadingChapter(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsLoadingChapter(false);
+        });
+    } else if (selectedCategoryId === 'comp-cat-05-bjt-transistors') {
+      if (!activeLessonId.startsWith('comp-bjt-')) {
+        setActiveLessonId('comp-bjt-lesson-01');
+      }
+      if (!activeCalculatorId.startsWith('calc-bjt-')) {
+        setActiveCalculatorId('calc-bjt-01-voltage-divider-bias');
+      }
+      if (loadedChapters['comp-cat-05-bjt-transistors']) {
+        setIsLoadingChapter(false);
+        return;
+      }
+      setIsLoadingChapter(true);
+      import('../../lib/componentLibrary/chapters/bjt')
+        .then((mod) => {
+          if (!cancelled) {
+            setLoadedChapters((prev) => ({
+              ...prev,
+              'comp-cat-05-bjt-transistors': mod.BJT_COMPLETE_CHAPTER,
             }));
             setIsLoadingChapter(false);
           }
@@ -422,7 +710,25 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   }, [activeChapter, appDomainFilter, appSearchQuery]);
 
   const jumpToLessonWithCategory = (lessonId: string) => {
-    if (lessonId.startsWith('comp-ind-')) {
+    if (lessonId.startsWith('comp-pro-')) {
+      setSelectedCategoryId('comp-cat-12-protection-components');
+    } else if (lessonId.startsWith('comp-em-')) {
+      setSelectedCategoryId('comp-cat-11-electromechanical-frequency');
+    } else if (lessonId.startsWith('comp-sen-')) {
+      setSelectedCategoryId('comp-cat-10-sensors-transducers');
+    } else if (lessonId.startsWith('comp-log-')) {
+      setSelectedCategoryId('comp-cat-08-logic-digital-ics');
+    } else if (lessonId.startsWith('comp-pwr-')) {
+      setSelectedCategoryId('comp-cat-09-power-management-ics');
+    } else if (lessonId.startsWith('comp-op-')) {
+      setSelectedCategoryId('comp-cat-07-op-amps');
+    } else if (lessonId.startsWith('comp-mos-')) {
+      setSelectedCategoryId('comp-cat-06-mosfets-jfets');
+    } else if (lessonId.startsWith('comp-bjt-')) {
+      setSelectedCategoryId('comp-cat-05-bjt-transistors');
+    } else if (lessonId.startsWith('comp-dio-')) {
+      setSelectedCategoryId('comp-cat-04-diodes');
+    } else if (lessonId.startsWith('comp-ind-')) {
       setSelectedCategoryId('comp-cat-03-inductors-transformers');
     } else if (lessonId.startsWith('comp-cap-')) {
       setSelectedCategoryId('comp-cat-02-capacitors');
@@ -456,7 +762,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
           {/* Isolated Component Library Progress Card */}
           <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 min-w-[280px] space-y-2">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-400 uppercase">Library Progress (Ch 1–3)</span>
+              <span className="text-slate-400 uppercase">Library Progress (Ch 1–12)</span>
               <span className="text-amber-400 font-bold">
                 {completedTotalCount} / {COMPONENT_LIBRARY_LESSON_INDEX.length} Lessons ({totalProgressPercent}%)
               </span>
@@ -484,7 +790,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
               Select Component Category
             </span>
             <span className="text-xs font-mono text-emerald-400">
-              Chapters 1 (Resistors), 2 (Capacitors) & 3 (Inductors & Transformers) Complete
+              Chapters 1 (Resistors), 2 (Capacitors), 3 (Inductors & Transformers), 4 (Diodes), 5 (BJT Transistors), 6 (MOSFETs & JFETs), 7 (Op-Amps), 8 (Logic & Digital ICs), 9 (Power Management ICs), 10 (Sensors & Transducers), 11 (Electromechanical & Frequency) & 12 (Protection Components) Complete — All 12 Chapters
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -519,100 +825,11 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            More component categories are coming later.
-          </p>
         </div>
       </div>
 
-      {/* If User Selects a Planned Category (Categories 3–12), Show Category Architecture & Related Links */}
-      {selectedCategoryMeta.status !== 'complete' ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-amber-400">
-                Category {selectedCategoryMeta.categoryNumber} • 19-Section Engineering Template Ready
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mt-1">
-                {selectedCategoryMeta.primaryChapterTitle}
-              </h2>
-              <p className="text-sm text-slate-400 mt-1">{selectedCategoryMeta.summary}</p>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-01-resistors')}
-                className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-amber-400 transition-colors"
-              >
-                Open Chapter 1: Resistors
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-02-capacitors')}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-emerald-400 transition-colors"
-              >
-                Open Chapter 2: Capacitors
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-03-inductors-transformers')}
-                className="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-sky-400 transition-colors"
-              >
-                Open Chapter 3: Inductors & Transformers
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-sky-400 mb-2">
-                Core Component Variants in This Category
-              </h3>
-              <ul className="list-disc list-inside text-sm text-slate-300 space-y-1.5">
-                {selectedCategoryMeta.coreComponentTypes.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">
-                Critical Datasheet & Design Parameters
-              </h3>
-              <ul className="list-disc list-inside text-sm text-slate-300 space-y-1.5">
-                {selectedCategoryMeta.keyParameters.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Related Categories Cross-Navigation */}
-          <div className="pt-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 block mb-2">
-              Related Component Categories
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {selectedCategoryMeta.relatedCategoryIds.map((relId) => {
-                const relCat = COMPONENT_CATEGORIES_INDEX.find((c) => c.id === relId);
-                if (!relCat) return null;
-                return (
-                  <button
-                    key={relId}
-                    type="button"
-                    onClick={() => setSelectedCategoryId(relId)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 border border-slate-700"
-                  >
-                    #{relCat.categoryNumber} {relCat.title}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* COMPLETE CHAPTER VIEWER (CHAPTER 1: RESISTORS OR CHAPTER 2: CAPACITORS) */
-        <div className="space-y-6">
+      {/* COMPLETE CHAPTER VIEWER (CHAPTER 1: RESISTORS OR CHAPTER 2: CAPACITORS) */}
+      <div className="space-y-6">
           {/* Chapter Sub-Navigation Bar */}
           <div className="flex flex-wrap items-center gap-2 bg-slate-900/90 p-2 rounded-xl border border-slate-800">
             {[
@@ -997,6 +1214,123 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
                           {activeLesson.diagramIds.map((dId) => {
                             const diag = activeChapter.diagrams.find((d) => d.id === dId);
                             if (!diag) return null;
+                            if (selectedCategoryId === 'comp-cat-12-protection-components') {
+                              return (
+                                <ProtectionSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-11-electromechanical-frequency') {
+                              return (
+                                <ElectromechanicalSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-10-sensors-transducers') {
+                              return (
+                                <SensorsSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-08-logic-digital-ics') {
+                              return (
+                                <LogicSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-09-power-management-ics') {
+                              return (
+                                <PowerSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-07-op-amps') {
+                              return (
+                                <OpampsSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-06-mosfets-jfets') {
+                              return (
+                                <MosfetsSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-05-bjt-transistors') {
+                              return (
+                                <BjtSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
+                            if (selectedCategoryId === 'comp-cat-04-diodes') {
+                              return (
+                                <DiodesSchematicsCard
+                                  key={diag.id}
+                                  diagram={diag}
+                                  onOpenCalculator={(calcId) => {
+                                    setActiveCalculatorId(calcId as ComponentCalculatorId);
+                                    setActiveSubTab('calculators');
+                                  }}
+                                  onOpenWorkbench={onOpenWorkbenchPreset}
+                                />
+                              );
+                            }
                             if (selectedCategoryId === 'comp-cat-03-inductors-transformers') {
                               return (
                                 <InductorSchematicsCard
@@ -1255,7 +1589,61 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
               {/* SUB-TAB 3: INTERACTIVE CALCULATORS                           */}
               {/* ============================================================ */}
               {activeSubTab === 'calculators' &&
-                (selectedCategoryId === 'comp-cat-03-inductors-transformers' ? (
+                (selectedCategoryId === 'comp-cat-12-protection-components' ? (
+                  <ProtectionInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-11-electromechanical-frequency' ? (
+                  <ElectromechanicalInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-10-sensors-transducers' ? (
+                  <SensorsInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-08-logic-digital-ics' ? (
+                  <LogicInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-09-power-management-ics' ? (
+                  <PowerInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-07-op-amps' ? (
+                  <OpampsInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-06-mosfets-jfets' ? (
+                  <MosfetsInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-05-bjt-transistors' ? (
+                  <BjtInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-04-diodes' ? (
+                  <DiodesInteractiveCalculators
+                    calculatorsMeta={activeChapter.calculators}
+                    activeCalculatorId={activeCalculatorId}
+                    onSelectCalculator={setActiveCalculatorId}
+                  />
+                ) : selectedCategoryId === 'comp-cat-03-inductors-transformers' ? (
                   <InductorInteractiveCalculators
                     calculatorsMeta={activeChapter.calculators}
                     activeCalculatorId={activeCalculatorId}
@@ -1281,7 +1669,97 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
               {activeSubTab === 'diagrams' && (
                 <div className="space-y-6">
                   {activeChapter.diagrams.map((diag) =>
-                    selectedCategoryId === 'comp-cat-03-inductors-transformers' ? (
+                    selectedCategoryId === 'comp-cat-12-protection-components' ? (
+                      <ProtectionSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-11-electromechanical-frequency' ? (
+                      <ElectromechanicalSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-10-sensors-transducers' ? (
+                      <SensorsSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-08-logic-digital-ics' ? (
+                      <LogicSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-09-power-management-ics' ? (
+                      <PowerSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-07-op-amps' ? (
+                      <OpampsSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-06-mosfets-jfets' ? (
+                      <MosfetsSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-05-bjt-transistors' ? (
+                      <BjtSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-04-diodes' ? (
+                      <DiodesSchematicsCard
+                        key={diag.id}
+                        diagram={diag}
+                        onOpenCalculator={(calcId) => {
+                          setActiveCalculatorId(calcId as ComponentCalculatorId);
+                          setActiveSubTab('calculators');
+                        }}
+                        onOpenWorkbench={onOpenWorkbenchPreset}
+                      />
+                    ) : selectedCategoryId === 'comp-cat-03-inductors-transformers' ? (
                       <InductorSchematicsCard
                         key={diag.id}
                         diagram={diag}
@@ -1757,7 +2235,6 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
             </>
           )}
         </div>
-      )}
     </div>
   );
 };

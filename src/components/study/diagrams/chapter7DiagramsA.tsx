@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Chapter 7 original SVG diagrams — Lab 1 (Ohm's law verification) & Lab 4
+ * Chapter 7 original SVG diagrams — Lab 1 (Ohm's law verification) & Lab 2
  * (loaded divider / Thévenin). PROFESSIONAL SCHEMATIC STANDARD (Knight,
  * 2026-11-17): complete labels with the lessons' own numbers only, formula
  * panels with worked lines taken ONLY from the lesson text / worked example /
@@ -202,12 +202,12 @@ export const Lab1PlotDiagram: React.FC = () => (
   </Svg>
 );
 
-/* ---------------- Lab 4: Loaded voltage divider ---------------- */
+/* ---------------- Lab 2: Loaded voltage divider ---------------- */
 
 export const LabLoadedDividerDiagram: React.FC = () => (
-  <Svg title="Lab 4 loaded divider: 12 volt supply, two 10 kilohm resistors, open-circuit 6 volts, Thevenin resistance 5 kilohms, 1 kilohm load leaves 1 volt" h={846}>
+  <Svg title="Lab 2 loaded divider: 12 volt supply, two 10 kilohm resistors, open-circuit 6 volts, Thevenin resistance 5 kilohms, 1 kilohm load leaves 1 volt" h={846}>
     <Arrow id="ch7a-i2" color={COPPER} />
-    <Title>Lab 4 — Loaded divider: 6.00 V promised, 1.00 V delivered</Title>
+    <Title>Lab 2 — Loaded divider: 6.00 V promised, 1.00 V delivered</Title>
     {/* LEFT: the divider circuit (worked example, 12 V) */}
     <text x="170" y="80" textAnchor="middle" fontSize="16" fontWeight="700" fill={SKY}>THE DIVIDER · V_in = 12.0 V</text>
     <rect x="24" y="150" width="120" height="120" rx="10" fill={PANEL} stroke={COPPER} strokeWidth="2.5" />
@@ -281,12 +281,12 @@ export const LabLoadedDividerDiagram: React.FC = () => (
 );
 
 export const TheveninMethodDiagram: React.FC = () => (
-  <Svg title="The four-measurement Thevenin method: measure open-circuit voltage, measure Thevenin resistance with power off, predict the loaded voltage, verify with the load clipped on" h={566}>
+  <Svg title="The four-measurement Thevenin method: measure open-circuit voltage, find Thevenin resistance by the half-voltage method, predict the loaded voltage, verify with the load clipped on" h={566}>
     <Arrow id="ch7a-method" color={GREEN} />
     <Title>The four-measurement Thévenin method</Title>
     {[
       { t: '1 · V_oc', l1: 'Tap voltage with', l2: 'NO load: 6.00 V', c: SKY },
-      { t: '2 · R_th', l1: 'Power OFF, measure', l2: 'tap R: 5.00 kΩ', c: COPPER },
+      { t: '2 · R_th', l1: 'Half-voltage method:', l2: 'R_th = 5.00 kΩ', c: COPPER },
       { t: '3 · PREDICT', l1: 'V_L = V_oc · R_L /', l2: '(R_th + R_L)', c: VIOLET },
       { t: '4 · VERIFY', l1: 'Clip R_L = 1 kΩ on,', l2: 'read 1.00 V', c: GREEN },
     ].map((b, i) => (
@@ -322,6 +322,6 @@ export const TheveninMethodDiagram: React.FC = () => (
         { t: 'V_L = 1.00 V predicted — then the DMM confirms it (step 4).' },
       ]}
     />
-    <text x="24" y="554" fontSize="16" fill={DIM}>Power OFF before swapping loads or measuring R_th at the tap.</text>
+    <text x="24" y="554" fontSize="16" fill={DIM}>R_th by half-voltage — an ohmmeter at the tap reads the off supply too.</text>
   </Svg>
 );

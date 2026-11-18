@@ -333,7 +333,7 @@ export const CAPACITOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
       'Bias Tee Test Circuit: 0–12 V Variable DC Supply through 10 kΩ bias resistor onto Capacitor Under Test (CUT), excited by a 100 mVpp 1 kHz AC sine wave through R_s = 1.0 kΩ.',
     designCalculations: [
       'At 0 V DC bias, both 1.0 µF capacitors have X_C(1 kHz) = 159 Ω, forming an AC divider with R_s = 1.0 kΩ.',
-      'At 12.0 V DC bias, the 0603 X5R capacitor drops to ~0.35 µF (X_C rises to 455 Ω), causing the AC signal amplitude across the CUT to more than double!',
+      'At 12.0 V DC bias, a typical 0603 X5R capacitor of this class drops illustratively to ~0.35 µF (X_C rises to 455 Ω), causing the AC signal amplitude across the CUT to more than double! The exact drop is part-specific (no specific part is named) — in this experiment you measure your own part’s actual value instead of trusting any published percentage.',
     ],
     stepByStepBuild: [
       'Measure the 1 kHz AC voltage across C_film at V_DC = 0 V and V_DC = 12.0 V.',
@@ -341,7 +341,7 @@ export const CAPACITOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
     ],
     testAndVerificationMeasurements: [
       { measurement: 'Polypropylene Film ΔC from 0 V to 12 V', expectedRange: '< 0.5% change', meterSetup: 'AC Vrms on Scope/DMM' },
-      { measurement: '0603 16V X5R ΔC from 0 V to 12 V', expectedRange: '-45% to -75% capacitance drop', meterSetup: 'AC Vrms on Scope/DMM' },
+      { measurement: '0603 16V X5R ΔC from 0 V to 12 V', expectedRange: '-45% to -75% capacitance drop (illustrative range for this class/package — your measured value is part-specific)', meterSetup: 'AC Vrms on Scope/DMM' },
     ],
     safetyPrecautions: [
       'Keep AC test signal small (≤ 100 mVrms) so you measure small-signal incremental capacitance at the DC operating point.',
@@ -484,7 +484,7 @@ export const CAPACITOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
     schematicSummary:
       '+5.0 V Bench Supply via 20 cm leads → 74HC14 Pin 14 (VCC) and Pin 7 (GND). Gate 1 configured as 1.5 MHz relaxation oscillator driving Gates 2–6 in parallel into a capacitive load.',
     designCalculations: [
-      'Without C_dec, CMOS totem-pole output transitions draw ~80 mA in 4 ns (dI/dt = 20 A/µs) through L_wire ≈ 200 nH, causing ΔV = L(dI/dt) > 1.5 Vpp rail ringing!',
+      'Without C_dec, CMOS totem-pole output transitions draw ~80 mA in 4 ns (dI/dt = 20 A/µs) through L_wire ≈ 200 nH, giving an inductive spike term L·(dI/dt) = 200 nH × 20 A/µs = 4.0 V. That 4.0 V is the instantaneous spike drive, not the sustained ringing amplitude: the observed rail ringing measured below is 0.8 Vpp to 2.0 Vpp, lower because the spike is a brief transient into the rail’s capacitance and losses.',
       'With C_dec = 100 nF placed directly across Pins 14 and 7, rail droop drops below 80 mVpp.',
     ],
     stepByStepBuild: [
@@ -573,7 +573,7 @@ export const CAPACITOR_QUIZ_BANK: ComponentQuizQuestion[] = [
     id: 'quiz-cap-03',
     lessonId: 'comp-cap-lesson-02',
     question:
-      '3. [Intermediate — Dielectric Physics] An engineer places a 10 µF, 16 V X5R ceramic capacitor in an 0603 package across a 12 V DC rail. Why might the circuit behave as if only ~2.5 µF is present?',
+      '3. [Intermediate — Dielectric Physics] An engineer places a 10 µF, 16 V X5R ceramic capacitor in an 0603 package across a 12 V DC rail. Why might the circuit behave as if only ~2.5 µF is present (an illustrative figure for this class/package — exact retention is part-specific)?',
     options: [
       'X5R capacitors only function above 100 MHz.',
       'Class 2 ferroelectric BaTiO₃ dielectrics suffer severe DC-bias capacitance derating when operated under high electric field E = V/d.',
@@ -829,7 +829,7 @@ export const CAPACITOR_CANONICAL_19_SECTIONS: CanonicalChapterSectionMapItem[] =
       lessonIds: ['comp-cap-lesson-02', 'comp-cap-lesson-03'],
     },
     8: {
-      summary: 'Capacitor markings, EIA temperature/tolerance codes (C0G, X7R, X5R), SMD case sizes, and polarity indicators.',
+      summary: 'Dielectric identification in practice: EIA temperature-characteristic codes (C0G, X7R, X5R) as taught in Lessons 2 and 4, package-size (case-size) effects on DC-bias behaviour, and polarity awareness for polarised parts. NOT YET TAUGHT (planned, deferred to the content programme): reading capacitor markings/value codes, EIA tolerance letter codes, SMD case-size tables, and polarity-marking identification — no lesson in this chapter delivers that markings instruction yet, so it is not claimed as taught content.',
       lessonIds: ['comp-cap-lesson-02', 'comp-cap-lesson-04', 'comp-cap-lesson-12'],
     },
     9: {

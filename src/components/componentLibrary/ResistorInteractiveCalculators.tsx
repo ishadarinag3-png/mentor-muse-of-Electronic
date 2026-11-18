@@ -981,9 +981,9 @@ export const ResistorInteractiveCalculators: React.FC<ResistorInteractiveCalcula
                         </div>
                       </div>
                       <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                        <div className="text-[11px] text-slate-400">Optical Efficiency</div>
+                        <div className="text-[11px] text-slate-400">LED voltage fraction (electrical)</div>
                         <div className="text-base font-bold text-slate-200">
-                          {ledResult.data.opticalEfficiencyPercent.toFixed(1)}%
+                          {ledResult.data.electricalForwardVoltageFractionPercent.toFixed(1)}%
                         </div>
                       </div>
                     </div>

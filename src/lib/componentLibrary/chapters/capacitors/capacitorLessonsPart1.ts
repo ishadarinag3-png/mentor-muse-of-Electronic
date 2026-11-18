@@ -212,7 +212,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
     deviceClassificationsCovered: ['linear-fixed-passive', 'nonlinear-dependent-passive'],
     canonicalSectionNumbers: [3, 5, 7, 10],
     learningObjectives: [
-      'Contrast Class 1 paraelectric ceramics (C0G/NP0) against Class 2 ferroelectric ceramics (X7R, X5R, Y5V), explaining why Class 2 MLCCs lose 30%–80% of their capacitance under DC bias voltage.',
+      'Contrast Class 1 paraelectric ceramics (C0G/NP0) against Class 2 ferroelectric ceramics (X7R, X5R, Y5V), explaining why Class 2 MLCCs lose 30%–80% of their capacitance under DC bias voltage (an illustrative range for the class — the exact loss for any part comes from its manufacturer DC-bias curve).',
       'Compare wet Aluminium Electrolytic, Conductive Polymer Aluminium, solid MnO₂ Tantalum, and Polymer Tantalum capacitors in terms of ESR, ripple current, polarity sensitivity, and ignition failure modes.',
       'Select between Polyester (PET/Mylar), Polypropylene (PP), Polycarbonate (PC), Paper, Glass, Mica, and Silver Mica capacitors for high-voltage pulse, precision RF, and low-dielectric-absorption circuits.',
       'Distinguish Electrostatic Double-Layer Supercapacitors (EDLCs), Pseudocapacitors, and Hybrid Lithium-Ion Supercapacitors.',
@@ -239,7 +239,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         bodyParagraphs: [
           'Multi-Layer Ceramic Capacitors (MLCCs) consist of alternating microscopic layers of sintered ceramic dielectric and metallic electrodes (Nickel or Palladium-Silver) terminated at both ends. They are the workhorses of modern PCB decoupling, RF filtering, and SMD design because of their ultra-low ESR (milliohms) and low ESL.',
           'Class 1 Ceramic Capacitors (C0G / NP0): Formulated from paraelectric titanate/zirconate compounds (e.g., CaZrO₃) with moderate permittivity (ε_r ≈ 20–100). C0G capacitors are truly linear: they exhibit zero capacitance loss with applied DC voltage, near-zero temperature drift (0 ± 30 ppm/°C from -55°C to +125°C), ultra-low dissipation factor (tan δ < 0.001), zero piezoelectric acoustic noise, and negligible aging. Their limitation is volumetric density (practical range: 0.5 pF to ~100 nF).',
-          'Class 2 Ceramic Capacitors (X7R, X5R, X6S, Y5V): Formulated from high-permittivity ferroelectric Barium Titanate (BaTiO₃, ε_r ≈ 2,000–10,000), enabling 0.1 µF to 100 µF in tiny 0402–1210 packages. However, under a strong DC electric field E = V_DC / d, the ferroelectric spontaneous polarisation domains lock into alignment and cannot respond to small AC signals. Consequently, a 10 µF 16V X5R capacitor in an 0603 package operated at 12 V DC often retains only 2.2 µF to 3.5 µF of effective small-signal capacitance (a 65%–78% loss)! Class 2 MLCCs also exhibit temperature variation (±15% for X7R/X5R), logarithmic aging (~2% per decade hour, reversible by soldering reflow de-aging above the 125°C Curie point), and piezoelectric microphonics.',
+          'Class 2 Ceramic Capacitors (X7R, X5R, X6S, Y5V): Formulated from high-permittivity ferroelectric Barium Titanate (BaTiO₃, ε_r ≈ 2,000–10,000), enabling 0.1 µF to 100 µF in tiny 0402–1210 packages. However, under a strong DC electric field E = V_DC / d, the ferroelectric spontaneous polarisation domains lock into alignment and cannot respond to small AC signals. Consequently, a 10 µF 16V X5R capacitor in an 0603 package operated at 12 V DC can lose most of its effective small-signal capacitance — illustratively, parts of this class/package commonly retain only on the order of 2.2 µF to 3.5 µF (a 65%–78% loss). That range is illustrative for the class only: no specific part is named here, retention varies strongly by exact part, and the value for any real design must be read from that part’s manufacturer DC-bias curve. Class 2 MLCCs also exhibit temperature variation (±15% for X7R/X5R), logarithmic aging (~2% per decade hour, reversible by soldering reflow de-aging above the 125°C Curie point), and piezoelectric microphonics.',
         ],
         keyBullets: [
           'Never use X7R/X5R/Y5V in precision RC oscillators, PLL loop filters, active audio filters, or ADC sample-and-hold circuits—use C0G/NP0 or Polypropylene film.',
@@ -265,9 +265,9 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         id: 'cap-l02-s3',
         heading: '3. Film, Paper, Mica, Glass & Supercapacitor Families (EDLC, Pseudocapacitors, Hybrid)',
         bodyParagraphs: [
-          'Plastic Film Capacitors (Polyester PET, Polypropylene PP, Polycarbonate PC, Metallised Paper): Non-polarised capacitors made with thin polymer films and either discrete metal foils or vacuum-evaporated metallised electrodes. Metallised film capacitors feature "self-healing" (clearing): a pinhole dielectric breakdown vaporises a tiny ring of microscopic metallisation around the fault, isolating the defect without shorting the capacitor. Polyester (PET / Mylar) offers compact size for general DC blocking/filtering; Polypropylene (PP) provides ultra-low ESR/dissipation factor (tan δ < 0.0005), high dV/dt pulse capability, and very low dielectric absorption (< 0.02%), making PP mandatory for resonant induction heaters, IGBT/MOSFET snubbers, and audio crossovers. Polycarbonate (PC) (largely legacy aerospace) and Metallised Paper (used in Class X/Y mains suppression) serve specialized roles.',
+          'Plastic Film Capacitors (Polyester PET, Polypropylene PP, Polycarbonate PC, Metallised Paper): Non-polarised capacitors made with thin polymer films and either discrete metal foils or vacuum-evaporated metallised electrodes. Metallised film capacitors feature "self-healing" (clearing): a pinhole dielectric breakdown vaporises a tiny ring of microscopic metallisation around the fault, isolating the defect without shorting the capacitor. Polyester (PET / Mylar) offers compact size for general DC blocking/filtering; Polypropylene (PP) provides ultra-low ESR/dissipation factor (tan δ < 0.0005), high dV/dt pulse capability, and very low dielectric absorption (< 0.02%), making PP mandatory for resonant induction heaters, IGBT/MOSFET snubbers, and audio crossovers. (The tan δ and dielectric-absorption figures quoted in this section — PP tan δ < 0.0005 and DA < 0.02%, polystyrene DA < 0.01%, PET DA ≈ 0.2–0.5% — are typical class values for these dielectrics, not guarantees for any specific part; check the chosen part’s datasheet.) Polycarbonate (PC) (largely legacy aerospace) and Metallised Paper (used in Class X/Y mains suppression) serve specialized roles.',
           'Mica, Silver Mica & Glass Capacitors: Natural muscovite mica sheets plated with silver electrodes (Silver Mica) or fused glass ribbon dielectrics provide exceptional RF Q-factor, high voltage stability, near-zero temperature drift (+35 ppm/°C), and radiation/extreme-temperature survival (+200°C for glass) from 1 pF to 10 nF.',
-          'Supercapacitors (Ultracapacitors): Bridge the gap between electrolytic capacitors and rechargeable batteries (0.1 F to 5,000 F per cell at 2.5 V–3.0 V max per cell). (1) Electrostatic Double-Layer Capacitors (EDLCs) store charge non-Faradaically in a Helmholtz ionic double layer (~0.5 nm thick) on activated carbon electrodes with huge surface area (~2,000 m²/g). (2) Pseudocapacitors store charge Faradaically via fast surface redox/intercalation reactions on metal oxides (RuO₂, MnO₂) or conducting polymers. (3) Hybrid Supercapacitors (Lithium-Ion Capacitors, LIC) combine an activated-carbon EDLC cathode with a pre-doped lithium-ion anode, raising cell voltage to 3.8 V and doubling energy density.',
+          'Supercapacitors (Ultracapacitors): Bridge the gap between electrolytic capacitors and rechargeable batteries (0.1 F to 5,000 F per cell at 2.5 V–2.7 V max per cell for mainstream EDLCs; 3.0 V cells exist in some series). (1) Electrostatic Double-Layer Capacitors (EDLCs) store charge non-Faradaically in a Helmholtz ionic double layer (~0.5 nm thick) on activated carbon electrodes with huge surface area (~2,000 m²/g). (2) Pseudocapacitors store charge Faradaically via fast surface redox/intercalation reactions on metal oxides (RuO₂, MnO₂) or conducting polymers. (3) Hybrid Supercapacitors (Lithium-Ion Capacitors, LIC) combine an activated-carbon EDLC cathode with a pre-doped lithium-ion anode, raising cell voltage to 3.8 V and doubling energy density.',
         ],
       },
     ],
@@ -293,10 +293,10 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         id: 'wc-cap-02-electrolytic-lifetime-dcbias',
         title: 'Comparing MLCC DC Bias Loss vs. Electrolytic Thermal Endurance in a 12 V Buck Output Stage',
         scenario:
-          'A synchronous buck converter outputs 12.0 V DC. Design Option A uses two 22 µF 16V 0603 X5R MLCCs in parallel, which suffer 65% capacitance loss at 12 V DC bias. Design Option B uses a 105°C-rated 100 µF wet aluminum electrolytic (L_0 = 2,000 hours at 105°C) operating at T_ambient = 55°C with a ripple-induced core temperature rise ΔT = +10°C. Calculate (1) the actual effective capacitance of Option A at 12 V, and (2) the expected lifetime of Option B in hours and years.',
+          'A synchronous buck converter outputs 12.0 V DC. Design Option A uses two 22 µF 16V 0603 X5R MLCCs in parallel, which — as an illustrative assumption for this exercise (no specific part is named; real retention is part-specific and must be taken from the manufacturer’s DC-bias curve) — suffer 65% capacitance loss at 12 V DC bias. Design Option B uses a 105°C-rated 100 µF wet aluminum electrolytic (L_0 = 2,000 hours at 105°C) operating at T_ambient = 55°C with a ripple-induced core temperature rise ΔT = +10°C. Calculate (1) the actual effective capacitance of Option A at 12 V, and (2) the expected lifetime of Option B in hours and years.',
         givenParameters: [
           { symbol: 'C_{\\text{nom,MLCC}}', value: '44', unit: 'µF', description: '2 × 22 µF nominal zero-bias capacitance' },
-          { symbol: '\\text{Derating}_{12\\text{V}}', value: '65', unit: '%', description: 'Ferroelectric DC-bias loss at 12 V in 0603 package' },
+          { symbol: '\\text{Derating}_{12\\text{V}}', value: '65', unit: '%', description: 'Illustrative assumed ferroelectric DC-bias loss at 12 V for a 0603 X5R-class part (exercise assumption, not a named part’s datasheet value)' },
           { symbol: 'L_0', value: '2000', unit: 'hours', description: 'Rated endurance at T_rated = 105°C' },
           { symbol: 'T_{\\text{core}}', value: '65', unit: '°C', description: '55°C ambient + 10°C ESR ripple self-heating' },
         ],
@@ -308,7 +308,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
             formulaLatex: 'C_{\\text{eff}} = C_{\\text{nom}} \\times (1 - 0.65)',
             substitutionLatex: 'C_{\\text{eff}} = 44\\,\\mu\\text{F} \\times 0.35 = 15.4\\,\\mu\\text{F}',
             result: '15.4 µF (instead of 44 µF!)',
-            explanation: 'A 65% loss drops the buck converter LC filter capacitance from 44 µF to 15.4 µF, shifting the loop crossover frequency up by √(44/15.4) = 1.69× and risking control-loop oscillation.',
+            explanation: 'Under this exercise’s illustrative 65% loss assumption, the buck converter LC filter capacitance drops from 44 µF to 15.4 µF, shifting the loop crossover frequency up by √(44/15.4) = 1.69× and risking control-loop oscillation. The 1.69× shift inherits the assumption — a real part’s shift must be computed from its own DC-bias curve.',
           },
           {
             stepNumber: 2,
@@ -321,7 +321,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         ],
         finalAnswer: 'Option A C_eff(12V) = 15.4 µF | Option B Lifetime = 32,000 hours (3.65 years)',
         engineeringConclusion:
-          'For 12 V buck outputs, either step up MLCC package size to 1206/1210 50V X7R (retaining >75% C) or pair a conductive polymer capacitor with high-frequency MLCCs.',
+          'For 12 V buck outputs, either step up MLCC package size to 1206/1210 50V X7R (which retains substantially more of its nominal capacitance under bias — verify the exact retention on the chosen part’s DC-bias curve) or pair a conductive polymer capacitor with high-frequency MLCCs.',
       },
     ],
     diagramIds: ['diag-cap-01-parallel-plate-efield', 'diag-cap-03-parasitic-esr-esl-impedance'],
@@ -334,7 +334,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
       'Connecting a standard 2.7 V supercapacitor directly across a 5.0 V logic rail without series balancing or voltage regulation, causing rapid electrolyte decomposition.',
     ],
     benchMeasurementTips: [
-      'A handheld DMM measures capacitance at near-zero DC bias (~0.5 V), so it will read 22 µF on an 0603 X5R capacitor that actually drops to 6 µF when installed on a 12 V rail.',
+      'A handheld DMM measures capacitance at near-zero DC bias (~0.5 V), so it will read 22 µF on an 0603 X5R capacitor that can drop to only a few µF when installed on a 12 V rail (illustratively ≈ 6 µF for parts of this class — the exact in-circuit value is part-specific; check the manufacturer DC-bias curve).',
     ],
     mentorPromptSuggestions: [
       'Explain why older LDO regulators like the LM1117 oscillate when stabilized with a pure low-ESR ceramic capacitor unless a small series resistor is added.',
@@ -462,6 +462,40 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         finalAnswer: 'X_C(60 Hz) = 1.21 MΩ | I_leak,AC = 0.199 mA (199 µA RMS)',
         engineeringConclusion:
           'This calculation proves why Class Y capacitors are restricted to a few nanofarads and why they must carry IEC 60384-14 Y1/Y2 safety certification.',
+      },
+      {
+        id: 'wc-cap-03-varactor-tuning',
+        title: 'Calculating Varactor Junction Capacitance at Two Tuning Voltages',
+        scenario:
+          'An abrupt-junction varactor (γ = 0.5) has zero-bias capacitance C_j0 = 30 pF and built-in potential V_bi = 0.70 V. It tunes an LC oscillator as the reverse bias V_R is swept from 3.0 V to 8.0 V. Calculate C_j at both bias points and the resulting capacitance tuning ratio.',
+        givenParameters: [
+          { symbol: 'C_{j0}', value: '30', unit: 'pF', description: 'Zero-bias junction capacitance' },
+          { symbol: 'V_{\\text{bi}}', value: '0.70', unit: 'V', description: 'Built-in barrier potential' },
+          { symbol: '\\gamma', value: '0.5', unit: 'dimensionless', description: 'Abrupt-junction doping exponent' },
+          { symbol: 'V_R', value: '3.0 / 8.0', unit: 'V', description: 'Reverse bias tuning voltages' },
+        ],
+        targetQuantity: 'Junction capacitance C_j at V_R = 3.0 V and 8.0 V, and the tuning ratio',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate C_j at V_R = 3.0 V',
+            formulaLatex: 'C_j(V_R) = \\frac{C_{j0}}{\\left(1 + \\frac{V_R}{V_{\\text{bi}}}\\right)^\\gamma}',
+            substitutionLatex: 'C_j(3.0\\,\\text{V}) = \\frac{30\\,\\text{pF}}{\\left(1 + \\frac{3.0}{0.70}\\right)^{0.5}} = \\frac{30}{\\sqrt{5.286}}',
+            result: 'C_j ≈ 13.0 pF',
+            explanation: 'At 3.0 V reverse bias the depletion region has widened enough to cut the capacitance from 30 pF to about 13.0 pF (13.05 pF before rounding).',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate C_j at V_R = 8.0 V and the tuning ratio',
+            formulaLatex: 'C_j(8.0\\,\\text{V}) = \\frac{30\\,\\text{pF}}{\\left(1 + \\frac{8.0}{0.70}\\right)^{0.5}} = \\frac{30}{\\sqrt{12.43}}',
+            substitutionLatex: 'C_j(8.0\\,\\text{V}) \\approx 8.51\\,\\text{pF}, \\quad \\text{tuning ratio} = \\frac{13.05}{8.51} \\approx 1.53',
+            result: 'C_j ≈ 8.51 pF; capacitance tuning ratio ≈ 1.53:1',
+            explanation: 'Because oscillator frequency scales as f ∝ 1/√C, this 1.53:1 capacitance swing raises the resonant frequency by √1.53 ≈ 1.24× (about +24%) across the 3 V to 8 V tuning range.',
+          },
+        ],
+        finalAnswer: 'C_j(3 V) ≈ 13.0 pF | C_j(8 V) ≈ 8.51 pF | Tuning ratio ≈ 1.53:1 (frequency ratio ≈ 1.24:1)',
+        engineeringConclusion:
+          'Raising the reverse bias always lowers C_j — the varactor is tuned purely by voltage, with no moving parts, exactly as eq-cap-05 states; keep the RF swing much smaller than V_R so the junction never approaches forward conduction.',
       },
     ],
     diagramIds: ['diag-cap-11-safety-xy-emi-rc-snubber'],
@@ -950,7 +984,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         heading: '1. Rectifier Smoothing, Input Bulk, PFC DC-Link, Hold-Up & Energy Buffering (Apps 1–4, 9, 12–15, 17–18)',
         bodyParagraphs: [
           'In AC-DC power supplies, a bridge rectifier converts sinusoidal AC into pulsating full-wave DC at 2·f_line (100 Hz or 120 Hz) that drops to zero volts every 8.33 ms / 10 ms. (1–3) Input Bulk Filtering & Rectifier Smoothing Capacitors are connected directly across the bridge rectifier output (or DC input jack) to store charge near the AC voltage peaks and supply load current during the valleys. If removed, the DC rail collapses to 0 V twice per cycle (100% ripple), causing downstream regulators to drop out at 100/120 Hz. If capacitance is too small, ripple voltage ΔV = I_load/(2fC) is excessive; if oversized without an NTC thermistor or precharge resistor, turn-on inrush current I_inrush = V_pk/R_loop can weld power switch contacts or blow rectifier diodes.',
-          '(4, 9, 12, 13–15, 17–18) SMPS Primary Bulk, Active PFC DC-Link, Ripple Management, Hold-Up Support & Discharge Networks: In an active Power Factor Correction (PFC) boost front end, the PFC DC-link capacitor (typically 380 V–400 V DC, 450 V rated 105°C electrolytic) absorbs BOTH the 100/120 Hz twice-line-frequency power pulsation AND the 65 kHz–130 kHz high-frequency boost switching ripple current. Multiple parallel capacitors or hybrid polymer+film banks are used to share RMS ripple current so internal ESR heating stays safe. Across every high-voltage DC bus (> 60 V), a permanent bleeder/discharge resistor network is connected in parallel so the capacitor bank discharges below 60 V within 1–5 seconds after mains removal.',
+          '(4, 9, 12, 13–15, 17–18) SMPS Primary Bulk, Active PFC DC-Link, Ripple Management, Hold-Up Support & Discharge Networks: In an active Power Factor Correction (PFC) boost front end, the PFC DC-link capacitor (typically 380 V–400 V DC, 450 V rated 105°C electrolytic) absorbs BOTH the 100/120 Hz twice-line-frequency power pulsation AND the 65 kHz–130 kHz high-frequency boost switching ripple current. Multiple parallel capacitors or hybrid polymer+film banks are used to share RMS ripple current so internal ESR heating stays safe. Across every high-voltage DC bus (> 60 V), a permanent bleeder/discharge resistor network is connected in parallel to discharge the capacitor bank after mains removal. There is no universal discharge time: the bus decays exponentially as V(t) = V₀·e^(−t/τ) with τ = R_bleed·C, so the time to fall below a safe threshold V_safe is t = τ·ln(V₀/V_safe) and must be computed from the actual R_bleed and C. Worked check against Circuit 6 in Lesson 13 (R_bleed = 300 kΩ across C_bulk = 100 µF, so τ = 30 s, starting from V₀ = 325 V): t = 30·ln(325/60) ≈ 51 s to fall below 60 V — and after only 5 s the bus is still at 325·e^(−5/30) ≈ 275 V. Never assume a bus is safe a few seconds after switch-off; always verify with a meter.',
         ],
         keyBullets: [
           'Rectifier Capacitor Peak Charging Current: Because the reservoir capacitor only charges during the brief 1–2 ms window near the AC peak when V_ac > V_cap, the RMS ripple current in the capacitor is typically 2.2× to 3.0× the DC load current I_load!',

@@ -112,7 +112,7 @@ export const NonOhmicCurvesDiagram: React.FC = () => (
     <path d="M82 540 C148 470, 176 458, 189 452 C202 446, 230 434, 296 382" fill="none" stroke={VIOLET} strokeWidth="3.5" />
     <text x="300" y="404" textAnchor="end" fontSize="15" fill={VIOLET}>+V clamp</text>
     <text x="78" y="524" fontSize="15" fill={VIOLET}>−V clamp</text>
-    <text x="189" y="576" textAnchor="middle" fontSize="15" fill={DIM}>idle: over 10 MΩ · surge: under 1 Ω</text>
+    <text x="189" y="576" textAnchor="middle" fontSize="15" fill={DIM}>idle: over 10 MΩ · surge: conducts sharply</text>
     {/* Panel D: NTC — R vs T, panel (366,336) */}
     <rect x="366" y="336" width="330" height="250" rx="10" fill={PANEL} stroke={EDGE} strokeWidth="2" />
     <text x="531" y="364" textAnchor="middle" fontSize="16" fontWeight="700" fill={SKY}>(D) NTC THERMISTOR · R–T</text>
@@ -132,7 +132,7 @@ export const NonOhmicCurvesDiagram: React.FC = () => (
       lines={[
         { t: 'Model: I_S = 1 pA, η = 1 → at V_D = 0.65 V: I_D = 72.0 mA', b: true },
         { t: 'Filament (worked): R_hot 240 Ω vs R_cold 18.0 Ω — no single R.', c: DIM },
-        { t: 'MOV: I = k·V^α, α ≈ 30–50 — off below clamp, near-short above.' },
+        { t: 'MOV: I = k·V^α, α ≈ 30–50 — off below clamp, strongly on above.' },
       ]}
     />
     <text x="24" y="792" fontSize="15" fill={DIM}>HOW TO READ: a bent curve has no single R — always quote R at a stated point.</text>
@@ -236,7 +236,7 @@ export const BenchSetupDiagram: React.FC = () => (
       header="FORMULA — R = V/I AT EVERY STEP (WORKED EXAMPLE: R_x = 470 Ω)"
       lines={[
         { t: 'Point 5: 10.00 V / 21.28 mA = 469.92 Ω · Point 1: 470.59 Ω', b: true },
-        { t: 'Five points average R = 470.16 Ω → nearest E96 1%: 470 Ω', c: DIM },
+        { t: 'Five points average R = 470.16 Ω → standard 470 Ω, E24 (5%)', c: DIM },
         { t: 'Sweep 2, 4, 6, 8, 10 V — log each (V, I) pair, then regress.' },
       ]}
     />
@@ -247,7 +247,7 @@ export const BenchSetupDiagram: React.FC = () => (
 );
 
 export const RegressionPlotDiagram: React.FC = () => (
-  <Svg title="The lesson's five measured points on a V against I plot: slope 470 ohms, an E96 value" h={764}>
+  <Svg title="The lesson's five measured points on a V against I plot: slope 470 ohms, a standard E24 value" h={764}>
     <Title>Regression renders the verdict: slope = resistance</Title>
     {/* axes: origin (120,400); x: I 0..25 mA -> 120 + I*20.8 ; y: V 0..11 -> 400 - V*30 */}
     <line x1="120" y1="80" x2="120" y2="400" stroke={LINE} strokeWidth="2.5" />
@@ -283,11 +283,11 @@ export const RegressionPlotDiagram: React.FC = () => (
       header="FORMULA — LEAST SQUARES: R_exp = Σ(I_k−Ī)(V_k−V̄) / Σ(I_k−Ī)²"
       lines={[
         { t: 'Worked data: R_k = 470.59 · 470.04 · 470.22 · 470.04 · 469.92 Ω', b: true },
-        { t: 'Mean R = 470.16 Ω · spread within ±0.07% · R² ≥ 0.9999 (lesson)', c: DIM },
+        { t: 'Mean R = 470.16 Ω · spread within ±0.091% (≈ ±0.09%) · R² ≥ 0.9999 (lesson)', c: DIM },
         { t: 'Model check (100 Ω part): (5.0−1.0)/(50.5−10.1 mA) = 99.01 Ω' },
       ]}
     />
-    <text x="360" y="726" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>Verdict: OHMIC — 470.16 Ω is a standard 470 Ω, 1% (E96) resistor.</text>
+    <text x="360" y="726" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>Verdict: OHMIC — 470.16 Ω is a standard 470 Ω, E24 (5%) resistor.</text>
     <text x="24" y="752" fontSize="15" fill={DIM}>§12 note: real points scatter by instrument uncertainty — R² over 0.999 confirms the law.</text>
   </Svg>
 );

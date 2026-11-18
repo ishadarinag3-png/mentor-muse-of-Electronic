@@ -198,7 +198,7 @@ export const InductorInteractiveCalculators: React.FC<InductorInteractiveCalcula
                   <MetricBox label="Stored Energy E_L" value={`${res.storedEnergyMj.toFixed(3)} mJ`} />
                   <MetricBox label="Flux Linkage λ" value={`${(res.fluxLinkageWbTurns * 1000).toFixed(3)} mWb·t`} />
                   <MetricBox label="Unclamped Kickback" value={`${res.estimatedKickbackVolts.toFixed(0)} V`} highlight />
-                  <MetricBox label="Peak Clamp Power" value={`${res.averageDischargePowerWatts.toFixed(0)} W`} />
+                  <MetricBox label="Average Discharge Power (E/Δt)" value={`${res.averageDischargePowerWatts.toFixed(0)} W`} />
                 </div>
                 <StepsAndWarnings steps={res.steps} assumptions={res.assumptions} warnings={res.warnings} />
               </>
@@ -227,7 +227,7 @@ export const InductorInteractiveCalculators: React.FC<InductorInteractiveCalcula
             {res.valid ? (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <MetricBox label="Wheeler Corrected L" value={`${res.wheelerCorrectedUh.toFixed(3)} µH`} highlight />
+                  <MetricBox label="Wheeler-approximation L" value={`${res.wheelerCorrectedUh.toFixed(3)} µH`} highlight />
                   <MetricBox label="Ideal Long-Solenoid L" value={`${res.idealLongSolenoidUh.toFixed(3)} µH`} />
                   <MetricBox label="Cross-Section A" value={`${res.crossSectionAreaMm2.toFixed(1)} mm²`} />
                   <MetricBox label="Aspect Ratio l/d" value={res.lengthToDiameterRatio.toFixed(2)} />

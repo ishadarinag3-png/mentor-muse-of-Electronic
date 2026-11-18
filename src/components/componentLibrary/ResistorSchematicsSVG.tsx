@@ -12,7 +12,9 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
   switch (diagramId) {
     case 'diag-res-01-led-current-limiter':
       return (
-        <svg viewBox="0 0 680 280" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 378" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">LED Current Limiter — R1 Drops V_CC − V_F at I_F = 10 mA</text>
+          
           {/* Grid lines */}
           <defs>
             <pattern id="grid-res-01" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -84,12 +86,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="415" y="260" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="290" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="310" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — R1 = (V_CC − V_F) ÷ I_F = (5.00 − 2.00) V ÷ 10.0 mA = 300 Ω</text>
+            <text x="28" y="326" fill="#e2e8f0" fontSize="10" fontFamily="monospace">Check: V_R1 = 3.00 V · P_R1 = V × I = 3.00 V × 10.0 mA = 30 mW (0.25 W part: 8× margin)</text>
         </svg>
       );
 
     case 'diag-res-02-voltage-divider-loaded':
       return (
-        <svg viewBox="0 0 680 310" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 408" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">Loaded Voltage Divider — R_L Parallels R2 and Sags V_OUT</text>
+          
           <defs>
             <marker id="arrow-res-02" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
@@ -172,12 +180,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="275" y="305" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="320" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="340" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — Unloaded: V_OUT = V_IN × R2 ÷ (R1 + R2) = 10.0 × 10 ÷ 20 = 5.00 V</text>
+            <text x="28" y="356" fill="#e2e8f0" fontSize="10" fontFamily="monospace">Loaded: R2 ∥ R_L = 6.67 kΩ → V_OUT = 10.0 × 6.67 ÷ 16.67 = 4.00 V · KCL: I_1 = I_2 + I_L</text>
         </svg>
       );
 
     case 'diag-res-03-digital-pull-up':
       return (
-        <svg viewBox="0 0 680 290" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 388" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">Pull-Up Resistor — GPIO Defaults HIGH, Switch Pulls LOW</text>
+          
           <circle cx="220" cy="35" r="6" fill="#10b981" />
           <text x="155" y="24" fill="#10b981" fontSize="13" fontFamily="monospace" fontWeight="bold">
             +V_DD = +3.30 V
@@ -231,12 +245,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="185" y="282" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="300" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="320" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — SW1 closed: I_PU = V_DD ÷ R_PU = 3.30 V ÷ 10.0 kΩ = 0.33 mA (SW1 open: ≈ 0 A)</text>
+            <text x="28" y="336" fill="#e2e8f0" fontSize="10" fontFamily="monospace">States: SW1 open → V_GPIO = +3.30 V (Logic 1) · SW1 closed → V_GPIO = 0.00 V (Logic 0)</text>
         </svg>
       );
 
     case 'diag-res-04-digital-pull-down':
       return (
-        <svg viewBox="0 0 680 290" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 388" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">Pull-Down Resistor — GPIO Defaults LOW, Switch Drives HIGH</text>
+          
           <circle cx="220" cy="35" r="6" fill="#10b981" />
           <text x="155" y="24" fill="#10b981" fontSize="13" fontFamily="monospace" fontWeight="bold">
             +V_DD = +3.30 V
@@ -289,12 +309,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="185" y="285" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="300" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="320" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — SW1 closed: I_PD = V_DD ÷ R_PD = 3.30 V ÷ 10.0 kΩ = 0.33 mA (SW1 open: ≈ 0 A)</text>
+            <text x="28" y="336" fill="#e2e8f0" fontSize="10" fontFamily="monospace">States: SW1 open → V_GPIO = 0.00 V (Logic 0) · SW1 closed → V_GPIO = +3.30 V (Logic 1)</text>
         </svg>
       );
 
     case 'diag-res-05-bjt-base-bias':
       return (
-        <svg viewBox="0 0 680 310" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 408" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">NPN BJT Switch — Forced-β Saturation via R_B and R_C</text>
+          
           {/* +VCC = +12.0V */}
           <circle cx="430" cy="30" r="6" fill="#10b981" />
           <text x="370" y="20" fill="#10b981" fontSize="13" fontFamily="monospace" fontWeight="bold">
@@ -380,12 +406,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="335" y="298" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="320" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="340" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — I_B = (V_IN − V_BE) ÷ R_B = (3.30 − 0.75) V ÷ 2.2 kΩ = 1.16 mA</text>
+            <text x="28" y="356" fill="#e2e8f0" fontSize="10" fontFamily="monospace">I_C = (V_CC − V_CE(sat)) ÷ R_C = (12.0 − 0.15) V ÷ 1.0 kΩ = 11.85 mA · β_forced = 11.85 ÷ 1.16 ≈ 10.2</text>
         </svg>
       );
 
     case 'diag-res-06-mosfet-gate-drive':
       return (
-        <svg viewBox="0 0 680 310" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 408" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">MOSFET Gate Drive — Series R_G Damping + R_GS Bleed</text>
+          
           {/* +V_BUS = +24.0V */}
           <circle cx="460" cy="30" r="6" fill="#10b981" />
           <text x="395" y="20" fill="#10b981" fontSize="13" fontFamily="monospace" fontWeight="bold">
@@ -470,12 +502,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="275" y="298" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             Kelvin Source GND (0 V)
           </text>
+        
+          <rect x="16" y="320" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="340" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — I_D = V_BUS ÷ R_LOAD = 24.0 V ÷ 12 Ω = 2.00 A · V_DS(on) = +0.04 V (spec)</text>
+            <text x="28" y="356" fill="#e2e8f0" fontSize="10" fontFamily="monospace">Gate edge: I_G(peak) ≈ ±0.85 A for ~35 ns charging C_iss (spec) · DC gate current = 0 A</text>
         </svg>
       );
 
     case 'diag-res-07-rc-lowpass-filter':
       return (
-        <svg viewBox="0 0 680 280" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 378" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">RC Low-Pass Filter — f_c = 1.007 kHz, τ = 158 µs</text>
+          
           {/* Input AC Source V_IN(t) */}
           <circle cx="95" cy="155" r="24" fill="rgba(16,185,129,0.12)" stroke="#10b981" strokeWidth="2.5" />
           <path d="M 83 155 Q 89 143, 95 155 T 107 155" fill="none" stroke="#10b981" strokeWidth="2.2" />
@@ -502,7 +540,7 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <circle cx="410" cy="95" r="5" fill="#38bdf8" />
           <circle cx="540" cy="95" r="5" fill="#38bdf8" />
           <text x="465" y="75" fill="#38bdf8" fontSize="13" fontFamily="monospace" fontWeight="bold">
-            V_OUT(t) (f_c = 1.00 kHz)
+            V_OUT(t) (f_c = 1.007 kHz)
           </text>
           <text x="465" y="122" fill="#cbd5e1" fontSize="11" fontFamily="monospace">
             τ = R1·C1 = 158 µs
@@ -528,12 +566,18 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="225" y="264" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             GND (0.00 V)
           </text>
+        
+          <rect x="16" y="290" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="310" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — f_c = 1 ÷ (2πR1C1) = 1 ÷ (2π × 1.58 kΩ × 100 nF) = 1.007 kHz · τ = R1C1 = 158 µs</text>
+            <text x="28" y="326" fill="#e2e8f0" fontSize="10" fontFamily="monospace">At f_c: X_C1 = R1 = 1.58 kΩ → |H| = 0.707 (−3.01 dB, −45°) · roll-off −20 dB/decade</text>
         </svg>
       );
 
     case 'diag-res-08-kelvin-current-shunt':
       return (
-        <svg viewBox="0 0 680 320" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+        <svg viewBox="0 -30 680 418" className="w-full h-auto bg-slate-950/90 rounded-lg border border-slate-800">
+          <text x="20" y="-10" fill="#fbbf24" fontSize="12" fontFamily="monospace" fontWeight="bold">Kelvin 4-Wire Shunt — Sense Taps Carry ≈ No Current</text>
+          
           {/* High Current Force Path on Left */}
           <circle cx="160" cy="30" r="6" fill="#10b981" />
           <text x="85" y="20" fill="#10b981" fontSize="13" fontFamily="monospace" fontWeight="bold">
@@ -576,10 +620,10 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <line x1="178" y1="208" x2="395" y2="208" stroke="#38bdf8" strokeWidth="2" strokeDasharray="5 3" />
 
           <text x="205" y="144" fill="#38bdf8" fontSize="12" fontFamily="monospace" fontWeight="bold">
-            Kelvin Sense+ (S+ = +40.0 mV, I_sense ≈ 0 A)
+            Kelvin Sense+ (S+ = +40.0 mV, I_sense &lt; 20 µA)
           </text>
           <text x="205" y="226" fill="#38bdf8" fontSize="12" fontFamily="monospace" fontWeight="bold">
-            Kelvin Sense- (S- =  0.0 mV, I_sense ≈ 0 A)
+            Kelvin Sense- (S- =  0.0 mV, I_sense &lt; 20 µA)
           </text>
 
           {/* Current-Sense Amplifier U1 Triangle */}
@@ -612,6 +656,10 @@ export const ResistorSchematicGraphic: React.FC<{ diagramId: ResistorDiagramId }
           <text x="115" y="308" fill="#94a3b8" fontSize="12" fontFamily="monospace">
             Power GND (0 V)
           </text>
+        
+          <rect x="16" y="330" width="648" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
+            <text x="28" y="350" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — V_sense = I_LOAD × R_SHUNT = 20.0 A × 2.00 mΩ = 40.0 mV · P = I²R = 0.80 W</text>
+            <text x="28" y="366" fill="#e2e8f0" fontSize="10" fontFamily="monospace">V_OUT = Gain × V_sense = 50 V/V × 40.0 mV = 2.000 V · I_sense &lt; 20 µA (spec) → no lead-drop error</text>
         </svg>
       );
   }

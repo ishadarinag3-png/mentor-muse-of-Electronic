@@ -238,7 +238,7 @@ export const CAPACITOR_APPLICATION_CATALOGUE: ComponentApplicationEntry[] = [
     typicalValues: 'Touch/MEMS: 2 pF–50 pF (ΔC = 0.1 pF–5 pF); S/H & Dual-Slope Integrator: 1 nF–470 nF Polypropylene / C0G',
     selectionCriteria: [
       'Guard capacitive sensor traces with driven shield rings to cancel stray parasitic capacitance.',
-      'Use Polypropylene or Polystyrene (DA < 0.01%) for sample-and-hold and dual-slope integrating ADCs.',
+      'Use Polypropylene or Polystyrene (DA < 0.01%, a typical class figure for the dielectric — verify against the specific part datasheet) for sample-and-hold and dual-slope integrating ADCs.',
     ],
     failureIfMisdesigned:
       'High dielectric absorption in sample-and-hold capacitors causes non-linear memory cross-talk between consecutive measurements.',
@@ -253,7 +253,7 @@ export const CAPACITOR_APPLICATION_CATALOGUE: ComponentApplicationEntry[] = [
     deviceClassification: 'linear-fixed-passive',
     circuitRole:
       'Supercapacitors provide multi-Farad backup power and energy-harvesting storage; motor-start/run capacitors create auxiliary phase shift for single-phase AC induction motors; charge pumps and Cockcroft-Walton cascades multiply or invert DC voltages without inductors.',
-    governingEquationLatex: 'E_{\\text{bank}} = \\frac{1}{2} C V^2, \\qquad V_{\\text{out,CW}} \\approx 2 N V_{\\text{pk}} - \\frac{I_{\\text{load}}}{f C}\\left(\\frac{2}{3}N^3 + \\frac{1}{2}N^2\\right)',
+    governingEquationLatex: 'E_{\\text{bank}} = \\frac{1}{2} C V^2, \\qquad V_{\\text{out,CW}} \\approx 2 N V_{\\text{pk}} - \\frac{I_{\\text{load}}}{f C}\\left(\\frac{2}{3}N^3 + \\frac{1}{2}N^2 - \\frac{N}{6}\\right)',
     typicalValues: 'Supercaps: 0.1 F–3,000 F (2.7 V/cell); Motor Run: 5 µF–60 µF 370/440 VAC PP Film; Charge Pump: 100 nF–10 µF X7R',
     selectionCriteria: [
       'Limit supercapacitor charging inrush current and never exceed 2.7 V per EDLC cell.',
@@ -274,13 +274,13 @@ export const CAPACITOR_TECHNOLOGY_COMPARISON_TABLE: ComponentComparisonRow[] = [
     classification: 'linear-fixed-passive',
     typicalTolerance: '±0.1 pF to ±5%',
     tcrRangePpm: '0 ± 30 ppm/°C (-55°C to +125°C)',
-    powerRatingRange: 'High RF Q (> 1,000); 1 pF – 100 nF',
+    powerRatingRange: 'High RF Q (> 1,000); 0.5 pF – 100 nF (typical practical range, as in Lesson 2)',
     maxWorkingVoltage: '16 V to 3,000 V DC',
     noisePerformance: 'Zero piezoelectric noise; ultra-low DA (< 0.05%)',
     pulseHandling: 'Excellent high dV/dt & RF current',
     inductanceParasitic: 'Ultra-low ESL (0.3–0.8 nH in SMD)',
     primaryApplications: 'Crystal load caps, RF matching/tanks, PLL loop filters, SAR ADC charge buckets, active filters',
-    limitations: 'Lower volumetric capacitance density (practical ceiling ~100 nF–220 nF in large SMD).',
+    limitations: 'Lower volumetric capacitance density (practical ceiling ~100 nF; exceptional large-case parts reach ~220 nF).',
   },
   {
     technologyName: '2. Class 2 Ceramic (X7R / X5R / Y5V MLCC)',
@@ -392,9 +392,9 @@ export const CAPACITOR_TECHNOLOGY_COMPARISON_TABLE: ComponentComparisonRow[] = [
     typicalTolerance: '-10% / +30%',
     tcrRangePpm: '-40°C to +65°C/+85°C operating window',
     powerRatingRange: '0.1 F to 5,000 F; ESR from 0.2 mΩ to 30 Ω',
-    maxWorkingVoltage: '2.5 V – 3.0 V per cell (3.8 V for Hybrid LIC)',
+    maxWorkingVoltage: '2.5 V – 2.7 V per cell typical for EDLC (3.0 V cells exist in some series; 3.8 V for Hybrid LIC)',
     noisePerformance: 'High self-discharge/leakage compared to film',
-    pulseHandling: '500,000+ deep charge/discharge cycles',
+    pulseHandling: '500,000+ deep charge/discharge cycles (typical class figure; exact endurance is part-specific)',
     inductanceParasitic: 'DC / low-frequency energy storage only (< 10 Hz)',
     primaryApplications: 'RTC/SRAM memory backup, smart-meter last-gasp burst, regenerative braking, solar energy harvesting',
     limitations: 'Very low cell voltage (requires series balancing above 2.7 V); cannot filter AC/switching ripple.',
@@ -639,7 +639,7 @@ export const CAPACITOR_CIRCUIT_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     ],
     nodeVoltages: [
       { nodeName: 'V_pk (Peak Charge)', nominalValue: '+15.6 V', meaning: 'V_sec√2 - 2·V_F' },
-      { nodeName: 'V_trough (Minimum Valley)', nominalValue: '+13.2 V', meaning: 'V_pk - ΔV_ripple (must stay above LDO dropout)' },
+      { nodeName: 'V_trough (Minimum Valley)', nominalValue: '+13.3 V', meaning: 'V_pk - ΔV_ripple, with ΔV_ripple = I_load / (f_ripple · C) = 0.50 / (100 × 2,200 µF) ≈ 2.27 V (the formula panel rounds this to ≈ 2.3 V); must stay above LDO dropout' },
     ],
     currentPaths: [
       { branchName: 'Diode Conduction Pulse', direction: 'Flows only when |v_ac(t)| > v_C(t)', nominalValue: 'I_pk ≈ 3× to 5× I_load' },
@@ -751,6 +751,7 @@ export const CAPACITOR_CIRCUIT_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
       'In an op-amp integrator, negative feedback holds the inverting input at virtual ground (0 V), forcing all input current I = V_in/R_in through the feedback capacitor C_int to produce a linear ramp.',
     designPitfalls: [
       'Omitting R_f across C_int allows nanoampere op-amp bias current to integrate until the output saturates against the supply rail.',
+      'Simplification note: the 555 half of this diagram omits the Pin-5 control-voltage bypass capacitor (10 nF) and the supply decoupling that Lessons 9 and 14 themselves require — the drawing is simplified, and a real build must include both.',
     ],
     linkedCalculatorId: 'calc-cap-03-rc-time-constant',
   },
@@ -915,7 +916,7 @@ export const CAPACITOR_CALCULATORS_META: ComponentInteractiveCalculatorMeta[] = 
   {
     id: 'calc-cap-07-series-capacitors',
     title: '7. Series Capacitor Network & Voltage-Sharing Calculator',
-    shortDescription: 'Compute reciprocal series capacitance C_eq, per-capacitor voltage division V_k = Q/C_k, and balancing resistor R_bal.',
+    shortDescription: 'Compute reciprocal series capacitance C_eq, per-capacitor voltage division V_k = Q/C_k, and balancing resistor R_bal ≤ 2·ΔV_max/ΔI_leak (leakage-mismatch bound from Lesson 5).',
     primaryFormulaLatex: '\\frac{1}{C_{\\text{eq}}} = \\sum_{k=1}^N \\frac{1}{C_k}, \\qquad V_k = V_{\\text{total}} \\frac{C_{\\text{eq}}}{C_k}',
     variables: [
       { symbol: 'C_{\\text{eq}}', name: 'Series Equivalent Capacitance', unit: 'µF', description: 'Always smaller than smallest C_k' },

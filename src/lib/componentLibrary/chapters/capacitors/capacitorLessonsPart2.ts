@@ -219,16 +219,16 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           },
           {
             stepNumber: 2,
-            label: 'Select C_snub ≈ 2 × C_oss to 3 × C_oss and compute snubber resistor power',
+            label: 'Select C_snub (guidance ≈ 2 × C_oss to 3 × C_oss; this example uses 4.7 nF = 1.74 × C_oss — see explanation) and compute snubber resistor power',
             formulaLatex: 'C_{\\text{snub}} = 4.7\\,\\text{nF (C0G)}, \\qquad P_{R_{\\text{snub}}} = f_{\\text{sw}} C_{\\text{snub}} V_{\\text{bus}}^2',
             substitutionLatex: 'P_{R_{\\text{snub}}} = (200 \\times 10^3\\,\\text{Hz})(4.7 \\times 10^{-9}\\,\\text{F})(24.0\\,\\text{V})^2',
             result: '0.541 W → Use a 1 W (e.g. 2512 or two parallel 1206) resistor',
-            explanation: 'C_snub must be a C0G/NP0 ceramic or PP film capacitor so it does not overheat at 200 kHz.',
+            explanation: 'Honest bookkeeping: the chosen 4.7 nF is 4.7 / 2.70 = 1.74 × C_oss — just below the usual 2× to 3× guidance band. It still raises the total switch-node capacitance to 2.70 + 4.7 = 7.4 nF and keeps dissipation at 0.541 W, so it is a workable, slightly under-damped choice; a design needing maximum damping should stay inside the 2× to 3× band (5.4 nF to 8.1 nF here) and re-check the higher dissipation. C_snub must be a C0G/NP0 ceramic or PP film capacitor so it does not overheat at 200 kHz.',
           },
         ],
         finalAnswer: 'R_snub = 2.2 Ω (1 W rated) | C_snub = 4.7 nF 50V C0G | P_Rsnub = 0.541 W',
         engineeringConclusion:
-          'Making C_snub unnecessarily large wastes excessive power P = f_sw · C_snub · V²; 2× to 3× C_oss is the engineering sweet spot.',
+          'Making C_snub unnecessarily large wastes excessive power P = f_sw · C_snub · V²; 2× to 3× C_oss is the usual engineering sweet spot — note this example’s 4.7 nF (1.74 × C_oss) sits just below that band, trading a little damping for lower dissipation, as Step 2 explains.',
       },
     ],
     diagramIds: ['diag-cap-11-safety-xy-emi-rc-snubber', 'diag-cap-03-parasitic-esr-esl-impedance'],
@@ -293,7 +293,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'cap-l11-s2',
         heading: '2. Supercapacitors, Pulse Energy, Motor Start/Run & Capacitive Power Conversion (Apps 89–100)',
         bodyParagraphs: [
-          '(89–94, 100) Supercapacitor Energy Storage, Backup Power, Memory Backup, Energy Harvesting & Camera Flash / Pulse Banks: Supercapacitors (EDLCs, 0.1 F to 3,000 F at 2.7 V) provide > 500,000 charge/discharge cycles for RTC memory backup, smart-meter ”last-gasp” cellular transmission during power outages, and solar/vibrational energy harvesting buffers. Because an uncharged supercapacitor looks like a dead short (ESR < 50 mΩ), it MUST be charged through a current-limiting resistor or constant-current buck/boost charger! For camera xenon flash tubes and pulse lasers, photoflash electrolytic or metallised film banks (300 V–400 V, 100 µF–1,000 µF) dump 10 J–100 J in < 1 ms.',
+          '(89–94, 100) Supercapacitor Energy Storage, Backup Power, Memory Backup, Energy Harvesting & Camera Flash / Pulse Banks: Supercapacitors (EDLCs, 0.1 F to 3,000 F at 2.7 V) typically provide > 500,000 charge/discharge cycles (a generic class figure — exact endurance is part-specific, so check the chosen part’s datasheet) for RTC memory backup, smart-meter ”last-gasp” cellular transmission during power outages, and solar/vibrational energy harvesting buffers. Because an uncharged supercapacitor looks like a dead short (ESR < 50 mΩ), it MUST be charged through a current-limiting resistor or constant-current buck/boost charger! For camera xenon flash tubes and pulse lasers, photoflash electrolytic or metallised film banks (300 V–400 V, 100 µF–1,000 µF) dump 10 J–100 J in < 1 ms.',
           '(95) Motor-Start vs. Motor-Run Capacitors: Single-phase AC induction motors cannot self-start without a phase-shifted auxiliary winding current. A Motor-Start Capacitor (typically 100 µF–600 µF non-polarised AC electrolytic in a black phenolic case) provides a large 90° phase shift for high starting torque but is rated ONLY for intermittent duty (< 3 seconds per start) and is disconnected by a centrifugal switch once the motor reaches 75% speed. A Motor-Run Capacitor (typically 5 µF–60 µF self-healing metallised polypropylene film rated 370 V AC or 440 V AC) remains in the auxiliary winding circuit continuously to optimize running power factor and efficiency.',
           '(96–99) Capacitive Power Conversion, Voltage Multipliers, Charge Pumps & Switched-Capacitor Converters: A Villard / Greinacher / Cockcroft-Walton cascade of diodes and capacitors steps AC up to several kilovolts DC for air ionizers, photomultipliers, and X-ray supplies without a high-voltage transformer. Switched-capacitor 2:1 divide-by-two battery chargers achieve > 97% efficiency in smartphone fast charging.',
         ],
@@ -352,6 +352,41 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         finalAnswer: 'RTC Sleep Backup = 3.47 days | End-of-Burst Voltage = 3.10 V (0.30 V ESR drop + 1.60 V ΔQ/C drop)',
         engineeringConclusion:
           'Coin-cell style high-ESR supercapacitors (ESR = 30 Ω) cannot support a 1.2 A burst (1.2 A × 30 Ω = 36 V drop!); always select low-ESR wound cylindrical EDLCs for pulse loads.',
+      },
+      {
+        id: 'wc-cap-11-cockcroft-walton',
+        title: 'Calculating Cockcroft–Walton Output Voltage and Load Drop for a 2-Stage Multiplier',
+        scenario:
+          'A 2-stage Cockcroft–Walton cascade (N = 2) is driven from a transformer secondary with V_pk = 12.0 V at f = 50 Hz. Every stage capacitor is C = 10 µF and the load draws I_load = 1.0 mA. Calculate the ideal no-load output and the loaded output using the app-cap-14 drop expression (including the −N/6 term).',
+        givenParameters: [
+          { symbol: 'N', value: '2', unit: 'stages', description: 'Number of CW stages' },
+          { symbol: 'V_{\\text{pk}}', value: '12.0', unit: 'V', description: 'Peak AC drive voltage' },
+          { symbol: 'C', value: '10', unit: 'µF', description: 'Capacitance of each stage capacitor' },
+          { symbol: 'f', value: '50', unit: 'Hz', description: 'Drive frequency' },
+          { symbol: 'I_{\\text{load}}', value: '1.0', unit: 'mA', description: 'DC load current' },
+        ],
+        targetQuantity: 'Ideal output 2N·V_pk, load drop, and loaded output voltage',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate the ideal no-load output',
+            formulaLatex: 'V_{\\text{out,ideal}} = 2 N V_{\\text{pk}}',
+            substitutionLatex: 'V_{\\text{out,ideal}} = 2 \\times 2 \\times 12.0\\,\\text{V}',
+            result: '48.0 V (no load)',
+            explanation: 'Each stage adds 2·V_pk in the ideal, unloaded cascade.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate the load drop and the loaded output',
+            formulaLatex: '\\Delta V = \\frac{I_{\\text{load}}}{f C}\\left(\\frac{2}{3}N^3 + \\frac{1}{2}N^2 - \\frac{N}{6}\\right)',
+            substitutionLatex: '\\Delta V = \\frac{0.001\\,\\text{A}}{50 \\times 10 \\times 10^{-6}} \\left(\\frac{16}{3} + 2 - \\frac{1}{3}\\right) = 2.0 \\times 7.0',
+            result: 'ΔV = 14.0 V, so V_out ≈ 48.0 − 14.0 = 34.0 V at 1.0 mA',
+            explanation: 'The bracket evaluates to exactly 7.0 for N = 2 (5.333 + 2 − 0.333), and I/(fC) = 2.0 V, giving a 14.0 V drop — the drop grows roughly as N³, which is why high-stage-count multipliers sag heavily under load.',
+          },
+        ],
+        finalAnswer: 'V_out(ideal) = 48.0 V | ΔV = 14.0 V at 1.0 mA | V_out(loaded) ≈ 34.0 V',
+        engineeringConclusion:
+          'A Cockcroft–Walton multiplier’s headline 2N·V_pk is a no-load figure: always subtract the (I/fC)(⅔N³ + ½N² − N/6) drop at the real load current, and raise f or C when the sag is unacceptable.',
       },
     ],
     diagramIds: ['diag-cap-12-supercap-backup-charge-pump'],
@@ -444,7 +479,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'wc-cap-12-buck-transient-cout',
         title: 'Sizing Output Capacitance for a 12 V → 3.3 V Buck Converter Facing a 4.0 A Load Step',
         scenario:
-          'A 12.0 V to 3.30 V buck converter uses a L = 4.7 µH inductor and powers an FPGA whose current jumps by ΔI_step = 4.0 A in 50 ns. The 3.3 V rail must not droop by more than ΔV_undershoot = 100 mV (0.10 V). Calculate the minimum effective output capacitance C_out,min required to absorb the inductor energy deficit, and specify the nominal 16V X7R MLCC capacitance needed if DC-bias derating at 3.3 V is 20%.',
+          'A 12.0 V to 3.30 V buck converter uses a L = 4.7 µH inductor and powers an FPGA whose current jumps by ΔI_step = 4.0 A in 50 ns. The 3.3 V rail must not droop by more than ΔV_undershoot = 100 mV (0.10 V). Calculate the minimum effective output capacitance C_out,min required to absorb the inductor energy deficit, and specify the nominal 16V X7R MLCC capacitance needed if DC-bias derating at 3.3 V is 20% (an illustrative assumption for this exercise — no specific part is named, and a real design must use the chosen part’s manufacturer DC-bias curve).',
         givenParameters: [
           { symbol: 'L', value: '4.7', unit: 'µH', description: 'Buck power inductor (4.7 × 10⁻⁶ H)' },
           { symbol: '\\Delta I_{\\text{step}}', value: '4.0', unit: 'A', description: 'Transient load current step' },
@@ -463,7 +498,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           },
           {
             stepNumber: 2,
-            label: 'Account for 20% MLCC DC-bias derating and -10% tolerance',
+            label: 'Account for the assumed illustrative 20% MLCC DC-bias derating and -10% tolerance',
             formulaLatex: 'C_{\\text{nom}} = \\frac{C_{\\text{out,eff}}}{0.80 \\times 0.90}',
             substitutionLatex: 'C_{\\text{nom}} = \\frac{43.22\\,\\mu\\text{F}}{0.72} = 60.0\\,\\mu\\text{F}',
             result: '60.0 µF → Use three parallel 22 µF 16V 1206 X7R capacitors (66 µF nominal)',
@@ -472,7 +507,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         ],
         finalAnswer: 'C_out,eff = 43.2 µF | Select 3 × 22 µF 16V 1206 X7R MLCCs in parallel (66 µF nominal)',
         engineeringConclusion:
-          'Always factor in both manufacturing tolerance (-10%) and DC-bias derating (-20%) when translating required effective capacitance into a BOM part selection.',
+          'Always factor in both manufacturing tolerance (-10%) and DC-bias derating (here an illustrative -20%; use the selected part’s own DC-bias curve in a real BOM) when translating required effective capacitance into a BOM part selection.',
       },
     ],
     diagramIds: ['diag-cap-06-buck-cin-cout-current-paths', 'diag-cap-07-mcu-multi-tier-decoupling'],
@@ -539,7 +574,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'cap-l13-s2',
         heading: '2. Circuits 6–10: SMPS DC-Link, MCU Decoupling, RC Low-Pass, RC High-Pass & Amplifier AC Coupling',
         bodyParagraphs: [
-          'Circuit 6 — SMPS Primary DC-Link Capacitor: Schematic: 230 VAC Mains → Fuse + NTC (5 Ω cold) + X2/Y2 EMI Filter → Bridge → C_bulk (100 µF 400V 105°C Low-ESR Electrolytic) || R_bleed (2 × 150 kΩ 1206 in series = 300 kΩ). Calculation: V_bus = 230√2 ≈ 325 V DC; E_stored = ½(100µF)(325)² = 5.28 J; Hold-up for 65 W load down to 210 V = ½(80µF)(325² - 210²)/72W = 34.2 ms; Bleeder τ = 300 kΩ × 100 µF = 30 ms·1000 = 30 s. Safety/Troubleshooting: Wait until DMM confirms V_bus < 10 V before touching primary!',
+          'Circuit 6 — SMPS Primary DC-Link Capacitor: Schematic: 230 VAC Mains → Fuse + NTC (5 Ω cold) + X2/Y2 EMI Filter → Bridge → C_bulk (100 µF 400V 105°C Low-ESR Electrolytic) || R_bleed (2 × 150 kΩ 1206 in series = 300 kΩ). Calculation: V_bus = 230√2 ≈ 325 V DC; E_stored = ½(100µF)(325)² = 5.28 J; Hold-up for 65 W load down to 210 V = ½(80µF)(325² - 210²)/72W = 34.2 ms; Bleeder τ = 300 kΩ × 100 µF = 30 ms·1000 = 30 s, so the bus needs t = τ·ln(325/60) ≈ 51 s to fall below 60 V and is still at ≈ 275 V after only 5 s (see the τ-based discharge rule in Lesson 7). Safety/Troubleshooting: Wait until DMM confirms V_bus < 10 V before touching primary!',
           'Circuit 7 — Microcontroller Multi-Tier Decoupling (STM32 / ATmega328P): Schematic: 3.3 V Rail → C_bulk (10 µF 10V 0805 X7R at board entry) + 4× C_dec (100 nF 0402 X7R placed < 1.5 mm from each VDD/VSS pin pair) + Ferrite Bead (600 Ω @ 100 MHz) feeding VDDA with 1 µF X7R + 10 nF C0G. Calculation: For a ΔI = 150 mA clock-edge spike over Δt = 2 ns, ΔQ = 0.3 nC; a local 100 nF cap droops by only ΔV = ΔQ/C = 3.0 mV. Troubleshooting: Missing VDDA decoupling causes ±15 LSB noisy ADC readings.',
           'Circuit 8 — Passive RC Low-Pass Filter: Schematic: V_in → R = 1.59 kΩ (1% Metal Film) → V_out → C = 100 nF (5% C0G/Polypropylene) to GND. Calculation: f_c = 1/(2π × 1590 × 100nF) = 1,001 Hz (τ = 159 µs). Expected Measurement: At 100 Hz, V_out = 0.995 V_in (0 dB); at 1.0 kHz, V_out = 0.707 V_in (-3.01 dB, φ = -45°); at 10 kHz, V_out = 0.100 V_in (-20 dB). Selection Limitation: Downstream load R_L must be ≥ 100 kΩ to avoid loading error.',
           'Circuit 9 — Passive RC High-Pass Filter: Schematic: V_in → Series C = 100 nF (Polypropylene) → V_out → Shunt R = 1.59 kΩ to GND. Calculation: f_c = 1.00 kHz. Expected Measurement: Blocks DC (0 V out for DC in); -3.01 dB and +45° phase lead at 1.0 kHz; passes > 10 kHz unattenuated.',
@@ -656,9 +691,9 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         bodyParagraphs: [
           'Circuit 11 — BJT Common-Emitter Bypass Stage: Schematic: 2N3904 biased at I_C = 1.3 mA (V_CC = 12 V, R_C = 4.7 kΩ, R_E = 1.0 kΩ, r_e = 26 mV / 1.3 mA = 20 Ω) with C_E = 100 µF 16V Electrolytic (+ lead to Emitter, - lead to GND). Calculation: Unbypassed gain A_v = -4700 / (1000 + 20) = -4.6; Bypassed midband gain A_v = -4700 / 20 = -235; Low-frequency -3 dB pole f_c = 1/(2π × (1000 || 20) × 100µF) = 1/(2π × 19.6 Ω × 100µF) = 81.2 Hz. Expected Measurement: 10 mVpp 1 kHz sine in produces 2.35 Vpp inverted sine out. Troubleshooting: If gain drops from 235 to 4.6, C_E is open-circuit or has high ESR.',
           'Circuit 12 — Practical Op-Amp Integrator: Schematic: TL072 Op-Amp with R_in = 10 kΩ, Feedback C_int = 10 nF (1% Polypropylene/C0G), and Parallel DC bleed resistor R_f = 100 kΩ from OUT to IN-. Assumptions: f_signal = 1.0 kHz >> f_low = 1/(2π R_f C_int) = 159 Hz. Calculation: For ±2.0 V 1 kHz square wave in (Δt = 0.5 ms), output is a linear triangle wave of ΔV_pp = (2.0 V × 0.5 ms)/(10 kΩ × 10 nF) = 10.0 Vpp (±5.0 V). Selection Limitation: Do not use X7R or electrolytic for C_int (causes non-linear curved ramps).',
-          'Circuit 13 — 555 Timer Astable Oscillator: Schematic: NE555 on +5.0 V with R_A = 1.0 kΩ, R_B = 6.8 kΩ, Timing C₁ = 100 nF (Film/C0G), Control Pin 5 bypass C₂ = 10 nF X7R, Supply decoupling C₃ = 100 nF X7R + 10 µF. Calculation: f = 1.443 / ((1000 + 2×6800) × 100nF) = 988 Hz; Duty cycle D = (1 + 6.8)/(1 + 13.6) = 53.4%. Expected Measurement: 0 V to 3.33 V triangle wave exponential ramp between 1.67 V and 3.33 V on C₁; 988 Hz square wave on Pin 3.',
+          'Circuit 13 — 555 Timer Astable Oscillator: Schematic: NE555 on +5.0 V with R_A = 1.0 kΩ, R_B = 6.8 kΩ, Timing C₁ = 100 nF (Film/C0G), Control Pin 5 bypass C₂ = 10 nF X7R, Supply decoupling C₃ = 100 nF X7R + 10 µF. Calculation: f = 1.443 / ((1000 + 2×6800) × 100nF) = 988 Hz; Duty cycle D = (1 + 6.8)/(1 + 13.6) = 53.4%. Expected Measurement: exponential ramp on C₁ cycling between 1.67 V (⅓V_CC) and 3.33 V (⅔V_CC) in steady astable operation — it does not swing down to 0 V; 988 Hz square wave on Pin 3.',
           'Circuit 14 — Pierce Quartz Crystal Oscillator: Schematic: 16.000 MHz HC-49/SMD Crystal (C_L = 10 pF, ESR ≤ 50 Ω) across MCU OSC_IN and OSC_OUT with series damping resistor R_ext = 220 Ω on OSC_OUT and C_L1 = C_L2 = 15 pF 0402 C0G (±2%) to local GND plane (assuming C_stray = 2.5 pF). Calculation: C_L,actual = 15/2 + 2.5 = 10.0 pF. Expected Measurement: Exactly 16.000 MHz (±30 ppm) observed on buffered MCO pin.',
-          'Circuit 15 — Relay Contact RC Arc Snubber: Schematic: Mechanical relay contact switching a 24 V AC/DC 0.5 A inductive solenoid valve (L = 100 mH), with series R_snub = 100 Ω (1 W Flameproof Metal Oxide) + C_snub = 100 nF 250V Polypropylene Film (or X2 safety cap for mains relays) across the contact terminals. Calculation: At contact opening, I = 0.5 A diverts into C_snub; initial step is I·R_snub = 50 V, and peak contact voltage is clamped below 180 V instead of a 2,500 V plasma arc! Limitation: Across AC loads, C_snub passes a tiny off-state leakage current I = 2πfC·V.',
+          'Circuit 15 — Relay Contact RC Arc Snubber: Schematic: Mechanical relay contact switching a 24 V AC/DC 0.5 A inductive solenoid valve (L = 100 mH), with series R_snub = 100 Ω (1 W Flameproof Metal Oxide) + C_snub = 100 nF 630V Polypropylene Film (or X2 safety cap for mains relays) across the contact terminals. Calculation: At contact opening, I = 0.5 A diverts into C_snub; initial step is I·R_snub = 50 V. The undamped energy bound on the peak is I·√(L/C) = 0.5·√(0.1 H / 100 nF) = 500 V, and numerical integration of the series L–R–C commutation loop gives a true peak capacitor voltage of ≈ 463 V (source-free loop) to ≈ 486 V with the 24 V source in the loop (peak contact voltage ≈ 488 V) — a large reduction from an unsnubbed kilovolt-scale plasma arc, but nowhere near 180 V, which is why C_snub must be a 630 V-class part rated above the ≈ 490 V peak with margin. Limitation: Across AC loads, C_snub passes a tiny off-state leakage current I = 2πfC·V.',
         ],
       },
       {
@@ -685,7 +720,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           { symbol: 'R_{\\text{filt}}', name: 'Series Isolation / Filter Resistor', unit: 'Ω', description: 'Isolates driving op-amp from capacitive load C_ext' },
           { symbol: 'N', name: 'ADC Resolution in Bits', unit: 'bits', description: 'e.g., 12-bit (ln(2^13) = 9.01 τ) or 16-bit (ln(2^17) = 11.8 τ)' },
         ],
-        engineeringNotes: 'If R_filt · C_ext is made too large (e.g. 10 kΩ × 100 nF = 1 ms) on a multiplexed SAR ADC switching channels at 10 kHz, C_ext cannot recharge between samples!',
+        engineeringNotes: 'Two different settling criteria appear in this lesson — do not confuse them: the formula above, t_settle = R_filt·C_ext·ln(2^(N+1)), is the FULL-SCALE step criterion (settling to ½ LSB after a full-scale change; for Circuit 20 it gives 100 ns × 9.01 ≈ 901 ns). The worked example instead uses the KICKBACK-RECOVERY criterion, t = τ·ln(ΔV_kickback / ½ LSB), because C_ext only has to recover from the 26.2 mV kickback droop, not from a full-scale step — that is why it correctly obtains the shorter 417 ns. If R_filt · C_ext is made too large (e.g. 10 kΩ × 100 nF = 1 ms) on a multiplexed SAR ADC switching channels at 10 kHz, C_ext cannot recharge between samples!',
         operatingAssumptions: ['C_ext >> C_SH (typically C_ext ≥ 20 · C_SH).'],
         linkedCalculatorId: 'calc-cap-03-rc-time-constant',
       },
@@ -718,7 +753,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
             formulaLatex: '\\tau = R_{\\text{filt}} C_{\\text{ext}}, \\qquad t_{\\text{settle}} = \\tau \\ln\\left(\\frac{\\Delta V_{\\text{kickback}}}{0.5\\,\\text{LSB}}\\right)',
             substitutionLatex: '\\tau = 100\\,\\Omega \\times 1.0\\,\\text{nF} = 100\\,\\text{ns}, \\quad t_{\\text{settle}} = 100\\,\\text{ns} \\times \\ln\\left(\\frac{26.2\\,\\text{mV}}{0.403\\,\\text{mV}}\\right) = 100\\,\\text{ns} \\times 4.17',
             result: 't_settle = 417 ns (0.42 µs)',
-            explanation: 'The node settles back within ½ LSB in just 417 ns, supporting > 1 MSPS conversion rates!',
+            explanation: 'The node settles back within ½ LSB in just 417 ns, supporting > 1 MSPS conversion rates! This 417 ns is the kickback-recovery time from a 26.2 mV droop; it is not the ≈ 901 ns the eq-cap-17 formula gives for settling to ½ LSB after a full-scale step — the two numbers answer different questions (see the eq-cap-17 engineering notes).',
           },
         ],
         finalAnswer: 'ΔV_kickback = 26.2 mV | ½-LSB Settling Time = 417 ns (τ = 100 ns)',
@@ -808,7 +843,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'eq-cap-18-esr-meter-leakage-error',
         title: '100 kHz In-Circuit ESR Dominance & DMM Leakage Measurement Error',
         latex: '|Z(100\\,\\text{kHz})| = \\sqrt{\\text{ESR}^2 + \\left(\\frac{1}{2\\pi (10^5) C}\\right)^2} \\approx \\text{ESR} \\;\\;(\\text{for } C \\ge 10\\,\\mu\\text{F}), \\qquad C_{\\text{displayed}} = C_{\\text{true}} \\cdot \\frac{I_{\\text{test}}}{I_{\\text{test}} - I_{\\text{leak}}}',
-        plainText: '|Z(100 kHz)| ~= ESR for C >= 10 uF; C_displayed = C_true * I_test / (I_test - I_leak)',
+        plainText: '|Z(100 kHz)| ~= ESR for C >= 10 µF; C_displayed = C_true * I_test / (I_test - I_leak)',
         variables: [
           { symbol: '|Z(100\\,\\text{kHz})|', name: 'Impedance at 100 kHz', unit: 'Ω', description: 'Measured by in-circuit ESR meter' },
           { symbol: 'C_{\\text{displayed}}', name: 'Apparent DMM Capacitance', unit: 'F', description: 'Inflated reading caused by leakage current I_leak' },
@@ -912,7 +947,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           'Note on Board-Specific Schematics: Because commercial modules (such as generic XL4016 boards, Blue Pill clones, or OEM laptop adapters) exist in multiple PCB revisions, the component roles below describe typical production architectures and verified IC datasheet requirements rather than assuming a single unverified clone schematic.',
           '1. PC ATX Switch-Mode Power Supply (SMPS): Uses (a) AC inlet X2 (0.47 µF) and Y2 (2.2 nF–4.7 nF) safety EMI capacitors, (b) Active PFC high-voltage DC-link electrolytic capacitor (typically 330 µF–680 µF, 400 V/450 V 105°C) providing ≥ 16 ms hold-up time at 390 V DC, (c) LLC resonant tank polypropylene capacitor (or forward converter snubber), and (d) secondary +12 V, +5 V, and +3.3 V solid conductive polymer + low-ESR electrolytic banks keeping output ripple < 50 mVpp (+12V) and < 25 mVpp (+5V/+3.3V).',
           '2. Laptop AC-DC Chargers (65 W–140 W Flyback / USB-PD GaN): Use ultra-compact 400 V primary bulk electrolytics, an RCD primary leakage clamp capacitor (1 nF–4.7 nF 1 kV ceramic/film), a mandatory Class Y1 safety capacitor (1 nF–2.2 nF, 250 VAC / 8 kV impulse) bridging primary hot ground to secondary USB-C ground to suppress common-mode EMI on the laptop touchpad, and solid polymer output capacitors to handle high flyback secondary RMS ripple current in a sealed unventilated plastic brick.',
-          '3. XL4016 DC-DC Buck Converter Module (180 kHz, up to 8 A): In typical XL4016 modules, two through-hole low-ESR input electrolytics (e.g. 470 µF–1,000 µF 50V) and output electrolytics absorb the 180 kHz switching currents, assisted by a 100 nF SMD ceramic bypass capacitor across VIN–GND and a soft-start/compensation network on the feedback loop. Engineering upgrade tip: Soldering a 10 µF 50V 1210 X7R MLCC directly across the input and output pads of an XL4016 module cuts high-frequency switching spike noise by 5×!',
+          '3. XL4016 DC-DC Buck Converter Module: [Verified IC Spec]: XLSEMI XL4016 switches at a fixed f_s = 180 kHz (±20%, 144–216 kHz) and is rated in the XLSEMI XL4016 datasheet for a 12 A load current with a 14 A switch current limit. [Typical Module Implementation]: Commercial XL4016 modules are commonly run at up to about 8 A — that 8 A figure is a module-level thermal derating, NOT the IC rating. In typical XL4016 modules, two through-hole low-ESR input electrolytics (e.g. 470 µF–1,000 µF 50V) and output electrolytics absorb the 180 kHz switching currents, assisted by a 100 nF SMD ceramic bypass capacitor across VIN–GND and a soft-start/compensation network on the feedback loop. Engineering upgrade tip: Soldering a 10 µF 50V 1210 X7R MLCC directly across the input and output pads of an XL4016 module cuts high-frequency switching spike noise by 5×!',
           '4. Linear Bench Power Supply (0–30 V, 0–3 A): Uses a large 3,300 µF–6,800 µF 50 V reservoir electrolytic after the bridge rectifier, 100 nF ceramics across each bridge diode to suppress diode snap-off RF buzz, a 100 pF–1 nF C0G Miller compensation capacitor across the current-limit and voltage-control op-amps, and a deliberately modest output capacitor (typically 10 µF–47 µF) so that when the user sets a 20 mA current limit and connects an LED, the output capacitor does not dump a lethal 5 A stored-energy spike into the LED before the current-limit loop can react!',
         ],
         keyBullets: [

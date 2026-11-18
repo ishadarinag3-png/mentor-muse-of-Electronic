@@ -1047,7 +1047,7 @@ export const INDUCTOR_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     engineeringExplanation:
       'Current flowing through N helical turns creates additive axial magnetic field intensity H = N·I / l inside the core and concentrates magnetic flux Φ = B·A from the South pole to the North pole internally.',
     designPitfalls: [
-      'Applying L = µN²A/l to short coils (l < 2.5d) without Wheeler end-fringing correction or to open-rod ferrites.',
+      'Applying L = µN²A/l to short coils (l < 2.5d) without the finite-length end-effect correction (Wheeler-form approximation) or to open-rod ferrites.',
     ],
     linkedCalculatorId: 'calc-ind-03-solenoid-inductance',
   },
@@ -1240,7 +1240,7 @@ export const INDUCTOR_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     groundReference: 'Secondary Reference Node',
     components: [
       { refDes: 'T_inphase', type: 'transformer', value: 'Dots Both Top (0° Phase)', description: 'V_s is in-phase with V_p' },
-      { refDes: 'T_inverted', type: 'transformer', value: 'Dot Top / Dot Bottom (180°)', description: 'V_s is inverted 180° relative to V_p' },
+      { refDes: 'T_inverted', type: 'transformer', value: 'Dot Top / Dot Bottom (180°)', description: 'Same dot rule: v_s at its dotted (bottom) terminal is positive when v_p(•) > 0; the output taken from the undotted top terminal is inverted because the dotted end is the grounded/loaded end (flyback connection)' },
     ],
     nodeVoltages: [
       { nodeName: 'Dotted Terminal Rule', nominalValue: 'v_p(•) > 0 ⟹ v_s(•) > 0', meaning: 'All dotted terminals share the exact same instantaneous voltage polarity' },
@@ -1264,7 +1264,7 @@ export const INDUCTOR_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     groundReference: 'E-Core Center Leg',
     components: [
       { refDes: 'l_g', type: 'inductor', value: 'Center-Leg Air Gap', description: 'Low permeability µ₀ = 4π×10⁻⁷ H/m stores w_m = B²/(2µ₀)' },
-      { refDes: 'Winding', type: 'resistor', value: 'Margin-Spaced Coil', description: 'Kept ≥ 2·l_g away from gap to avoid perpendicular B_fringe eddy heating' },
+      { refDes: 'Winding', type: 'resistor', value: 'Margin-Spaced Coil', description: 'Kept 2×–3× l_g away from gap to avoid perpendicular B_fringe eddy heating (the single keep-out rule used chapter-wide: Lesson 3 text, this spec and Diagram 10)' },
     ],
     nodeVoltages: [
       { nodeName: 'Energy Density w_m', nominalValue: 'B² / (2µ₀) in gap vs. B² / (2µ₀µ_r) in ferrite', meaning: 'Air gap stores µ_r× (e.g. 2,500×) more energy per mm³ than ferrite' },
@@ -1389,9 +1389,9 @@ export const INDUCTOR_CALCULATORS_META: ComponentInteractiveCalculatorMeta[] = [
   },
   {
     id: 'calc-ind-03-solenoid-inductance',
-    title: '3. Solenoid Inductance Estimator (Ideal vs. Wheeler Correction)',
-    shortDescription: 'Compares ideal long-solenoid L = µN²A/l against Wheeler finite-length air-core inductance and explains why ferrite cores require A_L / reluctance models.',
-    primaryFormulaLatex: 'L_{\\text{ideal}} = \\frac{\\mu_0 \\mu_r N^2 A}{l}, \\quad L_{\\text{Wheeler}} = \\frac{L_{\\text{ideal}}}{1 + 0.45(d/l)}',
+    title: '3. Solenoid Inductance Estimator (Ideal vs. Finite-Length Approximation)',
+    shortDescription: 'Compares ideal long-solenoid L = µN²A/l against the finite-length-corrected air-core inductance and explains why ferrite cores require A_L / reluctance models. The correction factor K = 1/(1 + 0.45·d/l) is the Wheeler-form approximation to the Nagaoka coefficient (≈3.5% high at l/d = 2.5), not an exact value.',
+    primaryFormulaLatex: 'L_{\\text{ideal}} = \\frac{\\mu_0 \\mu_r N^2 A}{l}, \\quad L_{\\text{corrected}} \\approx \\frac{L_{\\text{ideal}}}{1 + 0.45(d/l)}',
     variables: [
       { symbol: 'N', name: 'Turns', unit: 'turns', description: 'Number of coil turns' },
       { symbol: 'd, l', name: 'Coil Diameter & Length', unit: 'mm', description: 'Solenoid geometry' },
@@ -1402,11 +1402,12 @@ export const INDUCTOR_CALCULATORS_META: ComponentInteractiveCalculatorMeta[] = [
   {
     id: 'calc-ind-04-buck-inductance',
     title: '4. Buck Converter Inductance & CCM/DCM Calculator',
-    shortDescription: 'Computes CCM duty cycle D = V_out/V_in, required inductance L, ripple current ΔI_L, peak/RMS currents, and CCM/DCM boundary.',
+    shortDescription: 'Computes CCM duty cycle D = V_out/V_in, required inductance L, ripple current ΔI_L, peak/RMS currents, and the CCM/DCM boundary. The conduction mode is evaluated at an independently entered load current (DCM below I_crit = ΔI_L/2), not from the ripple ratio alone.',
     primaryFormulaLatex: 'D = \\frac{V_{\\text{out}}}{V_{\\text{in}}}, \\quad L = \\frac{(V_{\\text{in}} - V_{\\text{out}})D}{\\Delta I_L f_s}',
     variables: [
       { symbol: 'V_{\\text{in}}, V_{\\text{out}}', name: 'Input & Output Voltage', unit: 'V', description: 'V_in > V_out > 0' },
-      { symbol: 'I_{\\text{out}}', name: 'Load Current', unit: 'A', description: 'DC output current' },
+      { symbol: 'I_{\\text{out}}', name: 'Design Load Current', unit: 'A', description: 'DC output current used to size L' },
+      { symbol: 'I_{\\text{load}}', name: 'Evaluated Load Current', unit: 'A', description: 'Independent operating load at which the CCM/BCM/DCM mode is evaluated' },
       { symbol: 'f_s', name: 'Switching Frequency', unit: 'kHz', description: 'PWM frequency' },
     ],
     validInputRanges: ['V_in > V_out > 0 V, I_out > 0 A, f_s > 0 kHz, 0.05 ≤ r ≤ 2.0'],

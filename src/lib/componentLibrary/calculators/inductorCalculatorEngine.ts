@@ -5,7 +5,7 @@
  * engineering calculators with intermediate derivations, assumptions, and safety checks:
  *  1. calc-ind-01-inductive-reactance: Inductive Reactance, Impedance & Q Factor
  *  2. calc-ind-02-inductor-energy: Stored Magnetic Energy & Inductive Kickback Spike Estimator
- *  3. calc-ind-03-solenoid-inductance: Air-Core Solenoid Inductance Estimator (Ideal vs. Wheeler Correction)
+ *  3. calc-ind-03-solenoid-inductance: Air-Core Solenoid Inductance Estimator (Ideal vs. Finite-Length Approximation)
  *  4. calc-ind-04-buck-inductance: Buck Converter Inductance, Ripple & CCM/DCM Boundary
  *  5. calc-ind-05-boost-inductance: Boost Converter Inductance, Input Current & Peak Switch Stress
  *  6. calc-ind-06-inductor-ripple-current: Inductor Ripple Current & Volt-Second Balance
@@ -199,7 +199,7 @@ export function calculateInductorStoredEnergy(params: {
 }
 
 // ============================================================================
-// 3. Air-Core Solenoid Inductance Estimator (Ideal vs. Wheeler Correction)
+// 3. Air-Core Solenoid Inductance Estimator (Ideal vs. Finite-Length Approximation)
 // ============================================================================
 export interface SolenoidInductanceResult {
   valid: boolean;
@@ -250,8 +250,13 @@ export function calculateSolenoidInductance(params: {
   const lIdealH = (mu * turnsN * turnsN * areaM2) / lengthM;
   const lIdealUh = lIdealH * 1e6;
 
-  // Wheeler's end-effect correction factor for finite single-layer air-core solenoids:
-  // K_w = 1 / (1 + 0.45 * (d / l))
+  // Finite-length end-effect factor for single-layer air-core solenoids,
+  // K = 1 / (1 + 0.45 * (d / l)). C3L-05(e) / D-LIBI-007: this closed form
+  // is the Wheeler-form APPROXIMATION to the Nagaoka end-effect
+  // coefficient — it is neither Wheeler's published single-layer formula
+  // nor the exact Nagaoka coefficient. It runs ≈3.5% high against the
+  // Nagaoka coefficient at l/d = 2.5 (K ≈ 0.847 vs. ≈ 0.818); treat the
+  // corrected inductance as an estimate within a few percent, not exact.
   const ldRatio = coilLengthMm / coilDiameterMm;
   const wheelerFactor = 1 / (1 + 0.45 * (coilDiameterMm / coilLengthMm));
   const lWheelerUh = lIdealUh * wheelerFactor;
@@ -262,7 +267,7 @@ export function calculateSolenoidInductance(params: {
   ];
   if (ldRatio < 2.5) {
     warnings.push(
-      `Short Solenoid End-Fringing Alert (l/d = ${ldRatio.toFixed(2)}): Because coil length is less than 2.5× diameter, flux diverges before reaching the coil ends. Ideal L = µN²A/l overestimates true inductance by ${(((lIdealUh - lWheelerUh) / lWheelerUh) * 100).toFixed(1)}%. Use the Wheeler-corrected value.`
+      `Short Solenoid End-Fringing Alert (l/d = ${ldRatio.toFixed(2)}): Because coil length is less than 2.5× diameter, flux diverges before reaching the coil ends. Ideal L = µN²A/l overestimates true inductance by ${(((lIdealUh - lWheelerUh) / lWheelerUh) * 100).toFixed(1)}%. Use the finite-length-corrected value (an approximation — see assumptions).`
     );
   }
   if (relativePermeabilityMur > 1.05) {
@@ -280,14 +285,14 @@ export function calculateSolenoidInductance(params: {
     lengthToDiameterRatio: ldRatio,
     assumptions: [
       'Ideal formula L = µ₀µ_r N²A/l assumes an infinitely long solenoid (l ≫ d) with zero end fringing.',
-      'Wheeler correction applies to a single-layer cylindrical air-core coil where return flux closes in air.',
+      'The finite-length factor K = 1/(1 + 0.45·d/l) is the Wheeler-form approximation to the Nagaoka end-effect coefficient for a single-layer cylindrical air-core coil where return flux closes in air — not an exact value: it runs ≈3.5% high against the Nagaoka coefficient at l/d = 2.5 (K ≈ 0.847 vs. ≈ 0.818) and is typically within a few percent for single-layer air-core coils. For precision work, use the Nagaoka coefficient or measure the wound coil.',
       'For closed ferrite or powder cores, always use manufacturer inductance factor A_L (L = A_L·N²) and effective parameters (A_e, l_e).',
     ],
     steps: [
       `1. Coil cross-sectional area: A = π·(d/2)² = π × (${(coilDiameterMm / 2).toFixed(2)} mm)² = ${areaMm2.toFixed(2)} mm² (${areaM2.toExponential(4)} m²)`,
       `2. Ideal long-solenoid inductance: L_ideal = (µ₀·µ_r·N²·A) / l = ${lIdealUh.toFixed(3)} µH`,
-      `3. Aspect ratio l/d = ${ldRatio.toFixed(2)} → Wheeler finite-length end-effect factor K_w = 1 / (1 + 0.45·d/l) = ${wheelerFactor.toFixed(4)}`,
-      `4. Wheeler-corrected solenoid inductance: L_actual ≈ ${lWheelerUh.toFixed(3)} µH`,
+      `3. Aspect ratio l/d = ${ldRatio.toFixed(2)} → Finite-length end-effect factor (Wheeler-form approximation to the Nagaoka coefficient) K ≈ 1 / (1 + 0.45·d/l) = ${wheelerFactor.toFixed(4)}`,
+      `4. Finite-length-corrected solenoid inductance (approximate, ≈3.5% high vs. Nagaoka at l/d = 2.5): L ≈ ${lWheelerUh.toFixed(3)} µH`,
     ],
     warnings,
   };
@@ -307,6 +312,7 @@ export interface BuckInductanceResult {
   rmsInductorCurrentAmps: number;
   criticalBoundaryCurrentAmps: number;
   conductionMode: 'CCM' | 'BCM' | 'DCM';
+  evaluatedLoadCurrentAmps: number;
   assumptions: string[];
   steps: string[];
   warnings: string[];
@@ -319,6 +325,11 @@ export function calculateBuckConverterInductance(params: {
   fswKhz: number;
   targetRippleRatio: number; // e.g. 0.3 for 30%
   diodeDropVolts?: number;
+  // C3L-05(d) / D-LIBI-002: the load current at which the conduction mode
+  // is evaluated. This is an INDEPENDENT operating point — it is not the
+  // design load ioutAmps used to size L. When omitted, the mode is
+  // evaluated at the design load ioutAmps (documented in assumptions).
+  loadCurrentAmps?: number;
 }): BuckInductanceResult {
   const { vinVolts, voutVolts, ioutAmps, fswKhz, targetRippleRatio, diodeDropVolts = 0.4 } = params;
   if (
@@ -328,11 +339,13 @@ export function calculateBuckConverterInductance(params: {
     !isFinitePositive(ioutAmps) ||
     !isFinitePositive(fswKhz) ||
     !isFinitePositive(targetRippleRatio) ||
-    targetRippleRatio > 2.0
+    targetRippleRatio < 0.05 ||
+    targetRippleRatio > 2.0 ||
+    (params.loadCurrentAmps !== undefined && !isFiniteNonNegative(params.loadCurrentAmps))
   ) {
     return {
       valid: false,
-      error: 'Require V_in > V_out > 0 V, I_out > 0 A, f_sw > 0 kHz, and ripple ratio r between 0.05 and 2.0.',
+      error: 'Require V_in > V_out > 0 V, I_out > 0 A, f_sw > 0 kHz, ripple ratio r between 0.05 and 2.0, and (when provided) load current ≥ 0 A.',
       dutyCycleIdeal: 0,
       dutyCyclePractical: 0,
       recommendedInductanceUh: 0,
@@ -341,6 +354,7 @@ export function calculateBuckConverterInductance(params: {
       rmsInductorCurrentAmps: 0,
       criticalBoundaryCurrentAmps: 0,
       conductionMode: 'CCM',
+      evaluatedLoadCurrentAmps: 0,
       assumptions: [],
       steps: [],
       warnings: [],
@@ -357,11 +371,25 @@ export function calculateBuckConverterInductance(params: {
   const iRms = Math.sqrt(ioutAmps * ioutAmps + (deltaIl * deltaIl) / 12);
   const iCrit = deltaIl / 2;
 
+  // C3L-05(d) / D-LIBI-002: the conduction mode is a property of the
+  // ACTUAL load point, not of the ripple ratio used to size L. Previously
+  // the mode compared ioutAmps against I_crit = r·ioutAmps/2, so DCM
+  // required r > 2.0 — which validation forbids — and the output merely
+  // restated the ripple assumption (a tautology). The mode is now
+  // evaluated at the independently entered loadCurrentAmps; DCM is
+  // reachable whenever that load falls below I_crit.
+  const iEval = params.loadCurrentAmps ?? ioutAmps;
+
   let mode: 'CCM' | 'BCM' | 'DCM' = 'CCM';
-  if (Math.abs(ioutAmps - iCrit) / ioutAmps < 0.02) mode = 'BCM';
-  else if (ioutAmps < iCrit) mode = 'DCM';
+  if (Math.abs(iEval - iCrit) <= 0.02 * iCrit) mode = 'BCM';
+  else if (iEval < iCrit) mode = 'DCM';
 
   const warnings: string[] = [];
+  if (mode === 'DCM') {
+    warnings.push(
+      `Discontinuous Conduction Mode (DCM) at the evaluated load (${iEval.toFixed(3)} A < I_crit = ${iCrit.toFixed(3)} A): Inductor current falls to zero each cycle, so the CCM relation V_out = D·V_in no longer holds exactly and the conversion ratio becomes load-dependent.`
+    );
+  }
   if (targetRippleRatio > 0.5) {
     warnings.push(
       `High Ripple Ratio (r = ${(targetRippleRatio * 100).toFixed(0)}%): Large ΔI_L increases AC core losses, output capacitor ripple voltage, and causes early entry into Discontinuous Conduction Mode (DCM) below I_load = ${iCrit.toFixed(2)} A.`
@@ -383,17 +411,21 @@ export function calculateBuckConverterInductance(params: {
     rmsInductorCurrentAmps: iRms,
     criticalBoundaryCurrentAmps: iCrit,
     conductionMode: mode,
+    evaluatedLoadCurrentAmps: iEval,
     assumptions: [
       'Ideal CCM relation D = V_out / V_in (practical duty cycle includes freewheeling diode drop V_D).',
       'Volt-second balance across inductor in steady state: (V_in - V_out)·D·T_s = V_out·(1 - D)·T_s.',
       'Select an inductor with I_sat ≥ 1.25 × I_pk and I_rms(rated) ≥ I_L,rms.',
+      params.loadCurrentAmps !== undefined
+        ? `Conduction mode is evaluated at the independently entered load current (${iEval.toFixed(3)} A), which is independent of the design load I_out (${ioutAmps} A) used to size L.`
+        : `Conduction mode is evaluated at the design load I_out (${ioutAmps} A) because no separate load current was entered; the converter enters DCM at any load below I_crit = ${iCrit.toFixed(3)} A — pass loadCurrentAmps to evaluate the mode at a lighter operating point.`,
     ],
     steps: [
       `1. Ideal CCM duty cycle: D = V_out / V_in = ${voutVolts} V / ${vinVolts} V = ${(dIdeal * 100).toFixed(2)}% (Practical D ≈ ${(dPractical * 100).toFixed(2)}%)`,
       `2. Target peak-to-peak inductor ripple current: ΔI_L = r · I_out = ${targetRippleRatio} × ${ioutAmps} A = ${deltaIl.toFixed(3)} A`,
       `3. Required inductance: L = (V_in - V_out)·D / (ΔI_L · f_s) = (${vinVolts} - ${voutVolts}) × ${dIdeal.toFixed(4)} / (${deltaIl.toFixed(3)} A × ${fswKhz} kHz) = ${lUh.toFixed(2)} µH`,
       `4. Peak inductor current: I_pk = I_out + ΔI_L/2 = ${iPeak.toFixed(3)} A | RMS current: I_rms = √(I_out² + ΔI_L²/12) = ${iRms.toFixed(3)} A`,
-      `5. Critical CCM/DCM boundary load current: I_crit = ΔI_L / 2 = ${iCrit.toFixed(3)} A (${mode})`,
+      `5. Critical CCM/DCM boundary load current: I_crit = ΔI_L / 2 = ${iCrit.toFixed(3)} A → At the evaluated load current ${iEval.toFixed(3)} A the converter is in ${mode} (CCM above I_crit, BCM at I_crit, DCM below I_crit)`,
     ],
     warnings,
   };
@@ -460,7 +492,7 @@ export function calculateBoostConverterInductance(params: {
   const lUh = lHenries * 1e6;
   const iPeak = iLAvg + deltaIl / 2;
   const iRms = Math.sqrt(iLAvg * iLAvg + (deltaIl * deltaIl) / 12);
-  const iOutCrit = (deltaIl / 2) * (1 - dIdeal);
+  const iOutCrit = (deltaIl / 2) * (1 - dIdeal) * efficiencyEstimate;
 
   const warnings: string[] = [];
   if (dIdeal > 0.78) {
@@ -491,6 +523,7 @@ export function calculateBoostConverterInductance(params: {
       `3. Target inductor ripple current: ΔI_L = r · I_L,avg = ${targetRippleRatio} × ${iLAvg.toFixed(3)} A = ${deltaIl.toFixed(3)} A`,
       `4. Required boost inductance: L = (V_in · D) / (ΔI_L · f_s) = (${vinVolts} × ${dIdeal.toFixed(4)}) / (${deltaIl.toFixed(3)} × ${fswKhz} kHz) = ${lUh.toFixed(2)} µH`,
       `5. Peak switch & inductor current: I_pk = I_L,avg + ΔI_L/2 = ${iPeak.toFixed(3)} A`,
+      `6. Critical (boundary) output current: I_out,crit = (ΔI_L/2)·(1 − D)·η = ${iOutCrit.toFixed(3)} A (below this output current the boost enters DCM at the entered ripple)`,
     ],
     warnings,
   };
@@ -858,9 +891,24 @@ export function calculateTransformerVoltageCurrentRegulation(params: {
   const vNoLoad = primaryVolts / turnsRatioN;
   const rEqSec = secondaryWindingResistanceOhms + primaryWindingResistanceOhms / (turnsRatioN * turnsRatioN);
   const vDrop = secondaryLoadCurrentAmps * rEqSec;
-  const vFullLoad = Math.max(0, vNoLoad - vDrop);
-  const regPercent = vFullLoad > 0 ? ((vNoLoad - vFullLoad) / vFullLoad) * 100 : 100;
   const iPri = secondaryLoadCurrentAmps / turnsRatioN;
+  if (vDrop >= vNoLoad) {
+    return {
+      valid: false,
+      error: `Impossible operating point: the resistive drop ΔV_s = I_s · R_eq,s = ${vDrop.toFixed(3)} V meets or exceeds the no-load secondary voltage V_s(NL) = ${vNoLoad.toFixed(3)} V, so the linear model predicts a non-positive full-load terminal voltage. Regulation is undefined in this region (it is not 100%) — reduce I_s or R_eq,s, or use a larger transformer.`,
+      noLoadSecondaryVolts: vNoLoad,
+      fullLoadSecondaryVolts: 0,
+      equivalentSecondaryResistanceOhms: rEqSec,
+      voltageDropVolts: vDrop,
+      regulationPercent: 0,
+      primaryFullLoadCurrentAmps: iPri,
+      assumptions: [],
+      steps: [],
+      warnings: [],
+    };
+  }
+  const vFullLoad = vNoLoad - vDrop;
+  const regPercent = ((vNoLoad - vFullLoad) / vFullLoad) * 100;
 
   const warnings: string[] = [];
   if (regPercent > 15) {

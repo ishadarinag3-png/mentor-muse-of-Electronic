@@ -11,8 +11,14 @@ export function solveDiodeCircuit(params: {
   rLimit: number; // Ohms
   modelType?: 'CONSTANT_VF' | 'SHOCKLEY';
   vfAssumed?: number; // Volts (default 0.7V for Si, 2.0V for LED)
-  isSaturationCurrent?: number; // Amps (e.g. 1e-14 A for 1N4148)
-  idealityFactor?: number; // n (default 1.0 - 2.0)
+  // C4-08 (G-CALC-001): the Shockley defaults are the published
+  // fitted 1N4148 pair Is ≈ 2.52 nA, n = 1.752 (the standard LTspice
+  // 1N4148 model). The former default (Is = 1e-14 A, n = 1.0) was
+  // the generic SPICE diode default, misattributed to the 1N4148 —
+  // real fitted 1N4148 models sit 3–6 orders of magnitude higher in
+  // Is with n well above 1 (Register G).
+  isSaturationCurrent?: number; // Amps (default 2.52e-9 A — LTspice 1N4148 model)
+  idealityFactor?: number; // n (default 1.752 — LTspice 1N4148 model)
   temperatureC?: number; // Celsius (default 27C)
 }): WorkbenchAnalysisResult {
   const {
@@ -20,8 +26,8 @@ export function solveDiodeCircuit(params: {
     rLimit,
     modelType = 'CONSTANT_VF',
     vfAssumed = 0.7,
-    isSaturationCurrent = 1e-14,
-    idealityFactor = 1.0,
+    isSaturationCurrent = 2.52e-9,
+    idealityFactor = 1.752,
     temperatureC = 27
   } = params;
 
@@ -330,6 +336,32 @@ export function solveDiodeCircuit(params: {
     });
   }
 
+  // C3-31(h) (M-CALC-002): destructive-dissipation warnings. Until
+  // now neither model checked power at all — the project's own
+  // regression case (Shockley, 50 V, 1 Ω) dissipates ≈2.4 kW in the
+  // limiting resistor and ≈46 W in the junction in silence. The
+  // resistor check mirrors solveOhmsLaw's pattern (>0.25 W typical
+  // rating, 2× derating recommendation); the junction check fires
+  // above 1 W, beyond the rating of typical small-signal and
+  // general-purpose diodes — the specific part's datasheet rating
+  // always governs.
+  if (pResistor > 0.25) {
+    safetyNotices.push({
+      severity: pResistor > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Limiting resistor dissipation is ${formatEngineeringSI(pResistor, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a resistor rated for at least ${formatEngineeringSI(pResistor * 2, 'W')} (50% derating), or increase the limiting resistance.`
+    });
+  }
+  if (pDiode > 1.0) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_DIODE_POWER_DISSIPATION',
+      message: `Diode junction dissipation is ${formatEngineeringSI(pDiode, 'W')}, exceeding the rating of typical small-signal and general-purpose diodes and destructive without a suitably rated device and heatsinking.`,
+      recommendation: 'Check the specific diode\'s datasheet power rating before building this operating point; increase the limiting resistor or choose a diode rated for this dissipation.'
+    });
+  }
+
   metrics.push(
     { id: 'vd', label: 'Diode Voltage Drop (VD)', value: vDiode, unit: 'V', formatted: `${vDiode.toFixed(3)} V`, category: 'VOLTAGE' },
     { id: 'id', label: 'Forward Current (ID)', value: iDiode, unit: 'A', formatted: formatEngineeringSI(iDiode, 'A'), category: 'CURRENT' },
@@ -350,10 +382,16 @@ export function solveDiodeCircuit(params: {
   return {
     mode: 'DC',
     solverType: 'ANALYTICAL',
-    modelType: modelType === 'CONSTANT_VF' ? 'TYPICAL' : 'DATASHEET',
-    modelAssumptions: modelType === 'CONSTANT_VF' 
+    // C4-08 (D-CALC-010): the Shockley branch is an IDEAL Shockley
+    // model with user-supplied Is/n — it was labelled 'DATASHEET',
+    // overstating its fidelity. It is 'TYPICAL', and its limits are
+    // disclosed: no series resistance, no reverse breakdown, and Is
+    // held constant with temperature (Is(T) is the dominant real
+    // diode temperature effect; only Vt(T) is modelled here).
+    modelType: 'TYPICAL',
+    modelAssumptions: modelType === 'CONSTANT_VF'
       ? [`Assumed constant forward drop Vf = ${vfAssumed} V`, 'Neglected dynamic bulk resistance']
-      : [`Shockley equation with Is = ${isSaturationCurrent.toExponential(2)} A`, `Ideality n = ${idealityFactor}`, `Temperature T = ${temperatureC}°C`],
+      : [`Shockley equation with Is = ${isSaturationCurrent.toExponential(2)} A`, `Ideality n = ${idealityFactor}`, `Temperature T = ${temperatureC}°C`, 'Ideal Shockley model: no series (bulk) resistance and no reverse breakdown modelled', 'Is is held constant with temperature — real Is roughly doubles every ~10 °C (the dominant diode temperature effect); only Vt varies with T here'],
     primaryEquation: modelType === 'CONSTANT_VF'
       ? 'I_D = \\frac{V_S - V_f}{R}'
       : 'I_D = I_S \\left(e^{\\frac{V_D}{n V_T}} - 1\\right), \\quad V_T = \\frac{kT}{q}',
@@ -440,6 +478,38 @@ export function solveBJTDCEmitter(params: {
   const pRb = Math.pow(iB, 2) * rb;
   const pTotal = vcc * iC + vin * iB;
 
+  // C4-08 (M-CALC-004): this solver previously returned empty
+  // safetyNotices at every operating point, although its resistor
+  // and device dissipations are among the largest in the workbench.
+  // Rating guidance now mirrors the Ohm's-law / diode patterns:
+  // >0.25 W in a resistor (typical 1/4 W rating, 2× derating) and
+  // >0.5 W in the transistor (typical small-signal TO-92 class —
+  // the specific part's datasheet rating always governs).
+  if (pRc > 0.25) {
+    safetyNotices.push({
+      severity: pRc > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Collector resistor dissipation is ${formatEngineeringSI(pRc, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a collector resistor rated for at least ${formatEngineeringSI(pRc * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pRb > 0.25) {
+    safetyNotices.push({
+      severity: pRb > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Base resistor dissipation is ${formatEngineeringSI(pRb, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a base resistor rated for at least ${formatEngineeringSI(pRb * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pTransistor > 0.5) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_TRANSISTOR_POWER_DISSIPATION',
+      message: `Transistor dissipation is ${formatEngineeringSI(pTransistor, 'W')}, exceeding the rating of typical small-signal transistors (TO-92 class ≈ 0.5 W without heatsinking).`,
+      recommendation: 'Check the specific transistor\'s datasheet power rating and junction-temperature limits before building this operating point; add heatsinking or reduce the dissipation.'
+    });
+  }
+
   metrics.push(
     { id: 'mode', label: 'Operating Region', value: 0, unit: '', formatted: mode, category: 'RATIO' },
     { id: 'ib', label: 'Base Current (IB)', value: iB, unit: 'A', formatted: formatEngineeringSI(iB, 'A'), category: 'CURRENT' },
@@ -486,29 +556,103 @@ export function solveMOSFETSwitch(params: {
 }): WorkbenchAnalysisResult {
   const { vdd, vgs, rLoad, vTh, rdsOn, knTransconductance = 1.0 } = params;
   if (rLoad <= 0) throw new Error('LOAD_RESISTANCE_MUST_BE_GREATER_THAN_ZERO');
+  if (!Number.isFinite(knTransconductance) || knTransconductance <= 0) throw new Error('INVALID_TRANSCONDUCTANCE_KN');
 
   const statusNotes: string[] = [];
+  const safetyNotices: SafetyNotice[] = [];
   const metrics: TelemetryMetric[] = [];
   let mode: 'CUTOFF' | 'LINEAR_ON' | 'SATURATION';
   let iDrain = 0;
   let vDS = vdd;
+  let primaryEquation = '';
+  let substitutedEquation = '';
 
-  if (vgs < vTh) {
+  // D-CALC-002 (C2-21): Rds(on) is a datasheet figure specified only at
+  // full gate enhancement — typically Vgs = 4.5 V or 10 V. Just above
+  // threshold the device is NOT a fixed Rds(on) resistor: it sits in
+  // the square-law SATURATION region, ID = kn·(Vgs − Vth)², using the
+  // knTransconductance parameter this solver accepts. Fully-enhanced /
+  // Rds(on) behaviour is therefore claimed only when Vgs reaches the
+  // stated full-enhancement gate drive AND the load line places the
+  // device in the triode region. Audit case: kn = 1 A/V², Vgs − Vth =
+  // 0.1 V → ID = 1 · 0.1² = 0.010 A (previously the full Rds(on)-class
+  // current, 1.194 A on the preset load, was reported).
+  const FULL_ENHANCEMENT_VGS = 4.5; // V — lowest Vgs at which datasheets typically specify Rds(on)
+  const vOverdrive = vgs - vTh;
+
+  if (vOverdrive <= 0) {
     mode = 'CUTOFF';
     iDrain = 0;
     vDS = vdd;
-    statusNotes.push(`MOSFET is in CUTOFF (Vgs < Vth=${vTh}V). Drain current ID = 0, switch is OPEN.`);
+    primaryEquation = 'I_D = 0 \\quad (V_{GS} \\le V_{th})';
+    substitutedEquation = `V_{GS} = ${vgs} \\text{ V} \\le V_{th} = ${vTh} \\text{ V} \\Rightarrow I_D = 0`;
+    statusNotes.push(`MOSFET is in CUTOFF (Vgs ≤ Vth = ${vTh} V). Drain current ID = 0, switch is OPEN.`);
   } else {
-    mode = 'LINEAR_ON';
-    // When fully turned on, MOSFET operates as Rds(on)
-    iDrain = vdd / (rLoad + rdsOn);
-    vDS = iDrain * rdsOn;
-    statusNotes.push(`MOSFET is fully ENHANCED ON. Vds = ${(vDS * 1000).toFixed(1)} mV, Rds(on) = ${rdsOn} Ω.`);
+    const iSat = knTransconductance * vOverdrive * vOverdrive;
+    const vDSatTrial = vdd - iSat * rLoad; // Vds the load line would give at the saturation current
+    if (vDSatTrial >= vOverdrive) {
+      // The load line leaves Vds ≥ Vgs − Vth, so the channel stays
+      // pinched off: square-law saturation governs the current.
+      mode = 'SATURATION';
+      iDrain = iSat;
+      vDS = vDSatTrial;
+      primaryEquation = 'I_D = k_n (V_{GS} - V_{th})^2, \\quad V_{DS} = V_{DD} - I_D R_{\\text{Load}}';
+      substitutedEquation = `I_D = ${knTransconductance} \\text{ A/V}^2 \\times (${vgs} - ${vTh})^2 = ${formatEngineeringSI(iDrain, 'A')}, \\quad V_{DS} = ${vdd} - (${formatEngineeringSI(iDrain, 'A')})(${rLoad} \\text{ }\\Omega) = ${vDS.toFixed(3)} \\text{ V}`;
+      statusNotes.push(`MOSFET is in SATURATION (square-law region): overdrive Vgs − Vth = ${vOverdrive.toFixed(2)} V is far below full enhancement (Vgs ≥ ${FULL_ENHANCEMENT_VGS} V), so Rds(on) does not apply. ID = kn·(Vgs − Vth)² = ${formatEngineeringSI(iDrain, 'A')}, Vds = ${vDS.toFixed(3)} V.`);
+    } else if (vgs >= FULL_ENHANCEMENT_VGS) {
+      // Fully enhanced and load-limited into the triode region: the
+      // datasheet Rds(on) model applies exactly as before.
+      mode = 'LINEAR_ON';
+      iDrain = vdd / (rLoad + rdsOn);
+      vDS = iDrain * rdsOn;
+      primaryEquation = 'I_D = \\frac{V_{DD}}{R_{\\text{Load}} + R_{DS(\\text{on})}}, \\quad P_{\\text{loss}} = I_D^2 R_{DS(\\text{on})}';
+      substitutedEquation = `I_D = \\frac{${vdd} \\text{ V}}{${rLoad} \\text{ }\\Omega + ${rdsOn} \\text{ }\\Omega} = ${formatEngineeringSI(iDrain, 'A')}`;
+      statusNotes.push(`MOSFET is fully ENHANCED ON (Vgs = ${vgs} V ≥ ${FULL_ENHANCEMENT_VGS} V full-enhancement gate drive, so the datasheet Rds(on) model applies). Vds = ${(vDS * 1000).toFixed(1)} mV, Rds(on) = ${rdsOn} Ω.`);
+    } else {
+      // Triode (linear) region below full enhancement: solve the
+      // square-law triode characteristic against the load line,
+      // kn·Rload·Vds² − (2·kn·Rload·Vov + 1)·Vds + Vdd = 0, taking the
+      // smaller root (the physical root, with Vds < Vov).
+      mode = 'LINEAR_ON';
+      const qa = knTransconductance * rLoad;
+      const qb = -(2 * knTransconductance * rLoad * vOverdrive + 1);
+      const disc = Math.max(0, qb * qb - 4 * qa * vdd);
+      vDS = (-qb - Math.sqrt(disc)) / (2 * qa);
+      iDrain = (vdd - vDS) / rLoad;
+      primaryEquation = 'I_D = k_n [2 (V_{GS} - V_{th}) V_{DS} - V_{DS}^2], \\quad V_{DS} = V_{DD} - I_D R_{\\text{Load}}';
+      substitutedEquation = `I_D = ${knTransconductance} \\times [2 \\times ${vOverdrive.toFixed(3)} \\times ${vDS.toFixed(3)} - (${vDS.toFixed(3)})^2] = ${formatEngineeringSI(iDrain, 'A')}`;
+      statusNotes.push(`MOSFET is in the LINEAR (triode) region but NOT fully enhanced (Vgs = ${vgs} V < ${FULL_ENHANCEMENT_VGS} V): drain current follows the square-law triode characteristic, not the datasheet Rds(on) value. ID = ${formatEngineeringSI(iDrain, 'A')}, Vds = ${vDS.toFixed(3)} V.`);
+    }
   }
 
-  const pMosfet = Math.pow(iDrain, 2) * rdsOn;
+  // Device dissipation is Vds · ID in every region (this reduces to
+  // ID² · Rds(on) in the fully-enhanced branch, where Vds = ID·Rds(on)).
+  const pMosfet = vDS * iDrain;
   const pLoad = Math.pow(iDrain, 2) * rLoad;
   const pTotal = vdd * iDrain;
+
+  // C4-08 (M-CALC-004): this solver previously returned empty
+  // safetyNotices at every operating point — its own preset
+  // dissipates 14.26 W in the load resistor in silence. Rating
+  // guidance now mirrors the Ohm's-law / diode patterns: >0.25 W
+  // in the load resistor (typical 1/4 W rating, 2× derating) and
+  // >1 W in the device (heatsinking / datasheet check).
+  if (pLoad > 0.25) {
+    safetyNotices.push({
+      severity: pLoad > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Load resistor dissipation is ${formatEngineeringSI(pLoad, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a load resistor rated for at least ${formatEngineeringSI(pLoad * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pMosfet > 1.0) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_MOSFET_POWER_DISSIPATION',
+      message: `MOSFET conduction dissipation is ${formatEngineeringSI(pMosfet, 'W')}, which requires a suitably rated device and heatsinking.`,
+      recommendation: 'Check the specific MOSFET\'s datasheet power rating and thermal resistance before building this operating point; add a heatsink or choose a lower-Rds(on) device.'
+    });
+  }
 
   metrics.push(
     { id: 'mode', label: 'Operating State', value: 0, unit: '', formatted: mode, category: 'RATIO' },
@@ -522,15 +666,15 @@ export function solveMOSFETSwitch(params: {
     mode: 'DC',
     solverType: 'ANALYTICAL',
     modelType: 'TYPICAL',
-    modelAssumptions: [`N-Channel Enhancement MOSFET model`, `Threshold Vth = ${vTh} V`, `Rds(on) = ${rdsOn} Ω`],
-    primaryEquation: 'I_D = \\frac{V_{DD}}{R_{\\text{Load}} + R_{DS(\\text{on})}}, \\quad P_{\\text{loss}} = I_D^2 R_{DS(\\text{on})}',
-    substitutedEquation: `I_D = \\frac{${vdd} \\text{ V}}{${rLoad} \\text{ }\\Omega + ${rdsOn} \\text{ }\\Omega} = ${formatEngineeringSI(iDrain, 'A')}`,
+    modelAssumptions: [`N-Channel Enhancement MOSFET model`, `Threshold Vth = ${vTh} V`, `Square-law transconductance kn = ${knTransconductance} A/V²`, `Rds(on) = ${rdsOn} Ω, specified only at full enhancement (Vgs ≥ ${FULL_ENHANCEMENT_VGS} V)`],
+    primaryEquation,
+    substitutedEquation,
     nodeVoltages: { 'V_DD': vdd, 'V_GATE': vgs, 'V_DRAIN': vDS, 'GND': 0 },
     branchCurrents: { 'I_Drain': iDrain },
     powerDissipation: { 'P_MOSFET': pMosfet, 'P_Load': pLoad },
     metrics,
     statusNotes,
-    safetyNotices: [],
+    safetyNotices,
     validation: {
       kclValid: true,
       kvlValid: true,

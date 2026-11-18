@@ -165,14 +165,14 @@ export const TwoWireErrorDiagram: React.FC = () => (
 /* ---------------- Lesson 5: CAT ratings ---------------- */
 
 export const CatChainDiagram: React.FC = () => (
-  <Svg title="Measurement category chain: CAT IV origin 8000 volt transient, CAT III distribution 6000, CAT II receptacles 4000, CAT I electronics 1500, all for a 600 volt rating, with the 480 volt service entrance worked example" h={716}>
+  <Svg title="Measurement category chain: CAT IV origin 8000 volt transient, CAT III distribution 6000, CAT II receptacles 4000, CAT I electronics 2500, all for a 600 volt rating, with the 480 volt service entrance worked example" h={716}>
     <Arrow id="ch6c-down" color={DIM} />
     <Title>Danger lives upstream: the CAT category chain</Title>
     {[
       { y: 70, t: 'CAT IV · ORIGIN OF INSTALLATION', s: 'utility connection, service entrance, overhead lines', v: '8,000 V', c: ROSE },
       { y: 158, t: 'CAT III · DISTRIBUTION', s: 'panels, breakers, fixed wiring, industrial motors', v: '6,000 V', c: COPPER },
       { y: 246, t: 'CAT II · RECEPTACLE OUTLETS', s: 'wall sockets and the appliances plugged into them', v: '4,000 V', c: SKY },
-      { y: 334, t: 'CAT I · ELECTRONICS', s: 'protected low-energy circuits, signal-level work', v: '1,500 V', c: GREEN },
+      { y: 334, t: 'CAT I · ELECTRONICS', s: 'protected low-energy circuits, signal-level work', v: '2,500 V', c: GREEN },
     ].map((r, i) => (
       <g key={i}>
         <rect x={86 + i * 22} y={r.y} width={520 - i * 44} height="72" rx="10" fill={PANEL} stroke={r.c} strokeWidth="2.5" />
@@ -196,7 +196,7 @@ export const CatChainDiagram: React.FC = () => (
     <text x="24" y="628" fontSize="15.5" fill={GREEN}>A higher-CAT meter may always work downstream — never the reverse.</text>
     <text x="24" y="656" fontSize="15.5" fill={DIM}>Hierarchy (model): CAT IV 1000 V withstands 12,000 V — the top of the chain.</text>
     <text x="24" y="684" fontSize="15.5" fill={DIM}>HRC fuses: silica sand melts to glass and quenches 10,000–20,000 A arcs.</text>
-    <text x="24" y="710" fontSize="15.5" fill={DIM}>CAT I 1,500 V is the value in the lesson&apos;s own category diagram.</text>
+    <text x="24" y="710" fontSize="15.5" fill={DIM}>CAT I 2,500 V is the value in the lesson&apos;s own category diagram.</text>
   </Svg>
 );
 

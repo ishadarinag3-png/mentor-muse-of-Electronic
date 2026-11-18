@@ -1,5 +1,17 @@
 import { FormulaMetadata } from './types';
 
+// §7.1 item 19 / Register L (C3): citation status truthfulness.
+// Every entry's sourceStatus is 'FORMULA-VERIFIED': the FORMULA has
+// been verified (independent recomputation, Content Authentication
+// Audit 2026-11-18). The bibliographic details in sourceCitation
+// (author, edition, chapter, equation number) have NOT been checked
+// against the physical texts and are UNVERIFIED as citations — the
+// status must never be read as bibliographic verification. This
+// mirrors the curriculum validation code's "Source Citation Status"
+// pattern, which likewise separates what is established about a
+// citation from claim-level verification. The former label
+// 'SOURCE-SUPPORTED' claimed more than was checked and is retired.
+
 export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
   'ohms_law_v': {
     id: 'ohms_law_v',
@@ -16,7 +28,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear ohmic conductor', 'Constant temperature', 'Steady-state DC or instantaneous AC'],
     limitations: ['Does not apply to non-linear devices like diodes, transistors, or breakdown regimes'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2, Eq. 2.1',
     punjabiExplanation: "ਓਹਮ ਦਾ ਨਿਯਮ: ਵੋਲਟੇਜ (V) ਕਰੰਟ (I) ਅਤੇ ਰੇਜ਼ਿਸਟੈਂਸ (R) ਦੇ ਗੁਣਨਫਲ ਦੇ ਬਰਾਬਰ ਹੁੰਦਾ ਹੈ। ਜੇ ਕਰੰਟ ਵਧੇਗਾ ਤਾਂ ਵੋਲਟੇਜ ਡ੍ਰੌਪ ਵੀ ਵਧੇਗਾ।"
   },
@@ -35,7 +47,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['R > 0 Ω (finite non-zero resistance)', 'Constant temperature'],
     limitations: ['R cannot be zero (short circuit singularity)'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2',
     punjabiExplanation: "ਕਰੰਟ ਪਤਾ ਕਰਨ ਲਈ ਵੋਲਟੇਜ ਨੂੰ ਰੇਜ਼ਿਸਟੈਂਸ ਨਾਲ ਵੰਡੋ। ਰੇਜ਼ਿਸਟੈਂਸ ਜਿੰਨੀ ਜ਼ਿਆਦਾ ਹੋਵੇਗੀ, ਕਰੰਟ ਓਨਾ ਹੀ ਘੱਟ ਲੰਘੇਗਾ।"
   },
@@ -54,7 +66,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['I ≠ 0 (non-zero current)'],
     limitations: ['Current cannot be 0'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Boylestad, Introductory Circuit Analysis, 13th Ed., Ch. 3',
     punjabiExplanation: "ਲੋੜੀਂਦੀ ਰੇਜ਼ਿਸਟੈਂਸ ਪਤਾ ਕਰਨ ਲਈ ਵੋਲਟੇਜ ਡ੍ਰੌਪ ਨੂੰ ਕਰੰਟ ਨਾਲ ਵੰਡਿਆ ਜਾਂਦਾ ਹੈ।"
   },
@@ -73,7 +85,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Passive sign convention', 'Real power in DC circuits'],
     limitations: ['For AC with reactive components, power factor cos(θ) is required'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 1, Eq. 1.7',
     punjabiExplanation: "ਬਿਜਲਈ ਪਾਵਰ (ਵਾਟ): ਵੋਲਟੇਜ ਅਤੇ ਕਰੰਟ ਦਾ ਗੁਣਨਫਲ। ਇਹ ਦਰਸਾਉਂਦਾ ਹੈ ਕਿ ਸਰਕਟ ਵਿੱਚ ਪ੍ਰਤੀ ਸੈਕਿੰਡ ਕਿੰਨੀ ਊਰਜਾ ਖਰਚ ਹੋ ਰਹੀ ਹੈ।"
   },
@@ -92,7 +104,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Pure ohmic heating', 'Constant resistance with temperature'],
     limitations: ['High currents may cause thermal drift and alter R'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Hayt, Kemmerly & Durbin, Engineering Circuit Analysis, 9th Ed., Ch. 2',
     punjabiExplanation: "ਜੂਲ ਦਾ ਨਿਯਮ: ਗਰਮੀ ਦੇ ਰੂਪ ਵਿੱਚ ਪਾਵਰ ਦਾ ਨੁਕਸਾਨ ਕਰੰਟ ਦੇ ਵਰਗ (I²) ਅਤੇ ਰੇਜ਼ਿਸਟੈਂਸ (R) ਦੇ ਗੁਣਨਫਲ ਦੇ ਬਰਾਬਰ ਹੁੰਦਾ ਹੈ।"
   },
@@ -111,7 +123,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear resistor (R > 0 Ω)', 'DC or RMS AC voltage'],
     limitations: ['Resistance must be strictly greater than zero'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2'
   },
   'series_resistors': {
@@ -129,7 +141,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Identical current flows through both series elements', 'Linear passive resistors'],
     limitations: ['Neglects stray series inductance at RF frequencies'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 2.5'
   },
   'parallel_resistors': {
@@ -147,7 +159,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Both resistors share identical node voltage', 'R1 > 0 and R2 > 0'],
     limitations: ['Equivalent resistance is always strictly less than the smallest branch resistor'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 2.6'
   },
   'series_capacitors': {
@@ -165,7 +177,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Equal charge displacement Q across series capacitors', 'Negligible leakage current mismatch'],
     limitations: ['In DC high-voltage strings, unequal leakage resistance requires balancing resistors'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 6.2'
   },
   'parallel_capacitors': {
@@ -183,7 +195,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Shared terminal voltage across both capacitors', 'Effective plate area sums linearly'],
     limitations: ['Ensure voltage rating of the lowest-rated capacitor exceeds applied rail voltage'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 6.2'
   },
   'series_inductors': {
@@ -201,7 +213,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Zero mutual inductance (k = 0, no magnetic flux coupling between coils)'],
     limitations: ['If coils are magnetically coupled, Leq = L1 + L2 ± 2M'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 6.5'
   },
   'parallel_inductors': {
@@ -219,7 +231,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Zero mutual magnetic coupling (M = 0)', 'L1 > 0 and L2 > 0'],
     limitations: ['Neglects DC winding resistance (DCR) current sharing at DC steady state'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, 7th Ed., Ch. 6.5'
   },
   'voltage_divider': {
@@ -238,7 +250,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Zero output current drawn (infinite load impedance)', 'Ideal resistors'],
     limitations: ['Connecting a load resistor in parallel with R2 will decrease Vout (loading effect)'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Scherz & Monk, Practical Electronics for Inventors, 4th Ed., Ch. 2.11',
     punjabiExplanation: "ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ: ਦੋ ਰੇਜ਼ਿਸਟਰਾਂ ਦੀ ਮਦਦ ਨਾਲ ਵੋਲਟੇਜ ਨੂੰ ਵੰਡਣਾ। ਹੇਠਲੇ ਰੇਜ਼ਿਸਟਰ (R2) 'ਤੇ ਵੋਲਟੇਜ Vout = Vin × R2 / (R1+R2) ਹੁੰਦੀ ਹੈ।"
   },
@@ -259,7 +271,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear resistive load RL in parallel with R2'],
     limitations: ['For stiff voltage regulation (<10% droop), choose RL >= 10 × R2 or buffer with an op-amp'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Horowitz & Hill, The Art of Electronics, 3rd Ed., Ch. 1.2'
   },
   'current_divider': {
@@ -278,7 +290,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Two parallel linear resistive branches sharing identical node voltage'],
     limitations: ['Notice the numerator uses opposite resistor R2, not R1'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2.6'
   },
   'kcl_node_current': {
@@ -296,7 +308,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Conservation of electric charge', 'No charge accumulation at a lumped circuit node'],
     limitations: ['Lumped element approximation'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2.4'
   },
   'kvl_loop_voltage': {
@@ -314,7 +326,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Conservative electrostatic field around closed loop (∮ E · dl = 0)'],
     limitations: ['Neglects time-varying external magnetic flux linking the loop (Faraday induction)'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 2.4'
   },
   'rc_time_constant': {
@@ -332,7 +344,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear dielectric', 'Lumped RC network', 'Step voltage excitation'],
     limitations: ['Full charge/discharge requires 5τ (99.3%)'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Horowitz & Hill, The Art of Electronics, 3rd Ed., Ch. 1.4',
     punjabiExplanation: "RC ਟਾਈਮ ਕਾਂਸਟੈਂਟ (τ = R × C): ਉਹ ਸਮਾਂ ਜਿਸ ਵਿੱਚ ਕਪੈਸਿਟਰ 63.2% ਚਾਰਜ ਹੋ ਜਾਂਦਾ ਹੈ। 5τ ਸਮੇਂ ਵਿੱਚ ਪੂਰਾ 99.3% ਚਾਰਜ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ।"
   },
@@ -354,7 +366,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Unsaturated magnetic core', 'Constant series resistance R > 0'],
     limitations: ['Include coil winding resistance R_DCR in total R for accurate results'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 7.3'
   },
   'freq_to_period': {
@@ -371,7 +383,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Periodic stationary waveform (f > 0 Hz)'],
     limitations: ['Frequency must be strictly positive'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 9.2'
   },
   'period_to_freq': {
@@ -388,7 +400,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Periodic waveform (T > 0 s)'],
     limitations: ['Period must be strictly positive'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 9.2'
   },
   'ac_impedance_cap': {
@@ -406,7 +418,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Ideal capacitor', 'Sinusoidal steady-state excitation (Zc = -jXc)'],
     limitations: ['Does not include capacitor ESR or lead inductance ESL above self-resonant frequency'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 9.4'
   },
   'ac_impedance_ind': {
@@ -424,7 +436,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Ideal inductor', 'Sinusoidal steady-state excitation (Zl = +jXl)'],
     limitations: ['Does not include winding DCR, skin effect, or inter-winding capacitance'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 9.4'
   },
   'rlc_series_impedance': {
@@ -444,7 +456,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear time-invariant series R, L, C elements', 'Steady-state sinusoidal excitation'],
     limitations: ['At resonance XL = XC, impedance reduces to pure resistance |Z| = R'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 9.5'
   },
   'rc_cutoff': {
@@ -462,7 +474,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['First-order filter (-20 dB/decade roll-off)', 'Source impedance << R, Load impedance >> R'],
     limitations: ['Passive filter has insertion loss and loading sensitivity'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Sedra & Smith, Microelectronic Circuits, 8th Ed., Ch. 1',
     punjabiExplanation: "RC ਕੱਟ-ਆਫ ਫ੍ਰੀਕੁਐਂਸੀ (fc): ਉਹ ਫ੍ਰੀਕੁਐਂਸੀ ਜਿੱਥੇ ਸਿਗਨਲ ਪਾਵਰ ਅੱਧੀ (-3dB) ਰਹਿ ਜਾਂਦੀ ਹੈ। fc = 1 / (2πRC)।"
   },
@@ -481,7 +493,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Ideal components', 'Zero source impedance', 'Infinite load impedance'],
     limitations: ['Phase shift is +45° at f = fc'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Horowitz & Hill, The Art of Electronics, 3rd Ed., Ch. 1.7'
   },
   'rl_cutoff': {
@@ -499,7 +511,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['At f = fc, inductive reactance XL equals resistance R'],
     limitations: ['Core losses and winding capacitance degrade high-frequency performance'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Nilsson & Riedel, Electric Circuits, 11th Ed., Ch. 14'
   },
   'rlc_resonance_freq': {
@@ -517,7 +529,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Lossless ideal L and C components', 'Pure sinusoidal excitation'],
     limitations: ['Real inductors have parasitic series winding resistance ESR'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Nilsson & Riedel, Electric Circuits, 11th Ed., Ch. 14',
     punjabiExplanation: "RLC ਰੈਜ਼ੋਨੈਂਸ ਫ੍ਰੀਕੁਐਂਸੀ: ਉਹ ਫ੍ਰੀਕੁਐਂਸੀ ਜਿੱਥੇ ਇੰਡਕਟਰ ਅਤੇ ਕਪੈਸਿਟਰ ਦਾ ਰਿਐਕਟੈਂਸ ਬਰਾਬਰ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਸਰਕਟ ਰੈਜ਼ੋਨੇਟ ਕਰਦਾ ਹੈ।"
   },
@@ -537,7 +549,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Vsupply > Vled', 'Constant forward diode voltage drop Vf'],
     limitations: ['Always verify resistor power rating P = I²R to avoid thermal burnout'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Scherz & Monk, Practical Electronics for Inventors, 4th Ed., Ch. 4.2',
     punjabiExplanation: "LED ਸੀਰੀਜ਼ ਰੇਜ਼ਿਸਟਰ: LED ਨੂੰ ਸੜਨ ਤੋਂ ਬਚਾਉਣ ਲਈ ਸੀਰੀਜ਼ ਰੇਜ਼ਿਸਟਰ R = (Vsupply - Vled) / Iled ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।"
   },
@@ -556,7 +568,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Constant nominal discharge voltage', 'Rated C-rate discharge at 25°C'],
     limitations: ['Peukert effect reduces usable capacity at high discharge currents'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Scherz & Monk, Practical Electronics for Inventors, 4th Ed., Ch. 3.5'
   },
   'battery_runtime': {
@@ -574,7 +586,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['100% Depth of Discharge (DoD)', 'Constant current draw'],
     limitations: ['Practical designs derate usable capacity to 80% to preserve cycle life'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Horowitz & Hill, The Art of Electronics, 3rd Ed., Ch. 9'
   },
   'decibel_power': {
@@ -592,7 +604,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['P1 > 0 and P2 > 0'],
     limitations: ['Factor of 2× power equals +3.01 dB; factor of 10× power equals +10 dB'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 14.4'
   },
   'decibel_voltage': {
@@ -610,7 +622,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Equal input and output termination impedances (R_in = R_out)', 'V1 > 0 and V2 > 0'],
     limitations: ['At the -3.01 dB half-power point, V2 / V1 = 1 / √2 ≈ 0.7071'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Sedra & Smith, Microelectronic Circuits, 8th Ed., Ch. 1.6'
   },
   'bjt_collector_current': {
@@ -628,7 +640,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Transistor is strictly in forward active region (Vce > Vce_sat ~ 0.2V)', 'Ignoring Early effect'],
     limitations: ['In saturation, IC is limited by external collector circuit to IC_sat < β × IB'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Sedra & Smith, Microelectronic Circuits, 8th Ed., Ch. 6.1',
     punjabiExplanation: "BJT ਟਰਾਂਜਿਸਟਰ ਐਕਟਿਵ ਰੀਜਨ ਵਿੱਚ ਕਲੈਕਟਰ ਕਰੰਟ IC = β × IB ਹੁੰਦਾ ਹੈ, ਜਿੱਥੇ β ਕਰੰਟ ਗੇਨ ਹੈ।"
   },
@@ -644,11 +656,13 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     variables: [
       { symbol: 'Vin', name: 'Input Voltage', dimension: 'VOLTAGE', defaultUnit: 'V', acceptedUnits: ['V', 'mV', 'uV'], description: 'Input signal voltage' },
       { symbol: 'Rin', name: 'Input Resistor (Rin)', dimension: 'RESISTANCE', defaultUnit: 'kOhm', acceptedUnits: ['kOhm', 'ohm', 'MOhm'], description: 'Resistor between source and inverting input' },
-      { symbol: 'Rf', name: 'Feedback Resistor (Rf)', dimension: 'RESISTANCE', defaultUnit: 'kOhm', acceptedUnits: ['kOhm', 'ohm', 'MOhm'], description: 'Feedback resistor between output and inverting input' }
+      { symbol: 'Rf', name: 'Feedback Resistor (Rf)', dimension: 'RESISTANCE', defaultUnit: 'kOhm', acceptedUnits: ['kOhm', 'ohm', 'MOhm'], description: 'Feedback resistor between output and inverting input' },
+      { symbol: 'VsupPos', name: 'Positive Supply Rail (+Vs)', dimension: 'VOLTAGE', defaultUnit: 'V', acceptedUnits: ['V'], description: 'Positive op-amp supply rail; output cannot exceed this rail minus 1.2 V headroom (C3-31(d))' },
+      { symbol: 'VsupNeg', name: 'Negative Supply Rail (−Vs)', dimension: 'VOLTAGE', defaultUnit: 'V', acceptedUnits: ['V'], description: 'Negative op-amp supply rail — enter its magnitude (15 for a −15 V rail); output cannot go below this rail plus 1.2 V headroom (C3-31(d))' }
     ],
     assumptions: ['Ideal op-amp (infinite open-loop gain, infinite input impedance, zero offset)', 'Output within power supply rails (no saturation)'],
     limitations: ['Vout is strictly bounded by op-amp supply rails V+ and V-'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Mancini, Op Amps for Everyone, 5th Ed., Ch. 3',
     punjabiExplanation: "ਇਨਵਰਟਿੰਗ ਓਪ-ਐਂਪ: ਸਿਗਨਲ ਨੂੰ ਉਲਟਾ (180° ਫੇਜ਼ ਸ਼ਿਫਟ) ਕਰਕੇ ਐਂਪਲੀਫਾਈ ਕਰਦਾ ਹੈ। ਗੇਨ Av = -Rf / Rin।"
   },
@@ -667,7 +681,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Ideal op-amp', 'Infinite open-loop gain', 'Zero input bias current'],
     limitations: ['Does not account for gain-bandwidth product (GBW) roll-off or rail saturation'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Mancini, Op Amps for Everyone, 5th Ed., Ch. 3'
   },
   'mosfet_switching': {
@@ -685,7 +699,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['MOSFET gate is driven well above Vgs(th) into ohmic triode region'],
     limitations: ['Rds(on) has a positive temperature coefficient and increases ~1.5x at Tj = 125°C'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Horowitz & Hill, The Art of Electronics, 3rd Ed., Ch. 3.5'
   },
   'adc_resolution_lsb': {
@@ -703,7 +717,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Ideal uniform quantization steps', 'Monotonic converter'],
     limitations: ['Real ADCs have Integral Non-Linearity (INL) and Differential Non-Linearity (DNL)'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Analog Devices, The Data Conversion Handbook, Ch. 2',
     punjabiExplanation: "ADC ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ: 1 ਬਿੱਟ (LSB) ਦੀ ਵੋਲਟੇਜ ਸਟੈੱਪ ਸਾਈਜ਼ Vlsb = Vref / 2^N ਹੁੰਦੀ ਹੈ।"
   },
@@ -722,7 +736,7 @@ export const FORMULA_REGISTRY: Record<string, FormulaMetadata> = {
     ],
     assumptions: ['Linear time-invariant bilateral network', 'Rth > 0 Ω'],
     limitations: ['Only valid for linear circuit representations'],
-    sourceStatus: 'SOURCE-SUPPORTED',
+    sourceStatus: 'FORMULA-VERIFIED',
     sourceCitation: 'Alexander & Sadiku, Fundamentals of Electric Circuits, 7th Ed., Ch. 4.6',
     punjabiExplanation: "ਥੇਵਨਿਨ ਤੋਂ ਨੌਰਟਨ ਬਦਲਾਅ: ਨੌਰਟਨ ਕਰੰਟ IN = Vth / Rth ਹੁੰਦਾ ਹੈ ਅਤੇ ਪੈਰਲਲ ਰੇਜ਼ਿਸਟੈਂਸ RN = Rth ਹੁੰਦੀ ਹੈ।"
   }

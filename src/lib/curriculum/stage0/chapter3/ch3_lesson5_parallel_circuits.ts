@@ -253,7 +253,7 @@ export const ch3_lesson5_parallel_circuits: CurriculumLesson = {
   challengeProblem: {
     statement: 'An engineer needs an exact 12.0 Ω high-power resistor, but only has standard 50.0 Ω 10-Watt resistors in the laboratory stockroom. (a) How many 50.0 Ω resistors must be connected in parallel, and what additional trimming resistor in parallel is required to reach exactly 12.0 Ω? (b) If the combined 12.0 Ω network carries 2.0 A of current, what is the power dissipated in each 50 Ω resistor?',
     solutionHint: 'Four 50 Ω resistors in parallel give 12.5 Ω. To reach 12.0 Ω from 12.5 Ω, solve 1/12 = 1/12.5 + 1/R_trim.',
-    numericalAnswer: '(a) Four 50 Ω resistors in parallel with a 300 Ω trimming resistor; (b) Network voltage V = 24.0 V; each 50 Ω resistor dissipates P = 24²/50 = 11.52 W.'
+    numericalAnswer: '(a) Four 50 Ω resistors in parallel with a 300 Ω trimming resistor; (b) Network voltage V = 24.0 V; each 50 Ω resistor dissipates P = 24²/50 = 11.52 W. RATING CHECK — never skip this step: the stock resistors are rated 10 W, and 11.52 W is 115% of that rating, so as set this network must NOT be run continuously at 2.0 A — every 50 Ω part would be over its stated rating. The 50 Ω parts reach exactly 10 W at V = √(10 W · 50 Ω) = 22.36 V, so the maximum safe network current is I_max = 22.36 V / 12.0 Ω ≈ 1.86 A. A worked answer is not complete until dissipation has been checked against the part’s rating.'
   },
   masteryCheck: {
     prompt: 'Derive the formula 1/R_eq = ∑(1/R_k) for parallel resistors using Kirchhoff’s Current Law and Ohm’s Law. Explain why adding more parallel branches always decreases total equivalent resistance.',
