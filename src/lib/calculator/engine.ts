@@ -641,6 +641,26 @@ export function calcRLCResonance(lInput: CalculationInput, cInput: CalculationIn
   return finalizeResult('rlc_resonance_freq', f0, 'Hz', `f0 = 1 / (2 * pi * sqrt(${L_val} * ${C_val}))`, sigFigs, trace);
 }
 
+// J-CALC-002: E24 base values and a round-UP snap for current-
+// limiting duty (mirrors the Workbench LED ballast solver's
+// D-CALC-017 guidance: for an LED limiter the standard value must
+// sit at or above the exact resistance so the actual current stays
+// at or below target).
+const E24_BASE_VALUES = [
+  1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
+  3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1
+];
+
+function roundUpToE24(r: number): number {
+  if (!(r > 0) || !Number.isFinite(r)) return r;
+  const decade = Math.pow(10, Math.floor(Math.log10(r)));
+  const normalized = r / decade;
+  for (const v of E24_BASE_VALUES) {
+    if (v >= normalized * (1 - 1e-12)) return Number((v * decade).toPrecision(10));
+  }
+  return Number((10 * decade).toPrecision(10));
+}
+
 // 28. LED Current Limiting Resistor
 export function calcLEDResistor(vsInput: CalculationInput, vfInput: CalculationInput, ifInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
   const err = validateInputValue(vsInput, 'Vsupply') || validateInputValue(vfInput, 'Vled') || validateInputValue(ifInput, 'Iled');
@@ -659,13 +679,36 @@ export function calcLEDResistor(vsInput: CalculationInput, vfInput: CalculationI
 
   const R = (Vs_val - Vf_val) / If_val;
   const pResistor = (Vs_val - Vf_val) * If_val;
+  // J-CALC-002 (additive): the Workbench LED solver (W24) also
+  // snaps to a standard value and recommends a wattage; the
+  // Calculator now provides the same completeness. The exact
+  // resistance remains the headline result — the E24 value is
+  // rounded UP (current-limiting duty), and the wattage ladder
+  // mirrors the Workbench solver's (rating at least ~2× the
+  // dissipation at the standard value).
+  const rStandardE24 = roundUpToE24(R);
+  const iActual = (Vs_val - Vf_val) / rStandardE24;
+  const pAtStandard = (Vs_val - Vf_val) * iActual;
+  let recommendedWattage = '1/8 W (0.125 W)';
+  if (pAtStandard > 0.06) recommendedWattage = '1/4 W (0.25 W)';
+  if (pAtStandard > 0.125) recommendedWattage = '1/2 W (0.50 W)';
+  if (pAtStandard > 0.25) recommendedWattage = '1 W';
+  if (pAtStandard > 0.5) recommendedWattage = '2 W or greater';
   const trace: TraceStep[] = [
     { stepNumber: 1, label: 'Normalization', description: `Vs = ${Vs_val} V, Vf = ${Vf_val} V, If = ${If_val} A` },
     { stepNumber: 2, label: 'LED Resistor Formula', description: 'R = (Vs - Vf) / If' },
-    { stepNumber: 3, label: 'Substitution & Thermal Check', description: `R = (${Vs_val} - ${Vf_val}) / ${If_val} = ${R} Ω (Resistor Power = ${(pResistor * 1000).toFixed(1)} mW)`, intermediateResult: `${R} Ω` }
+    { stepNumber: 3, label: 'Substitution & Thermal Check', description: `R = (${Vs_val} - ${Vf_val}) / ${If_val} = ${R} Ω (Resistor Power = ${(pResistor * 1000).toFixed(1)} mW)`, intermediateResult: `${R} Ω` },
+    { stepNumber: 4, label: 'Standard E24 Value & Resistor Rating', description: `E24 standard value rounded UP for current-limiting duty: R_std = ${rStandardE24} Ω → actual LED current = ${(iActual * 1000).toFixed(1)} mA, resistor power at R_std = ${(pAtStandard * 1000).toFixed(1)} mW; recommended resistor rating: ${recommendedWattage}`, intermediateResult: `${rStandardE24} Ω (E24), ${recommendedWattage}` }
   ];
 
-  return finalizeResult('led_resistor', R, 'ohm', `R = (${Vs_val} - ${Vf_val}) / ${If_val}`, sigFigs, trace);
+  // C4-08 (D-CALC-013): idealised-model results are COMPUTED_APPROX,
+  // not COMPUTED_EXACT — the constant-Vf LED model is an
+  // approximation of the real diode curve, however exact the
+  // arithmetic on it is.
+  return finalizeResult('led_resistor', R, 'ohm', `R = (${Vs_val} - ${Vf_val}) / ${If_val}`, sigFigs, trace, [], [], {
+    status: 'COMPUTED_APPROX',
+    extraLimitations: ['Idealised model: the LED is treated as a constant forward voltage Vf; the real forward voltage varies with current and temperature, so treat this resistance as approximate and choose a standard value at or above it for current-limiting duty.']
+  });
 }
 
 // 29. Battery Energy (E = Vnom * Q)
@@ -707,7 +750,13 @@ export function calcBatteryRuntime(qInput: CalculationInput, iInput: Calculation
     { stepNumber: 2, label: 'Discharge Duration Formula', description: 't = Q / Iload' },
     { stepNumber: 3, label: 'Substitution', description: `t = ${qCoulombs} C / ${iLoad} A = ${timeSeconds} s (${timeHours.toPrecision(4)} hours)`, intermediateResult: `${timeHours.toPrecision(4)} h (${timeSeconds} s)` }
   ];
-  return finalizeResult('battery_runtime', timeSeconds, 's', `t = ${qCoulombs} C / ${iLoad} A (${timeHours.toPrecision(4)} h)`, sigFigs, trace);
+  // C4-08 (D-CALC-013): COMPUTED_APPROX — the runtime assumes
+  // 100 % depth of discharge at constant nominal voltage/current;
+  // real usable runtime is shorter.
+  return finalizeResult('battery_runtime', timeSeconds, 's', `t = ${qCoulombs} C / ${iLoad} A (${timeHours.toPrecision(4)} h)`, sigFigs, trace, [], [], {
+    status: 'COMPUTED_APPROX',
+    extraLimitations: ['Idealised model: assumes 100 % depth of discharge at constant load current and nominal voltage; real usable runtime is shorter (discharge-rate, temperature and cut-off voltage effects).']
+  });
 }
 
 // 31. Decibel Power Ratio (GdB = 10 * log10(P2 / P1))
@@ -767,7 +816,12 @@ export function calcBJTCollectorCurrent(betaInput: CalculationInput, ibInput: Ca
     { stepNumber: 3, label: 'Substitution', description: `IC = ${beta} × ${Ib_val} = ${Ic} A`, intermediateResult: `${Ic} A` }
   ];
 
-  return finalizeResult('bjt_collector_current', Ic, 'A', `IC = ${beta} * ${Ib_val}`, sigFigs, trace);
+  // C4-08 (D-CALC-013): COMPUTED_APPROX — IC = β·IB is the ideal
+  // active-region model; real β varies with IC, VCE and temperature.
+  return finalizeResult('bjt_collector_current', Ic, 'A', `IC = ${beta} * ${Ib_val}`, sigFigs, trace, [], [], {
+    status: 'COMPUTED_APPROX',
+    extraLimitations: ['Idealised model: IC = β × IB assumes a constant β in the active region; real β varies with collector current, VCE and temperature, and the device must not be in saturation.']
+  });
 }
 
 // 34. Inverting Op-Amp

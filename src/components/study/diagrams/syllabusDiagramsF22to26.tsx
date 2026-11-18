@@ -391,7 +391,7 @@ export const PowerTreeDiagram: React.FC = () => (
 /* ============ Folder 25: cascade vs direct efficiency, process ============ */
 
 export const PowerEfficiencyDiagram: React.FC = () => (
-  <Svg title="Efficiency comparison for a 3.3 volt rail: cascading a 12 volt to 5 volt buck at 90 percent into a 3.3 volt LDO whose efficiency is Vout over Vin, 66 percent, gives a branch efficiency of 0.90 times 0.66 equals 59.4 percent, while a dedicated synchronous buck directly from 12 volts to 3.3 volts achieves about 90 percent and cuts wasted heat by over 50 percent; the noise panel explains why the ADC still gets an LDO, because the buck rail carries 15 to 30 millivolts of ripple at 500 kilohertz while the LDO analog rail sits below a 0.5 millivolt noise floor" h={500}>
+  <Svg title="Efficiency comparison for a 3.3 volt rail: cascading a 12 volt to 5 volt buck at 90 percent into a 3.3 volt LDO whose efficiency is Vout over Vin, 66 percent, gives a branch efficiency of 0.90 times 0.66 equals 59.4 percent, while a dedicated synchronous buck directly from 12 volts to 3.3 volts achieves about 90 percent and cuts wasted heat by over 50 percent; the noise panel explains why the ADC still gets an LDO, because the buck rail carries 15 to 30 millivolts of ripple at 650 kilohertz while the LDO analog rail sits below a 0.5 millivolt noise floor" h={500}>
     <Title>Cascade or direct? The efficiency maths decides</Title>
     <text x="24" y="116" fontSize="15.5" fontWeight="700" fill={INK}>12 V → 5 V buck (90%) → 3.3 V LDO (66%)</text>
     <rect x="24" y="128" width="380" height="36" rx="6" fill={COPPER2} opacity="0.85" />
@@ -403,7 +403,7 @@ export const PowerEfficiencyDiagram: React.FC = () => (
     <text x="24" y="324" fontSize="15" fill={DIM}>An LDO's efficiency is only Vout/Vin — the drop is burned, not converted.</text>
     <rect x="24" y="348" width="672" height="92" rx="10" fill={PANEL} stroke={SKY} strokeWidth="2" />
     <text x="44" y="376" fontSize="15.5" fontWeight="700" fill={SKY}>NOISE: WHY THE ADC STILL GETS AN LDO (Measure It)</text>
-    <text x="44" y="402" fontSize="15.5" fill={INK}>Buck 3.3 V rail: 15–30 mV ripple at 500 kHz — fatal for a 24-bit ADC.</text>
+    <text x="44" y="402" fontSize="15.5" fill={INK}>Buck 3.3 V rail: 15–30 mV ripple at 650 kHz — fatal for a 24-bit ADC.</text>
     <text x="44" y="426" fontSize="15.5" fill={GREEN}>LDO 3.0 V analog rail: {'<'} 0.5 mV noise floor — the quiet it needs.</text>
     <text x="24" y="472" fontSize="15.5" fill={INK}>Rule: bucks for high-current digital rails; LDOs only where noise demands it.</text>
   </Svg>

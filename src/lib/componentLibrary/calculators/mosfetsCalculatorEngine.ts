@@ -168,7 +168,7 @@ export function calculateSquareLaw(p: {
     steps: [
       { label: 'Overdrive voltage', formulaLatex: 'V_{OV} = V_{GS} - V_{th}', valueDisplay: `${vov.toPrecision(4)} V` },
       { label: saturated ? 'Drain current (saturation, square law)' : 'Drain current (linear region)', formulaLatex: saturated ? 'I_D = K (V_{GS} - V_{th})^2' : 'I_D = K \\left( 2 V_{OV} V_{DS} - V_{DS}^2 \\right)', valueDisplay: `${idMa.toPrecision(4)} mA` },
-      { label: 'Transconductance at this point', formulaLatex: 'g_m = \\frac{2 I_D}{V_{OV}} \\;\\text{(saturation form)}', valueDisplay: `${gmMs.toPrecision(4)} mS` },
+      { label: 'Transconductance at this point', formulaLatex: saturated ? 'g_m = \\frac{2 I_D}{V_{OV}} \\;\\text{(saturation form)}' : 'g_m = 2 K V_{DS} \\;\\text{(triode form)}', valueDisplay: `${gmMs.toPrecision(4)} mS` },
     ],
     overdriveV: vov, drainCurrentMa: idMa, transconductanceMs: gmMs, region,
   };

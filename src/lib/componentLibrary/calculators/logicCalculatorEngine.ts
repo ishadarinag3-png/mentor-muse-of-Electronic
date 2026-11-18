@@ -165,6 +165,9 @@ export function calculateDelayBudget(p: {
   }
   const totalLogicDelayNs = p.stageDelaysNs.reduce((a, b) => a + b, 0);
   const requiredPeriodNs = totalLogicDelayNs + p.setupTimeNs + p.skewMarginNs;
+  if (!(requiredPeriodNs > 0)) {
+    return { ...bad, error: 'Required period must be > 0: a path whose stage delays, setup time and skew margin are all zero is a degenerate input with no finite maximum clock frequency — enter at least one non-zero delay, setup time or margin.' };
+  }
   const slackNs = p.clockPeriodNs - requiredPeriodNs;
   const maxClockMhz = 1000 / requiredPeriodNs;
   const meetsTiming = slackNs >= 0;

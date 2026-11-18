@@ -492,7 +492,7 @@ export function calculateBoostConverterInductance(params: {
   const lUh = lHenries * 1e6;
   const iPeak = iLAvg + deltaIl / 2;
   const iRms = Math.sqrt(iLAvg * iLAvg + (deltaIl * deltaIl) / 12);
-  const iOutCrit = (deltaIl / 2) * (1 - dIdeal);
+  const iOutCrit = (deltaIl / 2) * (1 - dIdeal) * efficiencyEstimate;
 
   const warnings: string[] = [];
   if (dIdeal > 0.78) {
@@ -523,6 +523,7 @@ export function calculateBoostConverterInductance(params: {
       `3. Target inductor ripple current: ΔI_L = r · I_L,avg = ${targetRippleRatio} × ${iLAvg.toFixed(3)} A = ${deltaIl.toFixed(3)} A`,
       `4. Required boost inductance: L = (V_in · D) / (ΔI_L · f_s) = (${vinVolts} × ${dIdeal.toFixed(4)}) / (${deltaIl.toFixed(3)} × ${fswKhz} kHz) = ${lUh.toFixed(2)} µH`,
       `5. Peak switch & inductor current: I_pk = I_L,avg + ΔI_L/2 = ${iPeak.toFixed(3)} A`,
+      `6. Critical (boundary) output current: I_out,crit = (ΔI_L/2)·(1 − D)·η = ${iOutCrit.toFixed(3)} A (below this output current the boost enters DCM at the entered ripple)`,
     ],
     warnings,
   };
@@ -890,9 +891,24 @@ export function calculateTransformerVoltageCurrentRegulation(params: {
   const vNoLoad = primaryVolts / turnsRatioN;
   const rEqSec = secondaryWindingResistanceOhms + primaryWindingResistanceOhms / (turnsRatioN * turnsRatioN);
   const vDrop = secondaryLoadCurrentAmps * rEqSec;
-  const vFullLoad = Math.max(0, vNoLoad - vDrop);
-  const regPercent = vFullLoad > 0 ? ((vNoLoad - vFullLoad) / vFullLoad) * 100 : 100;
   const iPri = secondaryLoadCurrentAmps / turnsRatioN;
+  if (vDrop >= vNoLoad) {
+    return {
+      valid: false,
+      error: `Impossible operating point: the resistive drop ΔV_s = I_s · R_eq,s = ${vDrop.toFixed(3)} V meets or exceeds the no-load secondary voltage V_s(NL) = ${vNoLoad.toFixed(3)} V, so the linear model predicts a non-positive full-load terminal voltage. Regulation is undefined in this region (it is not 100%) — reduce I_s or R_eq,s, or use a larger transformer.`,
+      noLoadSecondaryVolts: vNoLoad,
+      fullLoadSecondaryVolts: 0,
+      equivalentSecondaryResistanceOhms: rEqSec,
+      voltageDropVolts: vDrop,
+      regulationPercent: 0,
+      primaryFullLoadCurrentAmps: iPri,
+      assumptions: [],
+      steps: [],
+      warnings: [],
+    };
+  }
+  const vFullLoad = vNoLoad - vDrop;
+  const regPercent = ((vNoLoad - vFullLoad) / vFullLoad) * 100;
 
   const warnings: string[] = [];
   if (regPercent > 15) {

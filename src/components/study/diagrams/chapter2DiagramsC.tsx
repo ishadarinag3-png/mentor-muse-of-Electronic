@@ -107,7 +107,7 @@ export const CapacitorPulseDiagram: React.FC = () => (
     <text x="680" y="248" textAnchor="end" fontSize="15" fill={DIM}>time →</text>
     <path d="M425 115 L445 115 L460 220" stroke={ROSE} strokeWidth="4" fill="none" />
     <text x="535" y="268" textAnchor="middle" fontSize="16" fill={DIM}>240 J delivered into the 50 Ω load</text>
-    <text x="535" y="292" textAnchor="middle" fontSize="15" fill={DIM}>peak power 60.0 kW (worked example)</text>
+    <text x="535" y="292" textAnchor="middle" fontSize="15" fill={DIM}>average-over-pulse 60.0 kW · peak 80 kW</text>
     <rect x="24" y="322" width="672" height="58" rx="10" fill={PANEL} stroke={EDGE} strokeWidth="2" />
     <text x="44" y="346" fontSize="16" fill={INK}>Capacitor in the schematic: C = 150 µF — remaining voltage after the pulse: 894.4 V.</text>
     <text x="44" y="370" fontSize="16" fill={DIM}>How to read: left = energy vs time; right = power vs time — same event.</text>
@@ -116,7 +116,7 @@ export const CapacitorPulseDiagram: React.FC = () => (
       header="FORMULA — STORED ENERGY, PULSE POWER"
       lines={[
         { t: 'W = ½ · C · V² = 300 J (stored) · P_pulse = W_delivered / t', b: true },
-        { t: 'Worked example: delivered power = 60.0 kW from a 4.0 ms pulse', c: DIM },
+        { t: 'Worked example: average delivered power = 60.0 kW over a 4.0 ms pulse (240 J / 4.0 ms); instantaneous peak = 80 kW', c: DIM },
       ]}
     />
     <text x="24" y="530" fontSize="15" fill={COPPER}>Energy says HOW MUCH. Power says HOW FAST. Storage decouples the two.</text>

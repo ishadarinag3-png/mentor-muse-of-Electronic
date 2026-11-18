@@ -25,12 +25,13 @@ const FormulaPanel = ({ x, y, w, lines }: { x: number; y: number; w: number; lin
   </g>
 );
 // Standard diode symbol pointing right, centred at (cx,cy); body half-width 11.
+// Cathode bar at the triangle apex with a plain centre lead stub to cx+22 — no diagonal
+// flare ticks (they read as another family's decoration; F-LIBD-003, C4L-04).
 const DiodeSymbol = ({ cx, cy, stroke = '#f8fafc' }: { cx: number; cy: number; stroke?: string }) => (
   <g stroke={stroke} strokeWidth="2.2" fill="none" strokeLinejoin="round">
     <polygon points={`${cx - 11},${cy - 11} ${cx - 11},${cy + 11} ${cx + 11},${cy}`} fill="#1e293b" />
     <line x1={cx + 11} y1={cy - 11} x2={cx + 11} y2={cy + 11} />
-    <line x1={cx + 11} y1={cy - 11} x2={cx + 18} y2={cy - 15} />
-    <line x1={cx + 11} y1={cy + 11} x2={cx + 18} y2={cy + 15} />
+    <line x1={cx + 11} y1={cy} x2={cx + 22} y2={cy} />
   </g>
 );
 const Wire = ({ x1, y1, x2, y2, stroke = '#94a3b8' }: any) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />;
@@ -118,13 +119,13 @@ const DiagramPackages = () => (
     <path d="M 555 256 L 555 226 Q 555 200 600 200 Q 645 200 645 226 L 645 256 Z" fill="#fca5a5" fillOpacity="0.3" stroke="#f87171" strokeWidth="2" />
     <line x1={548} y1={256} x2={652} y2={256} stroke="#f87171" strokeWidth="3" />
     <line x1={640} y1={256} x2={640} y2={262} stroke="#f87171" strokeWidth="3" />
-    <polygon points="585,238 600,222 600,238" fill="#fca5a5" />
-    <rect x={612} y={214} width={7} height={24} fill="#fca5a5" />
+    <rect x={575} y={218} width={6} height={20} fill="#fca5a5" />
+    <polygon points="608,238 622,220 636,238" fill="#fca5a5" />
     <Wire x1={578} y1={256} x2={578} y2={306} stroke="#fca5a5" />
     <Wire x1={622} y1={256} x2={622} y2={288} stroke="#93c5fd" />
     <Fmt x={578} y={326} size={11.5} fill="#fca5a5">LONG lead = A (+)</Fmt>
     <Fmt x={640} y={308} size={11.5} fill="#93c5fd">SHORT + FLAT side = K</Fmt>
-    <Fmt x={600} y={238} size={10} fill="#fecaca" weight={500}>big flag = K post</Fmt>
+    <Fmt x={600} y={250} size={10} fill="#fecaca" weight={500}>big flag = K post</Fmt>
     {/* TO-220 warning */}
     <rect x={70} y={356} width={660} height={86} rx="10" fill="#450a0a" fillOpacity="0.5" stroke="#ef4444" strokeWidth="1.8" />
     <Fmt x={400} y={384} size={14} fill="#fca5a5">TO-220 / TO-247 POWER PACKAGES: NEVER GUESS THE PINS</Fmt>
@@ -297,6 +298,7 @@ const DiagramRectifiers = () => (
     <Wire x1={60} y1={110} x2={120} y2={110} /><DiodeSymbol cx={131} cy={110} /><Wire x1={153} y1={110} x2={240} y2={110} />
     <rect x={240} y={98} width={56} height={24} rx="4" fill="none" stroke="#f8fafc" strokeWidth="2" />
     <Fmt x={268} y={92} size={11} fill="#e2e8f0">R LOAD</Fmt>
+    <Wire x1={296} y1={110} x2={296} y2={150} /><Wire x1={60} y1={110} x2={60} y2={150} />
     <Wire x1={60} y1={150} x2={296} y2={150} /><SvgDot x={60} y={110} />
     <path d="M 60 210 C 100 168, 130 168, 165 210 C 175 222, 185 222, 195 210 L 290 210" fill="none" stroke="#64748b" strokeWidth="1.6" strokeDasharray="4 3" />
     <path d="M 60 210 C 100 172, 130 172, 165 210 L 290 210" fill="none" stroke="#38bdf8" strokeWidth="2.4" />

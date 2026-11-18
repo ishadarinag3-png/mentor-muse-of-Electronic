@@ -402,7 +402,7 @@ export const INDUCTOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
       '12 V DC Input → High-side PWM switch (100 kHz, D ≈ 43%) → Switch Node V_sw (with Schottky D1 from GND to V_sw) → L1 (47 µH) → C_out (100 µF || 100 nF) → R_load (10 Ω).',
     designCalculations: [
       'Duty cycle including 0.4 V Schottky drop: D = (5.0 + 0.4) / (12.0 + 0.4) = 43.5%',
-      'Inductor ripple current at 100 kHz: ΔI_L = (12 - 5) × 0.417 / (47 µH × 100 kHz) = 0.62 A_pp',
+      'Inductor ripple current at 100 kHz: ΔI_L = (12 - 5) × 0.435 / (47 µH × 100 kHz) = 0.648 A_pp',
     ],
     stepByStepBuild: [
       'Keep the high-di/dt input loop (C_in → Switch → Catch Diode D1 → C_in GND) as physically short and tight as possible.',
@@ -432,20 +432,20 @@ export const INDUCTOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
     objective:
       'Insert a 0.1 Ω sense resistor in series with the buck inductor’s output side to measure triangular ripple current ΔI_L directly and observe the transition from Continuous Conduction Mode (CCM) to Discontinuous Conduction Mode (DCM) as load current drops below I_crit = ΔI_L / 2.',
     billOfMaterials: [
-      { item: 'Buck Stage from Lab 5', quantity: '1', spec: '12 V → 5 V, 100 kHz, L = 47 µH (ΔI_L ≈ 0.62 A_pp)' },
+      { item: 'Buck Stage from Lab 5', quantity: '1', spec: '12 V → 5 V, 100 kHz, L = 47 µH (ΔI_L ≈ 0.648 A_pp)' },
       { item: 'Current-Sense Shunt R_s', quantity: '1', spec: '0.10 Ω, 1%, 1 W resistor (in series between L1 and C_out)' },
-      { item: 'Variable Load Resistors', quantity: '3', spec: '10 Ω (0.5 A CCM), 16 Ω (0.31 A BCM), and 47 Ω (0.106 A DCM)' },
+      { item: 'Variable Load Resistors', quantity: '3', spec: '10 Ω (0.50 A CCM), 15 Ω (0.33 A, at the BCM boundary), and 47 Ω (0.106 A DCM)' },
     ],
     schematicSummary:
       'V_sw → L1 (47 µH) → R_s (0.1 Ω) → C_out → Switchable Load (10 Ω / 16 Ω / 47 Ω). Differential scope measurement (or isolated probe) across R_s.',
     designCalculations: [
-      'Peak-to-peak ripple current: ΔI_L = 0.62 A → Critical boundary current I_crit = ΔI_L / 2 = 0.31 A',
-      'At R_load = 10 Ω (I_out = 0.50 A > 0.31 A): CCM (I_valley = 0.19 A, I_pk = 0.81 A)',
-      'At R_load = 47 Ω (I_out = 0.106 A < 0.31 A): DCM (I_L hits 0 A early, and V_sw exhibits classic LC dead-time ringing around 5.0 V!)',
+      'Peak-to-peak ripple current: ΔI_L = 0.648 A → Critical boundary current I_crit = ΔI_L / 2 = 0.324 A',
+      'At R_load = 10 Ω (I_out = 0.50 A > 0.324 A): CCM (I_valley = 0.18 A, I_pk = 0.82 A)',
+      'At R_load = 47 Ω (I_out = 0.106 A < 0.324 A): DCM (I_L hits 0 A early, and V_sw exhibits classic LC dead-time ringing around 5.0 V!)',
     ],
     stepByStepBuild: [
       'With R_load = 10 Ω (0.50 A), observe the continuous triangular inductor current wave and clean rectangular V_sw waveform.',
-      'Switch to R_load = 16 Ω (0.31 A) to observe Boundary Conduction Mode (BCM) where the current valley just touches 0 A at the end of every cycle.',
+      'Switch to R_load = 15 Ω (0.33 A; exact boundary load is 5.0 V / 0.324 A = 15.4 Ω) to observe Boundary Conduction Mode (BCM) where the current valley just touches 0 A at the end of every cycle.',
       'Switch to R_load = 47 Ω (0.106 A) to observe Discontinuous Conduction Mode (DCM) where inductor current rests at 0 A and V_sw rings sinusoidally around V_out = 5 V.',
     ],
     testAndVerificationMeasurements: [

@@ -272,12 +272,13 @@ export const WireResistanceDiagram: React.FC = () => (
       y={442}
       header="FORMULA — WIRE RESISTANCE AND THE STOLEN VOLTAGE"
       lines={[
-        { t: 'R_wire = ρ × L ÷ A — 50 m each way of light cable gives 0.164 Ω per leg', b: true },
+        { t: 'R_wire = ρ × L ÷ A — corrected 10 AWG (Step 8): 50 m × 3.28 mΩ/m = 0.164 Ω/wire', b: true },
+        { t: 'Load model: fixed 1.50 A draw — effective load R = 11.51 V ÷ 1.50 A ≈ 7.67 Ω', c: DIM },
         { t: 'Stolen: 2 × (1.50 A × 0.164 Ω) = 0.49 V → camera sees 12.00 − 0.49 = 11.51 V', c: DIM },
         { t: 'The failed first try (worked example): 24 AWG round-trip 8.42 Ω → 12.63 V drop.' },
       ]}
     />
-    <text x="24" y="648" fontSize="15" fill={DIM}>This drawing shows the FIXED run (thick cable, lesson schematic values) — the thin-wire try failed.</text>
+    <text x="24" y="648" fontSize="15" fill={DIM}>This drawing shows the FIXED run — the corrected 10 AWG installation of Step 8, not the failed 24 AWG case.</text>
   </Svg>
 );
 

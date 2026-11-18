@@ -169,10 +169,15 @@ export function calculateIntegratorRamp(p: {
   const actual = clip(ideal, p.vSatPositiveV, -p.vSatNegativeV);
   const clipped = actual !== ideal;
   let tSat = Infinity;
-  if (slope > 0) tSat = (p.vSatPositiveV - p.initialOutputV) / slope;
+  if (p.initialOutputV > p.vSatPositiveV || p.initialOutputV < -p.vSatNegativeV) {
+    // Already at/beyond a swing limit at t = 0: the stage starts saturated.
+    tSat = 0;
+  } else if (slope > 0) tSat = (p.vSatPositiveV - p.initialOutputV) / slope;
   else if (slope < 0) tSat = (-p.vSatNegativeV - p.initialOutputV) / slope;
   if (!(tSat >= 0)) tSat = Infinity;
-  if (clipped) warnings.push(`The ramp reaches the swing limit at t = ${(tSat * 1000).toFixed(3)} ms and stays clipped — the entered time is beyond saturation. Reset the capacitor or reverse the input before that moment in a real design.`);
+  if (clipped) warnings.push(tSat === 0
+    ? 'The output already starts at or beyond the swing limit at t = 0 ms (starts saturated) and stays clipped — reset the capacitor or bring the initial output inside the swing range before integrating.'
+    : `The ramp reaches the swing limit at t = ${(tSat * 1000).toFixed(3)} ms and stays clipped — the entered time is beyond saturation. Reset the capacitor or reverse the input before that moment in a real design.`);
   return {
     valid: true, warnings, assumptions, limitations,
     steps: [

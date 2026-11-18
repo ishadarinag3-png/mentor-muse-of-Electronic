@@ -198,7 +198,7 @@ export const InductorInteractiveCalculators: React.FC<InductorInteractiveCalcula
                   <MetricBox label="Stored Energy E_L" value={`${res.storedEnergyMj.toFixed(3)} mJ`} />
                   <MetricBox label="Flux Linkage λ" value={`${(res.fluxLinkageWbTurns * 1000).toFixed(3)} mWb·t`} />
                   <MetricBox label="Unclamped Kickback" value={`${res.estimatedKickbackVolts.toFixed(0)} V`} highlight />
-                  <MetricBox label="Peak Clamp Power" value={`${res.averageDischargePowerWatts.toFixed(0)} W`} />
+                  <MetricBox label="Average Discharge Power (E/Δt)" value={`${res.averageDischargePowerWatts.toFixed(0)} W`} />
                 </div>
                 <StepsAndWarnings steps={res.steps} assumptions={res.assumptions} warnings={res.warnings} />
               </>

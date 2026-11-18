@@ -139,6 +139,7 @@ export const DIODE_LESSONS_PART_2: ComponentLesson[] = [
           'Centre-tapped full-wave uses 2 diodes (one drop) but each diode sees PIV ≈ 2Vp(sec-half) — topology changes which stress dominates.',
           'Schottky bridges cut the drop penalty at low voltage: at typical drops, saving 2×0.25 V = 0.5 V is 10% of a 5 V rail; at guaranteed maxima (1N5819 Vf(max) = 0.60 V at 1 A) the saving is 2×0.10 V = 0.20 V — quote both, design with the max.',
         ],
+        engineeringCallout: { type: 'safety-warning', title: 'Mains Stays Off the Breadboard — Read Before Sourcing a “12 V Secondary”', text: 'Every rectifier in this lesson is fed from an isolated low-voltage secondary. The chapter boundary (stated in full in Lesson 8) applies from this first contact with the topology: isolated low-voltage AC (≤ 15 Vrms) or DC ≤ 24 V only; current-limited bench supplies; capacitors discharged before rewiring; no mains-connected breadboarding under any circumstances. A “12 V secondary” implies a mains primary somewhere upstream — that primary side belongs inside an enclosed, fused commercial adapter or transformer assembly, never wired on the bench.' },
       },
       {
         id: 'dio-l06-s2',
@@ -170,7 +171,7 @@ export const DIODE_LESSONS_PART_2: ComponentLesson[] = [
           { symbol: 'C', name: 'Reservoir Capacitance', unit: 'F', description: 'Smoothing capacitor (farads)' },
         ],
         engineeringNotes: 'Averages are for resistive loads without reservoir C; with C the DC sits near (Vp − drops) − ΔVpp/2 (Calculator 4 reports both).',
-        operatingAssumptions: ['Constant Vf while conducting.', 'Constant load current during capacitor discharge for the ripple estimate.'],
+        operatingAssumptions: ['Constant Vf while conducting.', 'Constant load current during capacitor discharge for the ripple estimate.', 'Half-wave average approximation: (Vp − Vf)/π treats conduction as a full half-cycle. With a constant Vf the diode actually conducts only while Vs > Vf, so the conduction angle is less than 180° and the true average is slightly LOWER than the formula value — the formula is a close approximation, exact only in the limit Vf → 0. The bridge average and PIV formulas in this panel carry no such hidden term at this accuracy class.'],
         linkedCalculatorId: 'calc-dio-04-full-wave-bridge-rectifier',
       },
       {

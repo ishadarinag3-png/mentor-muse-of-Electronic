@@ -631,6 +631,10 @@ export function calculateCapacitorAcCurrent(params: {
       formulaLatex: 'I_{\\text{pulse}} = C \\frac{dV}{dt}',
       valueDisplay: `${pulseCurrentAmps.toPrecision(4)} A`,
     });
+  } else if (params.dvDtVoltsPerUs !== undefined) {
+    warnings.push(
+      `The dV/dt value (${params.dvDtVoltsPerUs} V/µs) was ignored: the pulse-current step needs a positive, finite slew rate.`,
+    );
   }
 
   return {
@@ -879,6 +883,16 @@ export function calculateParallelCapacitors(params: {
   let equivalentEsrMilliohms: number | undefined;
   if (params.esrMilliohmsPerCap && params.esrMilliohmsPerCap.length > 0) {
     const validEsrs = params.esrMilliohmsPerCap.filter((r) => isPositiveFinite(r));
+    if (validEsrs.length < params.esrMilliohmsPerCap.length) {
+      warnings.push(
+        `${params.esrMilliohmsPerCap.length - validEsrs.length} of the ${params.esrMilliohmsPerCap.length} ESR entries are not positive numbers and were ignored — the equivalent ESR below covers only the ${validEsrs.length} valid entries.`,
+      );
+    }
+    if (params.esrMilliohmsPerCap.length !== validCaps.length) {
+      warnings.push(
+        `The ESR list has ${params.esrMilliohmsPerCap.length} entries for ${validCaps.length} capacitors — the equivalent ESR is computed over the ESR entries given and does not describe branches with no ESR entry.`,
+      );
+    }
     if (validEsrs.length > 0) {
       const gSum = validEsrs.reduce((acc, r) => acc + 1 / r, 0);
       equivalentEsrMilliohms = 1 / gSum;
@@ -1028,9 +1042,11 @@ export function calculateRippleVoltageEstimator(params: {
   const assumptions = [
     'For rectifiers, uses the constant-current discharge approximation ΔV_C ≈ I_load / (f_ripple · C).',
     'For a buck converter, ΔI_L is the peak-to-peak inductor ripple current and ΔV_C = ΔI_L / (8 · f_sw · C).',
+    'For rectifiers, ΔV_ESR is computed from the typical peak charging current (≈3.5 × I_load half-wave, ≈3.0 × I_load full-wave), so the current input is the load current — not a measured peak ripple current.',
   ];
   const limitations = [
     'At large ripple percentages (> 20%), rectifier diode conduction angle widens and exact trigonometric discharge equations slightly reduce peak-to-peak ripple compared to I/(fC).',
+    'The RMS figure treats the summed ripple as a triangular/sawtooth wave (V_rms = ΔV_total / (2√3)); it is an estimate, not an exact integral of the true ripple waveform.',
   ];
 
   if (
@@ -1101,7 +1117,12 @@ export function calculateRippleVoltageEstimator(params: {
       },
       {
         label: 'ESR Resistive Step Ripple Component ΔV_ESR',
-        formulaLatex: '\\Delta V_{\\text{ESR}} = I_{\\text{ripple,pk-pk}} \\cdot \\text{ESR}',
+        formulaLatex:
+          params.topology === 'buck-converter-output'
+            ? '\\Delta V_{\\text{ESR}} = \\Delta I_L \\cdot \\text{ESR}'
+            : params.topology === 'half-wave-rectifier'
+              ? '\\Delta V_{\\text{ESR}} \\approx 3.5 \\cdot I_{\\text{load}} \\cdot \\text{ESR}'
+              : '\\Delta V_{\\text{ESR}} \\approx 3.0 \\cdot I_{\\text{load}} \\cdot \\text{ESR}',
         valueDisplay: `${vEsrVpp.toPrecision(4)} Vpp`,
       },
       {
@@ -1170,6 +1191,12 @@ export function calculateCapacitorBankEnergy(params: {
       bankTotalEnergyJoules: 0,
       bankEquivalentEsrMilliohms: 0,
     };
+  }
+
+  if (params.seriesCountNs !== ns || params.parallelBranchesNp !== np) {
+    warnings.push(
+      `Cell counts must be whole numbers — non-integer counts are floored: computed with N_s = ${ns} and N_p = ${np} (you entered N_s = ${params.seriesCountNs}, N_p = ${params.parallelBranchesNp}).`,
+    );
   }
 
   const totalUnits = ns * np;

@@ -105,7 +105,7 @@ export const SiLatticeDiagram: React.FC = () => {
         header="SILICON AT 300 K — THE LESSON'S NUMBERS"
         lines={[
           { t: 'Bandgap E_g = 1.12 eV  ·  intrinsic carriers n_i = 1.50 × 10¹⁰ cm⁻³', b: true },
-          { t: 'σ_i = q · n_i · (μ_n + μ_p) = 1.602×10⁻¹⁹ × 1.50×10¹⁰ × (1350 + 480)', c: DIM },
+          { t: 'σ_i = q · n_i · (µ_n + µ_p) = 1.602×10⁻¹⁹ × 1.50×10¹⁰ × (1350 + 480)', c: DIM },
           { t: 'σ_i = 4.40 × 10⁻⁶ (Ω·cm)⁻¹  →  ρ_i = 227 kΩ·cm', c: DIM },
           { t: 'A 1.0 cm bar (A = 0.050 cm²): R = ρ · L / A = 4.55 MΩ', c: DIM },
         ]}
@@ -346,7 +346,7 @@ export const ZoomChainDiagram: React.FC = () => (
       header="ONE TRACE, EVERY LEVEL — THE MASTER EQUATION (LESSON EXAMPLE)"
       lines={[
         { t: 'I = n · q · A · v_d  =  σ · A · (V / L)  =  V / R', b: true },
-        { t: 'Trace: L = 5.0 cm, A = 1.40 × 10⁻⁸ m², σ = 5.80 × 10⁷ S/m, I = 25.0 mA', c: DIM },
+        { t: 'Trace: L = 5.0 cm, A = 1.40 × 10⁻⁸ m², σ = 5.80 × 10⁷ S/m (IACS Cu), I = 25.0 mA', c: DIM },
         { t: 'J = 1.79 × 10⁶ A/m²  ·  E = 30.8 mV/m  ·  V_drop = 1.54 mV', c: DIM },
         { t: 'v_d = 0.131 mm/s — one electron needs 6.35 min; the signal needs 0.333 ns', c: DIM },
       ]}

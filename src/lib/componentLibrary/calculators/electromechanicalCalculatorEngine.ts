@@ -123,7 +123,8 @@ export function calculateMotorStall(p: {
   const rds = p.driverRdsOnMilliOhms / 1000;
   const driverPowerAtStallW = stallCurrentA * stallCurrentA * rds;
   const driverPowerAtRunW = p.runCurrentA * p.runCurrentA * rds;
-  if (backEmfAtRunV <= 0) warnings.push('The entered run current meets or exceeds the stall current (back-EMF <= 0): the "run" figure is not a running operating point for this supply and winding — re-enter measured values.');
+  // Note: no back-EMF <= 0 warning is needed here — run >= stall is rejected above,
+  // which guarantees backEmfAtRunV = V - I_run·R > V - I_stall·R = 0 for every valid result.
   if (stallToRunRatio >= 3) warnings.push(`Stall is ${stallToRunRatio.toFixed(1)}x the run current: size the driver, supply and fuse for the STALL figure (or add current limiting / soft start), not for the run figure.`);
   return {
     valid: true, warnings, assumptions, limitations,

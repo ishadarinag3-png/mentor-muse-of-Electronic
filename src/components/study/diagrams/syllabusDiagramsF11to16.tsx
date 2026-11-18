@@ -490,8 +490,8 @@ export const CmosSizingDiagram: React.FC = () => (
       y={522}
       header="WHY WIDER — MOBILITY PAYS FOR WIDTH (lesson formulas)"
       lines={[
-        { t: 'μn ≈ 1400 cm²/(V·s) vs μp ≈ 450 cm²/(V·s) → μn/μp ≈ 2.5–3.0. Holes are simply slower.', b: true },
-        { t: 'R_ch = 1 / [ μ·Cox·(W/L)·(Vgs − Vth) ] — equal R needs (W/L)p = (μn/μp)·(W/L)n.', c: DIM },
+        { t: 'µn ≈ 1400 vs µp ≈ 450 cm²/(V·s): bulk ratio ≈ 3.1; channel ≈500/≈200 → ≈ 2.5 sizing ratio.', b: true },
+        { t: 'R_ch = 1 / [ µ·Cox·(W/L)·(Vgs − Vth) ] — equal R needs (W/L)p = (µn/µp)·(W/L)n.', c: DIM },
         { t: 'Balance βp = βn → switching threshold Vm = Vdd/2 → equal noise margins both ways.', c: DIM },
       ]}
     />
@@ -525,8 +525,8 @@ export const CmosEdgesDiagram: React.FC = () => (
       y={380}
       header="THE DESIGN RULE, IN ONE LINE"
       lines={[
-        { t: '(W/L)p = (μn/μp) · (W/L)n  — pay the hole-mobility debt in width, once, at layout time.', b: true },
-        { t: 'Lab cross-check (SkyWater 130nm): extracted rise ≈ 35 ps, fall ≈ 28 ps under a 10 fF load.', c: DIM },
+        { t: '(W/L)p = (µn/µp) · (W/L)n  — pay the hole-mobility debt in width, once, at layout time.', b: true },
+        { t: 'Lab cross-check: extracted ≈ 35 ps / ≈ 28 ps at 10 fF load (different load, same inverter).', c: DIM },
       ]}
     />
     <text x="24" y="540" fontSize="15.5" fill={INK}>Next step in the lesson: draw it in Magic / KLayout, run DRC to zero errors, extract, simulate.</text>

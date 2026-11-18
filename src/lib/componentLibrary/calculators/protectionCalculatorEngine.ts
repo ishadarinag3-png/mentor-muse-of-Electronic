@@ -50,6 +50,7 @@ export function calculateFuseSelection(p: {
   const pulseI2t = p.inrushCurrentA * p.inrushCurrentA * (p.inrushDurationMs / 1000);
   const i2tMargin = p.meltingI2t / pulseI2t;
   const breakingOk = p.breakingCapacityA >= p.prospectiveFaultA;
+  if (p.inrushCurrentA < p.loadCurrentA) warnings.push(`Entered inrush current (${p.inrushCurrentA} A) is below the load current (${p.loadCurrentA} A): an inrush pulse below the running load is physically odd — check the inrush entry. The arithmetic above uses the entered values as given.`);
   if (i2tMargin < 2) warnings.push(`I²t margin is only ${i2tMargin.toFixed(2)}x — below ~2x, expect fuse-fatigue / nuisance behaviour in service (Lesson 7): raise the rating/speed class or limit the inrush.`);
   if (!breakingOk) warnings.push('BREAKING GATE FAILED: the entered breaking capacity is below the prospective fault current — a bigger RATING does not fix this; the part needs a higher breaking CLASS (Lesson 5).');
   return {
@@ -122,6 +123,7 @@ export function calculatePtcSelection(p: {
   const dissipationW = p.loadCurrentA * p.loadCurrentA * p.resistanceOhms;
   const holdsOk = deratedHoldA >= p.loadCurrentA;
   if (!holdsOk) warnings.push(`Derated hold (${deratedHoldA.toFixed(3)} A) is BELOW the load (${p.loadCurrentA} A) at this ambient: the part will nuisance-trip in service (Lesson 7, FM-5) — step up the hold grade and re-budget the drop.`);
+  if (voltageDropV > 1) warnings.push(`Running drop is ${voltageDropV.toFixed(3)} V at the entered resistance — unusually large for a PTC in health. The rail voltage is not an input to this calculator, so check this drop against your actual rail yourself: if the drop meets or exceeds the rail, the entered resistance and load cannot both describe that rail — re-check the part's cold resistance.`);
   return {
     valid: true, warnings, assumptions, limitations,
     steps: [

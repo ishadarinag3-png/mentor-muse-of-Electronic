@@ -199,6 +199,7 @@ const DiagramModel = () => (
     <Fmt x={586} y={264} size={11} fill="#e2e8f0" anchor="start">R1</Fmt>
     <Fmt x={600} y={292} size={11} fill="#4ade80">V− = Vin · Av = 1 + Rf/R1 · Zin ≈ huge</Fmt>
     <Wire x1={634} y1={146} x2={634} y2={128} stroke="#f87171" /><Fmt x={644} y={134} size={10} fill="#f87171" anchor="start">+V</Fmt>
+    <Wire x1={634} y1={234} x2={634} y2={252} stroke="#60a5fa" /><Fmt x={644} y={268} size={10} fill="#60a5fa" anchor="start">−V</Fmt>
     {/* Impedance panel */}
     <rect x={60} y={330} width={680} height={96} rx="10" fill="#0f172a" stroke="#334155" strokeWidth="1.6" />
     <Fmt x={400} y={354} size={12.5} fill="#f8fafc">IMPEDANCE TRANSFORMATION (loop-gain factor 1 + AOL·β, β = 1/NG)</Fmt>

@@ -100,7 +100,7 @@ const DiagramFundamentals = () => (
     <rect x={60} y={452} width={68} height={20} fill="#7f1d1d" />
     <Fmt x={140} y={467} size={11} fill="#f87171" anchor="start">100,000 class — the planning figure (log-spaced bars)</Fmt>
     <Fmt x={60} y={506} size={11} fill="#fbbf24" anchor="start">worked: 6 ops/h × 24 h = 144/day → electrical life ≈ 694 days ≈ 1.9 years</Fmt>
-    <Fmt x={60} y={532} size={11} fill="#94a3b8" anchor="start" weight={500}>contact heating check: P = I²·Rc — 10 A × 10 mΩ = 1 W at the spots</Fmt>
+    <Fmt x={60} y={532} size={11} fill="#94a3b8" anchor="start" weight={500}>contact heating check: P = I²·Rc — (10 A)² × 10 mΩ = 1 W at the spots</Fmt>
     <FormulaPanel x={70} y={560} w={660} lines={['Actuate honestly · debounce always · specify ELECTRICAL life at YOUR load']} />
     <Fmt x={400} y={648} size={11} fill="#94a3b8" weight={500}>crystals belong here too: a vibrating bar is a moving part (drive level = its force limit)</Fmt>
   </svg>

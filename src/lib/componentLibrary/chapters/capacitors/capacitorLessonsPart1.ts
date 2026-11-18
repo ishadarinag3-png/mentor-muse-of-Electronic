@@ -265,9 +265,9 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         id: 'cap-l02-s3',
         heading: '3. Film, Paper, Mica, Glass & Supercapacitor Families (EDLC, Pseudocapacitors, Hybrid)',
         bodyParagraphs: [
-          'Plastic Film Capacitors (Polyester PET, Polypropylene PP, Polycarbonate PC, Metallised Paper): Non-polarised capacitors made with thin polymer films and either discrete metal foils or vacuum-evaporated metallised electrodes. Metallised film capacitors feature "self-healing" (clearing): a pinhole dielectric breakdown vaporises a tiny ring of microscopic metallisation around the fault, isolating the defect without shorting the capacitor. Polyester (PET / Mylar) offers compact size for general DC blocking/filtering; Polypropylene (PP) provides ultra-low ESR/dissipation factor (tan δ < 0.0005), high dV/dt pulse capability, and very low dielectric absorption (< 0.02%), making PP mandatory for resonant induction heaters, IGBT/MOSFET snubbers, and audio crossovers. Polycarbonate (PC) (largely legacy aerospace) and Metallised Paper (used in Class X/Y mains suppression) serve specialized roles.',
+          'Plastic Film Capacitors (Polyester PET, Polypropylene PP, Polycarbonate PC, Metallised Paper): Non-polarised capacitors made with thin polymer films and either discrete metal foils or vacuum-evaporated metallised electrodes. Metallised film capacitors feature "self-healing" (clearing): a pinhole dielectric breakdown vaporises a tiny ring of microscopic metallisation around the fault, isolating the defect without shorting the capacitor. Polyester (PET / Mylar) offers compact size for general DC blocking/filtering; Polypropylene (PP) provides ultra-low ESR/dissipation factor (tan δ < 0.0005), high dV/dt pulse capability, and very low dielectric absorption (< 0.02%), making PP mandatory for resonant induction heaters, IGBT/MOSFET snubbers, and audio crossovers. (The tan δ and dielectric-absorption figures quoted in this section — PP tan δ < 0.0005 and DA < 0.02%, polystyrene DA < 0.01%, PET DA ≈ 0.2–0.5% — are typical class values for these dielectrics, not guarantees for any specific part; check the chosen part’s datasheet.) Polycarbonate (PC) (largely legacy aerospace) and Metallised Paper (used in Class X/Y mains suppression) serve specialized roles.',
           'Mica, Silver Mica & Glass Capacitors: Natural muscovite mica sheets plated with silver electrodes (Silver Mica) or fused glass ribbon dielectrics provide exceptional RF Q-factor, high voltage stability, near-zero temperature drift (+35 ppm/°C), and radiation/extreme-temperature survival (+200°C for glass) from 1 pF to 10 nF.',
-          'Supercapacitors (Ultracapacitors): Bridge the gap between electrolytic capacitors and rechargeable batteries (0.1 F to 5,000 F per cell at 2.5 V–3.0 V max per cell). (1) Electrostatic Double-Layer Capacitors (EDLCs) store charge non-Faradaically in a Helmholtz ionic double layer (~0.5 nm thick) on activated carbon electrodes with huge surface area (~2,000 m²/g). (2) Pseudocapacitors store charge Faradaically via fast surface redox/intercalation reactions on metal oxides (RuO₂, MnO₂) or conducting polymers. (3) Hybrid Supercapacitors (Lithium-Ion Capacitors, LIC) combine an activated-carbon EDLC cathode with a pre-doped lithium-ion anode, raising cell voltage to 3.8 V and doubling energy density.',
+          'Supercapacitors (Ultracapacitors): Bridge the gap between electrolytic capacitors and rechargeable batteries (0.1 F to 5,000 F per cell at 2.5 V–2.7 V max per cell for mainstream EDLCs; 3.0 V cells exist in some series). (1) Electrostatic Double-Layer Capacitors (EDLCs) store charge non-Faradaically in a Helmholtz ionic double layer (~0.5 nm thick) on activated carbon electrodes with huge surface area (~2,000 m²/g). (2) Pseudocapacitors store charge Faradaically via fast surface redox/intercalation reactions on metal oxides (RuO₂, MnO₂) or conducting polymers. (3) Hybrid Supercapacitors (Lithium-Ion Capacitors, LIC) combine an activated-carbon EDLC cathode with a pre-doped lithium-ion anode, raising cell voltage to 3.8 V and doubling energy density.',
         ],
       },
     ],
@@ -462,6 +462,40 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         finalAnswer: 'X_C(60 Hz) = 1.21 MΩ | I_leak,AC = 0.199 mA (199 µA RMS)',
         engineeringConclusion:
           'This calculation proves why Class Y capacitors are restricted to a few nanofarads and why they must carry IEC 60384-14 Y1/Y2 safety certification.',
+      },
+      {
+        id: 'wc-cap-03-varactor-tuning',
+        title: 'Calculating Varactor Junction Capacitance at Two Tuning Voltages',
+        scenario:
+          'An abrupt-junction varactor (γ = 0.5) has zero-bias capacitance C_j0 = 30 pF and built-in potential V_bi = 0.70 V. It tunes an LC oscillator as the reverse bias V_R is swept from 3.0 V to 8.0 V. Calculate C_j at both bias points and the resulting capacitance tuning ratio.',
+        givenParameters: [
+          { symbol: 'C_{j0}', value: '30', unit: 'pF', description: 'Zero-bias junction capacitance' },
+          { symbol: 'V_{\\text{bi}}', value: '0.70', unit: 'V', description: 'Built-in barrier potential' },
+          { symbol: '\\gamma', value: '0.5', unit: 'dimensionless', description: 'Abrupt-junction doping exponent' },
+          { symbol: 'V_R', value: '3.0 / 8.0', unit: 'V', description: 'Reverse bias tuning voltages' },
+        ],
+        targetQuantity: 'Junction capacitance C_j at V_R = 3.0 V and 8.0 V, and the tuning ratio',
+        steps: [
+          {
+            stepNumber: 1,
+            label: 'Calculate C_j at V_R = 3.0 V',
+            formulaLatex: 'C_j(V_R) = \\frac{C_{j0}}{\\left(1 + \\frac{V_R}{V_{\\text{bi}}}\\right)^\\gamma}',
+            substitutionLatex: 'C_j(3.0\\,\\text{V}) = \\frac{30\\,\\text{pF}}{\\left(1 + \\frac{3.0}{0.70}\\right)^{0.5}} = \\frac{30}{\\sqrt{5.286}}',
+            result: 'C_j ≈ 13.0 pF',
+            explanation: 'At 3.0 V reverse bias the depletion region has widened enough to cut the capacitance from 30 pF to about 13.0 pF (13.05 pF before rounding).',
+          },
+          {
+            stepNumber: 2,
+            label: 'Calculate C_j at V_R = 8.0 V and the tuning ratio',
+            formulaLatex: 'C_j(8.0\\,\\text{V}) = \\frac{30\\,\\text{pF}}{\\left(1 + \\frac{8.0}{0.70}\\right)^{0.5}} = \\frac{30}{\\sqrt{12.43}}',
+            substitutionLatex: 'C_j(8.0\\,\\text{V}) \\approx 8.51\\,\\text{pF}, \\quad \\text{tuning ratio} = \\frac{13.05}{8.51} \\approx 1.53',
+            result: 'C_j ≈ 8.51 pF; capacitance tuning ratio ≈ 1.53:1',
+            explanation: 'Because oscillator frequency scales as f ∝ 1/√C, this 1.53:1 capacitance swing raises the resonant frequency by √1.53 ≈ 1.24× (about +24%) across the 3 V to 8 V tuning range.',
+          },
+        ],
+        finalAnswer: 'C_j(3 V) ≈ 13.0 pF | C_j(8 V) ≈ 8.51 pF | Tuning ratio ≈ 1.53:1 (frequency ratio ≈ 1.24:1)',
+        engineeringConclusion:
+          'Raising the reverse bias always lowers C_j — the varactor is tuned purely by voltage, with no moving parts, exactly as eq-cap-05 states; keep the RF swing much smaller than V_R so the junction never approaches forward conduction.',
       },
     ],
     diagramIds: ['diag-cap-11-safety-xy-emi-rc-snubber'],

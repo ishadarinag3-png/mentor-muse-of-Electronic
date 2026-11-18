@@ -474,7 +474,7 @@ export const TiaCircuitDiagram: React.FC = () => (
 /* ============ Folder 21: TIA stability with/without Cf, process ============ */
 
 export const TiaStabilityDiagram: React.FC = () => (
-  <Svg title="TIA output under a 10 kilohertz pulsed LED: without the feedback capacitor the output rings and oscillates around 500 kilohertz because the BPW34 junction capacitance of 20 to 70 picofarads forms a pole with the 1 megaohm feedback resistor and destroys the phase margin; with Cf equals 5 picofarads in parallel the pulses are clean and stable with zero overshoot" h={606}>
+  <Svg title="TIA output under a 10 kilohertz pulsed LED: without the feedback capacitor the output rings and oscillates around 500 kilohertz because the BPW34 junction capacitance of about 70 picofarads at 0 volts bias forms a pole with the 1 megaohm feedback resistor and destroys the phase margin; with Cf equals 5 picofarads in parallel the pulses are clean and stable with zero overshoot" h={606}>
     <Title>Without Cf the amplifier sings; with Cf it settles</Title>
     <text x="24" y="84" fontSize="15.5" fontWeight="700" fill={RED}>NO Cf — pulsed LED at 10 kHz (Lab step 3): ringing / oscillation</text>
     <path d="M90 190 H170 V120" stroke={RED} strokeWidth="3.5" fill="none" />
@@ -489,7 +489,7 @@ export const TiaStabilityDiagram: React.FC = () => (
       y={462}
       header="WHY IT RINGS — AND WHY 5 pF FIXES IT (Go Deeper)"
       lines={[
-        { t: 'BPW34 Cj ≈ 20–70 pF with Rf forms a feedback pole → 90° phase lag → oscillation.', b: true },
+        { t: 'BPW34 Cj ≈ 70 pF at 0 V with Rf forms a feedback pole → 90° phase lag → oscillation.', b: true },
         { t: 'Cf adds a phase-lead zero that restores the phase margin — flat Butterworth response.', c: DIM },
         { t: 'Still oscillating (≈ 500 kHz)? Cf is too small — raise it toward 10 pF (Measure It).', c: DIM },
       ]}

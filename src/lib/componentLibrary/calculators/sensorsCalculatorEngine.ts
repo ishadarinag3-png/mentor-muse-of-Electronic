@@ -77,7 +77,13 @@ export function calculateNtcTemperature(p: {
     return { ...bad, error: 'R25, beta and the measured resistance must all be > 0.' };
   }
   const invT = 1 / T25_K + Math.log(p.resistanceOhms / p.r25Ohms) / p.betaK;
+  if (!(invT > 0)) {
+    return { ...bad, error: 'The entered resistance implies a temperature at or below absolute zero (1/T ≤ 0 in the beta inversion), which is physically impossible — check for a short circuit or the wrong R25/Beta pair instead of reading a temperature.' };
+  }
   const temperatureC = 1 / invT - 273.15;
+  if (temperatureC <= -273.15) {
+    return { ...bad, error: `The entered resistance implies ${temperatureC.toFixed(1)} °C, at or below absolute zero, which is physically impossible — check for a short circuit or the wrong R25/Beta pair instead of reading a temperature.` };
+  }
   if (temperatureC < -40 || temperatureC > 150) warnings.push(`The implied temperature (${temperatureC.toFixed(1)} °C) is outside the usual bead-thermistor working span: check for an open circuit (reads extremely cold), a short (reads extremely hot), or the wrong R25/Beta pair before believing it.`);
   return {
     valid: true, warnings, assumptions, limitations,
@@ -229,7 +235,12 @@ export function calculateBridgeOutput(p: {
   const voutExactMv = ((p.excitationV * x) / (4 + 2 * x)) * 1000;
   const amplifiedApproxV = (voutApproxMv / 1000) * p.gain;
   const amplifiedExactV = (voutExactMv / 1000) * p.gain;
-  if (Math.abs(x) > 0.01) warnings.push(`|ΔR/R| = ${Math.abs(x)} is beyond the small-signal comfort zone: the approximation overstates the exact output by ${(((voutApproxMv - voutExactMv) / voutExactMv) * 100).toFixed(2)}%. Use the exact figure (or a half/full bridge, whose output is linear by symmetry).`);
+  if (Math.abs(x) > 0.01) {
+    const errorPercent = ((voutApproxMv - voutExactMv) / voutExactMv) * 100;
+    warnings.push(errorPercent >= 0
+      ? `|ΔR/R| = ${Math.abs(x)} is beyond the small-signal comfort zone: the approximation overstates the exact output by ${errorPercent.toFixed(2)}%. Use the exact figure (or a half/full bridge, whose output is linear by symmetry).`
+      : `|ΔR/R| = ${Math.abs(x)} is beyond the small-signal comfort zone: the approximation understates the magnitude of the exact output by ${Math.abs(errorPercent).toFixed(2)}%. Use the exact figure (or a half/full bridge, whose output is linear by symmetry).`);
+  }
   return {
     valid: true, warnings, assumptions, limitations,
     steps: [

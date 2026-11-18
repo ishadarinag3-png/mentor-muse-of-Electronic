@@ -93,10 +93,8 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="310" y1="162" x2="310" y2="195" stroke="#64748b" strokeWidth="2" />
             <line x1="80" y1="139" x2="80" y2="195" stroke="#64748b" strokeWidth="2" />
             <line x1="80" y1="195" x2="310" y2="195" stroke="#64748b" strokeWidth="2" />
-            {/* Ground */}
-            <line x1="195" y1="195" x2="195" y2="208" stroke="#94a3b8" strokeWidth="2" />
-            <line x1="183" y1="208" x2="207" y2="208" stroke="#94a3b8" strokeWidth="2" />
-            <line x1="188" y1="213" x2="202" y2="213" stroke="#94a3b8" strokeWidth="2" />
+            {/* Ground — standard three-bar glyph, same as SvgGround used throughout this file (C4L-04) */}
+            <SvgGround x={195} y={195} />
           
             <rect x="16" y="240" width="608" height="50" rx="8" fill="#0f172a" stroke="#b45309" strokeWidth="1.5" />
             <text x="28" y="260" fill="#fbbf24" fontSize="10" fontFamily="monospace" fontWeight="bold">FORMULA — C = ε₀·ε_r·A ÷ d · E = V ÷ d = 12.0 V ÷ d [V/m] · Q = C × V (+Q / −Q plates)</text>
@@ -112,7 +110,19 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <circle cx="55" cy="125" r="20" fill="none" stroke="#38bdf8" strokeWidth="2" />
             <text x="55" y="129" textAnchor="middle" fill="#38bdf8" fontSize="10" fontFamily="monospace">V_S</text>
             <line x1="55" y1="105" x2="55" y2="55" stroke="#38bdf8" strokeWidth="2" />
-            <line x1="55" y1="55" x2="115" y2="55" stroke="#38bdf8" strokeWidth="2" />
+            {/* SW1 SPDT charge/discharge switch (F-LIBC-003: listed in the diag-cap-02 spec but previously not drawn) — common pole toward R; lever drawn in the CHARGE position (to V_S); the DISCHARGE throw returns to the GND rail. */}
+            <line x1="55" y1="55" x2="70" y2="55" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="70" cy="55" r="3" fill="#38bdf8" />
+            <line x1="70" y1="55" x2="70" y2="44" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="70" cy="44" r="2.5" fill="#f8fafc" />
+            <line x1="98" y1="55" x2="72" y2="45" stroke="#f8fafc" strokeWidth="2.2" />
+            <circle cx="98" cy="55" r="3" fill="#f8fafc" />
+            <line x1="98" y1="55" x2="115" y2="55" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="80" cy="71" r="2.5" fill="#f8fafc" />
+            <line x1="80" y1="71" x2="80" y2="185" stroke="#64748b" strokeWidth="2" />
+            <circle cx="80" cy="185" r="3" fill="#94a3b8" />
+            <text x="84" y="30" textAnchor="middle" fill="#fbbf24" fontSize="9" fontFamily="monospace">SW1 (SPDT)</text>
+            <text x="85" y="120" fill="#94a3b8" fontSize="7.5" fontFamily="monospace">discharge → GND</text>
             {/* Resistor R */}
             <rect x="115" y="45" width="55" height="20" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" />
             <text x="142" y="38" textAnchor="middle" fill="#fbbf24" fontSize="10" fontFamily="monospace">R (10kΩ)</text>
@@ -122,6 +132,7 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="215" y1="55" x2="215" y2="110" stroke="#38bdf8" strokeWidth="2" />
             <line x1="197" y1="110" x2="233" y2="110" stroke="#f59e0b" strokeWidth="3" />
             <line x1="197" y1="122" x2="233" y2="122" stroke="#38bdf8" strokeWidth="3" />
+            <text x="240" y="118" fill="#fda4af" fontSize="10" fontFamily="monospace">+</text>
             <text x="262" y="120" fill="#f59e0b" fontSize="10" fontFamily="monospace">C (100µF)</text>
             <line x1="215" y1="122" x2="215" y2="185" stroke="#64748b" strokeWidth="2" />
             <line x1="55" y1="145" x2="55" y2="185" stroke="#64748b" strokeWidth="2" />
@@ -163,6 +174,15 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="95" y1="48" x2="95" y2="82" stroke="#f59e0b" strokeWidth="3" />
             <text x="90" y="42" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily="monospace">C_nom</text>
             <line x1="95" y1="65" x2="145" y2="65" stroke="#38bdf8" strokeWidth="2" />
+            {/* R_leak: parallel leakage branch around C_nom (spec component, F-LIBC-001) */}
+            <circle cx="60" cy="65" r="3" fill="#38bdf8" />
+            <circle cx="120" cy="65" r="3" fill="#38bdf8" />
+            <line x1="60" y1="65" x2="60" y2="98" stroke="#38bdf8" strokeWidth="2" />
+            <line x1="120" y1="65" x2="120" y2="98" stroke="#38bdf8" strokeWidth="2" />
+            <line x1="60" y1="98" x2="72" y2="98" stroke="#38bdf8" strokeWidth="2" />
+            <rect x="72" y="88" width="36" height="20" fill="#1e293b" stroke="#34d399" strokeWidth="2" />
+            <line x1="108" y1="98" x2="120" y2="98" stroke="#38bdf8" strokeWidth="2" />
+            <text x="90" y="120" textAnchor="middle" fill="#6ee7b7" fontSize="9" fontFamily="monospace">R_leak 10 GΩ (parallel with C)</text>
             <rect x="145" y="55" width="50" height="20" fill="#1e293b" stroke="#f43f5e" strokeWidth="2" />
             <text x="170" y="48" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily="monospace">ESR</text>
             <text x="170" y="92" textAnchor="middle" fill="#fda4af" fontSize="9" fontFamily="monospace">15 mΩ</text>
@@ -207,6 +227,7 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="225" y1="115" x2="225" y2="138" stroke="#34d399" strokeWidth="2" />
             <line x1="210" y1="138" x2="240" y2="138" stroke="#f59e0b" strokeWidth="3" />
             <line x1="210" y1="148" x2="240" y2="148" stroke="#38bdf8" strokeWidth="3" />
+            <text x="247" y="147" fill="#fda4af" fontSize="10" fontFamily="monospace">+</text>
             <line x1="225" y1="148" x2="225" y2="185" stroke="#64748b" strokeWidth="2" />
             <text x="225" y="218" textAnchor="middle" fill="#fbbf24" fontSize="10" fontFamily="monospace">C_bulk 2,200 µF 35 V</text>
             {/* R_load */}
@@ -223,6 +244,8 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <path d="M 365 75 L 420 105 L 440 65 L 495 105 L 515 65 L 570 105 L 590 65" fill="none" stroke="#34d399" strokeWidth="2.5" />
             {/* Charging current spikes */}
             <path d="M 420 185 L 430 125 L 440 185 M 495 185 L 505 125 L 515 185 M 570 185 L 580 125 L 590 185" fill="none" stroke="#f43f5e" strokeWidth="2" />
+            <text x="352" y="52" textAnchor="end" fill="#94a3b8" fontSize="9" fontFamily="monospace">V</text>
+            <text x="615" y="200" textAnchor="end" fill="#94a3b8" fontSize="9" fontFamily="monospace">t →</text>
             <text x="485" y="55" textAnchor="middle" fill="#34d399" fontSize="10" fontFamily="monospace">ΔV_ripple ≈ I_load / (2·f·C)</text>
             <text x="485" y="155" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily="monospace">Narrow I_cap Charging Pulses</text>
           
@@ -251,6 +274,7 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="110" y1="120" x2="110" y2="150" stroke="#38bdf8" strokeWidth="2" />
             <line x1="92" y1="150" x2="128" y2="150" stroke="#f59e0b" strokeWidth="3" />
             <line x1="92" y1="162" x2="128" y2="162" stroke="#38bdf8" strokeWidth="3" />
+            <text x="135" y="154" fill="#fda4af" fontSize="10" fontFamily="monospace">+</text>
             <line x1="110" y1="162" x2="110" y2="195" stroke="#64748b" strokeWidth="2" />
             <line x1="40" y1="195" x2="200" y2="195" stroke="#64748b" strokeWidth="2" />
             <SvgGround x={110} y={195} />
@@ -276,6 +300,7 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
                 <line x1={x} y1="55" x2={x} y2="82" stroke="#38bdf8" strokeWidth="2" />
                 <line x1={x - 18} y1="82" x2={x + 18} y2="82" stroke="#f59e0b" strokeWidth="3" />
                 <line x1={x - 18} y1="94" x2={x + 18} y2="94" stroke="#38bdf8" strokeWidth="3" />
+                {x === 395 && <text x="420" y="90" fill="#fda4af" fontSize="10" fontFamily="monospace">+</text>}
                 <line x1={x} y1="94" x2={x} y2="140" stroke="#64748b" strokeWidth="2" />
               </g>
             ))}
@@ -470,6 +495,7 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="368" y1="158" x2="368" y2="166" stroke="#34d399" strokeWidth="2" />
             <line x1="350" y1="166" x2="386" y2="166" stroke="#f59e0b" strokeWidth="3" />
             <line x1="350" y1="178" x2="386" y2="178" stroke="#38bdf8" strokeWidth="3" />
+            <text x="393" y="176" fill="#fda4af" fontSize="10" fontFamily="monospace">+</text>
             <line x1="368" y1="178" x2="368" y2="205" stroke="#64748b" strokeWidth="2" />
             <line x1="245" y1="205" x2="395" y2="205" stroke="#64748b" strokeWidth="2" />
             <SvgGround x={320} y={205} />
@@ -567,6 +593,8 @@ export const CapacitorSchematicsCard: React.FC<CapacitorSchematicsCardProps> = (
             <line x1="530" y1="110" x2="575" y2="110" stroke="#34d399" strokeWidth="2" />
             <polygon points="575,105 587,110 575,115" fill="#34d399" />
             <text x="580" y="98" fill="#fbbf24" fontSize="9" fontFamily="monospace">OUT</text>
+            {/* F-LIBC-004: the 555 simplification (Pin-5 10 nF bypass + supply decoupling omitted) is labelled on-canvas, matching the diag-cap-09 spec's designPitfalls entry. */}
+            <text x="487" y="241" textAnchor="middle" fill="#94a3b8" fontSize="7.5" fontFamily="monospace">555 simplified: Pin-5 10 nF bypass + supply decoupling omitted</text>
             <FormulaPanel
               y={245}
               lines={[

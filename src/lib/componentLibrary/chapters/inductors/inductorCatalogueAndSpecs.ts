@@ -1264,7 +1264,7 @@ export const INDUCTOR_DIAGRAMS: ComponentCircuitDiagramSpec[] = [
     groundReference: 'E-Core Center Leg',
     components: [
       { refDes: 'l_g', type: 'inductor', value: 'Center-Leg Air Gap', description: 'Low permeability µ₀ = 4π×10⁻⁷ H/m stores w_m = B²/(2µ₀)' },
-      { refDes: 'Winding', type: 'resistor', value: 'Margin-Spaced Coil', description: 'Kept ≥ 2·l_g away from gap to avoid perpendicular B_fringe eddy heating' },
+      { refDes: 'Winding', type: 'resistor', value: 'Margin-Spaced Coil', description: 'Kept 2×–3× l_g away from gap to avoid perpendicular B_fringe eddy heating (the single keep-out rule used chapter-wide: Lesson 3 text, this spec and Diagram 10)' },
     ],
     nodeVoltages: [
       { nodeName: 'Energy Density w_m', nominalValue: 'B² / (2µ₀) in gap vs. B² / (2µ₀µ_r) in ferrite', meaning: 'Air gap stores µ_r× (e.g. 2,500×) more energy per mm³ than ferrite' },

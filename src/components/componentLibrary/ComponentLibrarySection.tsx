@@ -825,163 +825,11 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            More component categories are coming later.
-          </p>
         </div>
       </div>
 
-      {/* If User Selects a Planned Category (Categories 3–12), Show Category Architecture & Related Links */}
-      {selectedCategoryMeta.status !== 'complete' ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-amber-400">
-                Category {selectedCategoryMeta.categoryNumber} • 19-Section Engineering Template Ready
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mt-1">
-                {selectedCategoryMeta.primaryChapterTitle}
-              </h2>
-              <p className="text-sm text-slate-400 mt-1">{selectedCategoryMeta.summary}</p>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-01-resistors')}
-                className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-amber-400 transition-colors"
-              >
-                Open Chapter 1: Resistors
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-02-capacitors')}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-emerald-400 transition-colors"
-              >
-                Open Chapter 2: Capacitors
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-03-inductors-transformers')}
-                className="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-sky-400 transition-colors"
-              >
-                Open Chapter 3: Inductors & Transformers
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-04-diodes')}
-                className="px-4 py-2 rounded-xl bg-violet-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-violet-400 transition-colors"
-              >
-                Open Chapter 4: Diodes
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-05-bjt-transistors')}
-                className="px-4 py-2 rounded-xl bg-rose-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-rose-400 transition-colors"
-              >
-                Open Chapter 5: BJT Transistors
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-06-mosfets-jfets')}
-                className="px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-teal-400 transition-colors"
-              >
-                Open Chapter 6: MOSFETs & JFETs
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-07-op-amps')}
-                className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-cyan-400 transition-colors"
-              >
-                Open Chapter 7: Op-Amps
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-08-logic-digital-ics')}
-                className="px-4 py-2 rounded-xl bg-indigo-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-indigo-400 transition-colors"
-              >
-                Open Chapter 8: Logic & Digital ICs
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-09-power-management-ics')}
-                className="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-orange-400 transition-colors"
-              >
-                Open Chapter 9: Power Management ICs
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-10-sensors-transducers')}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-emerald-400 transition-colors"
-              >
-                Open Chapter 10: Sensors & Transducers
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-11-electromechanical-frequency')}
-                className="px-4 py-2 rounded-xl bg-amber-600 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-amber-500 transition-colors"
-              >
-                Open Chapter 11: Electromechanical & Frequency
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategoryId('comp-cat-12-protection-components')}
-                className="px-4 py-2 rounded-xl bg-red-600 text-slate-950 font-bold text-xs font-mono uppercase tracking-wider hover:bg-red-500 transition-colors"
-              >
-                Open Chapter 12: Protection Components
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-sky-400 mb-2">
-                Core Component Variants in This Category
-              </h3>
-              <ul className="list-disc list-inside text-sm text-slate-300 space-y-1.5">
-                {selectedCategoryMeta.coreComponentTypes.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">
-                Critical Datasheet & Design Parameters
-              </h3>
-              <ul className="list-disc list-inside text-sm text-slate-300 space-y-1.5">
-                {selectedCategoryMeta.keyParameters.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Related Categories Cross-Navigation */}
-          <div className="pt-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 block mb-2">
-              Related Component Categories
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {selectedCategoryMeta.relatedCategoryIds.map((relId) => {
-                const relCat = COMPONENT_CATEGORIES_INDEX.find((c) => c.id === relId);
-                if (!relCat) return null;
-                return (
-                  <button
-                    key={relId}
-                    type="button"
-                    onClick={() => setSelectedCategoryId(relId)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 border border-slate-700"
-                  >
-                    #{relCat.categoryNumber} {relCat.title}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* COMPLETE CHAPTER VIEWER (CHAPTER 1: RESISTORS OR CHAPTER 2: CAPACITORS) */
-        <div className="space-y-6">
+      {/* COMPLETE CHAPTER VIEWER (CHAPTER 1: RESISTORS OR CHAPTER 2: CAPACITORS) */}
+      <div className="space-y-6">
           {/* Chapter Sub-Navigation Bar */}
           <div className="flex flex-wrap items-center gap-2 bg-slate-900/90 p-2 rounded-xl border border-slate-800">
             {[
@@ -2387,7 +2235,6 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
             </>
           )}
         </div>
-      )}
     </div>
   );
 };

@@ -300,7 +300,7 @@ export const INDUCTOR_LESSONS_PART_1: ComponentLesson[] = [
           'The magnetic core material determines an inductor’s relative permeability µ_r, saturation flux density B_sat, usable frequency range, hysteresis/eddy-current core losses, and saturation behaviour ("sharp knee" vs. "soft roll-off").',
           '(1) Air-Core Inductors (µ_r = 1): Use ceramic, phenolic, or self-supporting air forms with no ferromagnetic material. Advantage: zero core loss, zero hysteresis distortion, and absolute immunity to magnetic saturation at any current. Limitation: low inductance density (typically 1 nH to 10 µH), requiring many turns and larger size; unshielded magnetic field radiates freely. Used in VHF/UHF/microwave RF matching, transmitter tank circuits, and audiophile speaker crossovers.',
           '(2) Ferrite-Core Inductors (MnZn & NiZn Sintered Ceramics): Manganese-Zinc (MnZn, µ_r = 800–15,000, resistivity ρ ≈ 0.1–10 Ω·m) dominates 20 kHz to 2 MHz SMPS transformers and chokes; Nickel-Zinc (NiZn, µ_r = 15–1,500, ρ > 10⁵ Ω·m) dominates 2 MHz to 500 MHz RF chokes and EMI beads. Advantage: very low high-frequency eddy-current losses. Limitation: comparatively low saturation flux density (B_sat ≈ 0.35–0.50 T at 25°C, dropping to ~0.30–0.38 T at 100°C) and an abrupt, sharp saturation knee.',
-          '(3) Powdered-Iron-Core Inductors (µ_r = 10–100, B_sat ≈ 1.0–1.4 T): Microscopic iron particles coated with an organic or phosphate insulating binder create millions of microscopic distributed air gaps. Advantage: high B_sat and gradual "soft saturation" roll-off under DC bias. Limitation: higher core loss than ferrite at high ΔB swings, and organic binders can suffer irreversible thermal aging ("thermal runaway") if overheated above 125°C.',
+          '(3) Powdered-Iron-Core Inductors (µ_r = 10–100, B_sat ≈ 1.2–1.4 T): Microscopic iron particles coated with an organic or phosphate insulating binder create millions of microscopic distributed air gaps. Advantage: high B_sat and gradual "soft saturation" roll-off under DC bias. Limitation: higher core loss than ferrite at high ΔB swings, and organic binders can suffer irreversible thermal aging ("thermal runaway") if overheated above 125°C.',
           '(4) Laminated Silicon-Iron-Core Inductors (µ_r = 2,000–10,000, B_sat ≈ 1.5–1.8 T): Stacked 0.23–0.50 mm silicon-steel laminations insulated with oxide/varnish. Advantage: massive saturation flux density for 50/60 Hz mains filter chokes, PFC line reactors, and high-power audio chokes. Limitation: eddy currents restrict operation to low frequencies (< 1 kHz).',
           '(5) Sendust (Fe-Si-Al, e.g. Kool Mµ, µ_r = 26–125, B_sat ≈ 1.05 T): Zero-magnetostriction alloy powder core with zero organic binder (no thermal aging), significantly lower core loss than powdered iron, and virtually no audible coil whine. Ideal for PFC boost chokes and buck/boost inductors.',
           '(6) Nanocrystalline & (7) Amorphous Cores (B_sat ≈ 1.2–1.56 T, µ_r = 10,000–150,000): Ultra-thin (~18–25 µm) rapidly quenched metallic glass ribbons. Nanocrystalline cores combine the ultra-high permeability of MnZn ferrite with 3× higher B_sat (1.2 T) and low loss, making them the gold standard for compact common-mode EMI chokes and high-power medium-frequency transformers.',
@@ -848,7 +848,7 @@ export const INDUCTOR_LESSONS_PART_1: ComponentLesson[] = [
         bodyParagraphs: [
           '(11) RMS Current of a DC + Triangular Ripple Waveform: By Parseval’s orthogonal decomposition, I_rms = √(I_DC² + ΔI_L² / 12) [A]. Notice that even a 40% peak-to-peak ripple ratio (ΔI_L = 0.4·I_DC) increases total RMS current by only 0.66% above I_DC—however, the AC ripple component I_AC,rms = ΔI_L / √12 encounters the much higher high-frequency AC resistance R_AC! (12) Copper Losses: P_cu = I_DC² · R_DC(T) + I_AC,rms² · R_AC(f, T) [Watts], where R_AC / R_DC = F_R depends on skin depth δ and layer proximity.',
           '(13) Core Losses: P_core = V_e · P_v(f, ΔB/2, T) [Watts], where P_v is read from manufacturer Steinmetz curves at the converter’s switching frequency and half peak-to-peak flux swing B_ac = ΔB / 2. (14) Inductor Saturation Margin: Evaluated both by current margin [(I_sat - I_pk)/I_sat] × 100% and flux margin [(B_sat,100°C - B_pk)/B_sat,100°C] × 100% (targeting ≥20% margin under worst-case high-line, overload, and 100°C core temperature).',
-          '(15) Transformer Turns Ratio: n = N_p / N_s = V_p / V_s. (16) Transformer Current: I_p = I_s / (n · η) + I_m (phasor sum with magnetising current I_m). (17) Transformer VA Rating: S = V_s,rms · I_s,rms [VA]; for bridge-rectifier capacitor-input loads with power factor PF ≈ 0.6, required transformer VA is S ≈ 1.6 × P_DC! (18) Transformer Efficiency: η = P_out / (P_out + P_core + P_cu). (19) Leakage Inductance: L_leak,p = L_p · (1 - k²), storing uncoupled energy E_leak = ½ · L_leak,p · I_pk² per cycle that must be dissipated in a snubber/clamp. (20) Coupled-Inductor Behaviour: v₁ = L₁(di₁/dt) ± M(di₂/dt) and v₂ = ±M(di₁/dt) + L₂(di₂/dt), where M = k√(L₁L₂); for tightly coupled 1:1 SEPIC/Ćuk inductors on a shared core, winding inductance is halved compared to two separate inductors for the same ripple current!',
+          '(15) Transformer Turns Ratio: n = N_p / N_s = V_p / V_s. (16) Transformer Current: I_p = I_s / (n · η) + I_m (phasor sum with magnetising current I_m). (17) Transformer VA Rating: S = V_s,rms · I_s,rms [VA]; for bridge-rectifier capacitor-input loads with power factor PF ≈ 0.6, required transformer VA is S ≈ 1.6 × P_DC! (18) Transformer Efficiency: η = P_out / (P_out + P_core + P_cu). (19) Leakage Inductance: L_leak,p = L_p · (1 - k²), storing uncoupled energy E_leak = ½ · L_leak,p · I_pk² per cycle that must be dissipated in a snubber/clamp. (20) Coupled-Inductor Behaviour: v₁ = L₁(di₁/dt) ± M(di₂/dt) and v₂ = ±M(di₁/dt) + L₂(di₂/dt), where M = k√(L₁L₂). Sign rule for the ± mutual terms: the + sign applies when BOTH winding reference currents enter their DOTTED terminals (or both leave them); if one current enters a dotted terminal while the other leaves its dotted terminal, the mutual term takes the − sign. (Lesson 4 states the matching dot VOLTAGE rule; this is the current-reference rule that fixes the sign here.) For tightly coupled 1:1 SEPIC/Ćuk inductors on a shared core, winding inductance is halved compared to two separate inductors for the same ripple current!',
         ],
         engineeringCallout: {
           type: 'design-rule',
@@ -899,14 +899,14 @@ export const INDUCTOR_LESSONS_PART_1: ComponentLesson[] = [
         id: 'wc-ind-05-complete-gapped-inductor',
         title: 'Worked Calculation 5: Complete Design of a 100 µH, 6 A_pk Gapped Ferrite Inductor (Turns, Air Gap, ΔB & Leakage Check)',
         scenario:
-          'Design a L = 100 µH inductor carrying I_DC = 5.0 A with ΔI_L = 2.0 A (so I_pk = 6.0 A) at f_s = 100 kHz on an ETD39 MnZn ferrite core (A_e = 125 mm², l_e = 92.2 mm, µ_r = 2,200, B_sat(100°C) = 0.38 T). Limit B_max to 0.30 T. Calculate: (a) minimum turns N, (b) required discrete air gap l_g, (c) AC flux swing ΔB and RMS current I_rms.',
+          'Design a L = 100 µH inductor carrying I_DC = 5.0 A with ΔI_L = 2.0 A (so I_pk = 6.0 A) at f_s = 100 kHz on an ETD39 MnZn ferrite core (A_e = 125 mm², l_e = 92.2 mm, µ_r = 2,200, B_sat(100°C) = 0.38 T). Limit B_max to 0.30 T. Calculate: (a) minimum turns N, (b) required discrete air gap l_g, (c) AC flux swing ΔB and RMS current I_rms, and (d) the leakage check: leakage inductance L_leak and its per-cycle energy if this winding is used as the primary of a coupled pair with coupling coefficient k = 0.985 (the typical value quoted in eq-ind-05).',
         givenParameters: [
           { symbol: 'L', value: '100', unit: 'µH', description: 'Target inductance (1.0 × 10⁻⁴ H)' },
           { symbol: 'I_DC / ΔI_L / I_pk', value: '5.0 / 2.0 / 6.0', unit: 'A', description: 'DC average, p-p ripple, and peak current' },
           { symbol: 'A_e / l_e', value: '125 mm² / 92.2 mm', unit: '', description: 'ETD39 effective core area and path length' },
           { symbol: 'B_max', value: '0.30', unit: 'T', description: 'Design peak flux density limit (21% margin below 0.38 T)' },
         ],
-        targetQuantity: 'N, l_g (mm), ΔB (mT), and I_rms (A)',
+        targetQuantity: 'N, l_g (mm), ΔB (mT), I_rms (A), and L_leak (µH) with per-cycle leakage energy E_leak (µJ)',
         steps: [
           {
             stepNumber: 1,
@@ -932,8 +932,16 @@ export const INDUCTOR_LESSONS_PART_1: ComponentLesson[] = [
             result: 'ΔB = 100 mT_pp (B_ac = 50 mT), I_rms = 5.033 A',
             explanation: 'The low ±50 mT AC swing keeps 100 kHz ferrite core loss well under 0.6 W.',
           },
+          {
+            stepNumber: 4,
+            label: 'Leakage check: L_leak and per-cycle leakage energy at k = 0.985',
+            formulaLatex: 'L_{\\text{leak}} = L(1 - k^2), \\qquad E_{\\text{leak}} = \\frac{1}{2} L_{\\text{leak}} I_{\\text{pk}}^2, \\qquad P_{\\text{leak}} = E_{\\text{leak}} \\cdot f_s',
+            substitutionLatex: 'L_{\\text{leak}} = 100\\text{ }\\mu\\text{H} \\times (1 - 0.985^2) = 100 \\times 0.029775 = 2.98\\text{ }\\mu\\text{H}, \\quad E_{\\text{leak}} = \\frac{1}{2} \\times 2.98\\times 10^{-6} \\times 6.0^2 = 53.6\\text{ }\\mu\\text{J}, \\quad P_{\\text{leak}} = 53.6\\text{ }\\mu\\text{J} \\times 100\\text{ kHz} = 5.36\\text{ W}',
+            result: 'L_leak = 2.98 µH (≈3.0 µH), E_leak = 53.6 µJ per cycle, P_leak = 5.36 W at 100 kHz if fully dissipated each cycle',
+            explanation: 'Even at k = 0.985, 1 − k² = 2.98% of the inductance is uncoupled leakage. That leakage energy does not transfer to a secondary winding — in a coupled application (e.g. a flyback primary) it must be absorbed by the RCD clamp/snubber sized in Lesson 14, which is why this check belongs in every coupled design, not as an afterthought.',
+          },
         ],
-        finalAnswer: 'N = 16 turns, Air Gap l_g = 0.36 mm, B_pk = 0.30 T, ΔB = 100 mT_pp, I_rms = 5.03 A',
+        finalAnswer: 'N = 16 turns, Air Gap l_g = 0.36 mm, B_pk = 0.30 T, ΔB = 100 mT_pp, I_rms = 5.03 A, L_leak = 2.98 µH at k = 0.985 (E_leak = 53.6 µJ/cycle)',
         engineeringConclusion:
           'When prototyping with plastic shims between two ungapped E-core halves, remember to use a shim thickness s = l_g / 2 = 0.18 mm because flux crosses both the center leg and outer leg gaps.',
       },
@@ -1214,7 +1222,7 @@ export const INDUCTOR_LESSONS_PART_1: ComponentLesson[] = [
           { symbol: 'K_u', name: 'Window Utilization Factor', unit: '0.2 to 0.5', description: 'Fraction of bobbin window occupied by bare copper cross-section' },
         ],
         engineeringNotes:
-          'When adding a copper foil Faraday EMI shield inside a transformer, ALWAYS insulate the overlapping ends of the foil with Kapton tape so it forms an open-ended electrostatic screen—if the foil ends touch, it forms a 1-turn shorted secondary that will instantly destroy the converter!',
+          'When adding a copper foil Faraday EMI shield inside a transformer, ALWAYS insulate the overlapping ends of the foil with Kapton tape so it forms an open-ended electrostatic screen—if the foil ends touch, it forms a 1-turn shorted secondary that will instantly destroy the converter! FORM IDENTIFICATION: the A_p expression printed in this equation block, A_p = (L · I_pk · I_rms / (K_u · B_max · J)) × 10⁴, is the INDUCTOR area-product form (it is built from a specified inductance L and its peak/RMS currents — use it to size a core for an energy-storing inductor or coupled inductor). It is NOT the transformer area-product form, A_p = [P_tot · 10⁴ / (K_f · K_u · f_s · B_max · J)], which is built from total throughput power P_tot and waveform factor K_f and is the form stated in §2 Step 1 of this lesson — use that one when sizing a true transformer core, where no single L · I_pk product defines the design.',
         operatingAssumptions: [
           'Rectangular switch voltage waveform during t_on.',
         ],

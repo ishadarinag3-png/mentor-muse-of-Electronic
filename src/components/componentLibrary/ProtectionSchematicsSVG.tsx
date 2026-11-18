@@ -327,9 +327,13 @@ const DiagramFlagship = () => (
     <line x1={650} y1={198} x2={650} y2={216} stroke="#94a3b8" strokeWidth="2.2" />
     <SvgGround x={650} y={216} />
     <Fmt x={650} y={248} size={10} fill="#60a5fa">MOV: bulk joules</Fmt>
+    <line x1={712} y1={130} x2={712} y2={168} stroke="#94a3b8" strokeWidth="2.2" />
+    <SvgDot x={712} y={130} />
     <circle cx={712} cy={183} r={15} fill="none" stroke="#94a3b8" strokeWidth="2" />
     <line x1={703} y1={176} x2={721} y2={176} stroke="#e2e8f0" strokeWidth="2.4" />
     <line x1={703} y1={190} x2={721} y2={190} stroke="#e2e8f0" strokeWidth="2.4" />
+    <line x1={712} y1={198} x2={712} y2={216} stroke="#94a3b8" strokeWidth="2.2" />
+    <SvgGround x={712} y={216} />
     <Fmt x={712} y={270} size={10} fill="#94a3b8">GDT option</Fmt>
     <ResH y={130} x1={742} x2={796} />
     <Fmt x={769} y={112} size={10} fill="#fbbf24">R series</Fmt>

@@ -436,6 +436,8 @@ const DiagramJfet = () => {
         'ID = 8(1 − ID·1k/4)² → ID = 2.00 mA · gm = 2.00 mS · VDS = 12 − 2m·3.2k = 5.6 V',
         'Headroom: VDS 5.6 V ≥ |VP| − |VGS| = 2.0 V ✓ saturation (Calc 5)',
       ]} />
+      {/* F-LIBT-002: J1 is rendered with the renderer's MOSFET symbol — the substitution is labelled here on-diagram (the spec discloses it too). */}
+      <Fmt x={400} y={528} size={10.5} fill="#94a3b8" weight={500}>Simplification: J1 (JFET) drawn with the MOSFET symbol — gate-junction arrow omitted.</Fmt>
     </svg>
   );
 };

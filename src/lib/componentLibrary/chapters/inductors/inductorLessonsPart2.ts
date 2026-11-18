@@ -107,8 +107,8 @@ export const INDUCTOR_LESSONS_PART_2: ComponentLesson[] = [
             label: 'Calculate Zobel impedance-flattening network (R_z, C_z)',
             formulaLatex: 'R_z = R_{\\text{spk}}, \\qquad C_z = \\frac{L_{\\text{vc}}}{R_{\\text{spk}}^2}',
             substitutionLatex: 'R_z = 8.0\\text{ }\\Omega\\text{ (10 W non-inductive)}, \\qquad C_z = \\frac{0.80\\times 10^{-3}\\text{ H}}{(8.0\\text{ }\\Omega)^2} = 12.5\\text{ }\\mu\\text{F}',
-            result: 'R_z = 8.0 Ω (or 8.2 Ω), C_z = 12.5 µF polypropylene film',
-            explanation: 'The Zobel network cancels the rising inductive reactance of the woofer voice coil around 2.5 kHz.',
+            result: 'R_z = 8.0 Ω exact (nearest E24 fitted value 8.2 Ω), C_z = 12.5 µF polypropylene film',
+            explanation: 'The Zobel network cancels the rising inductive reactance of the woofer voice coil around 2.5 kHz. Note the substitution: the computed value is exactly 8.0 Ω; the 8.2 Ω quoted in the final answer is the nearest E24 stock value actually fitted — the +2.5% shift is inaudible here, but the fitted-vs-computed distinction is stated, not silent.',
           },
           {
             stepNumber: 2,
@@ -119,7 +119,7 @@ export const INDUCTOR_LESSONS_PART_2: ComponentLesson[] = [
             explanation: 'An air-core 0.72 mH inductor guarantees zero magnetic saturation at 200 W peak bass transients.',
           },
         ],
-        finalAnswer: 'Zobel: R_z = 8.2 Ω, C_z = 12.5 µF | Crossover: L_w = 0.72 mH air-core (DCR ≤ 0.4 Ω), C_w = 11.2 µF',
+        finalAnswer: 'Zobel: R_z = 8.2 Ω (E24 fitted value; exact computed value 8.0 Ω), C_z = 12.5 µF | Crossover: L_w = 0.72 mH air-core (DCR ≤ 0.4 Ω), C_w = 11.2 µF',
         engineeringConclusion:
           'Always compensate voice-coil inductance with a Zobel RC cell before applying textbook passive LC crossover formulas.',
       },

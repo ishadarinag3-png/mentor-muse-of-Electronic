@@ -283,7 +283,7 @@ export const RegressionPlotDiagram: React.FC = () => (
       header="FORMULA — LEAST SQUARES: R_exp = Σ(I_k−Ī)(V_k−V̄) / Σ(I_k−Ī)²"
       lines={[
         { t: 'Worked data: R_k = 470.59 · 470.04 · 470.22 · 470.04 · 469.92 Ω', b: true },
-        { t: 'Mean R = 470.16 Ω · spread within ±0.07% · R² ≥ 0.9999 (lesson)', c: DIM },
+        { t: 'Mean R = 470.16 Ω · spread within ±0.091% (≈ ±0.09%) · R² ≥ 0.9999 (lesson)', c: DIM },
         { t: 'Model check (100 Ω part): (5.0−1.0)/(50.5−10.1 mA) = 99.01 Ω' },
       ]}
     />

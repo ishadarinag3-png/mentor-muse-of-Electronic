@@ -107,7 +107,7 @@ export function formatLatexToReadableMath(raw: string): string {
     .replace(/\\omega/g, 'ω')
     .replace(/\\Delta/g, 'Δ')
     .replace(/\\delta/g, 'δ')
-    .replace(/\\mu/g, 'μ')
+    .replace(/\\mu/g, 'µ')
     .replace(/\\pi/g, 'π')
     .replace(/\\theta/g, 'θ')
     .replace(/\\alpha/g, 'α')

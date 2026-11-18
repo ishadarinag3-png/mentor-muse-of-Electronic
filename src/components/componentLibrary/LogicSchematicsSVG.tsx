@@ -339,9 +339,13 @@ const DiagramFlagship = () => (
         <rect x={600} y={99 + i * 18} width={26} height={14} rx={3} fill="none" stroke="#f8fafc" strokeWidth="1.8" />
         <path d={`M 632 ${100 + i * 18} L 646 ${107 + i * 18} L 632 ${114 + i * 18} Z`} fill="none" stroke="#fcd34d" strokeWidth="1.8" />
         <Wire x1={646} y1={107 + i * 18} x2={676} y2={107 + i * 18} stroke="#94a3b8" />
-        <line x1={676} y1={100 + i * 18} x2={676} y2={114 + i * 18} stroke="#94a3b8" strokeWidth="0" />
+        <circle cx={676} cy={107 + i * 18} r="3" fill="#94a3b8" />
       </g>
     ))}
+    {/* E-LIBL-003: every drawn LED branch returns to GND — common return bus at x=676 down to a ground symbol (previously each branch ended at the LED with only an invisible strokeWidth-0 segment). */}
+    <Wire x1={676} y1={107} x2={676} y2={152} stroke="#94a3b8" />
+    <SvgGround x={676} y={152} />
+    <Fmt x={692} y={156} size={9.5} fill="#94a3b8" anchor="start" weight={500}>GND</Fmt>
     <Fmt x={700} y={96} size={10} fill="#e2e8f0" anchor="start">x8: 1 kΩ + LED</Fmt>
     <Fmt x={620} y={176} size={10.5} fill="#4ade80">3 mA each (recommended class) · Σ 24 mA pkg ✓</Fmt>
     <Fmt x={620} y={196} size={10.5} fill="#f87171">abuse case: 20 mA each → Σ 160 mA ✗</Fmt>

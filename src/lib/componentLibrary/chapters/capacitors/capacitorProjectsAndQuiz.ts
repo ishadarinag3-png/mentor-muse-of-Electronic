@@ -484,7 +484,7 @@ export const CAPACITOR_PRACTICAL_PROJECTS: ComponentPracticalProject[] = [
     schematicSummary:
       '+5.0 V Bench Supply via 20 cm leads → 74HC14 Pin 14 (VCC) and Pin 7 (GND). Gate 1 configured as 1.5 MHz relaxation oscillator driving Gates 2–6 in parallel into a capacitive load.',
     designCalculations: [
-      'Without C_dec, CMOS totem-pole output transitions draw ~80 mA in 4 ns (dI/dt = 20 A/µs) through L_wire ≈ 200 nH, causing ΔV = L(dI/dt) > 1.5 Vpp rail ringing!',
+      'Without C_dec, CMOS totem-pole output transitions draw ~80 mA in 4 ns (dI/dt = 20 A/µs) through L_wire ≈ 200 nH, giving an inductive spike term L·(dI/dt) = 200 nH × 20 A/µs = 4.0 V. That 4.0 V is the instantaneous spike drive, not the sustained ringing amplitude: the observed rail ringing measured below is 0.8 Vpp to 2.0 Vpp, lower because the spike is a brief transient into the rail’s capacitance and losses.',
       'With C_dec = 100 nF placed directly across Pins 14 and 7, rail droop drops below 80 mVpp.',
     ],
     stepByStepBuild: [

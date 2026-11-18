@@ -109,7 +109,7 @@ export const RcLowpassDiagram: React.FC = () => (
       items={[
         { f: '100 Hz', v: '1.00 Vpp', d: 'phase ≈ 0°' },
         { f: '1 kHz = fc', v: '0.707 Vpp', d: '−3 dB · phase −45°' },
-        { f: '10 kHz', v: '0.10 Vpp', d: '−20 dB · phase ≈ −90°' },
+        { f: '10 kHz', v: '0.10 Vpp', d: '−20 dB · phase ≈ −84.3°' },
       ]}
     />
     <FormulaPanel
@@ -127,7 +127,7 @@ export const RcLowpassDiagram: React.FC = () => (
 /* ============ Folder 06: RC Bode magnitude + phase, process ============ */
 
 export const RcBodeDiagram: React.FC = () => (
-  <Svg title="Bode plot of the RC low-pass filter with cutoff near 1 kilohertz: magnitude flat at 0 decibels then falling at minus 20 decibels per decade through the lesson points 1.00 volts at 100 hertz, 0.707 volts minus 3 decibels at 1 kilohertz and 0.10 volts minus 20 decibels at 10 kilohertz, and phase falling to minus 45 degrees at cutoff and toward minus 90 degrees" h={692}>
+  <Svg title="Bode plot of the RC low-pass filter with cutoff near 1 kilohertz: magnitude flat at 0 decibels then falling at minus 20 decibels per decade through the lesson points 1.00 volts at 100 hertz, 0.707 volts minus 3 decibels at 1 kilohertz and 0.10 volts minus 20 decibels at 10 kilohertz, and phase falling to minus 45 degrees at cutoff and toward the minus 90 degree asymptote, reaching about minus 84.3 degrees at 10 kilohertz" h={692}>
     <Title>Bode plot: flat, then −20 dB per decade</Title>
     <text x="24" y="80" fontSize="15.5" fontWeight="700" fill={COPPER}>MAGNITUDE — |H| in dB, log frequency axis (Build It values, fc ≈ 1.0 kHz)</text>
     {/* magnitude axes + grid */}
@@ -165,7 +165,7 @@ export const RcBodeDiagram: React.FC = () => (
     <Dot cx={290} cy={446} color={SKY} />
     <Dot cx={470} cy={492} color={SKY} />
     <text x="298" y="438" fontSize="15" fontWeight="700" fill={INK}>−45° at fc</text>
-    <text x="478" y="482" fontSize="15" fontWeight="700" fill={INK}>≈ −90° at 10 kHz</text>
+    <text x="478" y="482" fontSize="15" fontWeight="700" fill={INK}>≈ −84.3° at 10 kHz</text>
     <text x="110" y="522" textAnchor="middle" fontSize="15" fill={DIM}>100 Hz</text>
     <text x="290" y="522" textAnchor="middle" fontSize="15" fill={DIM}>1 kHz</text>
     <text x="470" y="522" textAnchor="middle" fontSize="15" fill={DIM}>10 kHz</text>

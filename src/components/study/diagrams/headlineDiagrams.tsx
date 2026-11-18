@@ -162,7 +162,7 @@ export const NodePotentialsDiagram: React.FC = () => (
 export const BandComparisonDiagram: React.FC = () => {
   const cols = [
     { x: 24, name: 'CONDUCTOR', sub: 'metal', c: SKY, vbY: 152, eg: 'E_g = 0 eV — bands overlap', rho: 'ρ ≈ 10⁻⁸ Ω·m', heat: '+PTC — R rises with heat' },
-    { x: 260, name: 'SEMICONDUCTOR', sub: 'silicon', c: GREEN, vbY: 252, eg: 'E_g ≈ 1.1 eV', rho: 'ρ ≈ 10⁻³ … 10³ Ω·m', heat: '−NTC — R falls with heat' },
+    { x: 260, name: 'SEMICONDUCTOR', sub: 'silicon', c: GREEN, vbY: 252, eg: 'E_g ≈ 1.1 eV', rho: 'ρ ≈ 10⁻³ … 10⁴ Ω·m', heat: '−NTC — R falls with heat' },
     { x: 496, name: 'INSULATOR', sub: 'glass · diamond', c: COPPER, vbY: 302, eg: 'E_g > 5 eV', rho: 'ρ > 10¹⁴ Ω·m', heat: '−NTC — stays insulating' },
   ];
   return (
@@ -216,7 +216,7 @@ export const HierarchyTiersDiagram: React.FC = () => {
     { n: 'T9', name: 'EMBEDDED SYSTEM / PROCESSOR', rel: 'logic gates · ALU · software', c: GREEN },
     { n: 'T8', name: 'LUMPED CIRCUIT ABSTRACTION', rel: "KCL · KVL · Ohm's law V = IR", c: GREEN },
     { n: 'T7', name: 'MACROSCOPIC CURRENT & VOLTAGE', rel: 'I = dQ/dt · ΔV = W/q', c: GREEN },
-    { n: 'T6', name: 'DRUDE SCATTERING & DRIFT', rel: 'v_d = μE · collisions (τ)', c: VIOLET },
+    { n: 'T6', name: 'DRUDE SCATTERING & DRIFT', rel: 'v_d = µE · collisions (τ)', c: VIOLET },
     { n: 'T5', name: 'MATERIALS & ENERGY BANDS', rel: 'Cu · SiO₂ · Si', c: VIOLET },
     { n: 'T4', name: 'ELECTRIC POTENTIAL FIELD', rel: 'E = −∇V · conservative loops', c: VIOLET },
     { n: 'T3', name: 'ELECTRIC FIELD & FORCE', rel: "F = qE · Gauss's law", c: SKY },

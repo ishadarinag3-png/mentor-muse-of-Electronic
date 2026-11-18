@@ -36,16 +36,29 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             {/* Magnetic Flux Loops */}
             <ellipse cx="320" cy="70" rx="170" ry="38" fill="none" stroke="#34d399" strokeWidth="1.5" strokeDasharray="5 3" />
             <ellipse cx="320" cy="160" rx="170" ry="38" fill="none" stroke="#34d399" strokeWidth="1.5" strokeDasharray="5 3" />
+            {/* F-LIBI-004: flux-direction arrowheads on the outer (return) arcs — outside the core the field runs N → S (right to left here); inside the core it runs S → N (see "N-Pole → Φ"). */}
+            <polygon points="285,32 299,25 299,39" fill="#34d399" />
+            <polygon points="285,198 299,191 299,205" fill="#34d399" />
             {/* Ferromagnetic Core */}
             <rect x="180" y="95" width="280" height="40" rx="4" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
-            <text x="320" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily="monospace">
-              Magnetic Core: B = μ₀·μ_r·H = Φ / A_e
+            <text x="320" y="119" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily="monospace" stroke="#1e293b" strokeWidth="5" paintOrder="stroke">
+              Magnetic Core: B = µ₀·µ_r·H = Φ / A_e
             </text>
-            {/* Solenoid Winding Loops */}
+            {/* Solenoid Winding Loops — back arcs over the top of the core */}
             {[205, 240, 275, 310, 345, 380, 415].map((x) => (
               <path
                 key={x}
                 d={`M ${x} 135 C ${x + 8} 82, ${x + 22} 82, ${x + 30} 135`}
+                fill="none"
+                stroke="#f59e0b"
+                strokeWidth="3"
+              />
+            ))}
+            {/* F-LIBI-004: front arcs across the core's front face — with the back arcs above they show the winding's handedness: for +I entering the left lead of a right-handed winding (thumb → N-pole on the right), the front-face current runs down-and-to-the-right (tangent at the front of each turn points +x and visually downward). The core label carries a background-coloured halo so it stays readable where the front arcs pass behind it. */}
+            {[205, 240, 275, 310, 345, 380, 415].map((x) => (
+              <path
+                key={`front-${x}`}
+                d={`M ${x + 5} 97 L ${x + 25} 133`}
                 fill="none"
                 stroke="#f59e0b"
                 strokeWidth="3"
@@ -129,7 +142,7 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             <text x="328" y="42" fill="#34d399" fontSize="10" fontFamily="monospace">+B [Tesla]</text>
             {/* Saturation asymptotes */}
             <line x1="140" y1="55" x2="500" y2="55" stroke="#f43f5e" strokeDasharray="4 3" />
-            <text x="505" y="58" fill="#f43f5e" fontSize="10" fontFamily="monospace">+B_sat (μ_inc → μ₀!)</text>
+            <text x="505" y="58" fill="#f43f5e" fontSize="10" fontFamily="monospace">+B_sat (µ_inc → µ₀!)</text>
             {/* Hysteresis S-curve */}
             <path d="M 165 182 C 250 180, 285 150, 300 120 C 315 85, 355 58, 475 55" fill="none" stroke="#34d399" strokeWidth="2.5" />
             <path d="M 475 55 C 385 58, 350 85, 340 120 C 325 155, 280 180, 165 182" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
@@ -181,7 +194,7 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             {/* Right: Drain Voltage Comparison */}
             <rect x="370" y="45" width="245" height="155" rx="8" fill="#0f172a" stroke="#334155" />
             <text x="492" y="68" textAnchor="middle" fill="#f43f5e" fontSize="10" fontFamily="monospace">
-              Unclamped: V_DS &gt; 600 V spike!
+              Unclamped: large V_DS spike!
             </text>
             <text x="492" y="102" textAnchor="middle" fill="#38bdf8" fontSize="10" fontFamily="monospace">
               Diode only: V_DS = 24.7 V (slow)
@@ -413,7 +426,7 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
         return (
           <svg viewBox="0 0 640 298" className="w-full h-auto bg-slate-950 rounded-xl border border-slate-800">
             <text x="320" y="22" textAnchor="middle" fill="#fbbf24" fontSize="11" fontFamily="monospace">
-              Air-Gap Reluctance & Fringing Flux: R_total = R_core + R_gap ≈ l_g / (μ₀·A_e)
+              Air-Gap Reluctance & Fringing Flux: R_total = R_core + R_gap ≈ l_g / (µ₀·A_e)
             </text>
             {/* Upper & Lower Core Halves */}
             <rect x="230" y="42" width="180" height="58" rx="4" fill="#1e293b" stroke="#94a3b8" strokeWidth="2" />
@@ -434,11 +447,11 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
               Eddy Heating if Cu in Fringing Zone!
             </text>
             <text x="490" y="118" textAnchor="start" fill="#34d399" fontSize="9" fontFamily="monospace">
-              Keep-Out ≥ 3×l_g
+              Keep-Out 2×–3× l_g
             </text>
           
             <FormulaPanel y={240} lines={['FORMULA — ℛ_total = ℛ_core + ℛ_gap ≈ l_g ÷ (µ₀·A_e) · energy density in gap w_m = B² ÷ (2µ₀)',
-                '&gt;90% of ½LI² lives in the gap (spec) · keep copper ≥ 3×l_g from the gap or fringing flux eddy-heats it']} />
+                '&gt;90% of ½LI² lives in the gap (spec) · keep copper 2×–3× l_g from the gap or fringing flux eddy-heats it']} />
           </svg>
         );
 
@@ -459,8 +472,12 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             <text x="82" y="128" textAnchor="end" fill="#fbbf24" fontSize="10" fontFamily="monospace">I_sat</text>
             <text x="96" y="52" fill="#94a3b8" fontSize="9" fontFamily="monospace">i_L [A] ↑</text>
             <text x="520" y="200" fill="#94a3b8" fontSize="9" fontFamily="monospace">t →</text>
-            <text x="435" y="52" fill="#f43f5e" fontSize="10" fontFamily="monospace">
-              Saturation Spike (L_inc → 0!)
+            {/* F-LIBI-002: L_inc collapses toward the air-core (µ₀) slope, never to zero — label wrapped over two lines to fit the canvas width. */}
+            <text x="632" y="42" textAnchor="end" fill="#f43f5e" fontSize="9.5" fontFamily="monospace">
+              Saturation Spike (L_inc collapses
+            </text>
+            <text x="632" y="58" textAnchor="end" fill="#f43f5e" fontSize="9.5" fontFamily="monospace">
+              toward the air-core value!)
             </text>
           
             <FormulaPanel y={240} lines={['FORMULA — Linear: di/dt = V_on ÷ L₀ (constant) · Saturated: di/dt = V_on ÷ L_sat — 5×–10× faster (spec)',
