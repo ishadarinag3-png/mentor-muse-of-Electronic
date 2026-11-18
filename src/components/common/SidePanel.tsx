@@ -288,11 +288,20 @@ export const SidePanel: React.FC<SidePanelProps> = ({
       className={`fixed inset-0 z-[70] ${isOpen ? '' : 'pointer-events-none'}`}
       aria-hidden={!isOpen}
     >
-      {/* Backdrop */}
-      <div
+      {/* Backdrop — a real <button>, not a plain div: iOS Safari does
+          not deliver tap → click to non-interactive elements through
+          React's root-level event delegation, so a div backdrop can
+          leave the drawer impossible to dismiss by tapping outside it
+          on an iPhone (Knight's report, 2026-11-18). A button receives
+          genuine clicks on every platform. tabIndex={-1} keeps it out
+          of the keyboard order — the drawer's own controls own focus. */}
+      <button
         id="side-panel-backdrop"
+        type="button"
+        tabIndex={-1}
         onClick={onClose}
-        className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${
+        aria-label="Close course menu"
+        className={`absolute inset-0 block h-full w-full cursor-pointer border-0 p-0 bg-black/55 transition-opacity duration-300 ${
           isShown ? 'opacity-100' : 'opacity-0'
         }`}
       />
