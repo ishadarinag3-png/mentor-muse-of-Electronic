@@ -347,8 +347,15 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'workbench', label: 'Workbench', icon: Cpu },
   ];
 
+  // iPhone standalone PWA: viewport-fit=cover + black-translucent status
+  // bar means the system status band (47px on Dynamic-Island phones)
+  // overlays the top of the web view. The header's
+  // pt-[env(safe-area-inset-top)] pushes every header control out of that
+  // system-owned band — without it the clock/island paint over the
+  // controls and iOS claims touches that start in the band, so the
+  // hamburger appears dead (Knight's iPhone 15 Pro report, 2026-11-18).
   return (
-    <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 pt-[env(safe-area-inset-top,0px)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
           
@@ -373,7 +380,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={onGoBack}
                 title={backLabel}
                 aria-label={backLabel}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/40 text-slate-200 hover:text-white text-xs font-bold transition-all shadow-sm"
+                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[40px] rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/40 text-slate-200 hover:text-white text-xs font-bold transition-all shadow-sm"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
                 <span>Back</span>
@@ -466,7 +473,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search lessons, chapters, formulas..."
                   aria-label="Global search for lessons, textbook chapters, or calculator formulas"
-                  className="w-full pl-8 pr-14 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 hover:border-slate-600 focus:border-amber-500/70 focus:ring-2 focus:ring-amber-500/20 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all"
+                  className="w-full pl-8 pr-14 py-1.5 min-h-[40px] rounded-lg bg-slate-950/90 border border-slate-700/80 hover:border-slate-600 focus:border-amber-500/70 focus:ring-2 focus:ring-amber-500/20 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all"
                 />
                 {searchQuery ? (
                   <button

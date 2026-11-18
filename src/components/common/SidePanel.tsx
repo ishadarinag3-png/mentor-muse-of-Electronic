@@ -310,7 +310,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         }`}
       >
         {/* 1. Brand header */}
-        <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-3">
+        <div className="shrink-0 flex items-center gap-2.5 px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#14532d] to-[#0c2e1b] border border-[#1e4634] p-0.5 shadow-lg shadow-emerald-900/20 shrink-0">
             <div className="w-full h-full bg-[#071410] rounded-[10px] flex items-center justify-center">
               <Zap className="w-5 h-5 text-amber-400 fill-amber-400/20" />
