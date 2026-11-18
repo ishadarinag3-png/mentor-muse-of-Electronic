@@ -131,7 +131,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
           },
         ],
         finalAnswer: 'N_□ = 8 squares, I = 12.0 mA, G = 1.00 mS',
-        engineeringConclusion: 'At 12 V and 12 mA, the resistor dissipates P = V·I = 144 mW, which must be evaluated against the package thermal derating curve in Lesson 2.',
+        engineeringConclusion: 'At 12 V and 12 mA, the resistor dissipates P = V·I = 144 mW. OVER-RATING — FLAGGED EXPLICITLY: this worked example specifies an 0805 element, and the standard 0805 rating taught in this chapter (Lesson 13, quiz-res-03) is 125 mW (1/8 W) — 144 mW EXCEEDS it by ~15% at room temperature, before any derating. As specified, this element is over-rated: in a real design you must either use a higher-rated 0805 variant (verify its own datasheet — 1/4 W variants exist), step up to a 1206 package, or reduce the applied voltage. Never leave a dissipation above the package rating merely “to be evaluated” (the derating method itself is Lesson 2).',
       },
     ],
     diagramIds: ['diag-res-01-led-current-limiter'],

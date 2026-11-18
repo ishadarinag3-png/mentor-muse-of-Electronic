@@ -139,7 +139,7 @@ export const SharedGroundDiagram: React.FC = () => (
 /* ---------------- Case study: star fix (process: find / split / prove) ---------------- */
 
 export const StarFixDiagram: React.FC = () => (
-  <Svg title="Star ground fix in three steps: find the 0.50 volt drop under load, separate the fan and sensor returns so they meet only at the battery, verify the same test reads 0.01 volts" h={810}>
+  <Svg title="Star ground fix in three steps: find the 0.50 volt drop under load, separate the fan and sensor returns so they meet only at the battery, verify the same test reads under 1 millivolt" h={810}>
     <Title>Find it, split it, prove it — the star-ground fix</Title>
     {/* Panel 1: find */}
     <rect x="20" y="70" width="215" height="216" rx="12" fill={PANEL} stroke={ROSE} strokeWidth="2" />
@@ -165,7 +165,7 @@ export const StarFixDiagram: React.FC = () => (
     <text x="591" y="100" textAnchor="middle" fontSize="16" fontWeight="700" fill={GREEN}>3 · VERIFY (same test)</text>
     <text x="591" y="138" textAnchor="middle" fontSize="16" fill={INK}>Fan ON again.</text>
     <text x="591" y="164" textAnchor="middle" fontSize="16" fill={INK}>Same two probe points.</text>
-    <text x="591" y="230" textAnchor="middle" fontSize="18" fontWeight="700" fill={GREEN}>reads 0.01 V ✓</text>
+    <text x="591" y="230" textAnchor="middle" fontSize="18" fontWeight="700" fill={GREEN}>reads &lt; 1 mV ✓</text>
     <text x="591" y="260" textAnchor="middle" fontSize="16" fill={DIM}>phantom codes gone</text>
     {/* RIGHT topology: the star wiring itself */}
     <text x="24" y="330" fontSize="16" fontWeight="700" fill={GREEN}>✓ THE FIXED WIRING — RETURNS MEET ONLY AT THE BATTERY</text>

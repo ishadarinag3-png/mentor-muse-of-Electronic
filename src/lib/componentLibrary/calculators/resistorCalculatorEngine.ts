@@ -231,6 +231,12 @@ export function calculateResistorPowerDerating(
   if (!Number.isFinite(actualPowerW) || actualPowerW < 0) {
     return { valid: false, errorMessage: 'Actual dissipated power must be ≥ 0 W.', warnings, steps };
   }
+  if (!Number.isFinite(appliedVoltageV) || appliedVoltageV < 0) {
+    return { valid: false, errorMessage: 'Applied voltage V_app must be a finite value ≥ 0 V.', warnings, steps };
+  }
+  if (!Number.isFinite(ambientTempC) || !Number.isFinite(ratedCornerTempC) || !Number.isFinite(maxOperatingTempC)) {
+    return { valid: false, errorMessage: 'Ambient, rated-corner and maximum operating temperatures must all be finite values.', warnings, steps };
+  }
   if (!Number.isFinite(ratedPowerAt70CW) || ratedPowerAt70CW <= 0) {
     return { valid: false, errorMessage: 'Rated power must be strictly positive (P_rated > 0 W).', warnings, steps };
   }
@@ -274,7 +280,7 @@ export function calculateResistorPowerDerating(
   const effectiveMaxSafePowerW = Math.min(allowablePowerAtAmbientW, voltageLimitedMaxPowerW);
 
   const powerUtilizationPercentOfAllowable =
-    effectiveMaxSafePowerW > 0 ? (actualPowerW / effectiveMaxSafePowerW) * 100 : 999;
+    effectiveMaxSafePowerW > 0 ? (actualPowerW / effectiveMaxSafePowerW) * 100 : 0;
 
   steps.push({
     stepNumber: 1,
@@ -321,7 +327,7 @@ export function calculateResistorPowerDerating(
     warnings.push(
       `Actual power (${actualPowerW.toFixed(3)} W) exceeds the derated/voltage-limited maximum safe power (${effectiveMaxSafePowerW.toFixed(3)} W). Select a higher wattage package or improve PCB copper thermal relief.`,
     );
-  } else if (powerUtilizationPercentOfAllowable > 75 || estimatedHotspotTempC > maxOperatingTempC - 20) {
+  } else if (effectiveMaxSafePowerW > 0 && (powerUtilizationPercentOfAllowable > 75 || estimatedHotspotTempC > maxOperatingTempC - 20)) {
     if (status !== 'OVERLOAD') status = 'MARGINAL';
     warnings.push(
       `Resistor operates at ${powerUtilizationPercentOfAllowable.toFixed(1)}% of its derated limit with estimated hot-spot ${estimatedHotspotTempC.toFixed(1)}°C. Verify PCB copper pad area, enclosure airflow, and TCR drift at elevated temperature.`,
@@ -490,7 +496,8 @@ export interface LedCurrentLimiterOutput {
   powerPerResistorW: number;
   totalSupplyCurrentMa: number;
   totalCircuitPowerW: number;
-  opticalEfficiencyPercent: number;
+  /** Electrical forward-voltage fraction: (N·V_F / V_S) × 100 for a series string (V_F / V_S for parallel branches). This is the fraction of supply voltage (and, at the same current, supply power) delivered electrically to the LED(s) — it is NOT optical (light-output) efficiency, which would require luminous-efficacy data. Renamed from the misleading `opticalEfficiencyPercent` in C3L-04 (2026-11-18). */
+  electricalForwardVoltageFractionPercent: number;
 }
 
 export function calculateLedCurrentLimiter(
@@ -577,7 +584,7 @@ export function calculateLedCurrentLimiter(
         powerPerResistorW: powerR,
         totalSupplyCurrentMa: actualIfA * 1000,
         totalCircuitPowerW: totalPower,
-        opticalEfficiencyPercent: efficiency,
+        electricalForwardVoltageFractionPercent: efficiency,
       },
     };
   }
@@ -631,7 +638,7 @@ export function calculateLedCurrentLimiter(
         powerPerResistorW,
         totalSupplyCurrentMa: totalCurrentA * 1000,
         totalCircuitPowerW,
-        opticalEfficiencyPercent: efficiency,
+        electricalForwardVoltageFractionPercent: efficiency,
       },
     };
   }
@@ -681,7 +688,7 @@ export function calculateLedCurrentLimiter(
       powerPerResistorW,
       totalSupplyCurrentMa: actualTotalCurrentA * 1000,
       totalCircuitPowerW,
-      opticalEfficiencyPercent: efficiency,
+      electricalForwardVoltageFractionPercent: efficiency,
     },
   };
 }
@@ -1276,8 +1283,14 @@ export function calculateKelvinShuntSense(
   if (!Number.isFinite(shuntResistanceMilliOhms) || shuntResistanceMilliOhms <= 0 || shuntResistanceMilliOhms > 100_000) {
     return { valid: false, errorMessage: 'Shunt resistance R_shunt must be strictly positive (0 < R_shunt ≤ 100 Ω).', warnings, steps };
   }
-  if (!Number.isFinite(amplifierGainVPerV) || amplifierGainVPerV <= 0 || amplifierGainVPerV > 10_000) {
+  if (!Number.isFinite(amplifierGainVPerV) || amplifierGainVPerV < 1 || amplifierGainVPerV > 10_000) {
     return { valid: false, errorMessage: 'Current-sense amplifier gain A_v must be between 1 V/V and 10,000 V/V.', warnings, steps };
+  }
+  if (!Number.isFinite(shuntTcrPpmPerC) || Math.abs(shuntTcrPpmPerC) > 100_000) {
+    return { valid: false, errorMessage: 'Shunt TCR must be a finite value within ±100,000 ppm/°C.', warnings, steps };
+  }
+  if (!Number.isFinite(tempRiseDeltaC) || Math.abs(tempRiseDeltaC) > 1000) {
+    return { valid: false, errorMessage: 'Temperature rise ΔT must be a finite value within ±1000 °C.', warnings, steps };
   }
   if (!Number.isFinite(parasitic2WireLeadMilliOhms) || parasitic2WireLeadMilliOhms < 0) {
     return { valid: false, errorMessage: 'Parasitic 2-wire solder/trace resistance must be ≥ 0 mΩ.', warnings, steps };

@@ -444,7 +444,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'wc-cap-12-buck-transient-cout',
         title: 'Sizing Output Capacitance for a 12 V → 3.3 V Buck Converter Facing a 4.0 A Load Step',
         scenario:
-          'A 12.0 V to 3.30 V buck converter uses a L = 4.7 µH inductor and powers an FPGA whose current jumps by ΔI_step = 4.0 A in 50 ns. The 3.3 V rail must not droop by more than ΔV_undershoot = 100 mV (0.10 V). Calculate the minimum effective output capacitance C_out,min required to absorb the inductor energy deficit, and specify the nominal 16V X7R MLCC capacitance needed if DC-bias derating at 3.3 V is 20%.',
+          'A 12.0 V to 3.30 V buck converter uses a L = 4.7 µH inductor and powers an FPGA whose current jumps by ΔI_step = 4.0 A in 50 ns. The 3.3 V rail must not droop by more than ΔV_undershoot = 100 mV (0.10 V). Calculate the minimum effective output capacitance C_out,min required to absorb the inductor energy deficit, and specify the nominal 16V X7R MLCC capacitance needed if DC-bias derating at 3.3 V is 20% (an illustrative assumption for this exercise — no specific part is named, and a real design must use the chosen part’s manufacturer DC-bias curve).',
         givenParameters: [
           { symbol: 'L', value: '4.7', unit: 'µH', description: 'Buck power inductor (4.7 × 10⁻⁶ H)' },
           { symbol: '\\Delta I_{\\text{step}}', value: '4.0', unit: 'A', description: 'Transient load current step' },
@@ -463,7 +463,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           },
           {
             stepNumber: 2,
-            label: 'Account for 20% MLCC DC-bias derating and -10% tolerance',
+            label: 'Account for the assumed illustrative 20% MLCC DC-bias derating and -10% tolerance',
             formulaLatex: 'C_{\\text{nom}} = \\frac{C_{\\text{out,eff}}}{0.80 \\times 0.90}',
             substitutionLatex: 'C_{\\text{nom}} = \\frac{43.22\\,\\mu\\text{F}}{0.72} = 60.0\\,\\mu\\text{F}',
             result: '60.0 µF → Use three parallel 22 µF 16V 1206 X7R capacitors (66 µF nominal)',
@@ -472,7 +472,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
         ],
         finalAnswer: 'C_out,eff = 43.2 µF | Select 3 × 22 µF 16V 1206 X7R MLCCs in parallel (66 µF nominal)',
         engineeringConclusion:
-          'Always factor in both manufacturing tolerance (-10%) and DC-bias derating (-20%) when translating required effective capacitance into a BOM part selection.',
+          'Always factor in both manufacturing tolerance (-10%) and DC-bias derating (here an illustrative -20%; use the selected part’s own DC-bias curve in a real BOM) when translating required effective capacitance into a BOM part selection.',
       },
     ],
     diagramIds: ['diag-cap-06-buck-cin-cout-current-paths', 'diag-cap-07-mcu-multi-tier-decoupling'],
@@ -912,7 +912,7 @@ export const CAPACITOR_LESSONS_PART_2: ComponentLesson[] = [
           'Note on Board-Specific Schematics: Because commercial modules (such as generic XL4016 boards, Blue Pill clones, or OEM laptop adapters) exist in multiple PCB revisions, the component roles below describe typical production architectures and verified IC datasheet requirements rather than assuming a single unverified clone schematic.',
           '1. PC ATX Switch-Mode Power Supply (SMPS): Uses (a) AC inlet X2 (0.47 µF) and Y2 (2.2 nF–4.7 nF) safety EMI capacitors, (b) Active PFC high-voltage DC-link electrolytic capacitor (typically 330 µF–680 µF, 400 V/450 V 105°C) providing ≥ 16 ms hold-up time at 390 V DC, (c) LLC resonant tank polypropylene capacitor (or forward converter snubber), and (d) secondary +12 V, +5 V, and +3.3 V solid conductive polymer + low-ESR electrolytic banks keeping output ripple < 50 mVpp (+12V) and < 25 mVpp (+5V/+3.3V).',
           '2. Laptop AC-DC Chargers (65 W–140 W Flyback / USB-PD GaN): Use ultra-compact 400 V primary bulk electrolytics, an RCD primary leakage clamp capacitor (1 nF–4.7 nF 1 kV ceramic/film), a mandatory Class Y1 safety capacitor (1 nF–2.2 nF, 250 VAC / 8 kV impulse) bridging primary hot ground to secondary USB-C ground to suppress common-mode EMI on the laptop touchpad, and solid polymer output capacitors to handle high flyback secondary RMS ripple current in a sealed unventilated plastic brick.',
-          '3. XL4016 DC-DC Buck Converter Module (180 kHz, up to 8 A): In typical XL4016 modules, two through-hole low-ESR input electrolytics (e.g. 470 µF–1,000 µF 50V) and output electrolytics absorb the 180 kHz switching currents, assisted by a 100 nF SMD ceramic bypass capacitor across VIN–GND and a soft-start/compensation network on the feedback loop. Engineering upgrade tip: Soldering a 10 µF 50V 1210 X7R MLCC directly across the input and output pads of an XL4016 module cuts high-frequency switching spike noise by 5×!',
+          '3. XL4016 DC-DC Buck Converter Module: [Verified IC Spec]: XLSEMI XL4016 switches at a fixed f_s = 180 kHz (±20%, 144–216 kHz) and is rated in the XLSEMI XL4016 datasheet for a 12 A load current with a 14 A switch current limit. [Typical Module Implementation]: Commercial XL4016 modules are commonly run at up to about 8 A — that 8 A figure is a module-level thermal derating, NOT the IC rating. In typical XL4016 modules, two through-hole low-ESR input electrolytics (e.g. 470 µF–1,000 µF 50V) and output electrolytics absorb the 180 kHz switching currents, assisted by a 100 nF SMD ceramic bypass capacitor across VIN–GND and a soft-start/compensation network on the feedback loop. Engineering upgrade tip: Soldering a 10 µF 50V 1210 X7R MLCC directly across the input and output pads of an XL4016 module cuts high-frequency switching spike noise by 5×!',
           '4. Linear Bench Power Supply (0–30 V, 0–3 A): Uses a large 3,300 µF–6,800 µF 50 V reservoir electrolytic after the bridge rectifier, 100 nF ceramics across each bridge diode to suppress diode snap-off RF buzz, a 100 pF–1 nF C0G Miller compensation capacitor across the current-limit and voltage-control op-amps, and a deliberately modest output capacitor (typically 10 µF–47 µF) so that when the user sets a 20 mA current limit and connects an LED, the output capacitor does not dump a lethal 5 A stored-energy spike into the LED before the current-limit loop can react!',
         ],
         keyBullets: [

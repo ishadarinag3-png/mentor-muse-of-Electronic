@@ -17,7 +17,8 @@ export function createTraceRecord(
   sigFigs: number,
   trace: TraceStep[],
   assumptions: string[] = [],
-  limitations: string[] = []
+  limitations: string[] = [],
+  options?: { status?: CalculationRecord['status']; extraLimitations?: string[] }
 ): CalculationRecord {
   const safeSigFigs = Math.max(2, Math.min(10, Math.round(sigFigs || 4)));
   const meta = FORMULA_REGISTRY[id];
@@ -36,11 +37,11 @@ export function createTraceRecord(
     roundedResult: roundedStr,
     engineeringResult: engineeringStr,
     scientificResult: scientificStr,
-    status: 'COMPUTED_EXACT',
-    sourceStatus: (meta?.sourceStatus as any) || 'SOURCE-SUPPORTED',
+    status: options?.status || 'COMPUTED_EXACT',
+    sourceStatus: (meta?.sourceStatus as any) || 'FORMULA-VERIFIED',
     sourceCitation: meta?.sourceCitation,
     assumptions: assumptions.length > 0 ? assumptions : (meta?.assumptions || []),
-    limitations: limitations.length > 0 ? limitations : (meta?.limitations || []),
+    limitations: [...(limitations.length > 0 ? limitations : (meta?.limitations || [])), ...(options?.extraLimitations || [])],
     trace,
     dimensionalValidation: {
       valid: true,
@@ -58,7 +59,8 @@ function finalizeResult(
   sigFigs: number,
   trace: TraceStep[],
   assumptions: string[] = [],
-  limitations: string[] = []
+  limitations: string[] = [],
+  options?: { status?: CalculationRecord['status']; extraLimitations?: string[] }
 ): CalculationEngineResult {
   if (!Number.isFinite(result) || Number.isNaN(result)) {
     return {
@@ -68,7 +70,7 @@ function finalizeResult(
   }
   return {
     success: true,
-    record: createTraceRecord(id, result, resultUnit, substitution, sigFigs, trace, assumptions, limitations)
+    record: createTraceRecord(id, result, resultUnit, substitution, sigFigs, trace, assumptions, limitations, options)
   };
 }
 
@@ -769,7 +771,22 @@ export function calcBJTCollectorCurrent(betaInput: CalculationInput, ibInput: Ca
 }
 
 // 34. Inverting Op-Amp
-export function calcOpAmpInverting(vinInput: CalculationInput, rinInput: CalculationInput, rfInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+// C3-31(d) (D-CALC-012 / I-CALC-002 / J-CALC-001): supply-rail inputs
+// and saturation handling, aligned with the Workbench inverting
+// solver (solveInvertingOpAmp): output range is rail ∓ 1.2 V
+// headroom, and a beyond-rail ideal result is returned as the
+// SATURATED (clamped) output with a warning — never as an exact
+// result (the former behaviour returned e.g. −500 V as
+// COMPUTED_EXACT). Rails default to ±15 V (the Workbench default)
+// when not supplied; the negative-rail input accepts either the
+// rail value itself (−15) or its magnitude (15 for a −15 V rail).
+export function calcOpAmpInverting(
+  vinInput: CalculationInput,
+  rinInput: CalculationInput,
+  rfInput: CalculationInput,
+  sigFigs = 4,
+  rails?: { vSupplyPos?: CalculationInput; vSupplyNeg?: CalculationInput }
+): CalculationEngineResult {
   const err = validateInputValue(vinInput, 'Vin') || validateInputValue(rinInput, 'Rin') || validateInputValue(rfInput, 'Rf');
   if (err) return { success: false, error: err };
 
@@ -781,20 +798,71 @@ export function calcOpAmpInverting(vinInput: CalculationInput, rinInput: Calcula
     return { success: false, error: 'Rin must be > 0 and Rf >= 0.' };
   }
 
+  const railErr =
+    (rails?.vSupplyPos ? validateInputValue(rails.vSupplyPos, 'Positive supply rail') : null) ||
+    (rails?.vSupplyNeg ? validateInputValue(rails.vSupplyNeg, 'Negative supply rail') : null);
+  if (railErr) return { success: false, error: railErr };
+
+  const railsSupplied = !!(rails?.vSupplyPos || rails?.vSupplyNeg);
+  const vPos = rails?.vSupplyPos ? normalize(rails.vSupplyPos.value, rails.vSupplyPos.unit) : 15;
+  const vNegRaw = rails?.vSupplyNeg ? normalize(rails.vSupplyNeg.value, rails.vSupplyNeg.unit) : -15;
+  const vNeg = vNegRaw > 0 ? -vNegRaw : vNegRaw;
+  const maxOutput = vPos - 1.2;
+  const minOutput = vNeg + 1.2;
+
   const gain = -(Rf_val / Rin_val);
-  const Vout = gain * Vin_val;
+  const idealVout = gain * Vin_val;
+  const saturated = idealVout > maxOutput || idealVout < minOutput;
+  const Vout = saturated ? Math.min(maxOutput, Math.max(minOutput, idealVout)) : idealVout;
 
   const trace: TraceStep[] = [
     { stepNumber: 1, label: 'Normalization', description: `Vin = ${Vin_val} V, Rin = ${Rin_val} Ω, Rf = ${Rf_val} Ω` },
     { stepNumber: 2, label: 'Inverting Gain Equation', description: 'Gain Av = -Rf / Rin; Vout = Av × Vin' },
-    { stepNumber: 3, label: 'Substitution', description: `Av = -(${Rf_val} / ${Rin_val}) = ${gain}, Vout = ${gain} × ${Vin_val} = ${Vout} V`, intermediateResult: `${Vout} V` }
+    { stepNumber: 3, label: 'Substitution', description: `Av = -(${Rf_val} / ${Rin_val}) = ${gain}, Ideal Vout = ${gain} × ${Vin_val} = ${idealVout} V`, intermediateResult: `${idealVout} V` },
+    {
+      stepNumber: 4,
+      label: 'Supply-Rail Saturation Check',
+      description: saturated
+        ? `SATURATED: ideal output ${idealVout} V is outside the achievable range [${minOutput} V, ${maxOutput} V] for rails ${vNeg} V / +${vPos} V (1.2 V headroom, as in the Workbench solver). Actual output saturates at ${Vout} V.`
+        : `Output ${idealVout} V is within the achievable range [${minOutput} V, ${maxOutput} V] for rails ${vNeg} V / +${vPos} V${railsSupplied ? '' : ' (default ±15 V rails)'}.`
+    }
   ];
+
+  if (saturated) {
+    return finalizeResult(
+      'opamp_inverting',
+      Vout,
+      'V',
+      `Vout = -${Vin_val} * (${Rf_val} / ${Rin_val}) = ${idealVout} V ideal → SATURATED at ${Vout} V (rails ${vNeg} V / +${vPos} V)`,
+      sigFigs,
+      trace,
+      [],
+      [],
+      {
+        status: 'COMPUTED_APPROX',
+        extraLimitations: [
+          `SATURATED OUTPUT: the ideal gain would demand ${idealVout} V, beyond the supply rails (${vNeg} V / +${vPos} V, 1.2 V headroom). The returned ${Vout} V is the saturated output, not the linear-gain result.`
+        ]
+      }
+    );
+  }
 
   return finalizeResult('opamp_inverting', Vout, 'V', `Vout = -${Vin_val} * (${Rf_val} / ${Rin_val})`, sigFigs, trace);
 }
 
 // 35. Non-Inverting Op-Amp Gain
-export function calcNonInvertingOpAmp(rfInput: CalculationInput, rgInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+// C3-31(d) (J-CALC-001 alignment): the headline result is the gain,
+// which is rail-independent; when a Vin and rails are supplied, the
+// implied output is saturation-checked exactly as in
+// calcOpAmpInverting / the Workbench solver, and a beyond-rail
+// operating point is flagged as saturated instead of passing as an
+// exact result.
+export function calcNonInvertingOpAmp(
+  rfInput: CalculationInput,
+  rgInput: CalculationInput,
+  sigFigs = 4,
+  options?: { vin?: CalculationInput; vSupplyPos?: CalculationInput; vSupplyNeg?: CalculationInput }
+): CalculationEngineResult {
   const err = validateInputValue(rfInput, 'Rf') || validateInputValue(rgInput, 'Rg');
   if (err) return { success: false, error: err };
 
@@ -808,6 +876,37 @@ export function calcNonInvertingOpAmp(rfInput: CalculationInput, rgInput: Calcul
     { stepNumber: 2, label: 'Non-Inverting Closed-Loop Gain', description: 'Av = 1 + (Rf / Rg)' },
     { stepNumber: 3, label: 'Substitution', description: `Av = 1 + (${rf} / ${rg}) = ${av} V/V`, intermediateResult: `${av}` }
   ];
+
+  if (options?.vin) {
+    const vinErr = validateInputValue(options.vin, 'Vin');
+    if (vinErr) return { success: false, error: vinErr };
+    const vinVal = normalize(options.vin.value, options.vin.unit);
+    const vPos = options.vSupplyPos ? normalize(options.vSupplyPos.value, options.vSupplyPos.unit) : 15;
+    const vNegRaw = options.vSupplyNeg ? normalize(options.vSupplyNeg.value, options.vSupplyNeg.unit) : -15;
+    const vNeg = vNegRaw > 0 ? -vNegRaw : vNegRaw;
+    const maxOutput = vPos - 1.2;
+    const minOutput = vNeg + 1.2;
+    const idealVout = av * vinVal;
+    if (idealVout > maxOutput || idealVout < minOutput) {
+      const clamped = Math.min(maxOutput, Math.max(minOutput, idealVout));
+      trace.push({
+        stepNumber: 4,
+        label: 'Supply-Rail Saturation Check',
+        description: `SATURATED: Av × Vin = ${idealVout} V is outside the achievable range [${minOutput} V, ${maxOutput} V] for rails ${vNeg} V / +${vPos} V. Actual output saturates at ${clamped} V; the gain figure itself is unchanged.`
+      });
+      return finalizeResult('non_inverting_opamp', av, 'ratio', `Av = 1 + (${rf} / ${rg})`, sigFigs, trace, [], [], {
+        status: 'COMPUTED_APPROX',
+        extraLimitations: [
+          `SATURATED OUTPUT at Vin = ${vinVal} V: the ideal output ${idealVout} V exceeds the supply rails (${vNeg} V / +${vPos} V, 1.2 V headroom); the real output saturates at ${clamped} V.`
+        ]
+      });
+    }
+    trace.push({
+      stepNumber: 4,
+      label: 'Supply-Rail Saturation Check',
+      description: `Output Av × Vin = ${idealVout} V is within the achievable range [${minOutput} V, ${maxOutput} V] for rails ${vNeg} V / +${vPos} V.`
+    });
+  }
   return finalizeResult('non_inverting_opamp', av, 'ratio', `Av = 1 + (${rf} / ${rg})`, sigFigs, trace);
 }
 
@@ -1035,11 +1134,11 @@ export const registry: Record<string, { requiredInputs: string[]; func: (inputs:
   },
   'opamp_inverting': {
     requiredInputs: ['Vin', 'Rin', 'Rf'],
-    func: (i, sf) => calcOpAmpInverting(i['Vin'], i['Rin'], i['Rf'], sf)
+    func: (i, sf) => calcOpAmpInverting(i['Vin'], i['Rin'], i['Rf'], sf, { vSupplyPos: i['VsupPos'], vSupplyNeg: i['VsupNeg'] })
   },
   'non_inverting_opamp': {
     requiredInputs: ['Rf', 'Rg'],
-    func: (i, sf) => calcNonInvertingOpAmp(i['Rf'], i['Rg'], sf)
+    func: (i, sf) => calcNonInvertingOpAmp(i['Rf'], i['Rg'], sf, { vin: i['Vin'], vSupplyPos: i['VsupPos'], vSupplyNeg: i['VsupNeg'] })
   },
   'mosfet_switching': {
     requiredInputs: ['Id', 'Rds'],

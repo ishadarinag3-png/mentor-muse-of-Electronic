@@ -199,7 +199,7 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
       {
         id: 'wc-dio-02-do41-heating',
         title: 'Will a 1N4007-Class DO-41 Diode Survive 1.0 A in a 25 °C Room? (Illustrative RθJA)',
-        scenario: 'A 1 A rectifier runs at IF = 1.0 A with Vf = 0.70 V (taught mid-range value at moderate current; a real design reads Vf at 1.0 A from the datasheet curve). For illustration this lesson uses RθJA = 50 °C/W as a SYMBOLIC teaching value — the correct value for your board must come from the specific manufacturer datasheet and mounting, because published DO-41 RθJA values vary with lead length and copper. Ambient Ta = 25 °C, assumed Tj(max) = 150 °C for the check.',
+        scenario: 'A 1 A rectifier runs at IF = 1.0 A with Vf = 0.70 V — explicitly a TYPICAL-value estimate (taught mid-range value at moderate current). The 1N4007 datasheet guarantees only Vf(max) = 1.1 V at IF = 1.0 A (onsemi 1N4001-1N4007), so Step 3 redoes the thermal figure at Vf(max): that, not the typical, is the design number. For illustration this lesson uses RθJA = 50 °C/W as a SYMBOLIC teaching value — the correct value for your board must come from the specific manufacturer datasheet and mounting, because published DO-41 RθJA values vary with lead length and copper. Ambient Ta = 25 °C, assumed Tj(max) = 150 °C for the check.',
         givenParameters: [
           { symbol: 'V_F', value: '0.70', unit: 'V', description: 'Forward drop at 1.0 A (teaching value)' },
           { symbol: 'I_F', value: '1.0', unit: 'A', description: 'Average forward current (= 1N4007 IF(AV) rating)' },
@@ -209,9 +209,10 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
         targetQuantity: 'Pd (W) and Tj (°C)',
         steps: [
           { stepNumber: 1, label: 'Dissipation Pd = Vf · If', formulaLatex: 'P_D = V_F I_F', substitutionLatex: 'P_D = 0.70\\,\\text{V} \\times 1.0\\,\\text{A} = 0.70\\,\\text{W}', result: 'Pd = 0.70 W', explanation: 'Seven-tenths of a watt in a small plastic cylinder is substantial — this is why 1 A diodes get warm.' },
-          { stepNumber: 2, label: 'Junction temperature Tj = Ta + Pd·RθJA', formulaLatex: 'T_J = T_A + P_D R_{\\theta JA}', substitutionLatex: 'T_J = 25 + 0.70 \\times 50 = 60\\,^\\circ\\text{C}', result: 'Tj = 60 °C (illustrative), margin to 150 °C = 90 °C', explanation: 'With the illustrative RθJA the part is safe at 25 °C ambient; at 85 °C ambient Tj would be 120 °C and the margin shrinks to 30 °C — ambient and mounting decide real designs.' },
+          { stepNumber: 2, label: 'Junction temperature Tj = Ta + Pd·RθJA (typical-value estimate)', formulaLatex: 'T_J = T_A + P_D R_{\\theta JA}', substitutionLatex: 'T_J = 25 + 0.70 \\times 50 = 60\\,^\\circ\\text{C}', result: 'Tj = 60 °C (illustrative, typical Vf), margin to 150 °C = 90 °C', explanation: 'With the illustrative RθJA the part is safe at 25 °C ambient on typical figures; at 85 °C ambient Tj would be 120 °C and the margin shrinks to 30 °C — ambient and mounting decide real designs.' },
+          { stepNumber: 3, label: 'Design check at Vf(max) = 1.1 V (1N4007 at 1 A)', formulaLatex: 'P_{D,max} = 1.1 \\times 1.0 = 1.10\\,\\text{W}, \\quad T_J = 25 + 1.10 \\times 50', substitutionLatex: 'T_J = 25 + 55 = 80\\,^\\circ\\text{C}', result: 'Design figure: Pd(max) = 1.10 W · Tj ≈ 80 °C (illustrative RθJA), margin 70 °C', explanation: 'Designing from the 0.70 V typical would understate dissipation by ~36%. The part still passes comfortably here — but the margin you may claim is the Vf(max) margin, 70 °C, not 90 °C.' },
         ],
-        finalAnswer: 'Pd = 0.70 W | Tj ≈ 60 °C with the ILLUSTRATIVE 50 °C/W (verify RθJA from the real datasheet)',
+        finalAnswer: 'Typical estimate: Pd = 0.70 W, Tj ≈ 60 °C | Design at Vf(max) = 1.1 V: Pd = 1.10 W, Tj ≈ 80 °C — both with the ILLUSTRATIVE 50 °C/W (verify RθJA from the real datasheet)',
         engineeringConclusion: 'Current rating is really a temperature rating in disguise. Calculator 6 repeats this check with your own datasheet RθJA.',
         thermalAndDeratingCheck: 'This worked example IS the thermal check; never reuse its illustrative RθJA for a production decision.',
       },
@@ -365,7 +366,7 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
     canonicalSectionNumbers: [5, 6],
     learningObjectives: [
       'Distinguish standard rectifier, small-signal, Schottky, Zener, LED and photodiode by construction, typical Vf, speed (trr), and primary job — and name a verified anchor part for each where this chapter has one.',
-      'Explain why a Schottky diode (metal–semiconductor junction, majority-carrier device) has Vf ≈ 0.45 V class at 1 A (1N5819 anchor) and near-zero reverse recovery, at the cost of higher leakage and lower voltage ratings.',
+      'Explain why a Schottky diode (metal–semiconductor junction, majority-carrier device) has Vf typ ≈ 0.45 V / Vf(max) = 0.60 V at 1 A and VRRM = 40 V (1N5819 anchor, onsemi 1N5817-19 datasheet) and near-zero reverse recovery, at the cost of higher leakage and lower voltage ratings — and why design figures use the MAXIMUM, not the typical.',
       'Explain Zener/avalanche breakdown as a FEATURE: a Zener such as the 1N4733A holds 5.1 V in reverse breakdown at 1 W class when current is properly limited.',
       'Explain LED forward drops by colour/material (red ~1.9 V class for the Kingbright anchor) and photodiode operation in reverse bias (photocurrent proportional to light), including why neither may be treated as a 0.7 V silicon diode.',
     ],
@@ -390,7 +391,7 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
         id: 'dio-l04-s2',
         heading: '2. Schottky and Zener: Lowering Vf, and Using Breakdown on Purpose',
         bodyParagraphs: [
-          'A Schottky diode replaces one semiconductor side with a metal, forming a barrier of ~0.3–0.5 V. Conduction is by majority carriers, so there is almost no stored charge and reverse recovery is essentially the junction-capacitance charging time — “near-zero trr” in practical terms. Anchor: the 1N5819 is a 1 A Schottky whose forward drop is in the ≈0.45 V class at 1 A (the exact Vf depends on current and temperature; read the datasheet curve). Costs: reverse leakage is much higher than PN parts and grows fast with temperature, and common Schottky voltage ratings are low (tens of volts class for small parts; higher-voltage Schottky parts exist in Si and SiC — SiC Schottky diodes serve high-voltage, high-frequency roles with the same no-recovery advantage).',
+          'A Schottky diode replaces one semiconductor side with a metal, forming a barrier of ~0.3–0.5 V. Conduction is by majority carriers, so there is almost no stored charge and reverse recovery is essentially the junction-capacitance charging time — “near-zero trr” in practical terms. Anchor: the 1N5819 is a 1 A Schottky with VRRM = 40 V whose forward drop at 1 A is Vf typ ≈ 0.45 V / Vf(max) = 0.60 V (onsemi 1N5817-19: maximum instantaneous Vf = 0.60 V at 1.0 A, 0.34 V at 0.1 A) — always quote the pair: the typical is what you will usually measure, the maximum is what you design heat and headroom from (Lesson 5’s rule). Costs: reverse leakage is much higher than PN parts and grows fast with temperature, and common Schottky voltage ratings are low (tens of volts class for small parts; higher-voltage Schottky parts exist in Si and SiC — SiC Schottky diodes serve high-voltage, high-frequency roles with the same no-recovery advantage).',
           'A Zener diode is a PN diode designed to operate continuously in reverse breakdown with external current limiting. Below ~5 V the mechanism is mainly tunnelling (Zener effect, negative temperature coefficient); above ~6 V it is mainly avalanche (positive coefficient); near 5–6 V the two partly cancel, one reason 5.1 V and 5.6 V Zeners are popular references. Anchor: 1N4733A = 5.1 V nominal, 1 W class, with Vz specified at a test current Izt (49 mA for this part family’s datasheet table — the value that makes Lesson 6’s regulator arithmetic honest). Its symbol adds bent “wings” to the cathode bar; the Schottky symbol adds S-shaped hooks; Diagram 4 collects all six symbols.',
         ],
       },
@@ -401,7 +402,7 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
           'An LED is a PN junction in a direct-bandgap material (GaAsP, InGaN, etc.) where forward recombination emits photons. Vf is set by photon energy, not by silicon: red LEDs are ~1.8–2.2 V class — anchor: Kingbright WP7113ID red LED, Vf typ 1.9 V / max 2.3 V at 10 mA (corrected in Priority 1; do NOT use the old “2.0 V at 15 mA” figure) — while blue/white InGaN LEDs are ~3 V class. LEDs are current-driven devices with a typical continuous rating of 20 mA class for indicator parts (verify per part), poor reverse-voltage tolerance (often only ~5 V), and light output roughly proportional to forward current.',
           'A photodiode runs the junction in reverse (photoconductive mode) or at zero bias (photovoltaic mode): absorbed photons create electron–hole pairs and a photocurrent approximately proportional to incident light power, largely independent of reverse voltage. Large-area parts such as the BPW34 (used elsewhere in this academy’s syllabus visuals) are classic visible/near-IR sensors. A solar cell is simply a very large photodiode optimised for power. Related variants named for completeness: varactor diodes (voltage-variable capacitance, Lesson overlap with Capacitors Ch.2), tunnel diodes (negative resistance, now niche), and TVS diodes (Zener/avalanche clamps optimised for transient energy, developed fully in the Protection chapter).',
         ],
-        engineeringCallout: { type: 'classification-boundary', title: 'Vf Is a Family Property, Not a Universal 0.7 V', text: 'Silicon PN ≈ 0.6–0.7 V range · Schottky ≈ 0.45 V class at 1 A (1N5819) · Red LED 1.9 V typ at 10 mA (WP7113ID) · Blue/white LED ≈ 3 V class · Germanium (legacy) ≈ 0.2–0.3 V. Substituting families without re-checking Vf breaks current calculations by design, not by tolerance.' },
+        engineeringCallout: { type: 'classification-boundary', title: 'Vf Is a Family Property, Not a Universal 0.7 V', text: 'Silicon PN ≈ 0.6–0.7 V range · Schottky typ ≈ 0.45 V / max 0.60 V at 1 A, VRRM 40 V (1N5819) · Red LED 1.9 V typ at 10 mA (WP7113ID) · Blue/white LED ≈ 3 V class · Germanium (legacy) ≈ 0.2–0.3 V. Substituting families without re-checking Vf breaks current calculations by design, not by tolerance.' },
       },
     ],
     equations: [
@@ -413,9 +414,9 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
         variables: [
           { symbol: '\\Delta P', name: 'Power Saved', unit: 'W', description: 'Reduction in diode conduction loss (watts)' },
           { symbol: 'V_{F,\\text{PN}}', name: 'PN Forward Drop', unit: 'V', description: 'Use the taught mid-range 0.70 V for estimates, datasheet curve for design' },
-          { symbol: 'V_{F,\\text{Schottky}}', name: 'Schottky Forward Drop', unit: 'V', description: '≈0.45 V class at 1 A for the 1N5819 anchor' },
+          { symbol: 'V_{F,\\text{Schottky}}', name: 'Schottky Forward Drop', unit: 'V', description: '1N5819 anchor at 1 A: typ ≈0.45 V / max 0.60 V (design from the max)' },
         ],
-        engineeringNotes: 'The same ΔVf also raises output voltage in a rectifier by ΔVf per conducting diode (×2 in a bridge) — efficiency and regulation both improve.',
+        engineeringNotes: 'The same ΔVf also raises output voltage in a rectifier by ΔVf per conducting diode (×2 in a bridge) — efficiency and regulation both improve. DESIGN RULE (Lesson 5): loss/thermal figures are computed at Vf(max); typical-value comparisons may be shown alongside, labelled as typical estimates.',
         operatingAssumptions: ['Same average current in both diodes.', 'Room-temperature class Vf values; both drops fall as temperature rises.'],
       },
     ],
@@ -423,7 +424,7 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
       {
         id: 'wc-dio-04-schottky-vs-pn',
         title: 'Schottky Saving at 1.0 A and at 5.0 A (Why Output Rectifiers Go Schottky / Synchronous)',
-        scenario: 'An output rectifier carries IF = 1.0 A average. Compare conduction loss for a PN diode at Vf = 0.70 V (taught mid-range) vs a 1N5819-class Schottky at Vf = 0.45 V (anchor class value at 1 A). Then repeat the saving at 5.0 A symbolically using the same two drops (a larger Schottky would be selected in practice; the arithmetic shows the scaling).',
+        scenario: 'An output rectifier carries IF = 1.0 A average. Compare conduction loss for a PN diode at Vf = 0.70 V (taught mid-range) vs the 1N5819 Schottky quoted as a PAIR at 1 A: Vf typ ≈ 0.45 V / Vf(max) = 0.60 V. Step 1 is the typical-value estimate; Step 2 is the design figure at Vf(max) — the one Lesson 5 requires for heat. Then repeat the design saving at 5.0 A symbolically (a larger Schottky would be selected in practice; the arithmetic shows the scaling).',
         givenParameters: [
           { symbol: 'V_{F,PN}', value: '0.70', unit: 'V', description: 'PN drop (taught mid-range)' },
           { symbol: 'V_{F,Sch}', value: '0.45', unit: 'V', description: 'Schottky drop, 1N5819 class at 1 A' },
@@ -431,11 +432,12 @@ export const DIODE_LESSONS_PART_1: ComponentLesson[] = [
         ],
         targetQuantity: 'Loss in each diode at 1 A (W) and saving at 1 A and 5 A (W)',
         steps: [
-          { stepNumber: 1, label: 'Losses at 1.0 A', formulaLatex: 'P = V_F I_F', substitutionLatex: 'P_{PN} = 0.70 \\times 1.0 = 0.70\\,\\text{W}, \\quad P_{Sch} = 0.45 \\times 1.0 = 0.45\\,\\text{W}', result: 'PN 0.70 W · Schottky 0.45 W · Saving 0.25 W at 1 A', explanation: 'A quarter-watt saved in one diode is the difference between a warm part and a cool part in a small enclosure.' },
-          { stepNumber: 2, label: 'Saving scaled to 5.0 A', formulaLatex: '\\Delta P = (0.70 - 0.45) \\times I_F', substitutionLatex: '\\Delta P = 0.25\\,\\text{V} \\times 5.0\\,\\text{A} = 1.25\\,\\text{W}', result: 'Saving = 1.25 W at 5 A (same assumed drops)', explanation: 'At higher currents real Vf values rise (datasheet curves govern), but the lesson stands: conduction loss scales with Vf·I, which is why high-current low-voltage supplies use Schottky diodes or synchronous MOSFET rectification.' },
+          { stepNumber: 1, label: 'Losses at 1.0 A — TYPICAL-value estimate (labelled as such)', formulaLatex: 'P = V_F I_F', substitutionLatex: 'P_{PN} = 0.70 \\times 1.0 = 0.70\\,\\text{W}, \\quad P_{Sch,typ} = 0.45 \\times 1.0 = 0.45\\,\\text{W}', result: 'Typical estimate: PN 0.70 W · Schottky 0.45 W · Saving 0.25 W at 1 A', explanation: 'This is the typical comparison only — useful for expectations, NOT for thermal design. Step 2 redo at the guaranteed maximum is the design figure.' },
+          { stepNumber: 2, label: 'Design losses at Vf(max) = 0.60 V (1N5819, 1 A)', formulaLatex: 'P_{Sch,max} = V_{F(max)} I_F = 0.60 \\times 1.0', substitutionLatex: 'P_{Sch,max} = 0.60\\,\\text{W}, \\quad \\Delta P_{design} = (0.70 - 0.60) \\times 1.0 = 0.10\\,\\text{W}', result: 'Design figure: Schottky 0.60 W at Vf(max) · guaranteed saving vs the 0.70 V PN teaching value = 0.10 W at 1 A (not 0.25 W)', explanation: 'Designing heat from the 0.45 V typical would understate Schottky dissipation by 33% (0.45 W vs 0.60 W). The Schottky still wins — by the honest, guaranteed margin.' },
+          { stepNumber: 3, label: 'Design saving scaled to 5.0 A', formulaLatex: '\\Delta P_{design} = (0.70 - 0.60) \\times I_F', substitutionLatex: '\\Delta P_{design} = 0.10\\,\\text{V} \\times 5.0\\,\\text{A} = 0.50\\,\\text{W}', result: 'Design saving = 0.50 W at 5 A at Vf(max) (the typical-value estimate would claim 1.25 W — do not design from it)', explanation: 'At higher currents real Vf values rise (datasheet curves govern), but the lesson stands: conduction loss scales with Vf·I, which is why high-current low-voltage supplies use Schottky diodes or synchronous MOSFET rectification.' },
         ],
-        finalAnswer: 'At 1 A: PN 0.70 W vs Schottky 0.45 W (save 0.25 W) | At 5 A with same drops: save 1.25 W',
-        engineeringConclusion: 'Choose Schottky where its voltage rating and leakage allow; pay for the saving with a leakage and VRRM check (Lesson 5), especially hot.',
+        finalAnswer: 'At 1 A: PN 0.70 W vs Schottky 0.45 W typical (save 0.25 W, typical estimate) / 0.60 W at Vf(max) (design saving 0.10 W) | At 5 A at Vf(max): design saving 0.50 W',
+        engineeringConclusion: 'Choose Schottky where its voltage rating (1N5819: VRRM = 40 V) and leakage allow; quote Vf as the typ/max pair, design heat at Vf(max) = 0.60 V at 1 A, and pay for the saving with a leakage and VRRM check (Lesson 5), especially hot.',
       },
     ],
     diagramIds: ['diag-dio-04-types-symbol-gallery'],

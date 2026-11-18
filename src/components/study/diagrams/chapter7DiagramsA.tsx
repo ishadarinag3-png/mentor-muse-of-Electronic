@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Chapter 7 original SVG diagrams — Lab 1 (Ohm's law verification) & Lab 4
+ * Chapter 7 original SVG diagrams — Lab 1 (Ohm's law verification) & Lab 2
  * (loaded divider / Thévenin). PROFESSIONAL SCHEMATIC STANDARD (Knight,
  * 2026-11-17): complete labels with the lessons' own numbers only, formula
  * panels with worked lines taken ONLY from the lesson text / worked example /
@@ -202,12 +202,12 @@ export const Lab1PlotDiagram: React.FC = () => (
   </Svg>
 );
 
-/* ---------------- Lab 4: Loaded voltage divider ---------------- */
+/* ---------------- Lab 2: Loaded voltage divider ---------------- */
 
 export const LabLoadedDividerDiagram: React.FC = () => (
-  <Svg title="Lab 4 loaded divider: 12 volt supply, two 10 kilohm resistors, open-circuit 6 volts, Thevenin resistance 5 kilohms, 1 kilohm load leaves 1 volt" h={846}>
+  <Svg title="Lab 2 loaded divider: 12 volt supply, two 10 kilohm resistors, open-circuit 6 volts, Thevenin resistance 5 kilohms, 1 kilohm load leaves 1 volt" h={846}>
     <Arrow id="ch7a-i2" color={COPPER} />
-    <Title>Lab 4 — Loaded divider: 6.00 V promised, 1.00 V delivered</Title>
+    <Title>Lab 2 — Loaded divider: 6.00 V promised, 1.00 V delivered</Title>
     {/* LEFT: the divider circuit (worked example, 12 V) */}
     <text x="170" y="80" textAnchor="middle" fontSize="16" fontWeight="700" fill={SKY}>THE DIVIDER · V_in = 12.0 V</text>
     <rect x="24" y="150" width="120" height="120" rx="10" fill={PANEL} stroke={COPPER} strokeWidth="2.5" />

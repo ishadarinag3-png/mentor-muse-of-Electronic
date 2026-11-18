@@ -226,7 +226,7 @@ export const PackageLadderDiagram: React.FC = () => (
       header="FORMULA — PACKAGE POWER LIMIT: P_MAX = (T_J,MAX − T_A) ÷ R_θJA"
       lines={[
         { t: 'Worked line (0805): (125 − 50) ÷ 300 °C/W = 75 ÷ 300 = 0.250 W (250 mW)', b: true },
-        { t: 'Lesson range for 0805: 1/8 W to 1/4 W (125–250 mW) — board copper decides.', c: DIM },
+        { t: 'Standard 0805 rating: 1/8 W (125 mW) — the headline figure; 1/4 W exists only as a high-power variant.', c: DIM },
         { t: 'Heat escapes through the pads: more copper → lower R_θJA → more watts.' },
       ]}
     />

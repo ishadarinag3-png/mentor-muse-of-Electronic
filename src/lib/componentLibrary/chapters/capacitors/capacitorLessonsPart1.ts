@@ -212,7 +212,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
     deviceClassificationsCovered: ['linear-fixed-passive', 'nonlinear-dependent-passive'],
     canonicalSectionNumbers: [3, 5, 7, 10],
     learningObjectives: [
-      'Contrast Class 1 paraelectric ceramics (C0G/NP0) against Class 2 ferroelectric ceramics (X7R, X5R, Y5V), explaining why Class 2 MLCCs lose 30%–80% of their capacitance under DC bias voltage.',
+      'Contrast Class 1 paraelectric ceramics (C0G/NP0) against Class 2 ferroelectric ceramics (X7R, X5R, Y5V), explaining why Class 2 MLCCs lose 30%–80% of their capacitance under DC bias voltage (an illustrative range for the class — the exact loss for any part comes from its manufacturer DC-bias curve).',
       'Compare wet Aluminium Electrolytic, Conductive Polymer Aluminium, solid MnO₂ Tantalum, and Polymer Tantalum capacitors in terms of ESR, ripple current, polarity sensitivity, and ignition failure modes.',
       'Select between Polyester (PET/Mylar), Polypropylene (PP), Polycarbonate (PC), Paper, Glass, Mica, and Silver Mica capacitors for high-voltage pulse, precision RF, and low-dielectric-absorption circuits.',
       'Distinguish Electrostatic Double-Layer Supercapacitors (EDLCs), Pseudocapacitors, and Hybrid Lithium-Ion Supercapacitors.',
@@ -239,7 +239,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         bodyParagraphs: [
           'Multi-Layer Ceramic Capacitors (MLCCs) consist of alternating microscopic layers of sintered ceramic dielectric and metallic electrodes (Nickel or Palladium-Silver) terminated at both ends. They are the workhorses of modern PCB decoupling, RF filtering, and SMD design because of their ultra-low ESR (milliohms) and low ESL.',
           'Class 1 Ceramic Capacitors (C0G / NP0): Formulated from paraelectric titanate/zirconate compounds (e.g., CaZrO₃) with moderate permittivity (ε_r ≈ 20–100). C0G capacitors are truly linear: they exhibit zero capacitance loss with applied DC voltage, near-zero temperature drift (0 ± 30 ppm/°C from -55°C to +125°C), ultra-low dissipation factor (tan δ < 0.001), zero piezoelectric acoustic noise, and negligible aging. Their limitation is volumetric density (practical range: 0.5 pF to ~100 nF).',
-          'Class 2 Ceramic Capacitors (X7R, X5R, X6S, Y5V): Formulated from high-permittivity ferroelectric Barium Titanate (BaTiO₃, ε_r ≈ 2,000–10,000), enabling 0.1 µF to 100 µF in tiny 0402–1210 packages. However, under a strong DC electric field E = V_DC / d, the ferroelectric spontaneous polarisation domains lock into alignment and cannot respond to small AC signals. Consequently, a 10 µF 16V X5R capacitor in an 0603 package operated at 12 V DC often retains only 2.2 µF to 3.5 µF of effective small-signal capacitance (a 65%–78% loss)! Class 2 MLCCs also exhibit temperature variation (±15% for X7R/X5R), logarithmic aging (~2% per decade hour, reversible by soldering reflow de-aging above the 125°C Curie point), and piezoelectric microphonics.',
+          'Class 2 Ceramic Capacitors (X7R, X5R, X6S, Y5V): Formulated from high-permittivity ferroelectric Barium Titanate (BaTiO₃, ε_r ≈ 2,000–10,000), enabling 0.1 µF to 100 µF in tiny 0402–1210 packages. However, under a strong DC electric field E = V_DC / d, the ferroelectric spontaneous polarisation domains lock into alignment and cannot respond to small AC signals. Consequently, a 10 µF 16V X5R capacitor in an 0603 package operated at 12 V DC can lose most of its effective small-signal capacitance — illustratively, parts of this class/package commonly retain only on the order of 2.2 µF to 3.5 µF (a 65%–78% loss). That range is illustrative for the class only: no specific part is named here, retention varies strongly by exact part, and the value for any real design must be read from that part’s manufacturer DC-bias curve. Class 2 MLCCs also exhibit temperature variation (±15% for X7R/X5R), logarithmic aging (~2% per decade hour, reversible by soldering reflow de-aging above the 125°C Curie point), and piezoelectric microphonics.',
         ],
         keyBullets: [
           'Never use X7R/X5R/Y5V in precision RC oscillators, PLL loop filters, active audio filters, or ADC sample-and-hold circuits—use C0G/NP0 or Polypropylene film.',
@@ -293,10 +293,10 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         id: 'wc-cap-02-electrolytic-lifetime-dcbias',
         title: 'Comparing MLCC DC Bias Loss vs. Electrolytic Thermal Endurance in a 12 V Buck Output Stage',
         scenario:
-          'A synchronous buck converter outputs 12.0 V DC. Design Option A uses two 22 µF 16V 0603 X5R MLCCs in parallel, which suffer 65% capacitance loss at 12 V DC bias. Design Option B uses a 105°C-rated 100 µF wet aluminum electrolytic (L_0 = 2,000 hours at 105°C) operating at T_ambient = 55°C with a ripple-induced core temperature rise ΔT = +10°C. Calculate (1) the actual effective capacitance of Option A at 12 V, and (2) the expected lifetime of Option B in hours and years.',
+          'A synchronous buck converter outputs 12.0 V DC. Design Option A uses two 22 µF 16V 0603 X5R MLCCs in parallel, which — as an illustrative assumption for this exercise (no specific part is named; real retention is part-specific and must be taken from the manufacturer’s DC-bias curve) — suffer 65% capacitance loss at 12 V DC bias. Design Option B uses a 105°C-rated 100 µF wet aluminum electrolytic (L_0 = 2,000 hours at 105°C) operating at T_ambient = 55°C with a ripple-induced core temperature rise ΔT = +10°C. Calculate (1) the actual effective capacitance of Option A at 12 V, and (2) the expected lifetime of Option B in hours and years.',
         givenParameters: [
           { symbol: 'C_{\\text{nom,MLCC}}', value: '44', unit: 'µF', description: '2 × 22 µF nominal zero-bias capacitance' },
-          { symbol: '\\text{Derating}_{12\\text{V}}', value: '65', unit: '%', description: 'Ferroelectric DC-bias loss at 12 V in 0603 package' },
+          { symbol: '\\text{Derating}_{12\\text{V}}', value: '65', unit: '%', description: 'Illustrative assumed ferroelectric DC-bias loss at 12 V for a 0603 X5R-class part (exercise assumption, not a named part’s datasheet value)' },
           { symbol: 'L_0', value: '2000', unit: 'hours', description: 'Rated endurance at T_rated = 105°C' },
           { symbol: 'T_{\\text{core}}', value: '65', unit: '°C', description: '55°C ambient + 10°C ESR ripple self-heating' },
         ],
@@ -308,7 +308,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
             formulaLatex: 'C_{\\text{eff}} = C_{\\text{nom}} \\times (1 - 0.65)',
             substitutionLatex: 'C_{\\text{eff}} = 44\\,\\mu\\text{F} \\times 0.35 = 15.4\\,\\mu\\text{F}',
             result: '15.4 µF (instead of 44 µF!)',
-            explanation: 'A 65% loss drops the buck converter LC filter capacitance from 44 µF to 15.4 µF, shifting the loop crossover frequency up by √(44/15.4) = 1.69× and risking control-loop oscillation.',
+            explanation: 'Under this exercise’s illustrative 65% loss assumption, the buck converter LC filter capacitance drops from 44 µF to 15.4 µF, shifting the loop crossover frequency up by √(44/15.4) = 1.69× and risking control-loop oscillation. The 1.69× shift inherits the assumption — a real part’s shift must be computed from its own DC-bias curve.',
           },
           {
             stepNumber: 2,
@@ -321,7 +321,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
         ],
         finalAnswer: 'Option A C_eff(12V) = 15.4 µF | Option B Lifetime = 32,000 hours (3.65 years)',
         engineeringConclusion:
-          'For 12 V buck outputs, either step up MLCC package size to 1206/1210 50V X7R (retaining >75% C) or pair a conductive polymer capacitor with high-frequency MLCCs.',
+          'For 12 V buck outputs, either step up MLCC package size to 1206/1210 50V X7R (which retains substantially more of its nominal capacitance under bias — verify the exact retention on the chosen part’s DC-bias curve) or pair a conductive polymer capacitor with high-frequency MLCCs.',
       },
     ],
     diagramIds: ['diag-cap-01-parallel-plate-efield', 'diag-cap-03-parasitic-esr-esl-impedance'],
@@ -334,7 +334,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
       'Connecting a standard 2.7 V supercapacitor directly across a 5.0 V logic rail without series balancing or voltage regulation, causing rapid electrolyte decomposition.',
     ],
     benchMeasurementTips: [
-      'A handheld DMM measures capacitance at near-zero DC bias (~0.5 V), so it will read 22 µF on an 0603 X5R capacitor that actually drops to 6 µF when installed on a 12 V rail.',
+      'A handheld DMM measures capacitance at near-zero DC bias (~0.5 V), so it will read 22 µF on an 0603 X5R capacitor that can drop to only a few µF when installed on a 12 V rail (illustratively ≈ 6 µF for parts of this class — the exact in-circuit value is part-specific; check the manufacturer DC-bias curve).',
     ],
     mentorPromptSuggestions: [
       'Explain why older LDO regulators like the LM1117 oscillate when stabilized with a pure low-ESR ceramic capacitor unless a small series resistor is added.',

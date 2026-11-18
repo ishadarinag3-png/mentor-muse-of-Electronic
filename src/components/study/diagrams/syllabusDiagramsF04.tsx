@@ -134,13 +134,13 @@ export const MosfetSwitchDiagram: React.FC = () => (
     {/* MCU box */}
     <rect x="486" y="288" width="196" height="48" rx="8" fill={PANEL} stroke={EDGE} strokeWidth="2" />
     <text x="584" y="318" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={INK}>MCU GPIO · 3.3 V / 5 V</text>
-    <text x="24" y="512" fontSize="15.5" fill={INK}>ON: V_GS = 3.3 V or 5.0 V · V_DS &lt; 0.05 V (nearly a short) · the load runs.</text>
+    <text x="24" y="512" fontSize="15.5" fill={INK}>ON at V_GS = 5.0 V: V_DS = I_D × 25 mΩ max — under 0.05 V only below ≈2 A · at 3.3 V no R_DS(on) is guaranteed.</text>
     <text x="24" y="538" fontSize="15.5" fill={INK}>OFF: V_DS = 12.0 V — the full supply stands across the open switch · load stops.</text>
     <FormulaPanel
       y={560}
       header="CONDUCTION LOSS — P = I_D² × R_DS(on), at YOUR gate voltage"
       lines={[
-        { t: 'Fully enhanced (V_GS = 10 V): (10 A)² × 18 mΩ = 1.8 W in the switch.', b: true },
+        { t: 'Fully enhanced (V_GS = 10 V): (10 A)² × 22 mΩ = 2.2 W in the switch (IRLZ44N max).', b: true },
         { t: 'Barely on at 3.3 V: V_DS ≈ 3 V × 10 A = 30 W — it cooks (practice Q).', c: RED },
         { t: 'Half-on warning (Measure It): V_DS of 2–4 V when ON = trouble.' },
       ]}

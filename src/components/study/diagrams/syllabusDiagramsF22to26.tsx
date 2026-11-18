@@ -116,7 +116,7 @@ export const TvsClampDiagram: React.FC = () => (
 /* ============ Folder 22: TVS thresholds + capacitance trap, process ============ */
 
 export const TvsThresholdDiagram: React.FC = () => (
-  <Svg title="The three TVS selection thresholds on one voltage axis: below the reverse standoff voltage Vrwm, which must exceed the maximum working voltage, the TVS is off with leakage under 1 microamp; at the breakdown voltage Vbr, specified at 1 milliamp, avalanche starts across a field of about 300 kilovolts per centimetre; at the peak pulse current Ipp the device clamps at Vc — 8 volts max at 1 amp for this lesson's PESD3V3L1BA, rising to 26 volts max at 18 amps — against the 10 to 20 volt region where CMOS gate oxides rupture; the panel below warns that junction capacitance loads high-speed lines, 50 picofarads causing packet loss on 480 megabit USB 2.0, fixed by an ultra-low capacitance array under 0.5 picofarads" h={530}>
+  <Svg title="The three TVS selection thresholds on one voltage axis: below the reverse standoff voltage Vrwm, which must exceed the maximum working voltage, the TVS is off with leakage under 1 microamp; at the breakdown voltage Vbr, specified at 1 milliamp, avalanche starts across a field of about 300 kilovolts per centimetre; at the peak pulse current Ipp the device clamps at Vc — 8 volts max at 1 amp for this lesson's PESD3V3L1BA, rising to 26 volts max at 18 amps — against the 10 to 20 volt region where CMOS gate oxides rupture; the panel below warns that junction capacitance loads high-speed lines, 50 picofarads causing packet loss on 480 megabit USB 2.0, fixed by a low-capacitance array such as the USBLC6-2SC6 at 2.5 picofarads typical and 3.5 picofarads maximum, which is not under 0.5 picofarads" h={530}>
     <Title>Three voltages decide every TVS choice</Title>
     <text x="24" y="84" fontSize="15.5" fill={INK}>Selection is three thresholds on one axis — plus one capacitance budget.</text>
     <text x="24" y="108" fontSize="15.5" fill={INK}>Vrwm must clear the working rail; Vc is what the chip must survive.</text>
@@ -157,7 +157,7 @@ export const TvsThresholdDiagram: React.FC = () => (
       header="THE HIGH-SPEED TRAP (Troubleshoot It)"
       lines={[
         { t: 'Cj loads the line: 50 pF on 480 Mbps USB 2.0 → packet loss.', b: true },
-        { t: 'Fix: ultra-low-capacitance array < 0.5 pF (e.g. USBLC6-2SC6).', c: DIM },
+        { t: 'Fix: low-capacitance array — USBLC6-2SC6: 2.5 pF typ / 3.5 pF max (not < 0.5 pF).', c: DIM },
         { t: 'A 1N4007 cannot substitute: µs-slow, Cj ≈ 15 pF (Practice).', c: DIM },
       ]}
     />
@@ -284,7 +284,7 @@ export const GanHemtDiagram: React.FC = () => (
       lines={[
         { t: 'Mobility: GaN 2DEG ≈ 1,500–2,200 cm²/V·s vs silicon ≈ 600–800 cm²/V·s.', b: true },
         { t: 'Sheet resistance < 400 Ω/sq · Qrr = 0 — no body diode, no recovery loss.', c: DIM },
-        { t: 'Polarisation: spontaneous + piezoelectric (2.4% lattice-mismatch strain).', c: DIM },
+        { t: 'Polarisation: spontaneous + piezoelectric (≈0.6% lattice-mismatch strain, AlGaN/GaN).', c: DIM },
       ]}
     />
     <rect x="24" y="557" width="672" height="76" rx="10" fill={PANEL} stroke={RED} strokeWidth="2" />
@@ -332,7 +332,7 @@ export const GanBandDiagram: React.FC = () => (
 /* ============ Folder 25: power tree, primary ============ */
 
 export const PowerTreeDiagram: React.FC = () => (
-  <Svg title="Hierarchical system power tree from a single 12 volt input: a 5 volt buck at 3 amps and 92 percent efficiency feeds USB ports and relays, and its rail cascades through an ultra-low-noise LDO to a 3.3 volt precision rail for a 24-bit ADC in the lesson's tree, while the build bench cascades 3.3 volt digital through a TPS7A4700 LDO to a 3.0 volt analog rail; a 3.3 volt buck at 2 amps feeds MCU IO, flash and LEDs, and a 1.0 volt core buck at 4 amps feeds the FPGA or processor core; sequencing requires the 3.3 volt IO and 1.0 volt core rails to ramp within 10 milliseconds, and LDO loss is Vin minus Vout times load current" h={690}>
+  <Svg title="Hierarchical system power tree from a single 12 volt input: a 5 volt buck at 3 amps and 90 percent efficiency feeds USB ports and relays, and its rail cascades through an ultra-low-noise LDO to a 3.3 volt precision rail for a 24-bit ADC in the lesson's tree, while the build bench cascades 3.3 volt digital through a TPS7A4700 LDO to a 3.0 volt analog rail; a 3.3 volt buck at 2 amps feeds MCU IO, flash and LEDs, and a 1.0 volt core buck at 4 amps feeds the FPGA or processor core; sequencing requires the 3.3 volt IO and 1.0 volt core rails to ramp within 10 milliseconds, and LDO loss is Vin minus Vout times load current" h={690}>
     <Title>The power tree: one 12 V input, four jobs, no shared noise</Title>
     {/* trunk bus */}
     <path d="M174 128 H216 V504" stroke={WIRE} strokeWidth="3" fill="none" />
@@ -345,7 +345,7 @@ export const PowerTreeDiagram: React.FC = () => (
     <path d="M216 128 H260" stroke={WIRE} strokeWidth="3" />
     <rect x="260" y="96" width="190" height="64" rx="9" fill={PANEL2} stroke={GREEN} strokeWidth="2.5" />
     <text x="355" y="122" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={GREEN}>BUCK 5 V @ 3 A</text>
-    <text x="355" y="146" textAnchor="middle" fontSize="15" fill={DIM}>92% efficient</text>
+    <text x="355" y="146" textAnchor="middle" fontSize="15" fill={DIM}>90% efficient</text>
     <path d="M450 128 H494" stroke={WIRE} strokeWidth="3" />
     <Dot cx={472} cy={128} />
     <rect x="494" y="96" width="202" height="64" rx="9" fill={PANEL} stroke={EDGE} strokeWidth="2" />
@@ -391,14 +391,14 @@ export const PowerTreeDiagram: React.FC = () => (
 /* ============ Folder 25: cascade vs direct efficiency, process ============ */
 
 export const PowerEfficiencyDiagram: React.FC = () => (
-  <Svg title="Efficiency comparison for a 3.3 volt rail: cascading a 12 volt to 5 volt buck at 90 percent into a 3.3 volt LDO whose efficiency is Vout over Vin, 66 percent, gives a branch efficiency of 0.90 times 0.66 equals 59.4 percent, while a dedicated synchronous buck directly from 12 volts to 3.3 volts achieves about 89 to 92 percent and cuts wasted heat by over 50 percent; the noise panel explains why the ADC still gets an LDO, because the buck rail carries 15 to 30 millivolts of ripple at 500 kilohertz while the LDO analog rail sits below a 0.5 millivolt noise floor" h={500}>
+  <Svg title="Efficiency comparison for a 3.3 volt rail: cascading a 12 volt to 5 volt buck at 90 percent into a 3.3 volt LDO whose efficiency is Vout over Vin, 66 percent, gives a branch efficiency of 0.90 times 0.66 equals 59.4 percent, while a dedicated synchronous buck directly from 12 volts to 3.3 volts achieves about 90 percent and cuts wasted heat by over 50 percent; the noise panel explains why the ADC still gets an LDO, because the buck rail carries 15 to 30 millivolts of ripple at 500 kilohertz while the LDO analog rail sits below a 0.5 millivolt noise floor" h={500}>
     <Title>Cascade or direct? The efficiency maths decides</Title>
     <text x="24" y="116" fontSize="15.5" fontWeight="700" fill={INK}>12 V → 5 V buck (90%) → 3.3 V LDO (66%)</text>
     <rect x="24" y="128" width="380" height="36" rx="6" fill={COPPER2} opacity="0.85" />
     <text x="416" y="152" fontSize="16" fontWeight="700" fill={COPPER}>η_branch = 59.4%</text>
     <text x="24" y="216" fontSize="15.5" fontWeight="700" fill={INK}>12 V → 3.3 V direct synchronous buck</text>
     <rect x="24" y="228" width="579" height="36" rx="6" fill={GREEN} opacity="0.85" />
-    <text x="592" y="252" textAnchor="end" fontSize="16" fontWeight="700" fill={DARK}>η ≈ 89–92%</text>
+    <text x="592" y="252" textAnchor="end" fontSize="16" fontWeight="700" fill={DARK}>η ≈ 90%</text>
     <text x="24" y="300" fontSize="15.5" fill={INK}>Same 3.3 V rail: going direct cuts the wasted heat by over 50%.</text>
     <text x="24" y="324" fontSize="15" fill={DIM}>An LDO's efficiency is only Vout/Vin — the drop is burned, not converted.</text>
     <rect x="24" y="348" width="672" height="92" rx="10" fill={PANEL} stroke={SKY} strokeWidth="2" />

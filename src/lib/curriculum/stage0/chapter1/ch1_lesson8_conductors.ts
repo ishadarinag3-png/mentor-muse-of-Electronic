@@ -13,8 +13,7 @@ export const LESSON_8_CONDUCTORS: CurriculumLesson = {
   learningObjectives: [
     'Describe the metallic crystal lattice and the delocalized conduction electron gas model.',
     'Differentiate between rapid random thermal velocity (~10⁵ m/s) and tiny macroscopic drift velocity (~10⁻⁴ m/s).',
-    'Derive the physical foundation of Ohm’s Law and conductivity using the Drude model (σ = n·e²·τ / m_e).',
-    'Apply conductor engineering principles to copper and aluminum: calculate resistance R = ρ·L/A, temperature coefficient α, and PCB trace current limits (IPC-2152).'
+    'Derive the physical foundation of Ohm’s Law and conductivity using the Drude model (σ = n·e²·τ / m_e).'
   ],
   prerequisites: ['ch1-matter-atomic-structure', 'ch1-electric-potential-voltage'],
   whyItMatters: 'Conductors are the circulatory system of all electronics: every PCB copper trace, wire harness, connector pin, and IC bond wire is a real physical conductor with parasitic resistance, thermal dissipation limits, and skin effect at high frequencies. Sizing conductors incorrectly leads to trace burnout, thermal runaway, and excessive IR drop.',

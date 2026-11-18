@@ -603,19 +603,19 @@ export const SuperpositionPanelsDiagram: React.FC = () => {
 /* ---------------- Ch.4 — Resistor Color Codes (complete reference table) ---------------- */
 
 export const ColorCodeTableDiagram: React.FC = () => {
-  const rows: { name: string; sw: string; digit: string; mult: string; tol: string }[] = [
-    { name: 'Black', sw: '#151515', digit: '0', mult: '×10⁰', tol: '—' },
-    { name: 'Brown', sw: '#7C3A12', digit: '1', mult: '×10¹', tol: '±1%' },
-    { name: 'Red', sw: '#D42A2A', digit: '2', mult: '×10²', tol: '±2%' },
-    { name: 'Orange', sw: '#EF7D1A', digit: '3', mult: '×10³', tol: '—' },
-    { name: 'Yellow', sw: '#F2C230', digit: '4', mult: '×10⁴', tol: '—' },
-    { name: 'Green', sw: '#1E9E4A', digit: '5', mult: '×10⁵', tol: '±0.5%' },
-    { name: 'Blue', sw: '#2B5BD7', digit: '6', mult: '×10⁶', tol: '±0.25%' },
-    { name: 'Violet', sw: '#7C4DBE', digit: '7', mult: '×10⁷', tol: '±0.1%' },
-    { name: 'Grey', sw: '#8B9096', digit: '8', mult: '×10⁸', tol: '—' },
-    { name: 'White', sw: '#EDEEF0', digit: '9', mult: '×10⁹', tol: '—' },
-    { name: 'Gold', sw: '#C9A227', digit: '—', mult: '×10⁻¹', tol: '±5%' },
-    { name: 'Silver', sw: '#B9BEC7', digit: '—', mult: '×10⁻²', tol: '±10%' },
+  const rows: { name: string; sw: string; digit: string; mult: string; tol: string; tcr: string }[] = [
+    { name: 'Black', sw: '#151515', digit: '0', mult: '×10⁰', tol: '—', tcr: '250' },
+    { name: 'Brown', sw: '#7C3A12', digit: '1', mult: '×10¹', tol: '±1%', tcr: '100' },
+    { name: 'Red', sw: '#D42A2A', digit: '2', mult: '×10²', tol: '±2%', tcr: '50' },
+    { name: 'Orange', sw: '#EF7D1A', digit: '3', mult: '×10³', tol: '—', tcr: '15' },
+    { name: 'Yellow', sw: '#F2C230', digit: '4', mult: '×10⁴', tol: '—', tcr: '25' },
+    { name: 'Green', sw: '#1E9E4A', digit: '5', mult: '×10⁵', tol: '±0.5%', tcr: '20' },
+    { name: 'Blue', sw: '#2B5BD7', digit: '6', mult: '×10⁶', tol: '±0.25%', tcr: '10' },
+    { name: 'Violet', sw: '#7C4DBE', digit: '7', mult: '×10⁷', tol: '±0.1%', tcr: '5' },
+    { name: 'Grey', sw: '#8B9096', digit: '8', mult: '×10⁸', tol: '±0.05%', tcr: '1' },
+    { name: 'White', sw: '#EDEEF0', digit: '9', mult: '×10⁹', tol: '—', tcr: '—' },
+    { name: 'Gold', sw: '#C9A227', digit: '—', mult: '×10⁻¹', tol: '±5%', tcr: '—' },
+    { name: 'Silver', sw: '#B9BEC7', digit: '—', mult: '×10⁻²', tol: '±10%', tcr: '—' },
   ];
   return (
     <Svg title="Resistor colour code reference table: digit, multiplier and tolerance for every band colour" h={640}>
@@ -624,7 +624,8 @@ export const ColorCodeTableDiagram: React.FC = () => {
       <text x="88" y="88" fontSize="15" fontWeight="700" fill={DIM}>COLOUR</text>
       <text x="300" y="88" textAnchor="middle" fontSize="15" fontWeight="700" fill={DIM}>DIGIT</text>
       <text x="420" y="88" fontSize="15" fontWeight="700" fill={DIM}>MULTIPLIER</text>
-      <text x="580" y="88" fontSize="15" fontWeight="700" fill={DIM}>TOLERANCE</text>
+      <text x="512" y="88" fontSize="15" fontWeight="700" fill={DIM}>TOLERANCE</text>
+      <text x="618" y="88" fontSize="15" fontWeight="700" fill={DIM}>TCR ppm/K</text>
       <path d="M24 98 H696" stroke={EDGE} strokeWidth="2" />
       {rows.map((r, i) => {
         const y = 102 + i * 34;
@@ -635,7 +636,8 @@ export const ColorCodeTableDiagram: React.FC = () => {
             <text x="88" y={y + 23} fontSize="16" fill={INK}>{r.name}</text>
             <text x="300" y={y + 23} textAnchor="middle" fontSize="16" fontWeight="700" fill={INK}>{r.digit}</text>
             <text x="420" y={y + 23} fontSize="16" fill={INK}>{r.mult}</text>
-            <text x="580" y={y + 23} fontSize="16" fill={r.tol === '—' ? DIM : INK}>{r.tol}</text>
+            <text x="512" y={y + 23} fontSize="16" fill={r.tol === '—' ? DIM : INK}>{r.tol}</text>
+            <text x="618" y={y + 23} fontSize="16" fill={r.tcr === '—' ? DIM : INK}>{r.tcr}</text>
           </g>
         );
       })}

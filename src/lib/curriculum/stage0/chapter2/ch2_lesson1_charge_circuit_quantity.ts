@@ -155,7 +155,7 @@ export const LESSON_1_CHARGE_CIRCUIT_QUANTITY: CurriculumLesson = {
   ],
   practicalInterpretation: [
     'MOSFET Gate Charge (Q_g): Power MOSFET datasheets specify gate charge in nanocoulombs (e.g. Q_g = 45 nC). Gate driver ICs must supply this exact amount of charge to charge the gate capacitance C_iss and switch the transistor ON rapidly.',
-    'Battery Fuel Gauges (Coulomb Counting): Modern battery management ICs (like Texas Instruments BQ27441) do not merely measure voltage—they integrate current over time (Coulomb counting, Q = ∫ i dt) to calculate remaining state of charge (SoC) with ±1% precision.'
+    'Battery Fuel Gauges (Coulomb Counting): Modern battery management ICs (like the Texas Instruments BQ27441) do not merely measure voltage—they integrate current over time (Coulomb counting, Q = ∫ i dt) as one input to estimating remaining state of charge (SoC). The BQ27441 combines that counting with TI\'s Impedance Track™ cell modelling; note that its datasheet (TI SLUSBH1C) does NOT specify any fixed SoC accuracy such as ±1% — it publishes accuracy graphs for its voltage, current and temperature measurements only, and achieved SoC accuracy depends on configuration and cell characterisation.'
   ],
   measurementProcedure: {
     tool: 'DMM',

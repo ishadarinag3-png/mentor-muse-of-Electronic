@@ -139,18 +139,21 @@ export function calculateMotorStall(p: {
 
 // 4. Switch debounce RC (same mathematics as Logic Calculator 5 — cross-referenced, not duplicated in prose)
 export interface DebounceEmResult extends EmCalcBaseResult {
-  tauMs: number; chargeTimeMs: number; dischargeTimeMs: number; coversBounce: boolean;
+  tauMs: number; chargeTimeMs: number;
+  /** Through-R (bleed-path) discharge time: the time for the node to fall to VT- when discharge runs through R. That is the COMPLEMENTARY topology (switch to the rail, R to GND). In this chapter's drawn Flagship D circuit the press discharges C through the closed switch itself (microseconds class), so this field does NOT describe the drawn circuit's press — for Flagship D, only chargeTimeMs governs (see assumptions/limitations). Field name and value are unchanged from the original engine so existing consumers and tests are unaffected. */
+  dischargeTimeMs: number; coversBounce: boolean;
 }
 export function calculateDebounceRc(p: {
   resistanceOhms: number; capacitanceNf: number; vccV: number; vtPlusV: number; vtMinusV: number; bounceMs: number;
 }): DebounceEmResult {
   const warnings: string[] = [];
   const assumptions = [
-    'Identical model to Logic Calculator 5 (cross-reference the Logic chapter for the full treatment): the RC node charges toward VCC and reaches the Schmitt VT+ at t+ = -tau * ln(1 - VT+/VCC); discharging, it reaches VT- at t- = tau * ln(VCC/VT-), with tau = R*C. The debounce covers the entered bounce only if BOTH times exceed it.',
+    'Identical model to Logic Calculator 5 (cross-reference the Logic chapter for the full treatment): the RC node charges toward VCC and reaches the Schmitt VT+ at t+ = -tau * ln(1 - VT+/VCC); discharging THROUGH R (the bleed path), it reaches VT- at t- = tau * ln(VCC/VT-), with tau = R*C. TOPOLOGY DISTINCTION: the t- line models discharge through R — the complementary topology (switch to the rail, R to GND). In this chapter\u2019s drawn Flagship D circuit (R to VCC, switch from the node to GND) the press discharges C through the closed switch itself — contact/wiring resistance of ohms class, tau \u2248 R_switch\u00B7C, microseconds class — so there is NO R\u00B7C discharge time in the drawn circuit and the single governing debounce time is the CHARGE time t+. The verdict below applies the through-R (complementary) model, in which the bounce is covered only if BOTH through-R times exceed it; for the drawn Flagship D circuit, read only the t+ (charge) line against the bounce.',
     'Thresholds are entered from the exact Schmitt device at the actual VCC (74HC14-class thresholds are fractions of VCC). Contact bounce time is entered from the switch datasheet or measured on a scope (Lesson 5) — milliseconds class for tact switches, part-specific.',
   ];
   const limitations = [
     'Capacitor tolerance and threshold spread move the real times: design nominal comfortably above the worst bounce, and remember excess delay limits legitimate re-trigger rate.',
+    'The discharge result (t-, dischargeTimeMs) is the through-R (bleed-path) discharge time of the complementary topology — it is NOT the discharge time of the drawn Flagship D switch path, which is microseconds-class through the closed switch. Do not quote t- as the drawn circuit\u2019s press time.',
     'Hardware RC+Schmitt is one cure; firmware debounce (sample-and-agree) is the other. Many production designs use both — this calculator sizes the hardware half.',
   ];
   const bad: DebounceEmResult = { valid: false, error: '', warnings, assumptions, limitations, steps: [], tauMs: 0, chargeTimeMs: 0, dischargeTimeMs: 0, coversBounce: false };
@@ -161,14 +164,14 @@ export function calculateDebounceRc(p: {
   const chargeTimeMs = -tauMs * Math.log(1 - p.vtPlusV / p.vccV);
   const dischargeTimeMs = tauMs * Math.log(p.vccV / p.vtMinusV);
   const coversBounce = Math.min(chargeTimeMs, dischargeTimeMs) >= p.bounceMs;
-  if (p.bounceMs > 0 && !coversBounce) warnings.push(`The shorter threshold time (${Math.min(chargeTimeMs, dischargeTimeMs).toFixed(3)} ms) is below the entered bounce (${p.bounceMs} ms): raise R or C, or add firmware debounce.`);
+  if (p.bounceMs > 0 && !coversBounce) warnings.push(`Through-R model: the shorter threshold time (${Math.min(chargeTimeMs, dischargeTimeMs).toFixed(3)} ms) is below the entered bounce (${p.bounceMs} ms): raise R or C, or add firmware debounce. (For the drawn Flagship D topology, judge the charge time alone — its switch-path discharge is microseconds-class.)`);
   return {
     valid: true, warnings, assumptions, limitations,
     steps: [
       { label: 'RC time constant', formulaLatex: '\\tau = R C', valueDisplay: `${tauMs.toPrecision(5)} ms` },
       { label: 'Rising: node reaches VT+', formulaLatex: 't_{+} = -\\tau \\ln\\left(1 - \\frac{V_{T+}}{V_{CC}}\\right)', valueDisplay: `${chargeTimeMs.toPrecision(5)} ms` },
-      { label: 'Falling: node falls to VT-', formulaLatex: 't_{-} = \\tau \\ln\\left(\\frac{V_{CC}}{V_{T-}}\\right)', valueDisplay: `${dischargeTimeMs.toPrecision(5)} ms` },
-      { label: 'Bounce verdict', formulaLatex: '\\min(t_{+}, t_{-}) \\ge t_{bounce} \\; ?', valueDisplay: `${Math.min(chargeTimeMs, dischargeTimeMs).toPrecision(4)} ms vs bounce ${p.bounceMs} ms — ${coversBounce ? 'COVERS the entered bounce' : 'does NOT cover the entered bounce'}` },
+      { label: 'Falling through R (bleed path, complementary topology): node falls to VT-', formulaLatex: 't_{-} = \\tau \\ln\\left(\\frac{V_{CC}}{V_{T-}}\\right)', valueDisplay: `${dischargeTimeMs.toPrecision(5)} ms (through-R model — the drawn Flagship D switch-path discharge is microseconds class, not this figure)` },
+      { label: 'Bounce verdict (through-R model, both lines)', formulaLatex: '\\min(t_{+}, t_{-}) \\ge t_{bounce} \\; ?', valueDisplay: `${Math.min(chargeTimeMs, dischargeTimeMs).toPrecision(4)} ms vs bounce ${p.bounceMs} ms — ${coversBounce ? 'COVERS the entered bounce' : 'does NOT cover the entered bounce'} (in the drawn Flagship D topology only the charge line t+ governs)` },
     ],
     tauMs, chargeTimeMs, dischargeTimeMs, coversBounce,
   };

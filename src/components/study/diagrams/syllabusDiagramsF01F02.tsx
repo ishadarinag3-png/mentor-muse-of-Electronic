@@ -135,10 +135,15 @@ export const SylCapacitorChargingDiagram: React.FC = () => {
     curve += ` L${(120 + (t / 5) * 520).toFixed(1)} ${(690 - (v / 5) * 150).toFixed(1)}`;
   }
   return (
-    <Svg title="Capacitor charging: the lesson's 5 volt, 1 kilo-ohm, 100 microfarad build with its plates and field, and the exponential charging curve reaching 3.16 volts at one time constant and full by five time constants, about 0.5 seconds" h={920}>
+    <Svg title="Capacitor charging: the lesson's 5 volt build in its two phases — the charging path runs from the supply through the pushbutton and a series 1 kilo-ohm resistor into the 100 microfarad capacitor, giving a 0.1 second time constant, and the discharge phase, with the supply disconnected, fits an LED branch with the same 1 kilo-ohm resistor across the capacitor only — with its plates and field, and the exponential charging curve reaching 3.16 volts at one time constant and full by five time constants, about 0.5 seconds" h={920}>
       <Title>Inside the capacitor: charge in, field up, current fades</Title>
-      {/* build circuit */}
-      <path d="M110 110 H280 M330 110 H640 V290 H110" fill="none" stroke={WIRE} strokeWidth="3" />
+      {/* build circuit — two sequential phases (C3-22 corrected build):
+          CHARGING: +5 V -> pushbutton -> 1 kΩ in series -> capacitor.
+          DISCHARGE: supply disconnected; LED branch (LED + the same 1 kΩ)
+          fitted across the capacitor only — drawn dashed past the
+          capacitor node because it is NOT fitted while charging. */}
+      <path d="M110 110 H280 M330 110 H536 M584 110 H640 V290 H110" fill="none" stroke={WIRE} strokeWidth="3" />
+      <path d="M536 110 H584" stroke={WIRE} strokeWidth="3" strokeDasharray="7 5" fill="none" />
       <BatteryV x={110} yTop={110} yBot={290} />
       <text x="30" y="182" fontSize="16" fontWeight="700" fill={COPPER}>+5 V</text>
       <text x="30" y="208" fontSize="15" fill={DIM}>DC supply</text>
@@ -147,25 +152,32 @@ export const SylCapacitorChargingDiagram: React.FC = () => {
       <path d="M280 110 L324 84" stroke={INK} strokeWidth="3.5" />
       <Dot cx={330} cy={110} />
       <text x="305" y="66" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>pushbutton — press to charge</text>
+      {/* 1 kΩ in series in the charging path */}
+      <ResistorH cx={424} y={110} w={96} />
+      <text x="424" y="142" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>1 kΩ in series — charging path</text>
+      {/* discharge link: dashed = fitted only for the discharge phase */}
+      <text x="560" y="86" textAnchor="middle" fontSize="15" fontWeight="700" fill={COPPER}>discharge link — fit only with +5 V off</text>
       {/* node X */}
-      <Dot cx={470} cy={110} />
+      <Dot cx={520} cy={110} />
       {/* capacitor branch */}
-      <path d="M470 110 V196 M470 210 V290" stroke={WIRE} strokeWidth="3" fill="none" />
-      <path d="M436 196 H504" stroke={INK} strokeWidth="3.5" />
-      <path d="M436 210 Q470 224 504 210" fill="none" stroke={INK} strokeWidth="3.5" />
-      <text x="514" y="202" fontSize="16" fontWeight="700" fill={COPPER}>+</text>
-      <text x="428" y="200" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>100 µF 16 V</text>
-      <text x="428" y="226" textAnchor="end" fontSize="15" fill={DIM}>electrolytic</text>
-      <text x="428" y="252" textAnchor="end" fontSize="15" fill={DIM}>(+) up · (−) stripe to GND</text>
-      {/* LED branch */}
-      <path d="M610 110 V150 M610 220 V238 M610 268 V290" stroke={WIRE} strokeWidth="3" fill="none" />
-      <ResistorV x={610} cy={185} h={70} />
-      <polygon points="596,238 624,238 610,262" fill={PANEL2} stroke={INK} strokeWidth="2.5" />
-      <path d="M596 268 H624" stroke={INK} strokeWidth="3.5" />
-      <text x="578" y="190" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>1 kΩ</text>
-      <text x="578" y="252" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>LED</text>
-      <text x="578" y="278" textAnchor="end" fontSize="15" fill={DIM}>Vf = 2.0 V</text>
-      <text x="110" y="322" fontSize="15" fill={DIM}>Bottom rail = GND — capacitor and LED branch sit in parallel across the supply.</text>
+      <path d="M520 110 V196 M520 210 V290" stroke={WIRE} strokeWidth="3" fill="none" />
+      <path d="M486 196 H554" stroke={INK} strokeWidth="3.5" />
+      <path d="M486 210 Q520 224 554 210" fill="none" stroke={INK} strokeWidth="3.5" />
+      <text x="564" y="202" fontSize="16" fontWeight="700" fill={COPPER}>+</text>
+      <text x="478" y="200" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>100 µF 16 V</text>
+      <text x="478" y="226" textAnchor="end" fontSize="15" fill={DIM}>electrolytic</text>
+      <text x="478" y="252" textAnchor="end" fontSize="15" fill={DIM}>(+) up · (−) stripe to GND</text>
+      {/* LED discharge branch — across the capacitor only, supply disconnected */}
+      <path d="M640 110 V150 M640 220 V238 M640 268 V290" stroke={WIRE} strokeWidth="3" fill="none" />
+      <ResistorV x={640} cy={185} h={70} />
+      <polygon points="626,238 654,238 640,262" fill={PANEL2} stroke={INK} strokeWidth="2.5" />
+      <path d="M626 268 H654" stroke={INK} strokeWidth="3.5" />
+      <text x="608" y="178" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>1 kΩ (same resistor,</text>
+      <text x="608" y="200" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>re-wired for discharge)</text>
+      <text x="608" y="252" textAnchor="end" fontSize="15.5" fontWeight="700" fill={INK}>LED</text>
+      <text x="608" y="278" textAnchor="end" fontSize="15" fill={DIM}>Vf = 2.0 V</text>
+      <text x="110" y="308" fontSize="15" fill={DIM}>CHARGE: +5 V → pushbutton → 1 kΩ → capacitor — τ = R × C = 0.1 s. LED branch not fitted yet.</text>
+      <text x="110" y="330" fontSize="15" fill={DIM}>DISCHARGE: disconnect +5 V, then fit the LED branch across the capacitor only (dashed link).</text>
       {/* field inset */}
       <rect x="24" y="344" width="672" height="140" rx="10" fill={PANEL} stroke={EDGE} strokeWidth="2" />
       <text x="44" y="370" fontSize="15" fontWeight="700" fill={COPPER}>ZOOM — BETWEEN THE PLATES</text>

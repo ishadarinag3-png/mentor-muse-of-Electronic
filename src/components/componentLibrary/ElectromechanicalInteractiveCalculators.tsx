@@ -201,7 +201,7 @@ export function ElectromechanicalInteractiveCalculators({ activeCalculatorId, on
           <ResultBox title="Debounce Results" accent={deb.valid ? (deb.coversBounce ? 'emerald' : 'rose') : 'rose'} lines={deb.valid ? [
             `τ = ${deb.tauMs.toFixed(2)} ms`,
             `t+ = ${deb.chargeTimeMs.toFixed(2)} ms`,
-            `t− = ${deb.dischargeTimeMs.toFixed(2)} ms`,
+            `t− (through R, bleed path) = ${deb.dischargeTimeMs.toFixed(2)} ms`,
             deb.coversBounce ? 'COVERS the entered bounce ✓' : 'Does NOT cover the entered bounce ✗',
           ] : ['Invalid inputs — see the error in Worked Steps.']} />
           <StepsBox steps={deb.steps} warnings={deb.warnings} error={deb.error} />

@@ -583,13 +583,14 @@ export const ReturnCurrentDiagram: React.FC = () => (
 /* ============ Folder 16: return-current density + ground bounce, process ============ */
 
 export const ReturnDensityDiagram: React.FC = () => (
-  <Svg title="Return current density under a trace follows J of x equals I over pi times h over h squared plus x squared, so about 80 percent of the return flows within a strip three dielectric heights wide centred under the trace; the companion panel shows the ground-bounce lab where eight outputs switching through long wires bounce a quiet line by 1.2 volts, dropping below 100 millivolts with a solid plane and a local 100 nanofarad capacitor" h={660}>
-    <Title>Where the return actually flows: 80% within ±3h of the trace</Title>
+  <Svg title="Return current density under a trace follows J of x equals I over pi times h over h squared plus x squared, so about 63 percent of the return flows within a total width of 3h, plus or minus 1.5h either side of the trace centre, and about 80 percent needs plus or minus 3h, a 6h total width; the companion panel shows the ground-bounce lab where eight outputs switching through long wires bounce a quiet line by 1.2 volts, dropping below 100 millivolts with a solid plane and a local 100 nanofarad capacitor" h={660}>
+    <Title>Where the return actually flows: ≈63% within 3h; ≈80% needs ±3h (6h)</Title>
     {/* density curve: axes x120..620, y110..330; peak at x=370 */}
     <path d="M120 330 H620 M370 110 V330" stroke={LINE} strokeWidth="2" />
     <path d="M120 322 C 240 318, 320 300, 352 190 C 362 150, 378 150, 388 190 C 420 300, 500 318, 620 322" stroke={GREEN} strokeWidth="3.5" fill="none" />
     <rect x="295" y="110" width="150" height="220" fill={GREEN} opacity="0.10" />
-    <text x="370" y="360" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={GREEN}>strip of width 3h under the trace ≈ 80% of I_return</text>
+    <text x="370" y="360" textAnchor="middle" fontSize="15.5" fontWeight="700" fill={GREEN}>strip of width 3h under the trace ≈ 63% of I_return</text>
+    <text x="370" y="384" textAnchor="middle" fontSize="15" fill={INK}>≈80% needs ±3h — a 6h total width</text>
     <text x="130" y="140" fontSize="15" fill={DIM}>J(x) →</text>
     <text x="690" y="300" textAnchor="end" fontSize="15" fill={DIM}>x = distance from trace centre →</text>
     <text x="24" y="404" fontSize="15.5" fill={INK}>J(x) = (I_total/π) · [ h / (h² + x²) ] — the current self-organises to minimise stored magnetic</text>

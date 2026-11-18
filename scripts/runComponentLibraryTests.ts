@@ -1549,17 +1549,20 @@ runTest('Diode Calculators 1–6 pass independent numerical & validation checks'
   assert.ok(Math.abs(br.pivV - 16.2711) < 1e-3);
   assert.equal(br.rippleFreqHz, 100);
 
-  // Calc 5 — Zener: Rs = (12 - 5.1)/(20 + 10 mA) = 6.9/0.030 = 230 Ω; Itot = 30 mA;
-  // worst case (load off): Iz = 30 mA, Pz = 5.1 x 30 mA = 153 mW; design Pz = 51 mW;
-  // PRs = 6.9^2/230 = 0.207 W.
+  // Calc 5 — Zener: exact Rs = (12 - 5.1)/(20 + 10 mA) = 6.9/0.030 = 230 Ω.
+  // UPDATED IN C3 (item C3L-03, K-CALC-002 precedent): the engine now snaps Rs DOWN to
+  // the E24 value 220 Ω and recomputes every current from the snapped resistor, so
+  // Itot = 6.9/220 = 31.3636 mA; design Iz = 31.3636 - 20 = 11.3636 mA -> Pz = 57.95 mW;
+  // worst case (load off): Iz = 31.3636 mA, Pz = 5.1 x 31.3636 = 159.95 mW;
+  // PRs = 6.9^2/220 = 0.21641 W. (The pre-C3 assertions locked in the unrounded 230 Ω.)
   const zn = calculateZenerRegulator({ inputVoltageV: 12, zenerVoltageV: 5.1, loadCurrentMa: 20, designZenerCurrentMa: 10 });
   assert.equal(zn.valid, true);
-  assert.ok(Math.abs(zn.seriesResistorOhms - 230) < 1e-6);
-  assert.equal(zn.totalCurrentMa, 30);
-  assert.ok(Math.abs(zn.worstCaseZenerCurrentMa - 30) < 1e-6);
-  assert.ok(Math.abs(zn.worstCaseZenerPowerMw - 153) < 1e-6);
-  assert.ok(Math.abs(zn.zenerPowerAtDesignMw - 51) < 1e-6);
-  assert.ok(Math.abs(zn.resistorPowerW - 0.207) < 1e-6);
+  assert.ok(Math.abs(zn.seriesResistorOhms - 220) < 1e-6);
+  assert.ok(Math.abs(zn.totalCurrentMa - 31.3636) < 1e-3);
+  assert.ok(Math.abs(zn.worstCaseZenerCurrentMa - 31.3636) < 1e-3);
+  assert.ok(Math.abs(zn.worstCaseZenerPowerMw - 159.9545) < 1e-3);
+  assert.ok(Math.abs(zn.zenerPowerAtDesignMw - 57.9545) < 1e-3);
+  assert.ok(Math.abs(zn.resistorPowerW - 0.216409) < 1e-5);
   // Validation: Vin <= Vz can never regulate.
   assert.equal(calculateZenerRegulator({ inputVoltageV: 5.0, zenerVoltageV: 5.1, loadCurrentMa: 20, designZenerCurrentMa: 10 }).valid, false);
 

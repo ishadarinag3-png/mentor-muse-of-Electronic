@@ -915,7 +915,7 @@ export const CAPACITOR_CALCULATORS_META: ComponentInteractiveCalculatorMeta[] = 
   {
     id: 'calc-cap-07-series-capacitors',
     title: '7. Series Capacitor Network & Voltage-Sharing Calculator',
-    shortDescription: 'Compute reciprocal series capacitance C_eq, per-capacitor voltage division V_k = Q/C_k, and balancing resistor R_bal.',
+    shortDescription: 'Compute reciprocal series capacitance C_eq, per-capacitor voltage division V_k = Q/C_k, and balancing resistor R_bal ≤ 2·ΔV_max/ΔI_leak (leakage-mismatch bound from Lesson 5).',
     primaryFormulaLatex: '\\frac{1}{C_{\\text{eq}}} = \\sum_{k=1}^N \\frac{1}{C_k}, \\qquad V_k = V_{\\text{total}} \\frac{C_{\\text{eq}}}{C_k}',
     variables: [
       { symbol: 'C_{\\text{eq}}', name: 'Series Equivalent Capacitance', unit: 'µF', description: 'Always smaller than smallest C_k' },

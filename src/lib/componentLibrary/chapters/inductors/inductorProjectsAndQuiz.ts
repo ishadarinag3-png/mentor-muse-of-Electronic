@@ -974,7 +974,7 @@ export const INDUCTOR_CANONICAL_19_SECTIONS: CanonicalChapterSectionMapItem[] =
       lessonIds: ['comp-ind-lesson-02', 'comp-ind-lesson-04', 'comp-ind-lesson-07'],
     },
     4: {
-      summary: 'V_L = L(di/dt), E_L = ½LI², X_L = 2πfL, ideal vs. Wheeler solenoid equations, gapped reluctance L = N²/(ℛ_c+ℛ_g), and Steinmetz transformer equivalent circuits.',
+      summary: 'V_L = L(di/dt), E_L = ½LI², X_L = 2πfL, ideal vs. finite-length-approximated (Wheeler-form) solenoid equations, gapped reluctance L = N²/(ℛ_c+ℛ_g), and Steinmetz transformer equivalent circuits.',
       lessonIds: ['comp-ind-lesson-01', 'comp-ind-lesson-04', 'comp-ind-lesson-05'],
     },
     5: {

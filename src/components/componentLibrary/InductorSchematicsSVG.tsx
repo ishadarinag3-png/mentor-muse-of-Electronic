@@ -78,17 +78,24 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
       case 'diag-ind-02-magnetic-flux-path-reluctance':
         return (
           <svg viewBox="0 0 640 298" className="w-full h-auto bg-slate-950 rounded-xl border border-slate-800">
-            {/* Left: Series RL Schematic */}
+            {/* Left: Hopkinson magnetic-circuit ANALOGY (C3L-17 / F-LIBI-001):
+                this loop is the magnetic analogy circuit — ℱ is an MMF
+                source, ℛ_c / ℛ_g are MAGNETIC reluctances and the loop
+                "current" is flux Φ. It is NOT a wired electrical circuit
+                and ℛ is not an electrical resistor in the coil loop. */}
+            <text x="160" y="24" textAnchor="middle" fill="#fbbf24" fontSize="10" fontFamily="monospace">Magnetic-Circuit Analogy — NOT an electrical circuit</text>
             <circle cx="55" cy="125" r="20" fill="none" stroke="#38bdf8" strokeWidth="2" />
-            <text x="55" y="129" textAnchor="middle" fill="#38bdf8" fontSize="10" fontFamily="monospace">V_S</text>
+            <text x="55" y="129" textAnchor="middle" fill="#38bdf8" fontSize="11" fontFamily="monospace">ℱ</text>
+            <text x="62" y="168" fill="#38bdf8" fontSize="8.5" fontFamily="monospace">ℱ = N·I [A·t]</text>
             <line x1="55" y1="105" x2="55" y2="55" stroke="#38bdf8" strokeWidth="2" />
             <line x1="55" y1="55" x2="115" y2="55" stroke="#38bdf8" strokeWidth="2" />
             <rect x="115" y="45" width="52" height="20" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" />
-            <text x="141" y="38" textAnchor="middle" fill="#fbbf24" fontSize="10" fontFamily="monospace">R_m = l_e/μA_e</text>
+            <text x="141" y="38" textAnchor="middle" fill="#fbbf24" fontSize="9" fontFamily="monospace">ℛ_c = l_e/(µ₀µ_rA_e)</text>
             <line x1="167" y1="55" x2="215" y2="55" stroke="#38bdf8" strokeWidth="2" />
-            {/* Inductor Coils */}
+            {/* Second series reluctance (air gap) in the analogy loop */}
             <path d="M 215 55 L 215 80 Q 232 86, 215 94 Q 232 100, 215 108 Q 232 114, 215 122 Q 232 128, 215 136 L 215 185" fill="none" stroke="#34d399" strokeWidth="2.5" />
-            <text x="242" y="112" fill="#34d399" fontSize="10" fontFamily="monospace">L (v_L = L di/dt)</text>
+            <text x="242" y="112" fill="#34d399" fontSize="9" fontFamily="monospace">ℛ_g = l_g/(µ₀A_e)</text>
+            <text x="140" y="208" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace">Loop “current” = flux Φ = ℱ/(ℛ_c + ℛ_g)</text>
             <line x1="55" y1="145" x2="55" y2="185" stroke="#64748b" strokeWidth="2" />
             <line x1="55" y1="185" x2="215" y2="185" stroke="#64748b" strokeWidth="2" />
             {/* Right: Exponential RL Curves */}
@@ -103,7 +110,8 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             <text x="480" y="38" fill="#34d399" fontSize="10" fontFamily="monospace">i_L(t) = (V_S/R)(1 - e^(-t/τ))</text>
             <text x="480" y="172" fill="#f59e0b" fontSize="10" fontFamily="monospace">v_L(t) = V_S·e^(-t/τ), τ = L/R</text>
           
-            <FormulaPanel y={240} lines={['FORMULA — Hopkinson: ℱ = Φ·ℛ · ℛ_c = l_e ÷ (µ₀µ_rA_e) · ℛ_g = l_g ÷ (µ₀A_e) · gap takes >90% of ℱ',
+            <FormulaPanel y={230} lines={['FORMULA — Hopkinson: ℱ = Φ·ℛ · ℛ_c = l_e ÷ (µ₀µ_rA_e) · ℛ_g = l_g ÷ (µ₀A_e) · gap takes >90% of ℱ',
+                'ANALOGY ONLY (left): ℱ ↔ V · Φ ↔ I · ℛ ↔ R — ℛ is magnetic reluctance, NOT an electrical resistor',
                 'RL transient (right): τ = L ÷ R · i_L(t) = (V_S/R)(1 − e^(−t/τ)) · v_L(t) = V_S·e^(−t/τ)']} />
           </svg>
         );
@@ -491,15 +499,31 @@ export const InductorSchematicsCard: React.FC<InductorSchematicsCardProps> = ({
             <text x="320" y="22" textAnchor="middle" fill="#fbbf24" fontSize="11" fontFamily="monospace">
               Common-Mode Choke Flux Cancellation (Φ_DM = 0) & Self-Resonant Frequency (SRF)
             </text>
-            {/* Left: Toroid Common-Mode Choke */}
+            {/* Left: Toroid Common-Mode Choke (C3L-17 / E-LIBI-004):
+                both bifilar windings are drawn wrapping the toroid, with
+                polarity dots on the INPUT (left) side of BOTH the Line
+                and Neutral windings, as the diag-ind-13 spec states. */}
             <circle cx="170" cy="122" r="56" fill="none" stroke="#64748b" strokeWidth="14" />
-            <line x1="55" y1="82" x2="285" y2="82" stroke="#38bdf8" strokeWidth="2.5" />
-            <line x1="55" y1="162" x2="285" y2="162" stroke="#38bdf8" strokeWidth="2.5" />
-            <text x="170" y="72" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace">
+            {/* Line winding (top): lead, winding turns over the toroid, lead */}
+            <line x1="55" y1="82" x2="108" y2="82" stroke="#38bdf8" strokeWidth="2.5" />
+            <path d="M 108 82 Q 120 60, 132 82 Q 144 60, 156 82 Q 168 60, 180 82 Q 192 60, 204 82 Q 216 60, 228 82" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+            <line x1="228" y1="82" x2="285" y2="82" stroke="#38bdf8" strokeWidth="2.5" />
+            <circle cx="99" cy="70" r="4.5" fill="#f59e0b" />
+            <text x="57" y="73" fill="#94a3b8" fontSize="8" fontFamily="monospace">LINE in</text>
+            {/* Neutral winding (bottom): lead, winding turns under the toroid, lead */}
+            <line x1="55" y1="162" x2="108" y2="162" stroke="#38bdf8" strokeWidth="2.5" />
+            <path d="M 108 162 Q 120 184, 132 162 Q 144 184, 156 162 Q 168 184, 180 162 Q 192 184, 204 162 Q 216 184, 228 162" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+            <line x1="228" y1="162" x2="285" y2="162" stroke="#38bdf8" strokeWidth="2.5" />
+            <circle cx="99" cy="174" r="4.5" fill="#f59e0b" />
+            <text x="57" y="156" fill="#94a3b8" fontSize="8" fontFamily="monospace">NEUTRAL in</text>
+            <text x="170" y="50" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace">
               I_DM → (Φ₁ cancels Φ₂)
             </text>
             <text x="170" y="195" textAnchor="middle" fill="#f43f5e" fontSize="9" fontFamily="monospace">
               I_CM → (Φ_CM1 + Φ_CM2 = 2Φ → High Z!)
+            </text>
+            <text x="170" y="212" textAnchor="middle" fill="#f59e0b" fontSize="9" fontFamily="monospace">
+              ● dots on the input side of BOTH windings (spec)
             </text>
             {/* Right: Impedance vs Frequency Curve */}
             <line x1="355" y1="185" x2="605" y2="185" stroke="#64748b" strokeWidth="1.5" />

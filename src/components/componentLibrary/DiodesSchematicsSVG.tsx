@@ -70,8 +70,8 @@ const DiagramPnJunction = () => (
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <circle key={`e${i}`} cx={528 + (i % 3) * 62} cy={150 + Math.floor(i / 3) * 62} r="5" fill="#93c5fd" />
     ))}
-    {/* barrier arrow */}
-    <line x1={345} y1={262} x2={455} y2={262} stroke="#fbbf24" strokeWidth="2.4" markerEnd="url(#dioArr)" />
+    {/* barrier arrow — E-field points from the positive donor ions (N side) to the negative acceptor ions (P side): N → P, i.e. arrowhead at the P end (C3L-17 / F-LIBD-001) */}
+    <line x1={455} y1={262} x2={345} y2={262} stroke="#fbbf24" strokeWidth="2.4" markerEnd="url(#dioArr)" />
     <Fmt x={400} y={252} size={12} fill="#fbbf24">E-field: N → P</Fmt>
     <defs><marker id="dioArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#fbbf24" /></marker></defs>
     {/* symbol produced */}
@@ -170,7 +170,12 @@ const DiagramIvCurves = () => (
     <line x1={154} y1={300} x2={154} y2={430} stroke="#c084fc" strokeWidth="1.4" strokeDasharray="5 4" />
     <Fmt x={150} y={452} size={12} fill="#c084fc">−5.1 V</Fmt>
     <Fmt x={205} y={392} size={12.5} fill="#c084fc" anchor="start">ZENER BREAKDOWN (1N4733A)</Fmt>
-    <Fmt x={150} y={322} size={11} fill="#94a3b8">−5.1</Fmt>
+    {/* Axis break on the reverse side: the reverse voltage scale is compressed relative to the forward scale — marked explicitly so positions are not read quantitatively across the break (C3L-17 / F-LIBD-002) */}
+    <g stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round">
+      <line x1={322} y1={292} x2={334} y2={308} />
+      <line x1={336} y1={292} x2={348} y2={308} />
+    </g>
+    <Fmt x={335} y={322} size={10.5} fill="#94a3b8">axis break — reverse scale compressed, not to forward scale</Fmt>
     <FormulaPanel x={86} y={452} w={628} lines={[
       'Slope at bias = dynamic resistance:  rd = nVT/ID → 2.585 Ω @ 10 mA · 1.00 Ω @ 25.85 mA (300 K, n=1)',
     ]} />
@@ -198,7 +203,7 @@ const DiagramGallery = () => (
     <GalleryItem x={291} y={52} label="SMALL-SIGNAL" part="1N4148 · fast, DO-35">
       <Wire x1={321} y1={102} x2={389} y2={102} /><DiodeSymbol cx={400} cy={102} /><Wire x1={422} y1={102} x2={479} y2={102} />
     </GalleryItem>
-    <GalleryItem x={530} y={52} label="SCHOTTKY" part="1N5819 class · ≈0.45 V @ 1 A">
+    <GalleryItem x={530} y={52} label="SCHOTTKY" part="1N5819 · Vf typ 0.45 / max 0.60 V @ 1 A · VRRM 40 V">
       <Wire x1={560} y1={102} x2={628} y2={102} />
       <g stroke="#f8fafc" strokeWidth="2.2" fill="none" strokeLinejoin="round">
         <polygon points="628,91 628,113 650,102" fill="#1e293b" />
@@ -235,7 +240,7 @@ const DiagramGallery = () => (
       <Fmt x={639} y={214} size={10.5} fill="#38bdf8">arrows IN = light received</Fmt>
     </GalleryItem>
     <FormulaPanel x={90} y={336} w={620} lines={[
-      'Vf classes: Si PN 0.6–0.7 V range · Schottky ≈ 0.45 V class · LED by colour (red 1.9 V typ)',
+      'Vf classes: Si PN 0.6–0.7 V range · Schottky typ 0.45 / max 0.60 V @ 1 A (1N5819, VRRM 40 V) · LED by colour (red 1.9 V typ)',
       'All symbols: current flows ANODE → CATHODE. Zener works in REVERSE breakdown by design.',
     ]} />
     <Fmt x={400} y={446} size={11.5} fill="#94a3b8" weight={500}>Also in the family: varactor (variable Cj), TVS (bidirectional clamps), SiC Schottky (650 V+ class).</Fmt>

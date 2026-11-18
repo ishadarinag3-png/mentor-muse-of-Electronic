@@ -72,7 +72,7 @@ export interface CalculationRecord {
   engineeringResult: string;
   scientificResult: string;
   status: 'COMPUTED_EXACT' | 'COMPUTED_APPROX' | 'ERROR';
-  sourceStatus: 'SOURCE-SUPPORTED' | 'STANDARD_PHYSICS';
+  sourceStatus: 'SOURCE-SUPPORTED' | 'STANDARD_PHYSICS' | 'FORMULA-VERIFIED';
   sourceCitation?: string;
   assumptions: string[];
   limitations: string[];
