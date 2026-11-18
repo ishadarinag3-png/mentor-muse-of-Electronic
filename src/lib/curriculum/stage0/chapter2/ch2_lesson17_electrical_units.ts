@@ -184,9 +184,9 @@ export const LESSON_17_ELECTRICAL_UNITS: CurriculumLesson = {
   troubleshootingMatrix: [
     {
       symptom: 'Analog low-pass filter cutoff frequency is calculated as 15.9 kHz but measures 15.9 Hz on oscilloscope',
-      probableCause: 'Microfarads (μF, 10⁻⁶) was accidentally typed as Nanofarads (nF, 10⁻⁹) in the formula f_c = 1 / (2πRC)',
-      diagnosticCheck: 'Perform dimensional unit check: verify capacitor value stamped on package (100 nF vs 100 μF)',
-      remedy: 'Replace 100 μF capacitor with correct 100 nF component to shift cutoff frequency by the intended 1000× factor'
+      probableCause: 'Microfarads (µF, 10⁻⁶) was accidentally typed as Nanofarads (nF, 10⁻⁹) in the formula f_c = 1 / (2πRC)',
+      diagnosticCheck: 'Perform dimensional unit check: verify capacitor value stamped on package (100 nF vs 100 µF)',
+      remedy: 'Replace 100 µF capacitor with correct 100 nF component to shift cutoff frequency by the intended 1000× factor'
     }
   ],
   hardwareApplication: 'Dimensional verification of analog transfer functions, metrological calibration standards, and cross-discipline transducer design (piezo, thermistors, LVDTs).',

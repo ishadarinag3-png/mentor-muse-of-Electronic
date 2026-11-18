@@ -252,9 +252,9 @@ export const ch3_lesson13_open_circuits: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A 48V DC telecom battery system powers three series indicator lamps (R1 = 100 Ω, R2 = 100 Ω, R3 = 100 Ω). A high-impedance digital voltmeter with an internal resistance of R_meter = 10.0 MΩ is connected across R2 when R2 opens (R2 = ∞). (a) Calculate the exact voltage measured by the voltmeter. (b) Calculate the minute current that flows through the meter during the measurement.',
+    statement: 'A 48V DC telecom battery system powers three series indicator lamps (R1 = 100 Ω, R2 = 100 Ω, R3 = 100 Ω). A high-impedance digital voltmeter with an internal resistance of R_meter = 10.0 MΩ is connected across R2 when R2 opens (R2 = ∞). (10.0 MΩ is the typical DC-volts input resistance of a handheld DMM, taken as the stated assumption for this exercise — actual meters vary.) (a) Calculate the exact voltage measured by the voltmeter. (b) Calculate the minute current that flows through the meter during the measurement.',
     solutionHint: 'The voltmeter in parallel with the open R2 provides a path of 10.0 MΩ. Total resistance is 100 + 10M + 100 ≈ 10.0002 MΩ.',
-    numericalAnswer: '(a) V_measured = 48.0 V · (10M / 10.0002M) = 47.999 V ≈ 48.0 V; (b) I_meter = 48V / 10MΩ = 4.80 μA.'
+    numericalAnswer: '(a) V_measured = 48.0 V · (10M / 10.0002M) = 47.999 V ≈ 48.0 V; (b) I_meter = 48V / 10MΩ = 4.80 µA.'
   },
   masteryCheck: {
     prompt: 'Explain the microscopic physics of why an open circuit drops the full source voltage across the break. Detail how a technician uses this principle with a DMM to locate a broken wire in a series circuit.',

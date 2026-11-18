@@ -160,11 +160,12 @@ export const RESISTOR_PRACTICAL_PROJECTS: readonly ComponentPracticalProject[] =
     testAndVerificationMeasurements: [
       { measurement: 'Voltage across 300 Ω resistor (5 V rail)', expectedRange: '2.90 V – 3.10 V (9.7 – 10.3 mA)', meterSetup: 'DC Volts across R1' },
       { measurement: 'Voltage across 2.2 kΩ resistor (24 V rail)', expectedRange: '21.8 V – 22.1 V (9.9 – 10.0 mA)', meterSetup: 'DC Volts across R4' },
-      { measurement: 'Surface temperature of 0.25 W vs 1.0 W resistor at 220 mW', expectedRange: '0.25 W reaches ~85°C; 1.0 W stays < 45°C', meterSetup: 'Thermocouple / IR Thermometer' },
+      { measurement: 'Surface temperature of 0.25 W vs 1.0 W resistor at 220 mW', expectedRange: 'Rough guide only (no thermal resistance is specified — board copper and airflow decide): 0.25 W reaches ~85°C; 1.0 W stays < ~45°C. Your measurement is the check.', meterSetup: 'Thermocouple / IR Thermometer' },
     ],
     safetyPrecautions: [
       'Set bench supply current limit to 50 mA before energizing.',
       'Do not touch the 0.25 W 2.2 kΩ resistor on the 24 V channel with bare fingers after prolonged operation (~85°C).',
+      'Margin note: the 24 V channel deliberately runs the 0.25 W part at 220 mW (88% of rating) at room ambient for the thermal comparison — that leaves no margin at elevated ambient temperature (the derating failure mode Lesson 2 teaches), so on a hot day the demo part can exceed its rating; use the 1.0 W part for any prolonged or enclosed run.',
     ],
   },
   {
@@ -236,18 +237,18 @@ export const RESISTOR_PRACTICAL_PROJECTS: readonly ComponentPracticalProject[] =
     title: 'Project 4: NTC Thermistor Wheatstone Bridge Over-Temperature Comparator Alarm',
     difficulty: 'Intermediate',
     estimatedMinutes: 45,
-    objective: 'Construct a balanced Wheatstone bridge with a 10 kΩ NTC thermistor and a 10-turn cermet trimpot setpoint that triggers an open-collector comparator with resistor hysteresis at 50.0°C.',
+    objective: 'Construct a balanced Wheatstone bridge with a 10 kΩ NTC thermistor and a 25-turn cermet trimpot setpoint (the Bourns 3296 series specified below is a 25-turn device) that triggers an open-collector comparator with resistor hysteresis at 50.0°C.',
     billOfMaterials: [
       { item: '10.0 kΩ NTC Thermistor (β = 3950 K)', quantity: '1', spec: 'Epoxy bead sensor' },
       { item: 'Precision Metal-Film Resistors (±1%)', quantity: '1 each', spec: '10.0 kΩ, 3.30 kΩ, 1.0 kΩ, 470 kΩ (Hysteresis)' },
-      { item: '5.0 kΩ 10-Turn Cermet Trimpot', quantity: '1', spec: '3296W series' },
+      { item: '5.0 kΩ 25-Turn Cermet Trimpot', quantity: '1', spec: '3296W series (Bourns 3296 = 25 turns nominal)' },
       { item: 'LM393 Dual Voltage Comparator + LED', quantity: '1', spec: 'Open-collector comparator' },
     ],
     schematicSummary: 'Wheatstone bridge comparing V_NTC(T) against a calibrated reference divider arm (3.3 kΩ + 5 kΩ trimpot), with a 470 kΩ positive-feedback hysteresis resistor around the LM393.',
     designCalculations: [
       'At T_trip = 50.0°C (323.15 K): R_NTC(50°C) = 10 kΩ · exp[3950 · (1/323.15 - 1/298.15)] = 3.588 kΩ.',
       'Adjust the 3.3 kΩ + 5 kΩ trimpot arm to 3.588 kΩ so the bridge balances (V_diff = 0.00 V) at exactly 50.0°C.',
-      'The 470 kΩ positive feedback resistor adds ~2°C of thermal hysteresis so the alarm LED does not chatter at the threshold.',
+      'The 470 kΩ positive feedback resistor adds roughly ~2°C of thermal hysteresis (approximate — the exact band is set by the feedback ratio against the bridge node impedance and the comparator swing) so the alarm LED does not chatter at the threshold.',
     ],
     stepByStepBuild: [
       'Assemble the NTC divider leg (10 kΩ upper, 10 kΩ NTC lower) and reference divider leg (10 kΩ upper, 3.3 kΩ + trimpot lower) powered from +5.00 V.',
@@ -436,7 +437,7 @@ export const RESISTOR_QUIZ_BANK: readonly ComponentQuizQuestion[] = [
   {
     id: 'quiz-res-11',
     lessonId: 'comp-res-lesson-10',
-    question: 'Which resistor technology offers the lowest Temperature Coefficient of Resistance (TCR ≈ ±0.2 to ±2 ppm/°C) and lowest excess current noise for ultra-precision metrology?',
+    question: 'Which resistor technology offers the lowest Temperature Coefficient of Resistance (TCR ≈ ±0.2 ppm/°C typical to ±2 ppm/°C) and lowest excess current noise for ultra-precision metrology?',
     options: [
       'Metal Oxide Film',
       'Standard Thick-Film SMD (RuO2 cermet)',

@@ -43,7 +43,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       }
     ],
     derivationSteps: [
-      'Start from microscopic Drude transport: Current density $J = n \\cdot q \\cdot v_d$, where $v_d = \\frac{q \\tau}{m} E$.',
+      'Start from microscopic Drude transport: Current density $J = n \\cdot q \\cdot v_d$, where $v_d = \\frac{q \\tau}{m} E$ (magnitudes: this derivation works with q = |e|, so $v_d$ here is the drift speed; the signed form is $v_d = -\\mu_e E$, as in the microscopic description above).',
       'Substitute $v_d$: $J = \\left(\\frac{n q^2 \\tau}{m}\\right) E = \\sigma E$.',
       'Relate electric field to potential difference across a uniform conductor of length $L$: $E = V / L$.',
       'Relate current density to total current over cross-sectional area $A$: $J = I / A$.',
@@ -170,7 +170,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         symptom: '5.0V microcontroller resets randomly when high-power Wi-Fi transmitter bursts ON',
         probableCause: 'High current burst (I = 500 mA) causes an excessive I · R voltage drop across long, thin power supply wires, dropping MCU voltage below 4.5V brownout threshold',
         diagnosticCheck: 'Connect oscilloscope to MCU V_CC pin and trigger on falling voltage edge during Wi-Fi transmission',
-        remedy: 'Add a 470 μF electrolytic bypass capacitor right at the MCU power pins and use thicker power wires'
+        remedy: 'Add a 470 µF electrolytic bypass capacitor right at the MCU power pins and use thicker power wires'
       }
     ],
     hardwareApplication: 'Power distribution network (PDN) design, current sense telemetry, circuit trace sizing, and heating element engineering.',
@@ -474,7 +474,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       stepByStepSolution: [
         'Step 1: Calculate hot steady-state current: I_hot = P / V = 60.0 W / 120.0 V = 0.500 Amperes (500 mA).',
         'Step 2: Calculate hot operating resistance: R_hot = V / I_hot = 120.0 V / 0.500 A = 240.0 Ω.',
-        'Step 3: Calculate initial inrush current at the instant of switch closure (when filament is cold): I_inrush = V_peak / R_cold = 120.0 V / 18.0 Ω = 6.667 Amperes.',
+        'Step 3: Calculate initial inrush current at the instant of switch closure (when filament is cold): I_inrush = V_RMS / R_cold = 120.0 V / 18.0 Ω = 6.667 Amperes (RMS basis: 120 V is the RMS rating, not the peak).',
         'Step 4: Compute peak AC inrush current (if closed at AC peak V_peak = 120 · sqrt(2) = 170V): I_peak = 170 V / 18.0 Ω = 9.44 Amperes.',
         'Step 5: Compute inrush ratio: Ratio = I_inrush / I_hot = 6.67 A / 0.50 A = 13.3x steady-state current!',
         'Step 6: Engineering consequence: Lightbulbs almost always burn out at the exact instant of turn-on because the 13x inrush current creates massive mechanical and thermal shock on thin filament crystal grains.'
@@ -562,7 +562,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'NTC Inrush Limiters: Placed in series with AC mains inputs of switch-mode power supplies. When cold (25°C), high resistance (e.g. 10 Ω) limits capacitor charging surge current. Within seconds, continuous operating current heats the NTC to 120°C, dropping its resistance to 0.2 Ω and restoring high efficiency.',
-      'MOV Surge Suppressors: Connected across 120V/230V AC lines. In normal operation ($V < 300\\text{V}$), MOV resistance is > 10 MΩ (draws < 30 μA). During a 2,000V lightning spike, the MOV’s dynamic resistance falls sharply within nanoseconds once it conducts, clamping the voltage and absorbing the surge energy — with no fixed sub-ohm clamping resistance (a real part’s clamping voltage is read from its datasheet at the stated surge current).'
+      'MOV Surge Suppressors: Connected across 120V/230V AC lines. In normal operation ($V < 300\\text{V}$), MOV resistance is > 10 MΩ (draws < 30 µA). During a 2,000V lightning spike, the MOV’s dynamic resistance falls sharply within nanoseconds once it conducts, clamping the voltage and absorbing the surge energy — with no fixed sub-ohm clamping resistance (a real part’s clamping voltage is read from its datasheet at the stated surge current).'
     ],
     measurementProcedure: {
       tool: 'DMM',
@@ -650,7 +650,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
     mathematicalModel: [
       {
         id: 'eq-linear-regression-resistance',
-        name: 'Linear Least-Squares Regression Slope for Experimental Resistance',
+        name: 'Linear Least-Squares Regression Slope for Experimental Resistance (mean-centred estimator — distinct from the through-origin estimator in the derivation and the mean-of-ratios in the worked example)',
         latex: 'R_{\\text{exp}} = \\frac{\\sum_{k=1}^N (I_k - \\bar{I})(V_k - \\bar{V})}{\\sum_{k=1}^N (I_k - \\bar{I})^2} = \\frac{\\Delta V}{\\Delta I}',
         plain: 'R_exp = Sum((I_k - I_avg)*(V_k - V_avg)) / Sum((I_k - I_avg)^2)',
         variables: [
@@ -668,7 +668,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       'Define the linear residual error function for $N$ experimental data points: $S = \\sum_{k=1}^N (V_k - R \\cdot I_k)^2$.',
       'To minimize total squared error, differentiate with respect to $R$ and set to zero: $\\frac{dS}{dR} = -2 \\sum_{k=1}^N I_k (V_k - R \\cdot I_k) = 0$.',
       'Expand: $\\sum (I_k V_k) - R \\sum I_k^2 = 0$.',
-      'Solve for optimal experimental resistance: $R_{\\text{exp}} = \\frac{\\sum I_k V_k}{\\sum I_k^2}$.',
+      'Solve for optimal experimental resistance (through-origin estimator — this derivation forces the fit through (0,0), so it differs from the mean-centred least-squares slope in the model above): $R_{\\text{exp}} = \\frac{\\sum I_k V_k}{\\sum I_k^2}$.',
       'The Pearson correlation coefficient $r = \\frac{\\sum (I_k - \\bar{I})(V_k - \\bar{V})}{\\sqrt{\\sum (I_k - \\bar{I})^2 \\sum (V_k - \\bar{V})^2}}$ must equal $1.0000$ to confirm true ohmic linearity.'
     ],
     assumptions: ['Measurements taken rapidly to prevent thermal equilibrium shifts', 'Test voltages kept within resistor power rating'],
@@ -687,8 +687,8 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Step 3: Compute R for Point 3: R3 = 6.00 V / 0.01276 A = 470.22 Ω.',
         'Step 4: Compute R for Point 4: R4 = 8.00 V / 0.01702 A = 470.04 Ω.',
         'Step 5: Compute R for Point 5: R5 = 10.00 V / 0.02128 A = 469.92 Ω.',
-        'Step 6: Compute average experimental resistance: R_avg = (470.59 + 470.04 + 470.22 + 470.04 + 469.92) / 5 = 2350.81 / 5 = 470.16 Ω.',
-        'Step 7: Conclusion: R remains constant across all voltages within ±0.07% variance, confirming perfect Ohmic behavior. The component is a standard 470 Ω resistor — 470 Ω is an E24 value (the 5% series).'
+        'Step 6: Compute average experimental resistance (mean of the five ratios R_k = V_k / I_k — a simple estimator, distinct from the least-squares regression slope; on this data the three estimators agree closely: mean-centred slope 469.81 Ω, through-origin slope 470.03 Ω, mean of ratios 470.16 Ω): R_avg = (470.59 + 470.04 + 470.22 + 470.04 + 469.92) / 5 = 2350.81 / 5 = 470.16 Ω.',
+        'Step 7: Conclusion: R remains constant across all voltages within ±0.091% variance (≈ ±0.09%), confirming perfect Ohmic behavior. The component is a standard 470 Ω resistor — 470 Ω is an E24 value (the 5% series).'
       ],
       finalAnswer: 'R_avg = 470.16 Ω; Variance < 0.1% (Strictly Ohmic); Component is a standard 470 Ω, E24 (5%) resistor'
     },
@@ -713,7 +713,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         whatItRepresents: 'Standard 4-terminal bench layout for verifying Ohm’s Law while eliminating meter loading errors.',
         keyParts: ['Variable DC Supply', 'Series DC Ammeter (DMM #1)', 'Parallel DC Voltmeter (DMM #2)', 'Test Resistor R_x'],
         signalRelationships: 'Voltmeter probes touch the resistor leads DIRECTLY, measuring true resistor voltage drop excluding ammeter burden voltage.',
-        whatToNotice: 'The voltmeter is placed inside the ammeter loop so the ammeter measures only resistor current plus negligible voltmeter leakage (0.1 μA).',
+        whatToNotice: 'The voltmeter is placed inside the ammeter loop so the ammeter measures only resistor current plus negligible voltmeter leakage (0.1 µA).',
         commonMistake: 'Placing the voltmeter before the ammeter, which causes the voltmeter to measure resistor voltage PLUS ammeter burden voltage.'
       }
     },

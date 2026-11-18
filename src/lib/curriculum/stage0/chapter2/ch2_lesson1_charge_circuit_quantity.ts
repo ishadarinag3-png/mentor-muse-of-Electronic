@@ -63,10 +63,10 @@ export const LESSON_1_CHARGE_CIRCUIT_QUANTITY: CurriculumLesson = {
     'Relativistic charge invariance applies (elementary charge e is invariant regardless of velocity).'
   ],
   workedExample: {
-    problemStatement: 'A lithium-ion battery in a wireless IoT sensor has a rated capacity of 1200 mAh (1.20 Ah). The sensor draws a continuous average sleep current of I = 35.0 μA.\n(a) Calculate the total electric charge Q stored in the fully charged battery in Coulombs (C).\n(b) Calculate the total number of electrons n that pass through the circuit during complete battery discharge.\n(c) Calculate the operating runtime of the sensor in hours and years.',
+    problemStatement: 'A lithium-ion battery in a wireless IoT sensor has a rated capacity of 1200 mAh (1.20 Ah). The sensor draws a continuous average sleep current of I = 35.0 µA.\n(a) Calculate the total electric charge Q stored in the fully charged battery in Coulombs (C).\n(b) Calculate the total number of electrons n that pass through the circuit during complete battery discharge.\n(c) Calculate the operating runtime of the sensor in hours and years.',
     givenValues: {
       'Battery Capacity': '1200 mAh (1.20 Ah)',
-      'Sensor Current (I)': '35.0 μA (3.50 x 10^-5 A)',
+      'Sensor Current (I)': '35.0 µA (3.50 x 10^-5 A)',
       'Elementary Charge (e)': '1.602 x 10^-19 C',
       'Seconds per Hour': '3600 s'
     },
@@ -162,7 +162,7 @@ export const LESSON_1_CHARGE_CIRCUIT_QUANTITY: CurriculumLesson = {
     steps: [
       'To measure accumulated charge on a circuit capacitor, connect a DMM set to DC Voltage mode across the capacitor terminals.',
       'Measure the settled DC voltage V (e.g. 5.00 V).',
-      'Read the component capacitance C stamped on the casing (e.g. 220 μF).',
+      'Read the component capacitance C stamped on the casing (e.g. 220 µF).',
       'Calculate stored charge using Q = C · V = (220 × 10⁻⁶ F) · (5.00 V) = 1.10 mC (1.10 × 10⁻³ Coulombs).'
     ],
     expectedReading: 'Stable DC voltage corresponding to stored electrostatic charge.',

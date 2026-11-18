@@ -22,7 +22,7 @@ export const LESSON_12_RESISTANCE_PHYSICAL_FOUNDATION: CurriculumLesson = {
   intuitionAnalogy: 'Think of resistance like pushing water through a sand-filled garden hose. The longer the hose (Length L), the more sand particles the water must struggle through, so resistance increases proportionally. The wider the hose cross-section (Area A), the more parallel pathways exist for water to flow freely, so resistance decreases inversely. The type of sand (fine gravel vs dense clay) represents the intrinsic resistivity (ρ) of the material.',
   microscopicPhysics: 'In a crystal lattice, free conduction electrons accelerate under an electric field \\vec{E} but collide repeatedly with two primary obstacles:\n1. Thermal lattice vibrations (acoustic phonons): As temperature increases, atoms oscillate with larger amplitudes, increasing scattering cross-section (Mathiessen’s Rule: \\rho = \\rho_{\\text{thermal}} + \\rho_{\\text{impurity}}).\n2. Crystal defects and impurities: Foreign atoms, grain boundaries, and missing lattice sites scatter electrons elastically.\nThe mean free path between collisions is \\lambda \\approx 39 nm in pure copper at room temperature, corresponding to a collision relaxation time \\tau \\approx 2.5 \\times 10^{-14} s. Electrical conductivity is \\sigma = \\frac{n e^2 \\tau}{m_e}, and resistivity is \\rho = 1 / \\sigma. Integrating electric field E = V/L and current density J = I/A yields R = \\rho \\frac{L}{A}.',
   formalDefinition: 'Electrical resistance (symbol R) is the ratio of potential difference V applied across a two-terminal conductor to the resulting electric current I through it: R = \\frac{V}{I}. The SI derived unit is the Ohm (Ω = V/A = kg·m²·s⁻³·A⁻²).',
-  coreTheory: 'Key Mathematical & Physical Relationships:\n1. Conductor Geometry Formula:\n   R = \\rho \\cdot \\frac{L}{A}\n   where:\n   - R = Electrical Resistance (Ohms, Ω)\n   - \\rho = Material Resistivity (Ω·m; Annealed Copper: 1.724 × 10⁻⁸ Ω·m at 20°C)\n   - L = Conductor Length (meters, m)\n   - A = Cross-Sectional Area (square meters, m²)\n2. Round Wire Cross-Section:\n   A = \\pi r^2 = \\frac{\\pi d^2}{4}\n   R = \\rho \\cdot \\frac{4L}{\\pi d^2}\n3. Rectangular PCB Trace Resistance:\n   For width W and copper thickness t (1 oz Cu = 35 μm = 0.035 mm):\n   A = W \\cdot t \\quad \\Longrightarrow \\quad R_{\\text{trace}} = \\rho \\cdot \\frac{L}{W \\cdot t}\n4. Sheet Resistance (R_sq / Ohms per square):\n   For a uniform thin film of thickness t:\n   R = R_{\\text{sq}} \\cdot \\left(\\frac{L}{W}\\right), \\quad R_{\\text{sq}} = \\frac{\\rho}{t}\n   For 1-oz PCB copper at 20°C: R_sq ≈ 0.49 mΩ/square (0.00049 Ω/sq).\n5. Conductance and Conductivity Relations:\n   G = \\frac{1}{R} \\quad [\\text{Siemens, S}], \\quad \\sigma = \\frac{1}{\\rho} \\quad [\\text{Siemens/meter, S/m}], \\quad G = \\sigma \\cdot \\frac{A}{L}.',
+  coreTheory: 'Key Mathematical & Physical Relationships:\n1. Conductor Geometry Formula:\n   R = \\rho \\cdot \\frac{L}{A}\n   where:\n   - R = Electrical Resistance (Ohms, Ω)\n   - \\rho = Material Resistivity (Ω·m; Annealed Copper: 1.724 × 10⁻⁸ Ω·m at 20°C)\n   - L = Conductor Length (meters, m)\n   - A = Cross-Sectional Area (square meters, m²)\n2. Round Wire Cross-Section:\n   A = \\pi r^2 = \\frac{\\pi d^2}{4}\n   R = \\rho \\cdot \\frac{4L}{\\pi d^2}\n3. Rectangular PCB Trace Resistance:\n   For width W and copper thickness t (1 oz Cu = 35 µm = 0.035 mm):\n   A = W \\cdot t \\quad \\Longrightarrow \\quad R_{\\text{trace}} = \\rho \\cdot \\frac{L}{W \\cdot t}\n4. Sheet Resistance (R_sq / Ohms per square):\n   For a uniform thin film of thickness t:\n   R = R_{\\text{sq}} \\cdot \\left(\\frac{L}{W}\\right), \\quad R_{\\text{sq}} = \\frac{\\rho}{t}\n   For 1-oz PCB copper at 20°C: R_sq ≈ 0.49 mΩ/square (0.00049 Ω/sq).\n5. Conductance and Conductivity Relations:\n   G = \\frac{1}{R} \\quad [\\text{Siemens, S}], \\quad \\sigma = \\frac{1}{\\rho} \\quad [\\text{Siemens/meter, S/m}], \\quad G = \\sigma \\cdot \\frac{A}{L}.',
   mathematicalModel: [
     {
       id: 'eq-resistance-geometry',
@@ -83,7 +83,7 @@ export const LESSON_12_RESISTANCE_PHYSICAL_FOUNDATION: CurriculumLesson = {
       'Step 5: Calculate AWG 12 voltage drop: V_drop12 = I * R_12 = 15.0 A * 0.1563 Ω = 2.345 V (9.7% drop; still exceeds 5% limit).',
       'Step 6: Determine required wire gauge for 5% drop (V_drop <= 1.20 V): R_max = 1.20 V / 15.0 A = 0.080 Ω. Required Area A_min = ρ * L / R_max = (1.724e-8 * 30.0) / 0.080 = 6.465 x 10^-6 m² (6.47 mm² -> Requires AWG 9 or AWG 8 wire!).'
     ],
-    finalAnswer: 'AWG 16: R = 0.395 Ω, Drop = 5.92 V, Heat = 88.8 W; AWG 12: R = 0.156 Ω, Drop = 2.35 V, Heat = 35.2 W; Compliant Design requires AWG 8 (Drop = 0.98 V)'
+    finalAnswer: 'AWG 16: R = 0.395 Ω, Drop = 5.92 V, Heat = 88.8 W; AWG 12: R = 0.156 Ω, Drop = 2.35 V, Heat = 35.2 W; Compliant Design requires AWG 8 (Drop = 0.93 V)'
   },
   circuitDiagram: {
     title: 'Parasitic Wire Resistance and Supply IR Drop in Heavy DC Load Circuits',
@@ -159,7 +159,7 @@ export const LESSON_12_RESISTANCE_PHYSICAL_FOUNDATION: CurriculumLesson = {
   ],
   practicalInterpretation: [
     'Four-Wire Kelvin Sensing in Power Supplies: Bench power supplies have "Sense" (+S and -S) terminals. Connecting sense wires directly to the load terminals allows the power supply to automatically compensate for wire IR drops, maintaining precise voltage at the load.',
-    'PCB Copper Thickness: Standard PCB copper weight is "1 oz" (35 μm thickness). Heavy-copper power PCBs use "2 oz" (70 μm) or "3 oz" (105 μm) copper to cut trace resistance in half or by two-thirds without doubling trace width.'
+    'PCB Copper Thickness: Standard PCB copper weight is "1 oz" (35 µm thickness). Heavy-copper power PCBs use "2 oz" (70 µm) or "3 oz" (105 µm) copper to cut trace resistance in half or by two-thirds without doubling trace width.'
   ],
   measurementProcedure: {
     tool: 'DMM',
@@ -205,7 +205,7 @@ export const LESSON_12_RESISTANCE_PHYSICAL_FOUNDATION: CurriculumLesson = {
     }
   ],
   masteryCheck: {
-    prompt: 'State the conductor resistance geometry formula R = ρL/A, explain the physical difference between resistance and resistivity, and calculate the resistance of a 10 cm long, 1 mm wide PCB trace in 1-oz copper (t = 35 μm, ρ = 1.72 × 10⁻⁸ Ω·m).',
+    prompt: 'State the conductor resistance geometry formula R = ρL/A, explain the physical difference between resistance and resistivity, and calculate the resistance of a 10 cm long, 1 mm wide PCB trace in 1-oz copper (t = 35 µm, ρ = 1.72 × 10⁻⁸ Ω·m).',
     rubricCriteria: [
       'States R = ρ · (L / A) and defines all variables with units.',
       'Explains that resistivity (ρ) is an intrinsic material property (Ω·m), while resistance (R) depends on physical geometry (length and cross-sectional area).',

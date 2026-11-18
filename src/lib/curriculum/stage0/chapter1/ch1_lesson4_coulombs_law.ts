@@ -53,7 +53,7 @@ export const LESSON_4_COULOMBS_LAW: CurriculumLesson = {
     'Electrostatic conditions (stationary charges; zero magnetic induction forces).'
   ],
   workedExample: {
-    problemStatement: 'In a vacuum, two tiny conductive spheres carrying charges q₁ = +4.0 μC and q₂ = -6.0 μC are separated by a distance of 5.0 cm (0.050 m). (a) Calculate the magnitude and nature (attractive/repulsive) of the electrostatic force between them. (b) If the spheres are immersed in transformer insulating oil with relative permittivity ε_r = 2.2, calculate the new electrostatic force.',
+    problemStatement: 'In a vacuum, two tiny conductive spheres carrying charges q₁ = +4.0 µC and q₂ = -6.0 µC are separated by a distance of 5.0 cm (0.050 m). (a) Calculate the magnitude and nature (attractive/repulsive) of the electrostatic force between them. (b) If the spheres are immersed in transformer insulating oil with relative permittivity ε_r = 2.2, calculate the new electrostatic force.',
     givenValues: {
       'Charge q1': '+4.0 x 10^-6 C',
       'Charge q2': '-6.0 x 10^-6 C',
@@ -72,7 +72,7 @@ export const LESSON_4_COULOMBS_LAW: CurriculumLesson = {
   },
   workedExamples: [
     {
-      problemStatement: 'Superposition with three charges (vector addition). Two identical positive charges Q = +2.0 μC are fixed at coordinates (0, +3.0 cm) and (0, -3.0 cm). A third test charge q = +1.0 μC is placed on the x-axis at (4.0 cm, 0). Calculate the net electrostatic force on q — magnitude and direction — by resolving each Coulomb force into x and y components.',
+      problemStatement: 'Superposition with three charges (vector addition). Two identical positive charges Q = +2.0 µC are fixed at coordinates (0, +3.0 cm) and (0, -3.0 cm). A third test charge q = +1.0 µC is placed on the x-axis at (4.0 cm, 0). Calculate the net electrostatic force on q — magnitude and direction — by resolving each Coulomb force into x and y components.',
       givenValues: {
         'Charge Q (each, at (0, ±3.0 cm))': '+2.0 x 10^-6 C',
         'Test Charge q (at (4.0 cm, 0))': '+1.0 x 10^-6 C',

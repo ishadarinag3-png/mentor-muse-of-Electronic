@@ -220,7 +220,7 @@ export const ch3_lesson10_kirchhoff_voltage_law: CurriculumLesson = {
         '1.0 V'
       ],
       correctOptionIndex: 0,
-      explanation: 'By KVL: V_source - V_R1 - V_R2 - V_diode = 0 => 15V - 6V - 9V - V_diode = 0 => 0 - V_diode = 0 => V_diode = 0.0 V.',
+      explanation: 'By KVL: V_source - V_R1 - V_R2 - V_diode = 0 => 15V - 6V - 9V - V_diode = 0 => 0 - V_diode = 0 => V_diode = 0.0 V. Note: this is a KVL bookkeeping exercise with idealised givens — a real diode carrying the loop current that produces the 6 V and 9 V resistor drops would itself drop about 0.7 V, so with a real diode the resistor drops could not be exactly 6 V + 9 V.',
       hint: 'Apply KVL: sum of voltage drops must equal source voltage.'
     },
     {

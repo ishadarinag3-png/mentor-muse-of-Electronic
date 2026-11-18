@@ -48,7 +48,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
         { symbol: 'V', meaning: 'Voltage Across Capacitor', unit: 'Volts (V)' },
         { symbol: 'Q', meaning: 'Accumulated Charge on Plates', unit: 'Coulombs (C)' }
       ],
-      workedSubstitution: 'C = 470 uF (470 x 10^-6 F), V = 25.0 V => U_C = 0.5 * (470e-6) * (25.0)^2 = 0.5 * 470e-6 * 625 = 0.146875 J',
+      workedSubstitution: 'C = 470 µF (470 x 10^-6 F), V = 25.0 V => U_C = 0.5 * (470e-6) * (25.0)^2 = 0.5 * 470e-6 * 625 = 0.146875 J',
       result: '0.147 J (146.9 mJ)',
       calculatorFormulaId: 'energy_stored_capacitor'
     }
@@ -65,9 +65,9 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
     'Linear dielectric material with constant permittivity (no voltage saturation).'
   ],
   workedExample: {
-    problemStatement: 'In an automated external defibrillator (AED) medical device, a high-voltage capacitor bank with total capacitance C = 32.0 μF is charged to a potential difference of V = 2500 V. (a) Calculate the total electric potential energy U stored in the capacitor bank in Joules. (b) If this energy is discharged into a patient’s chest tissue (equivalent resistance R = 50.0 Ω) in a pulse lasting t = 4.0 ms, calculate the average electrical power delivered during the pulse.',
+    problemStatement: 'In an automated external defibrillator (AED) medical device, a high-voltage capacitor bank with total capacitance C = 32.0 µF is charged to a potential difference of V = 2500 V. (a) Calculate the total electric potential energy U stored in the capacitor bank in Joules. (b) If this energy is discharged into a patient’s chest tissue (equivalent resistance R = 50.0 Ω) in a pulse lasting t = 4.0 ms, calculate the average electrical power delivered during the pulse.',
     givenValues: {
-      'Capacitance (C)': '32.0 x 10^-6 F (32.0 μF)',
+      'Capacitance (C)': '32.0 x 10^-6 F (32.0 µF)',
       'Voltage (V)': '2500 V (2.5 kV)',
       'Discharge Pulse Duration (t)': '4.0 x 10^-3 s (4.0 ms)'
     },
@@ -169,8 +169,8 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
       'Measure or look up the nominal capacitance C.',
       'Calculate stored Joules using U = ½ C V².'
     ],
-    expectedReading: 'For a 400V 470μF electrolytic capacitor in a PFC boost converter, U = 0.5 * 470e-6 * 160000 = 37.6 Joules (lethal energy level).',
-    safetyPrecautions: ['Any capacitor storing > 10 Joules can deliver a lethal electric shock; always verify 0.00V with a DMM before servicing.']
+    expectedReading: 'For a 400V 470µF electrolytic capacitor in a PFC boost converter, U = 0.5 * 470e-6 * 160000 = 37.6 Joules (at 400 V this capacitor is genuinely dangerous — see the safety precaution below).',
+    safetyPrecautions: ['A charged capacitor can deliver a lethal electric shock: how dangerous it is depends on the voltage across your body, the discharge current it drives, the path that current takes through the body and how long it lasts — not on the stored energy alone. A high-voltage capacitor such as the 400 V PFC example above is genuinely dangerous; always verify 0.00 V with a DMM before servicing.']
   },
   commonMisconceptions: [
     {
@@ -190,7 +190,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
   practiceQuestions: [
     {
       id: 'q-ch1-6',
-      question: 'If the voltage across a 100 μF capacitor is doubled from 10.0 V to 20.0 V, how much does the stored electric potential energy increase?',
+      question: 'If the voltage across a 100 µF capacitor is doubled from 10.0 V to 20.0 V, how much does the stored electric potential energy increase?',
       options: [
         'Doubles (2x)',
         'Increases by 3x (from 5 mJ to 15 mJ)',

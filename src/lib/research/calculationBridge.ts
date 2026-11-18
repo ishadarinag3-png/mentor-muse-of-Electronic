@@ -157,7 +157,7 @@ export function calculateComponentOperatingMetrics(
   // 3. Op-Amp Slew Rate & Power Bandwidth
   if (datasheet.description.toLowerCase().includes('operational amplifier') || datasheet.partNumber.startsWith('LM358')) {
     const srChar = datasheet.electricalCharacteristics.find(e => e.symbol === 'SR');
-    const srVal = typeof srChar?.typ === 'number' ? srChar.typ : 0.5; // V/μs
+    const srVal = typeof srChar?.typ === 'number' ? srChar.typ : 0.5; // V/µs
     const srVoltsPerSec = srVal * 1e6;
     const vPeak = inputs.voltageV ?? 5.0; // 5V peak output swing
 
@@ -169,7 +169,7 @@ export function calculateComponentOperatingMetrics(
       name: 'Full-Power Bandwidth (Slew-Rate Limited)',
       formula: 'f_{max} = \\frac{SR}{2 \\pi V_p}',
       inputs: {
-        'SR': { value: srVal, unit: 'V/μs', source: 'DATASHEET' },
+        'SR': { value: srVal, unit: 'V/µs', source: 'DATASHEET' },
         'V_p': { value: vPeak, unit: 'V', source: inputs.voltageV ? 'USER_CIRCUIT' : 'ASSUMPTION' }
       },
       result: {
@@ -183,7 +183,7 @@ export function calculateComponentOperatingMetrics(
       ],
       safetyWarnings: fMaxHz < 20000 ? [`Full-power bandwidth is only ${formatEngineeringSI(fMaxHz, 'Hz')}. Audio or high-frequency signals above this frequency will exhibit severe slew-rate distortion (triangle waves).`] : [],
       derivationSteps: [
-        `Slew Rate from datasheet: ${srVal} V/μs = ${srVoltsPerSec.toExponential(2)} V/s`,
+        `Slew Rate from datasheet: ${srVal} V/µs = ${srVoltsPerSec.toExponential(2)} V/s`,
         `Peak output swing V_p = ${vPeak} V`,
         `f_{max} = \\frac{${srVoltsPerSec.toExponential(2)}}{2 \\times \\pi \\times ${vPeak}} = ${formatEngineeringSI(fMaxHz, 'Hz')}`
       ]

@@ -156,7 +156,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'The Bode plot: magnitude and phase against frequency',
-                        caption: 'The same filter seen in the frequency domain. Magnitude stays at 0 dB until fc ≈ 1.0 kHz, passes the −3 dB point there (0.707 Vpp), then falls at −20 dB/decade to 0.10 Vpp (−20 dB) at 10 kHz; phase slides from ≈ 0° through exactly −45° at fc toward −90°. The three marked points on each curve are the lesson’s Measure It readings — the curves between them are the lesson’s own formulas, |H| = 1/√(1 + (f/fc)²) and θ = −arctan(f/fc), plotted.',
+                        caption: 'The same filter seen in the frequency domain. Magnitude stays at 0 dB until fc ≈ 1.0 kHz, passes the −3 dB point there (0.707 Vpp), then falls at −20 dB/decade to 0.10 Vpp (−20 dB) at 10 kHz; phase slides from ≈ 0° through exactly −45° at fc toward the −90° asymptote, reaching ≈ −84.3° at 10 kHz. The three marked points on each curve are the lesson’s Measure It readings — the curves between them are the lesson’s own formulas, |H| = 1/√(1 + (f/fc)²) and θ = −arctan(f/fc), plotted.',
                         diagramId: 'syl-f06-p-rc-bode'
                       }
                     ],
@@ -187,7 +187,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       testPoints: [
                         { point: 'Input vs Output at 100 Hz', probeConnection: 'Ch1 on Input, Ch2 on Output', expectedValue: 'Ch2 = 1.00 Vpp, Phase delay ≈ 0°' },
                         { point: 'Input vs Output at 1 kHz (fc)', probeConnection: 'Ch1 on Input, Ch2 on Output', expectedValue: 'Ch2 = 0.707 Vpp, Phase delay = -45°' },
-                        { point: 'Input vs Output at 10 kHz', probeConnection: 'Ch1 on Input, Ch2 on Output', expectedValue: 'Ch2 = 0.10 Vpp, Phase delay ≈ -90°' }
+                        { point: 'Input vs Output at 10 kHz', probeConnection: 'Ch1 on Input, Ch2 on Output', expectedValue: 'Ch2 = 0.10 Vpp, Phase delay ≈ -84.3°' }
                       ],
                       abnormalReadingNotes: 'If high-frequency signal is not attenuated, check that capacitor is firmly seated in breadboard ground.'
                     },
@@ -534,7 +534,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   (Pushbutton Switch) -----/  --------------------------+-----> [ Logic Gate Input Pin ]
                            |
                          (GND)
-  Switch OPEN:  Input = +5V (Logic HIGH). Current = 0 μA.
+  Switch OPEN:  Input = +5V (Logic HIGH). Current = 0 µA.
   Switch CLOSED: Input = 0V (Logic LOW). Current = 5V / 10k = 0.5 mA.`
                     },
                     curriculumVisuals: [
@@ -599,7 +599,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       level1Simple: 'An unconnected digital pin acts like an antenna picking up static electricity. A pull-up resistor holds it safely at 5V until you press a button.',
                       level2Engineering: 'CMOS inputs feature high input impedance (> 10¹² Ω) with input capacitance C_in ≈ 3 pF to 5 pF. In the linear region (V_in ≈ Vcc/2), both upper P-channel and lower N-channel MOSFETs conduct simultaneously, causing shoot-through (crowbar) current up to dozens of milliamps per gate.',
                       level3Physics: 'The gate dielectric is a nanometer-thin layer of silicon dioxide (SiO2). Ambient electric field displacement charges accumulate on the isolated gate capacitance, creating an uncontrolled electric field in the channel that induces erratic inversion.',
-                      level4Math: 'Noise margins: High-level noise margin NM_H = V_OH(min) - V_IH(min). Low-level noise margin NM_L = V_IL(max) - V_OL(max). For 74HC at 4.5V: V_IH = 3.15V, V_IL = 1.35V. A floating input floats directly into the forbidden undefined zone (1.35V to 3.15V).',
+                      level4Math: 'Noise margins: High-level noise margin NM_H = V_OH(min) - V_IH(min). Low-level noise margin NM_L = V_IL(max) - V_OL(max). For 74HC at 4.5V: V_IH = 3.15V, V_IL = 1.35V. Those thresholds are quoted at 4.5 V; on this lesson’s 5 V bench they scale with supply (0.7/0.3 × Vcc), giving V_IH ≈ 3.5V and V_IL ≈ 1.5V. A floating input floats directly into the forbidden undefined zone (1.35V to 3.15V).',
                       level5Research: 'In sub-10nm FinFET and GAA (Gate-All-Around) nanosheet processors operating at Vdd = 0.7V, static subthreshold leakage currents through inactive gates represent over 30% of total chip power, demanding power gating via sleep transistors.'
                     },
                     punjabiGuide: {
@@ -664,7 +664,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     folderId: 'folder-07-digital-electronics',
                     lessonNumber: 1,
                     title: 'Switch Debouncing with an SR Latch: Eliminating Contact Bounce',
-                    shortDescription: 'Why pressing a physical button registers as 20 clicks on a digital counter, and how a cross-coupled NAND latch locks the state cleanly on the first touch.',
+                    shortDescription: 'Why pressing a physical button can register as 10 to 30 clicks on a digital counter, and how a cross-coupled NAND latch locks the state cleanly on the first touch.',
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['07 Digital Electronics'],
@@ -677,7 +677,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     deepPunjabi: {
                       technicalTerm: 'Switch Debouncing using SR Latch (SR ਲੈਚ ਰਾਹੀਂ ਸਵਿੱਚ ਡੀਬਾਊਂਸਿੰਗ)',
                       simpleEnglish: 'Stopping mechanical buttons from creating multiple false clicks in digital circuits.',
-                      punjabiExplanation: 'ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਮਕੈਨੀਕਲ ਬਟਨ ਨੂੰ ਦਬਾਉਂਦੇ ਹੋ, ਤਾਂ ਉਸਦੀਆਂ ਧਾਤ ਦੀਆਂ ਪਿੰਨਾਂ ਆਪਸ ਵਿੱਚ ਟਕਰਾ ਕੇ 10 ਤੋਂ 20 ਮਿਲੀਸਕਿੰਟ ਤੱਕ ਕਈ ਵਾਰ ਉਛਲਦੀਆਂ (bounce ਹੁੰਦੀਆਂ) ਹਨ। ਤੇਜ਼ ਡਿਜੀਟਲ ਚਿੱਪਾਂ (ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰ ਜਾਂ ਕਾਊਂਟਰ) ਇਸ ਇੱਕੋ ਕਲਿੱਕ ਨੂੰ 20-30 ਵਾਰ ਦਬਾਇਆ ਮੰਨ ਲੈਂਦੀਆਂ ਹਨ। ਦੋ NAND ਗੇਟਾਂ ਨਾਲ ਬਣਿਆ SR ਲੈਚ (SR Latch) ਪਹਿਲੇ ਹੀ ਝਟਕੇ ਤੇ ਆਊਟਪੁੱਟ ਨੂੰ ਲਾਕ (lock) ਕਰ ਦਿੰਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਬਾਕੀ ਸਾਰੇ ਝਟਕੇ ਬੇਅਸਰ ਹੋ ਜਾਂਦੇ ਹਨ।',
+                      punjabiExplanation: 'ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਮਕੈਨੀਕਲ ਬਟਨ ਨੂੰ ਦਬਾਉਂਦੇ ਹੋ, ਤਾਂ ਉਸਦੀਆਂ ਧਾਤ ਦੀਆਂ ਪਿੰਨਾਂ ਆਪਸ ਵਿੱਚ ਟਕਰਾ ਕੇ 5 ਤੋਂ 20 ਮਿਲੀਸਕਿੰਟ ਤੱਕ ਕਈ ਵਾਰ ਉਛਲਦੀਆਂ (bounce ਹੁੰਦੀਆਂ) ਹਨ। ਤੇਜ਼ ਡਿਜੀਟਲ ਚਿੱਪਾਂ (ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰ ਜਾਂ ਕਾਊਂਟਰ) ਇਸ ਇੱਕੋ ਕਲਿੱਕ ਨੂੰ 10-30 ਵਾਰ ਦਬਾਇਆ ਮੰਨ ਲੈਂਦੀਆਂ ਹਨ। ਦੋ NAND ਗੇਟਾਂ ਨਾਲ ਬਣਿਆ SR ਲੈਚ (SR Latch) ਪਹਿਲੇ ਹੀ ਝਟਕੇ ਤੇ ਆਊਟਪੁੱਟ ਨੂੰ ਲਾਕ (lock) ਕਰ ਦਿੰਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਬਾਕੀ ਸਾਰੇ ਝਟਕੇ ਬੇਅਸਰ ਹੋ ਜਾਂਦੇ ਹਨ।',
                       practicalMetaphor: 'ਦਰਵਾਜ਼ੇ ਦੀ ਕੁੰਡੀ ਵਾਂਗ: ਜਦੋਂ ਕੁੰਡੀ ਇੱਕ ਵਾਰ ਡਿੱਗ ਪੈਂਦੀ ਹੈ, ਤਾਂ ਦਰਵਾਜ਼ੇ ਦੇ ਖੜਕਣ ਨਾਲ ਉਹ ਵਾਪਸ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ।'
                     },
                     calculatorRef: {
@@ -725,7 +725,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Contact bounce in, one clean step out',
-                        caption: 'The lesson’s scope check, drawn: the raw contact bursts with 10 to 30 erratic pulses between 0 V and 5 V over a 12 ms window, inside the lesson’s 5–20 ms bounce range — enough for an undebounced counter to advance 3–15 counts on a single press. The latch output Q steps exactly once, at the very first touch, because every later bounce leaves both inputs HIGH in the HOLD state.',
+                        caption: 'The lesson’s scope check, drawn: the raw contact bursts with 10 to 30 erratic pulses between 0 V and 5 V over a 12 ms window, inside the lesson’s 5–20 ms bounce range — enough for an undebounced counter to advance 10–30 counts on a single press. The latch output Q steps exactly once, at the very first touch, because every later bounce leaves both inputs HIGH in the HOLD state.',
                         diagramId: 'syl-f07-p-bounce-debounce'
                       }
                     ],
@@ -771,7 +771,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       level1Simple: 'Physical buttons vibrate when you press them. A latch remembers the very first tap and ignores all vibrations.',
                       level2Engineering: 'Because an SPDT switch is break-before-make, when moving from position A to B, it disconnects from A first (held high by pull-up). The moment it strikes contact B for the very first microsecond, ~R is pulled low, flipping Q to 0. When contact B bounces in mid-air, both inputs are momentarily high (~S=1, ~R=1), which is the HOLD state of the latch!',
                       level3Physics: 'Mechanical impact of micro-rough gold or copper contacts involves elastic restitution where kinetic energy forces momentary separation until damping ceases contact motion.',
-                      level4Math: 'Maximum bounce duration t_bounce typically ranges from 1 ms to 20 ms. For software debouncing: sample pin twice separated by delay t_delay > t_bounce (e.g. 25 ms), or implement an exponential moving average filter.',
+                      level4Math: 'Maximum bounce duration t_bounce typically ranges from 5 ms to 20 ms (the range used throughout this lesson). For software debouncing: sample pin twice separated by delay t_delay > t_bounce (e.g. 25 ms), or implement an exponential moving average filter.',
                       level5Research: 'Capacitive touch sensors (e.g. projected capacitive touchscreens) and Hall-effect solid-state switches have zero mechanical contacts, fundamentally eliminating contact bounce physics at the expense of continuous analog sensing current.'
                     },
                     punjabiGuide: {
@@ -1066,7 +1066,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     deepPunjabi: {
                       technicalTerm: 'Metastability & Dual Synchronizer (ਮੈਟਾਸਟੇਬਿਲਟੀ ਅਤੇ ਸਿੰਕ੍ਰੋਨਾਈਜ਼ਰ)',
                       simpleEnglish: 'When a digital memory chip gets confused because a signal changed right at the clock tick.',
-                      punjabiExplanation: 'ਡਿਜੀਟਲ ਚਿੱਪਾਂ ਵਿੱਚ ਫਲਿੱਪ-ਫਲਾਪ (Flip-Flop) ਕਲਾਕ ਟਿੱਕ (Clock edge) ਤੇ ਡਾਟਾ ਸੇਵ ਕਰਦੇ ਹਨ। ਜੇਕਰ ਬਾਹਰੋਂ ਆਉਣ ਵਾਲਾ ਸਿਗਨਲ ਬਿਲਕੁਲ ਉਸੇ ਨੈਨੋਸਕਿੰਟ ਤੇ ਬਦਲ ਜਾਵੇ, ਤਾਂ ਫਲਿੱਪ-ਫਲਾਪ ਉਲਝਣ ਵਿੱਚ ਪੈ ਜਾਂਦਾ ਹੈ ਅਤੇ 0 ਅਤੇ 1 ਦੇ ਵਿਚਕਾਰ ਅੱਧ-ਵਿਚਾਲੇ (ਜਿਵੇਂ 2.5V) ਫਸ ਜਾਂਦਾ ਹੈ। ਇਸਨੂੰ ਮੈਟਾਸਟੇਬਿਲਟੀ (Metastability) ਕਹਿੰਦੇ ਹਨ। ਇਸ ਤੋਂ ਬਚਣ ਲਈ ਲੜੀਵਾਰ ਦੋ ਫਲਿੱਪ-ਫਲਾਪ (Dual-Stage Synchronizer) ਵਰਤੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਸਿਸਟਮ ਕਰੈਸ਼ ਨਾ ਹੋਵੇ।',
+                      punjabiExplanation: 'ਡਿਜੀਟਲ ਚਿੱਪਾਂ ਵਿੱਚ ਫਲਿੱਪ-ਫਲਾਪ (Flip-Flop) ਕਲਾਕ ਟਿੱਕ (Clock edge) ਤੇ ਡਾਟਾ ਸੇਵ ਕਰਦੇ ਹਨ। ਜੇਕਰ ਬਾਹਰੋਂ ਆਉਣ ਵਾਲਾ ਸਿਗਨਲ ਬਿਲਕੁਲ ਉਸੇ ਨੈਨੋਸਕਿੰਟ ਤੇ ਬਦਲ ਜਾਵੇ, ਤਾਂ ਫਲਿੱਪ-ਫਲਾਪ ਉਲਝਣ ਵਿੱਚ ਪੈ ਜਾਂਦਾ ਹੈ ਅਤੇ 0 ਅਤੇ 1 ਦੇ ਵਿਚਕਾਰ ਅੱਧ-ਵਿਚਾਲੇ (ਜਿਵੇਂ 2.3V) ਫਸ ਜਾਂਦਾ ਹੈ। ਇਸਨੂੰ ਮੈਟਾਸਟੇਬਿਲਟੀ (Metastability) ਕਹਿੰਦੇ ਹਨ। ਇਸ ਤੋਂ ਬਚਣ ਲਈ ਲੜੀਵਾਰ ਦੋ ਫਲਿੱਪ-ਫਲਾਪ (Dual-Stage Synchronizer) ਵਰਤੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਸਿਸਟਮ ਕਰੈਸ਼ ਨਾ ਹੋਵੇ।',
                       practicalMetaphor: 'ਸਿੱਕਾ ਸੁੱਟਣ ਤੇ ਚਿੱਤ ਜਾਂ ਪੱਟ ਆਉਣ ਦੀ ਬਜਾਏ ਧਾਰ ਦੇ ਭਾਰ ਖੜ੍ਹਾ ਰਹਿ ਜਾਣਾ।'
                     },
                     calculatorRef: {
@@ -1154,7 +1154,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'When two clocks are running at different speeds, chips need a two-door airlock to pass data safely without getting confused.',
-                      level2Engineering: 'The Mean Time Between Failures (MTBF) of a synchronizer is given by MTBF = exp(t_resolve / τ) / (T0 * f_clk * f_data), where τ is the time constant of the regenerative latch loop and t_resolve is the available slack time (t_clk - t_setup). Adding a second flip-flop increases t_resolve by an entire clock period, exponentiating MTBF by billions.',
+                      level2Engineering: 'The Mean Time Between Failures (MTBF) of a synchronizer is given by MTBF = exp(t_resolve / τ) / (T0 * f_clk * f_data), where τ is the time constant of the regenerative latch loop and t_resolve is the available slack time (t_clk - t_setup). Adding a second flip-flop increases t_resolve by an entire clock period, raising MTBF from seconds to thousands of years.',
                       level3Physics: 'Inside the cross-coupled inverter loop, there is an unstable equilibrium saddle point where dV/dt = 0. The output voltage evolves as V(t) = V_mid + ΔV0 * exp(t / τ), where ΔV0 is the infinitesimal voltage differential caused by thermal noise.',
                       level4Math: 'For multi-bit buses, synchronizing individual bits independently causes catastrophic data skew (e.g. counting from 0111 to 1000 can sample 1111 or 0000 in transit). Multi-bit clock domain crossing MUST use Gray code pointers or an asynchronous FIFO handshake.',
                       level5Research: 'Asynchronous quasi-delay-insensitive (QDI) and bundled-data clockless circuits completely eliminate clock distribution networks, replacing global clocks with localized Request-Acknowledge four-phase handshakes.'
@@ -1177,11 +1177,11 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                           'Because it changes the logic from active-low to active-high.'
                         ],
                         correctIndex: 1,
-                        explanation: 'The probability of a flip-flop remaining metastable decays exponentially with time: exp(-t_resolve / tau). Adding a second stage increases resolution time by a whole clock cycle, increasing MTBF from seconds to millennia.',
+                        explanation: 'The probability of a flip-flop remaining metastable decays exponentially with time: exp(-t_resolve / tau). Adding a second stage increases resolution time by a whole clock cycle, increasing MTBF from seconds to thousands of years.',
                         difficulty: 'HARD'
                       }
                     ],
-                    oneLineRevisionNote: 'A dual-stage D-flip-flop synchronizer protects clock domain crossings by giving metastable outputs a full clock cycle to resolve.'
+                    oneLineRevisionNote: 'A dual-stage D-flip-flop synchronizer protects clock domain crossings by giving metastable outputs a full clock cycle to resolve. See also Folder 19, ‘The Danger of Metastability: Why Asynchronous Signals Crash FPGAs’, which revisits metastability for FPGA clock-domain crossing (CDC) between independent clock domains, rather than this lesson’s 74HC74 discrete bench.'
                   }
                 ]
               }
@@ -1207,7 +1207,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     estimatedHours: 45,
     prerequisites: ['01 Electronics Foundations', '07 Digital Electronics', '08 Computer Hardware & Digital Systems'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-07-digital-electronics', 'folder-08-computer-hardware'],
-    relatedComponents: ['ATmega328P', 'STM32F401 / STM32F103 (BluePill)', 'ESP32-WROOM', 'Logic Level Shifter', '0.1μF Decoupling Caps'],
+    relatedComponents: ['ATmega328P', 'STM32F401 / STM32F103 (BluePill)', 'ESP32-WROOM', 'Logic Level Shifter', '0.1µF Decoupling Caps'],
     relatedBooks: [
       {
         bookId: 'practical-electronics-inventors',
@@ -1256,7 +1256,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
         title: 'Project 9: Low-Power Environmental Data Logger with Deep Sleep',
         level: 'Intermediate',
         description: 'Design a battery-operated environmental logger sampling temperature, humidity, and barometric pressure every 60 seconds, writing to an SPI Flash or SD card, and surviving for over 6 months on a single 18650 cell.',
-        specifications: ['Average sleep current: < 15 μA', 'Sensor sampling via I2C every 60s', 'Brown-out detection and battery voltage monitoring'],
+        specifications: ['Average sleep current: < 15 µA', 'Sensor sampling via I2C every 60s', 'Brown-out detection and battery voltage monitoring'],
         schematicConcept: 'STM32 or ESP32 with external RTC wake-up timer, low-quiescent LDO (MCP1700), and MOSFET-switched sensor power rail.',
         billOfMaterials: ['ESP32 or STM32 MCU board', 'BME280 I2C sensor', 'MicroSD SPI card adapter', 'MCP1700 3.3V LDO regulator'],
         status: 'AVAILABLE',
@@ -1296,7 +1296,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     folderId: 'folder-09-microcontrollers',
                     lessonNumber: 1,
                     title: 'Understanding the I2C Bus: Open-Drain and Pull-Up Resistors',
-                    shortDescription: 'How two wires (SDA and SCL) connect up to 127 sensors using open-drain outputs and pull-up resistors without bus conflict.',
+                    shortDescription: 'How two wires (SDA and SCL) connect up to 112 devices (112 usable 7-bit addresses) using open-drain outputs and pull-up resistors without bus conflict.',
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['07 Digital Electronics', '08 Computer Hardware & Digital Systems'],
@@ -1554,7 +1554,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
   Source (MOSFET) -------------> GND`,
                       wiringSteps: [
                         'Connect MCU Pin (Timer 1 OC1A output, Pin 9 on Arduino) through a 100 Ω resistor to the Gate of the IRLZ44N MOSFET.',
-                        'Connect a 100 kΩ pull-down resistor from Gate to GND to prevent conduction during MCU boot/reset.',
+                        'Connect a 100 kΩ pull-down resistor from Gate to GND to prevent conduction during MCU boot/reset. (The MOSFET-switch lesson uses 10 kΩ in the same role — both values work: 100 kΩ loads the MCU pin less, while 10 kΩ holds the gate down more firmly against coupled noise.)',
                         'Connect Source of MOSFET to common GND.',
                         'Connect 12V DC motor between +12V rail and Drain of MOSFET.',
                         'Install 1N5819 Schottky diode antiparallel across motor terminals (cathode to +12V, anode to Drain) for inductive kickback protection.',
@@ -1634,7 +1634,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     estimatedHours: 45,
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '04 Analog Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-04-analog-electronics'],
-    relatedComponents: ['IRFZ44N / IRLZ44N MOSFET', 'IR2104 Gate Driver IC', 'Schottky Diode (SS34, 1N5822)', 'Toroidal Inductor (100μH 3A)', 'Low-ESR Electrolytic Caps'],
+    relatedComponents: ['IRFZ44N / IRLZ44N MOSFET', 'IR2104 Gate Driver IC', 'Schottky Diode (SS34, 1N5822)', 'Toroidal Inductor (100µH 3A)', 'Low-ESR Electrolytic Caps'],
     relatedBooks: [
       {
         bookId: 'practical-electronics-inventors',
@@ -1665,12 +1665,12 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
         title: 'Lab 10.1: Building a Discrete Buck Step-Down Converter on a Breadboard',
         objective: 'Construct a 12V to 5V DC-DC step-down buck converter using a 555 timer for PWM, a high-side gate driver (bootstrap) stage driving an N-channel MOSFET, power inductor, and fast Schottky diode, and measure electrical efficiency.',
         equipment: ['Oscilloscope', 'Bench DC Supply (12V 2A)', 'DMM (Input & Output Current)', 'Variable Load Resistor'],
-        components: ['IRLZ44N Logic-Level MOSFET', 'High-Side Gate Driver IC (bootstrap, e.g. IR2104)', '1N5822 3A Schottky Diode', '100 μH 3A Power Inductor', '470 μF Low-ESR Capacitor', 'NE555 Timer IC'],
+        components: ['IRLZ44N Logic-Level MOSFET', 'High-Side Gate Driver IC (bootstrap, e.g. IR2104)', '1N5822 3A Schottky Diode', '100 µH 3A Power Inductor', '470 µF Low-ESR Capacitor', 'NE555 Timer IC'],
         safetyWarnings: ['Inductor and MOSFET can reach > 70°C under heavy load! Do not touch with bare fingers during operation.'],
         procedureSteps: [
           '1. Configure NE555 timer to produce a 50 kHz PWM signal with 41.7% duty cycle (D = Vout / Vin = 5 V / 12 V).',
           '2. Connect the 555 output to the input of a high-side gate driver (bootstrap) stage, and connect the driver output to the gate of the MOSFET switch. Do NOT connect the 555 (logic-level PWM) output directly to the gate of the high-side MOSFET.',
-          '3. Connect 12V input -> MOSFET switch -> 100 μH inductor -> 470 μF filter cap -> Output load.',
+          '3. Connect 12V input -> MOSFET switch -> 100 µH inductor -> 470 µF filter cap -> Output load.',
           '4. Install 1N5822 Schottky freewheeling diode between inductor input node and GND (cathode to inductor).',
           '5. Measure input power Pin = Vin × Iin and output power Pout = Vout × Iout; calculate efficiency η = Pout / Pin.'
         ],
@@ -1687,7 +1687,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
         description: 'Design and assemble a high-efficiency synchronous buck converter (dual N-channel MOSFETs) controlled by an MCU implementing Perturb & Observe Maximum Power Point Tracking (MPPT) for 12V Lead-Acid/LiFePO4 batteries.',
         specifications: ['Input: 18V - 25V Solar PV', 'Output: 14.4V Absorption / 13.6V Float', 'Efficiency: > 94% at 3A charge current', 'High-side bootstrap gate drive via IR2104'],
         schematicConcept: 'Microcontroller ADC reading PV voltage/current -> PWM generator -> IR2104 half-bridge driver -> High-side & Low-side MOSFETs -> LC filter.',
-        billOfMaterials: ['2x IRFZ44N or IRLZ44N MOSFETs', '1x IR2104 half-bridge driver IC', '1x 47 μH 10A toroid inductor', 'ACS712 current sensor'],
+        billOfMaterials: ['2x IRFZ44N or IRLZ44N MOSFETs', '1x IR2104 half-bridge driver IC', '1x 47 µH 10A toroid inductor', 'ACS712 current sensor'],
         status: 'AVAILABLE',
         estimatedHours: 10
       }
@@ -1729,7 +1729,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 35,
                     prerequisites: ['02 Basic Components', '04 Analog Electronics'],
-                    keyComponents: ['Power MOSFET', '100μH Inductor', 'Schottky Diode', 'Low-ESR Cap'],
+                    keyComponents: ['Power MOSFET', '100µH Inductor', 'Schottky Diode', 'Low-ESR Cap'],
                     whatIsIt: 'A Buck converter is a switch-mode DC-to-DC power converter that steps down voltage while stepping up current with efficiencies typically between 85% and 96%.',
                     whyDoWeNeedIt: 'A linear regulator dropping 24V to 5V at 2A wastes (24V - 5V) × 2A = 38 Watts as blistering heat! A buck converter performs the same conversion wasting less than 1.5 Watts.',
                     physicalIntuition: 'Think of a playground swing: instead of pushing continuously, you give it short periodic shoves. The momentum of the swing (like magnetic energy in the inductor) keeps it moving smoothly between pushes.',
@@ -1739,9 +1739,9 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       type: 'circuit',
                       title: 'Buck Converter Topologies and the Two Switching Intervals',
                       description: 'Interval 1 (Switch ON): current flows from Vin through Inductor to Load. Interval 2 (Switch OFF): inductor current continues through Schottky diode.',
-                      asciiArt: `  (+ Vin = 12V) ---[ Electronic Switch S ]---+----[ Inductor L = 100 μH ]---+---> (+ Vout = 5V)
+                      asciiArt: `  (+ Vin = 12V) ---[ Electronic Switch S ]---+----[ Inductor L = 100 µH ]---+---> (+ Vout = 5V)
                                              |                              |
-                                      [<| Schottky Diode D]           [ Capacitor C = 470 μF ]
+                                      [<| Schottky Diode D]           [ Capacitor C = 470 µF ]
                                              |                              |
   (GND) -------------------------------------+------------------------------+---> (GND)
   
@@ -1772,8 +1772,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         { name: 'N-Channel MOSFET', value: 'IRLZ44N' },
                         { name: 'High-Side Gate Driver (bootstrap)', value: 'e.g. IR2104 — required between PWM source and Q1 gate' },
                         { name: 'Schottky Rectifier Diode', value: '1N5822 (3A 40V)' },
-                        { name: 'Toroid Power Inductor', value: '100 μH 3A' },
-                        { name: 'Output Electrolytic Cap', value: '470 μF 25V Low-ESR' }
+                        { name: 'Toroid Power Inductor', value: '100 µH 3A' },
+                        { name: 'Output Electrolytic Cap', value: '470 µF 25V Low-ESR' }
                       ],
                       schematicAscii: `  Vin ---[ Switch Q1 ]---+---[ L ]---+--- Vout
                       |           |
@@ -1782,8 +1782,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                      GND         GND
   PWM source ---[ High-side gate driver (bootstrap) ]---> Gate of Q1 — do NOT connect PWM directly to the gate`,
                       wiringSteps: [
-                        'Place 100 μH inductor between switching node and Vout rail.',
-                        'Connect 470 μF capacitor across Vout and GND.',
+                        'Place 100 µH inductor between switching node and Vout rail.',
+                        'Connect 470 µF capacitor across Vout and GND.',
                         'Connect 1N5822 Schottky diode with anode to GND and cathode to switching node.',
                         'Connect MOSFET switch Q1 (IRLZ44N) between Vin and switching node — Q1 is the high-side switch, so its source rides on the switching node.',
                         'Fit a high-side gate driver (bootstrap) stage between the PWM source and Q1 gate, wired PWM source → driver → Q1 gate. Do NOT connect the logic-level PWM directly to the gate of the high-side FET: with its source on the switch node it would act only as a source follower, could never fully enhance, and the build cannot regulate as a direct-drive build.',
@@ -1881,7 +1881,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 35,
                     prerequisites: ['02 Basic Components', '10 Power Electronics'],
-                    keyComponents: ['Power MOSFET (IRLZ44N)', '100μH Toroid Inductor', 'Schottky Diode (1N5822)', 'Low-ESR Filter Cap'],
+                    keyComponents: ['Power MOSFET (IRLZ44N)', '100µH Toroid Inductor', 'Schottky Diode (1N5822)', 'Low-ESR Filter Cap'],
                     whatIsIt: 'A Boost converter is a switch-mode DC-to-DC power converter that steps up an input voltage to a higher output voltage while stepping down current, conserving energy according to Pin ≈ Pout.',
                     whyDoWeNeedIt: 'Batteries produce low DC voltages (e.g. 3.7V from a Li-ion cell or 1.2V from an NiMH cell). White LEDs require 3.2V, USB devices need 5.0V, and audio amplifiers need 24V. A boost converter creates these higher voltages with over 90% efficiency without needing multiple heavy battery cells.',
                     physicalIntuition: 'A hydraulic ram pump: low-pressure water flows through a pipe, and when a valve suddenly slams shut, the momentum of the moving water forces a smaller volume of water up to a much higher reservoir.',
@@ -1909,9 +1909,9 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       type: 'circuit',
                       title: 'Boost Step-Up Converter Topology and Energy Flow',
                       description: 'Switch ON: Inductor charges from Vin to GND. Switch OFF: Inductor kicks, adding its forward EMF in series with Vin through the diode into the output.',
-                      asciiArt: `  (+ Vin = 5V) ---[ Inductor L = 100 μH ]---+--->|---[ Schottky Diode ]---+---> (+ Vout = 12V)
+                      asciiArt: `  (+ Vin = 5V) ---[ Inductor L = 100 µH ]---+--->|---[ Schottky Diode ]---+---> (+ Vout = 12V)
                                             |                             |
-                                      [ MOSFET Switch S ]           [ Capacitor C = 470 μF ]
+                                      [ MOSFET Switch S ]           [ Capacitor C = 470 µF ]
                                             |                             |
   (GND) ------------------------------------+-----------------------------+---> (GND)
   
@@ -1933,17 +1933,17 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'One period of iL, and Vout as a hyperbola in D',
-                        caption: 'Inside one 20 µs period at 50 kHz the gate is ON for 58% of the time: iL ramps up gently under +5 V, then falls steeply under −7 V in the shorter OFF interval — the two volt-second areas balance, with ΔIL ≈ 0.58 A peak-to-peak. Below, why boost gain explodes: Vout = Vin / (1 − D) is a hyperbola, passing 10.0 V at D = 0.5, this lesson’s 12.0 V at D = 58%, and the practice question’s 12.5 V at D = 0.60, then racing toward infinity in theory while real losses limit practical gain to about 5× (Go Deeper).',
+                        caption: 'Inside one 20 µs period at 50 kHz the gate is ON for 58% of the time: iL ramps up gently under +5 V, then falls steeply under −7 V in the shorter OFF interval — the two volt-second areas balance, with ΔIL ≈ 0.58 A peak-to-peak. Below, why boost gain explodes: Vout = Vin / (1 − D) is a hyperbola, passing 10.0 V at D = 0.5, this lesson’s 12.0 V at D ≈ 58% (58.3%), and the practice question’s 12.5 V at D = 0.60, then racing toward infinity in theory while real losses limit practical gain to about 5× (Go Deeper).',
                         diagramId: 'syl-f10-p-boost-waveforms'
                       }
                     ],
                     buildIt: {
                       components: [
                         { name: 'N-Channel Logic MOSFET', value: 'IRLZ44N or STP55NF06L' },
-                        { name: 'Power Toroid Inductor', value: '100 μH 3A rating' },
+                        { name: 'Power Toroid Inductor', value: '100 µH 3A rating' },
                         { name: 'Schottky Barrier Diode', value: '1N5822 (3A 40V)' },
-                        { name: 'Low-ESR Output Capacitor', value: '470 μF 35V' },
-                        { name: 'Input Decoupling Capacitor', value: '100 μF 25V' }
+                        { name: 'Low-ESR Output Capacitor', value: '470 µF 35V' },
+                        { name: 'Input Decoupling Capacitor', value: '100 µF 25V' }
                       ],
                       schematicAscii: `  Vin ---[ Inductor ]---+--->| (Diode) ---> Vout
                         |                     |
@@ -1951,12 +1951,12 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         |                     |
                        GND                   GND`,
                       wiringSteps: [
-                        'Connect positive terminal of 5V DC supply through 100 μH power inductor to the Drain of the MOSFET.',
+                        'Connect positive terminal of 5V DC supply through 100 µH power inductor to the Drain of the MOSFET.',
                         'Connect Source of MOSFET to power ground.',
                         'Connect anode of 1N5822 Schottky diode to MOSFET Drain; connect cathode to output positive terminal.',
-                        'Connect 470 μF 35V capacitor between diode cathode and ground.',
-                        'Connect 100 kΩ pull-down resistor from Gate to Source.',
-                        'Apply 50 kHz PWM (58% duty cycle) to MOSFET Gate: verify clean 12.0V DC across output capacitor!'
+                        'Connect 470 µF 35V capacitor between diode cathode and ground.',
+                        'Connect 100 kΩ pull-down resistor from Gate to Source (the MOSFET-switch lesson uses 10 kΩ in the same role; both values work — 100 kΩ loads the driver less, while 10 kΩ holds the gate more firmly against coupled noise).',
+                        'Apply 50 kHz PWM (≈58% duty cycle — exactly 58.3% for an ideal 12.0 V) to MOSFET Gate: verify clean ≈12.0V DC across output capacitor!'
                       ],
                       powerSupply: '5V DC 2A Bench Supply',
                       safetyNotes: ['Never operate a boost converter in open-loop without an output load or over-voltage protection; voltage can rise beyond 100V and explode the output capacitor!']

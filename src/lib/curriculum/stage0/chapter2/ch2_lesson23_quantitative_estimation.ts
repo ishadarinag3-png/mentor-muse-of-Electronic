@@ -22,7 +22,7 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
   intuitionAnalogy: 'Think of mental estimation like currency exchange mental math: if you know $1 USD ≈ 80 INR, you can instantly estimate whether a 2,400 INR item is roughly $30 without writing long-division equations on paper. In electronics, knowing that "1 kΩ across 1V is 1 mA" gives you an instant mental conversion rate for every node on a circuit board.',
   microscopicPhysics: 'Mental shortcuts work because the decimal prefixes of SI units cancel in clean multiples of 10³: [V] / [kΩ] = 10⁰ / 10³ = 10⁻³ [A] = [mA]. Similarly, [V] × [mA] = 10⁰ × 10⁻³ = 10⁻³ [W] = [mW]. Memorizing these decimal alignment pairs bypasses scientific notation arithmetic entirely.',
   formalDefinition: 'Quantitative estimation in electronics is the application of dimensional shortcut rules, standardized order-of-magnitude anchors, and linear thermal/electrical approximations to rapidly evaluate circuit behavior without exact computer simulation.',
-  coreTheory: 'The 6 Master Mental Calculation Rules of Electronics:\n\n1. The Universal Current Rule:\n   \\frac{\\text{Volts}}{\\text{kilo-Ohms}} = \\text{milli-Amperes} \\quad \\left( \\frac{\\text{V}}{\\text{k}\\Omega} = \\text{mA} \\right)\n   - 5 V across 1 kΩ = 5 mA\n   - 3.3 V across 3.3 kΩ = 1 mA\n   - 12 V across 2 kΩ = 6 mA\n   - 5 V across 10 kΩ = 0.5 mA = 500 μA\n   - 5 V across 100 kΩ = 50 μA\n   - 5 V across 1 MΩ = 5 μA\n\n2. The High-Impedance Current Rule:\n   \\frac{\\text{Volts}}{\\text{Mega-Ohms}} = \\text{micro-Amperes} \\quad \\left( \\frac{\\text{V}}{\\text{M}\\Omega} = \\mu\\text{A} \\right)\n   - 3.3 V across 1 MΩ = 3.3 μA\n   - 12 V across 4.7 MΩ ≈ 2.5 μA\n\n3. The Universal Power Rule:\n   \\text{Volts} \\times \\text{milli-Amperes} = \\text{milli-Watts} \\quad (\\text{V} \\times \\text{mA} = \\text{mW})\n   - 5 V at 20 mA = 100 mW\n   - 3.3 V at 10 mA = 33 mW\n   - 12 V at 100 mA = 1,200 mW = 1.2 Watts\n   - 24 V at 50 mA = 1.2 Watts\n\n4. The 5V Power Anchor for Standard Resistors:\n   \\text{At 5.0 V Supply: } P = \\frac{25}{R}\n   - R = 100 Ω => P = 25 / 100 = 0.25 W = 250 mW (Max rating for 1/4W resistor!)\n   - R = 220 Ω => P = 25 / 220 ≈ 114 mW (Safe for 1/8W or 1/4W)\n   - R = 470 Ω => P = 25 / 470 ≈ 53 mW\n   - R = 1 kΩ => P = 25 / 1000 = 25 mW\n\n5. The PCB Trace Current Rule (IPC-2221 Standard Approximation):\n   - For standard 1-oz copper (35 μm thickness) with a safe 10°C temperature rise:\n   \\text{Trace Width} \\approx 1.0\\text{ mm per 1.0 Ampere of DC Current}\n   - 0.25 mm (10 mil) trace ≈ 0.3 A max\n   - 0.50 mm (20 mil) trace ≈ 0.6 A max\n   - 1.0 mm (40 mil) trace ≈ 1.2 A max\n   - 2.5 mm (100 mil) trace ≈ 3.0 A max\n\n6. The Battery Runtime Rule:\n   \\text{Runtime (hours)} \\approx \\frac{\\text{Battery Capacity (mAh)}}{\\text{Average Load Current (mA)}} \\times 0.85 \\quad (\\text{85\\% usable derating factor})\n   - 2000 mAh battery powering 50 mA sensor: Runtime ≈ 2000 / 50 × 0.85 = 34 hours.',
+  coreTheory: 'The 6 Master Mental Calculation Rules of Electronics:\n\n1. The Universal Current Rule:\n   \\frac{\\text{Volts}}{\\text{kilo-Ohms}} = \\text{milli-Amperes} \\quad \\left( \\frac{\\text{V}}{\\text{k}\\Omega} = \\text{mA} \\right)\n   - 5 V across 1 kΩ = 5 mA\n   - 3.3 V across 3.3 kΩ = 1 mA\n   - 12 V across 2 kΩ = 6 mA\n   - 5 V across 10 kΩ = 0.5 mA = 500 µA\n   - 5 V across 100 kΩ = 50 µA\n   - 5 V across 1 MΩ = 5 µA\n\n2. The High-Impedance Current Rule:\n   \\frac{\\text{Volts}}{\\text{Mega-Ohms}} = \\text{micro-Amperes} \\quad \\left( \\frac{\\text{V}}{\\text{M}\\Omega} = \\mu\\text{A} \\right)\n   - 3.3 V across 1 MΩ = 3.3 µA\n   - 12 V across 4.7 MΩ ≈ 2.5 µA\n\n3. The Universal Power Rule:\n   \\text{Volts} \\times \\text{milli-Amperes} = \\text{milli-Watts} \\quad (\\text{V} \\times \\text{mA} = \\text{mW})\n   - 5 V at 20 mA = 100 mW\n   - 3.3 V at 10 mA = 33 mW\n   - 12 V at 100 mA = 1,200 mW = 1.2 Watts\n   - 24 V at 50 mA = 1.2 Watts\n\n4. The 5V Power Anchor for Standard Resistors:\n   \\text{At 5.0 V Supply: } P = \\frac{25}{R}\n   - R = 100 Ω => P = 25 / 100 = 0.25 W = 250 mW (Max rating for 1/4W resistor!)\n   - R = 220 Ω => P = 25 / 220 ≈ 114 mW (Safe for 1/8W or 1/4W)\n   - R = 470 Ω => P = 25 / 470 ≈ 53 mW\n   - R = 1 kΩ => P = 25 / 1000 = 25 mW\n\n5. The PCB Trace Current Rule (Conservative Shop Rule of Thumb — not IPC figures):\n   - For standard 1-oz copper (35 µm thickness) with a safe 10°C temperature rise:\n   \\text{Trace Width} \\approx 1.0\\text{ mm per 1.0 Ampere of DC Current}\n   - 0.25 mm (10 mil) trace ≈ 0.3 A max\n   - 0.50 mm (20 mil) trace ≈ 0.6 A max\n   - 1.0 mm (40 mil) trace ≈ 1.2 A max\n   - 2.5 mm (100 mil) trace ≈ 3.0 A max\n   - These rounded values are a deliberately conservative shop rule of thumb (roughly 1 mm per 1 A), NOT figures from any IPC standard: the IPC-2221 formula taught in Lesson 4 gives higher values for the same widths (about 0.87 A, 1.44 A, 2.38 A and 4.63 A respectively). Designing to the lower shop values errs on the safe side.\n\n6. The Battery Runtime Rule:\n   \\text{Runtime (hours)} \\approx \\frac{\\text{Battery Capacity (mAh)}}{\\text{Average Load Current (mA)}} \\times 0.85 \\quad (\\text{85\\% usable derating factor})\n   - 2000 mAh battery powering 50 mA sensor: Runtime ≈ 2000 / 50 × 0.85 = 34 hours.',
   mathematicalModel: [
     {
       id: 'eq-mental-current-rule',
@@ -71,12 +71,12 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
       'Battery': '1200 mAh at 6.0 mA avg current'
     },
     stepByStepSolution: [
-      'Step 1: Pull-up current: I = V / R_k = 3.3 V / 10 kΩ = 0.33 mA = 330 μA.',
+      'Step 1: Pull-up current: I = V / R_k = 3.3 V / 10 kΩ = 0.33 mA = 330 µA.',
       'Step 2: Relay coil current: I = 12 V / 0.47 kΩ ≈ 12 / 0.5 ≈ 24 mA (Exact: 12 / 0.47 = 25.5 mA).',
       'Step 3: Relay power: P = V * I ≈ 12 V * 25 mA = 300 mW (0.30 W).',
       'Step 4: Battery runtime: Hours ≈ (1200 mAh * 0.85) / 6.0 mA = 1020 / 6 = 170 hours.\n  Days ≈ 170 / 24 ≈ 7.1 days (~1 week of continuous operation).'
     ],
-    finalAnswer: 'Pull-up current = 330 μA; Relay current ≈ 25.5 mA (Power ≈ 306 mW); Battery Runtime ≈ 7.1 days'
+    finalAnswer: 'Pull-up current = 330 µA; Relay current ≈ 25.5 mA (Power ≈ 306 mW); Battery Runtime ≈ 7.1 days'
   },
   circuitDiagram: {
     title: 'Mental Arithmetic Unit-Cancellation Anchor Grid',
@@ -86,7 +86,7 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
   
     [ VOLTS (V) ]   /   [ KILOHMS (kΩ) ]   ===>   [ MILLIAMPS (mA) ]
        5.0 V        /        1.0 kΩ        ===>         5.0 mA
-       3.3 V        /       10.0 kΩ        ===>         0.33 mA (330 μA)
+       3.3 V        /       10.0 kΩ        ===>         0.33 mA (330 µA)
   
     [ VOLTS (V) ]   x   [ MILLIAMPS (mA) ] ===>   [ MILLIWATTS (mW) ]
        5.0 V        x        20.0 mA       ===>         100 mW (0.1 W)
@@ -184,7 +184,7 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
   troubleshootingMatrix: [
     {
       symptom: 'Battery drains in 4 hours instead of calculated 7 days on prototype IoT board',
-      probableCause: 'Microcontroller firmware never enters low-power sleep mode, drawing continuous 25 mA active current instead of 100 μA average sleep current',
+      probableCause: 'Microcontroller firmware never enters low-power sleep mode, drawing continuous 25 mA active current instead of 100 µA average sleep current',
       diagnosticCheck: 'Connect DMM in DC mA mode in series with battery; measure continuous current draw (reads 24.8 mA continuously)',
       remedy: 'Fix firmware power management timer to enable deep sleep mode between sensor transmissions'
     }

@@ -199,7 +199,7 @@ export const ch3_lesson16_loaded_voltage_dividers: CurriculumLesson = {
   commonMisconceptions: [
     {
       misconception: 'A digital multimeter does not load a circuit because it has high resistance.',
-      scientificReality: 'A standard DMM has an internal resistance of 10 MΩ. While negligible for 1 kΩ circuits, if you measure a megaohm divider (e.g. R1 = 10 MΩ, R2 = 10 MΩ), the DMM creates a 33% loading error, reading 3.33V instead of 5.0V!'
+      scientificReality: 'A standard DMM typically has an internal resistance of 10 MΩ (the usual handheld-DMM figure; actual meters vary). While negligible for 1 kΩ circuits, if you measure a megaohm divider (e.g. R1 = 10 MΩ, R2 = 10 MΩ), the DMM creates a 33% loading error, reading 3.33V instead of 5.0V!'
     },
     {
       misconception: 'You can fix loading by making the divider resistors as small as possible (e.g. 1 Ω).',
@@ -250,7 +250,7 @@ export const ch3_lesson16_loaded_voltage_dividers: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A precision voltage divider with R1 = 100.0 kΩ and R2 = 100.0 kΩ is powered by a 10.00 V reference. (a) What is the theoretical unloaded output voltage? (b) An engineer measures the output with a standard handheld DMM (internal resistance R_meter = 10.0 MΩ). What voltage does the DMM actually display? (c) If the engineer uses an inexpensive older analog multimeter with an internal sensitivity of 20,000 Ω/V on the 10V range (R_meter = 200 kΩ), what voltage will the analog meter indicate?',
+    statement: 'A precision voltage divider with R1 = 100.0 kΩ and R2 = 100.0 kΩ is powered by a 10.00 V reference. (a) What is the theoretical unloaded output voltage? (b) An engineer measures the output with a standard handheld DMM (internal resistance R_meter = 10.0 MΩ — the typical handheld-DMM value, taken as the stated assumption here; actual meters vary). What voltage does the DMM actually display? (c) If the engineer uses an inexpensive older analog multimeter with an internal sensitivity of 20,000 Ω/V on the 10V range (R_meter = 200 kΩ), what voltage will the analog meter indicate?',
     solutionHint: 'For (b), R_bottom = 100k || 10M = 99.01 kΩ. For (c), R_meter = 200 kΩ; R_bottom = 100k || 200k = 66.67 kΩ.',
     numericalAnswer: '(a) Unloaded = 5.000 V; (b) DMM (10MΩ) = 4.975 V (0.5% Error); (c) Analog Meter (200kΩ) = 4.000 V (20.0% Error!).'
   },

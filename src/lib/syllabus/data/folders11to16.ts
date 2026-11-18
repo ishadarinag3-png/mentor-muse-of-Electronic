@@ -119,14 +119,14 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                     visualDiagram: {
                       type: 'circuit',
                       title: 'Primary RCD Snubber Clamping Network',
-                      description: 'When the MOSFET opens, leakage current forces diode D_snub into conduction, charging C_snub and dissipating the spike energy in R_snub.',
+                      description: 'When the MOSFET opens, leakage current forces diode D_snub into conduction, charging C_snub and dissipating the spike energy in R_snub. (R_snub is in parallel with C_snub; that pair is in series with D_snub.)',
                       asciiArt: `  (+ High-Voltage DC Rail = 320V) ----------------------+
                                                         |
                                           +-------------+-------------+
                                           |                           |
-                                      [ R_snub ]                  [ Primary ]
-                                          |                        Winding
-                                      [ C_snub ]                      |
+                                  +---[ R_snub ]---+              [ Primary ]
+                                  |                |               Winding
+                                  +---[ C_snub ]---+                  |
                                           |                           |
                                     [<| D_snub (Fast UF4007) ]        |
                                           |                           |
@@ -493,7 +493,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
       }
     ],
     calculators: [
-      { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance' }
+      { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance — valid only with d in km and f in GHz (with d in km and f in MHz the constant is 32.45, not 92.45)' }
     ],
     workbenchPresets: [
       { presetId: 'ac-impedance-phasor', name: 'Mixer Sum & Difference Frequency Spectra', category: 'AC & Frequency', description: 'Simulate RF and LO intermodulation products' }
@@ -525,7 +525,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Project 13: 40-Meter (7 MHz) Amateur Radio CW Morse Code Transceiver',
         level: 'Advanced',
         description: 'Build a functioning direct-conversion radio transceiver for the 40-meter amateur radio band (7.030 MHz QRP calling frequency) with a crystal oscillator, diode ring mixer, and high-gain audio active filter.',
-        specifications: ['Operating frequency: 7.030 MHz ± 2 kHz', 'Receive sensitivity: < 0.5 μV for 10 dB SNR', 'Transmitter output power: 1.5 Watts RF into 50 Ω', 'Sidetone audio generator included'],
+        specifications: ['Operating frequency: 7.030 MHz ± 2 kHz', 'Receive sensitivity: < 0.5 µV for 10 dB SNR', 'Transmitter output power: 1.5 Watts RF into 50 Ω', 'Sidetone audio generator included'],
         schematicConcept: 'Antenna -> T/R switch -> Bandpass filter -> SA612 direct conversion mixer -> LM386 audio amp -> Power amp (2N3866).',
         billOfMaterials: ['7.030 MHz crystals', 'SA612 mixer IC', 'LM386 audio amp', '2N3866 or BD139 RF power transistor', 'Toroid cores (T37-2, T37-6)'],
         status: 'AVAILABLE',
@@ -965,7 +965,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         objective: 'Create a minimum-geometry CMOS inverter layout using the open-source SkyWater 130nm PDK, verify Design Rule Checks (DRC), and perform parasitic RC extraction.',
         equipment: ['Linux Workstation with KLayout or Magic VLSI CAD software', 'SkyWater 130nm PDK files'],
         components: ['N-well layer', 'Diff layer', 'Poly gate layer', 'Metal 1 contact layer'],
-        safetyWarnings: ['Ensure CAD grid snapping is set to manufacturing lambda (0.005 μm) to avoid non-manufacturable off-grid layout fractures.'],
+        safetyWarnings: ['Ensure CAD grid snapping is set to manufacturing lambda (0.005 µm) to avoid non-manufacturable off-grid layout fractures.'],
         procedureSteps: [
           '1. Draw N-well and P-substrate active diffusion regions.',
           '2. Route continuous polysilicon gate across both N and P diffusions to form self-aligned PMOS and NMOS channels.',
@@ -984,7 +984,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Project 15: 8-Bit Hardware Pseudo-Random Number Generator ASIC for Tiny Tapeout',
         level: 'Professional',
         description: 'Design, synthesize, place-and-route, and sign off an 8-bit Linear Feedback Shift Register (LFSR) digital ASIC macro targeting the Efabless / SkyWater 130nm shuttle via the open-source OpenLane toolflow.',
-        specifications: ['Die area: 100 μm × 160 μm (Tiny Tapeout tile)', 'Clock frequency: > 50 MHz', 'Zero DRC/LVS violations and zero timing violations at worst-case slow-slow corner (125°C, 1.62V)'],
+        specifications: ['Die area: 100 µm × 160 µm (Tiny Tapeout tile)', 'Clock frequency: > 50 MHz', 'Zero DRC/LVS violations and zero timing violations at worst-case slow-slow corner (125°C, 1.62V)'],
         schematicConcept: 'Verilog RTL -> Yosys synthesis -> OpenROAD floorplanning & placement -> CTS -> Routing -> Magic DRC/LVS -> GDSII output.',
         billOfMaterials: ['Verilog RTL source', 'OpenLane configuration script', 'SkyWater 130nm standard cell library'],
         status: 'AVAILABLE',
@@ -1041,11 +1041,11 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       asciiArt: `  (+ VDD Rail) -----------------------+
                                       |
                      [ Source: P+ ]   |
-  Input Gate ===> [ Poly Gate (W_p = 2 μm) ]  PMOS Transistor (Hole current)
+  Input Gate ===> [ Poly Gate (W_p = 2 µm) ]  PMOS Transistor (Hole current)
                      [ Drain:  P+ ]   |
                                       +-----> Output Node (C_load)
                      [ Drain:  N+ ]   |
-  Input Gate ===> [ Poly Gate (W_n = 1 μm) ]  NMOS Transistor (Electron current)
+  Input Gate ===> [ Poly Gate (W_n = 1 µm) ]  NMOS Transistor (Electron current)
                      [ Source: N+ ]   |
                                       |
   (GND Rail) -------------------------+`
@@ -1056,7 +1056,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'The inverter layout: one gate, two widths',
-                        caption: 'The lesson’s SkyWater 130 nm layout pass drawn properly: the PMOS sits in its 2.0 µm × 2.0 µm N-well with P-diffusion width Wp = 1.0 µm, the NMOS sits on the P-substrate with N-diffusion width Wn = 0.42 µm — a ratio of ≈ 2.4 — and one continuous polysilicon gate of length L = 0.15 µm crosses both. The width pays a physics debt: μn ≈ 1400 cm²/(V·s) against μp ≈ 450 cm²/(V·s), so equal channel resistance R_ch = 1/[μ·Cox·(W/L)·(Vgs − Vth)] demands (W/L)p = (μn/μp)·(W/L)n. The lesson’s simplified sketch states the same rule as Wp = 2 µm vs Wn = 1 µm.',
+                        caption: 'The lesson’s SkyWater 130 nm layout pass drawn properly: the PMOS sits in its 2.0 µm × 2.0 µm N-well with P-diffusion width Wp = 1.0 µm, the NMOS sits on the P-substrate with N-diffusion width Wn = 0.42 µm — a ratio of ≈ 2.4 — and one continuous polysilicon gate of length L = 0.15 µm crosses both. The width pays a physics debt: µn ≈ 1400 cm²/(V·s) against µp ≈ 450 cm²/(V·s) are bulk silicon values (bulk ratio ≈ 3.1); the effective channel (surface) mobilities in a MOSFET are lower, ≈500 against ≈200 cm²/(V·s), giving the ≈ 2.5 sizing ratio used in practice, so equal channel resistance R_ch = 1/[µ·Cox·(W/L)·(Vgs − Vth)] demands (W/L)p = (µn/µp)·(W/L)n. The lesson’s simplified sketch states the same rule as Wp = 2 µm vs Wn = 1 µm — a round-number illustration (ratio 2.0); the layout pair above (1.0 µm / 0.42 µm, ratio ≈ 2.4) is the actual sized design used in Build It and Measure It. One rule, two presentations, not two designs.',
                         primary: true,
                         diagramId: 'syl-f15-d-cmos-sizing'
                       },
@@ -1065,7 +1065,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'What the width buys: rise and fall in step',
-                        caption: 'The payoff, in the lesson’s own simulation numbers. Sized PMOS: rise ≈ 35 ps, fall ≈ 34 ps — symmetric, with the switching threshold at Vdd/2 and both noise margins equal (the folder lab’s extraction reads ≈ 35 ps / ≈ 28 ps under a 10 fF load). Undersized PMOS: the lesson’s abnormal reading — a ≈ 90 ps rise against a ≈ 30 ps fall — which drags the threshold below Vdd/2, skews duty cycles and degrades noise margin. Delay itself scales as tp = 0.69·R_eff·C_load; width is how R_eff is bought down.',
+                        caption: 'The payoff, in the lesson’s own simulation numbers. Sized PMOS: rise ≈ 35 ps, fall ≈ 34 ps — symmetric, with the switching threshold at Vdd/2 and both noise margins equal (the folder lab’s extraction reads ≈ 35 ps / ≈ 28 ps under its stated 10 fF load — a different load condition from the simulation pair above, which is why the fall time differs; it is the same sized inverter, not a second design). Undersized PMOS: the lesson’s abnormal reading — a ≈ 90 ps rise against a ≈ 30 ps fall — which drags the threshold below Vdd/2, skews duty cycles and degrades noise margin. Delay itself scales as tp = 0.69·R_eff·C_load; width is how R_eff is bought down.',
                         diagramId: 'syl-f15-p-cmos-edges'
                       }
                     ],
@@ -1076,15 +1076,15 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       ],
                       schematicAscii: `  Layout Layers:
   1. N-Well box for PMOS
-  2. Active diffusion: P-diff (top, width 1.0μm), N-diff (bottom, width 0.42μm)
-  3. Vertical Polysilicon line crossing both diffusions (length 0.15μm)
+  2. Active diffusion: P-diff (top, width 1.0µm), N-diff (bottom, width 0.42µm)
+  3. Vertical Polysilicon line crossing both diffusions (length 0.15µm)
   4. Metal 1 contacts to VDD, GND, In, Out`,
                       wiringSteps: [
                         'Open layout editor with 130nm technology file loaded.',
-                        'Draw N-Well box: 2.0 μm × 2.0 μm.',
-                        'Place P-diffusion strip inside N-Well with width W_p = 1.0 μm.',
-                        'Place N-diffusion strip on P-substrate with width W_n = 0.42 μm (Ratio W_p/W_n ≈ 2.4).',
-                        'Draw continuous Polysilicon strip through both gates with length L = 0.15 μm.',
+                        'Draw N-Well box: 2.0 µm × 2.0 µm.',
+                        'Place P-diffusion strip inside N-Well with width W_p = 1.0 µm.',
+                        'Place N-diffusion strip on P-substrate with width W_n = 0.42 µm (Ratio W_p/W_n ≈ 2.4).',
+                        'Draw continuous Polysilicon strip through both gates with length L = 0.15 µm.',
                         'Place contacts and run DRC check: verify zero errors.'
                       ],
                       powerSupply: '1.8V Core VDD',
@@ -1108,7 +1108,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'In computer chips, pulling electricity up to 1 is harder than pulling it down to 0. Designers make the top switch twice as wide so 1s and 0s flip at the same speed.',
-                      level2Engineering: 'Channel resistance R_ch = 1 / [ μ * Cox * (W/L) * (Vgs - Vth) ]. Electron mobility in silicon μn ≈ 1400 cm²/(V·s), while hole mobility μp ≈ 450 cm²/(V·s) (mobility ratio μn / μp ≈ 2.5 to 3.0). To balance on-resistance Rn = Rp, we must set (W/L)p = (μn / μp) * (W/L)n.',
+                      level2Engineering: 'Channel resistance R_ch = 1 / [ µ * Cox * (W/L) * (Vgs - Vth) ]. Electron mobility in silicon µn ≈ 1400 cm²/(V·s), while hole mobility µp ≈ 450 cm²/(V·s) — those are bulk low-field values, whose ratio is ≈ 3.1. In a MOSFET channel the effective surface mobilities are lower (≈500 vs ≈200 cm²/(V·s)), giving the ≈ 2.5 mobility ratio that sizing practice uses. To balance on-resistance Rn = Rp, we must set (W/L)p = (µn / µp) * (W/L)n.',
                       level3Physics: 'The difference in mobility originates in the electronic band structure of silicon. Electrons reside in the six conduction band ellipsoidal valleys with low effective transverse mass m*t ≈ 0.19 m0. Holes reside in the degenerate heavy-hole valence band with significantly larger effective mass m*hh ≈ 0.49 m0, leading to much lower scattering velocity.',
                       level4Math: 'Propagation delay tp = 0.5 * (tpHL + tpLH). Symmetric switching threshold Vm = (Vdd - |Vtp| + Vtn * sqrt(βn/βp)) / (1 + sqrt(βn/βp)). Sizing βp = βn sets Vm = Vdd / 2, maximizing both high and low noise margins equally.',
                       level5Research: 'In sub-3nm Gate-All-Around (GAA) nanosheet transistors and Complementary FETs (CFETs), designers vertically stack the PMOS nanosheet directly on top of the NMOS nanosheet on a single vertical pitch, eliminating standard cell footprint penalties and providing independent channel strain engineering for hole mobility enhancement.'
@@ -1118,12 +1118,12 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       simpleEnglish: 'Why PMOS transistors must be made twice as wide as NMOS on silicon chips.',
                       punjabiText: 'ਸਿਲੀਕਾਨ ਚਿੱਪ ਦੇ ਅੰਦਰ ਇਲੈਕਟ੍ਰਾਨ (Electrons) ਬਹੁਤ ਤੇਜ਼ੀ ਨਾਲ ਦੌੜਦੇ ਹਨ, ਜਦਕਿ ਹੋਲਜ਼ (Holes) ਭਾਰੇ ਹੋਣ ਕਾਰਨ ਹੌਲੀ ਚੱਲਦੇ ਹਨ। ਜੇਕਰ ਅਸੀਂ ਦੋਵੇਂ ਟਰਾਂਜ਼ਿਸਟਰ ਇੱਕੋ ਜਿੱਡੇ ਬਣਾਈਏ, ਤਾਂ ਸਿਗਨਲ 1 ਬਣਨ ਵਿੱਚ 0 ਬਣਨ ਨਾਲੋਂ ਤਿੰਨ ਗੁਣਾ ਵੱਧ ਸਮਾਂ ਲਵੇਗਾ। ਇਸ ਲਈ ਚਿੱਪ ਡਿਜ਼ਾਈਨਰ PMOS ਟਰਾਂਜ਼ਿਸਟਰ ਨੂੰ NMOS ਨਾਲੋਂ ਦੁੱਗਣਾ ਚੌੜਾ ਬਣਾਉਂਦੇ ਹਨ।',
                       practicalExample: 'ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਪ੍ਰੋਸੈਸਰ ਦੇ ਅਰਬਾਂ ਟਰਾਂਜ਼ਿਸਟਰਾਂ ਵਿੱਚ ਇਹ ਅਨੁਪਾਤ ਬਣਿਆ ਹੁੰਦਾ ਹੈ ਤਾਂ ਜੋ 3 GHz ਤੋਂ ਵੱਧ ਸਪੀਡ ਤੇ ਵੀ ਡਾਟਾ ਖਰਾਬ ਨਾ ਹੋਵੇ।',
-                      technicalInterpretation: 'ਮੋਬਿਲਿਟੀ ਅਨੁਪਾਤ (Mobility Ratio μn/μp ≈ 2.5) ਕਾਰਨ ਬਰਾਬਰ ਰਾਈਜ਼ ਟਾਈਮ ਅਤੇ ਫਾਲ ਟਾਈਮ (Symmetric Rise/Fall Time) ਹਾਸਲ ਕਰਨ ਲਈ ਚੌੜਾਈ W_p = 2 × W_n ਰੱਖੀ ਜਾਂਦੀ ਹੈ।'
+                      technicalInterpretation: 'ਮੋਬਿਲਿਟੀ ਅਨੁਪਾਤ (Mobility Ratio µn/µp ≈ 2.5) ਕਾਰਨ ਬਰਾਬਰ ਰਾਈਜ਼ ਟਾਈਮ ਅਤੇ ਫਾਲ ਟਾਈਮ (Symmetric Rise/Fall Time) ਹਾਸਲ ਕਰਨ ਲਈ ਚੌੜਾਈ W_p = 2 × W_n ਰੱਖੀ ਜਾਂਦੀ ਹੈ।'
                     },
                     practiceQuestions: [
                       {
                         id: 'q-vlsi-1',
-                        question: 'Why is the electron mobility (μn) in silicon significantly higher than hole mobility (μp)?',
+                        question: 'Why is the electron mobility (µn) in silicon significantly higher than hole mobility (µp)?',
                         options: [
                           'Electrons carry more electric charge than holes.',
                           'Electrons have a lower effective mass in the silicon conduction band valleys compared to heavy holes in the valence band.',
@@ -1135,7 +1135,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         difficulty: 'HARD'
                       }
                     ],
-                    oneLineRevisionNote: 'PMOS width is sized 2x-3x larger than NMOS in CMOS logic to compensate for lower hole mobility (μn/μp ≈ 2.5).'
+                    oneLineRevisionNote: 'PMOS width is sized 2x-3x larger than NMOS in CMOS logic to compensate for lower hole mobility (µn/µp ≈ 2.5).'
                   }
                 ]
               }

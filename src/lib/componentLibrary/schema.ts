@@ -48,7 +48,7 @@ export interface ComponentCategoryMeta {
   title: string;
   shortTitle: string;
   symbolText: string;
-  status: 'complete' | 'planned-template-ready';
+  status: 'complete';
   primaryChapterId: string;
   primaryChapterTitle: string;
   lessonCount: number;
@@ -261,10 +261,109 @@ export type InductorDiagramId =
   | 'diag-ind-12-ccm-dcm-ripple-waveforms'
   | 'diag-ind-13-lc-resonance-common-mode';
 
+export type DiodeDiagramId =
+  | 'diag-dio-01-pn-junction-depletion'
+  | 'diag-dio-02-packages-pin-identification'
+  | 'diag-dio-03-iv-characteristic-curves'
+  | 'diag-dio-04-types-symbol-gallery'
+  | 'diag-dio-05-datasheet-curves-derating'
+  | 'diag-dio-06-half-full-wave-rectifiers'
+  | 'diag-dio-07-led-zener-applications'
+  | 'diag-dio-08-clamp-protection-freewheel';
+
+export type BjtDiagramId =
+  | 'diag-bjt-01-structure-symbols-current'
+  | 'diag-bjt-02-packages-pin-identification'
+  | 'diag-bjt-03-output-characteristics-load-line'
+  | 'diag-bjt-04-types-variants-gallery'
+  | 'diag-bjt-05-datasheet-curves-hfe-derating'
+  | 'diag-bjt-06-voltage-divider-bias'
+  | 'diag-bjt-07-switch-driver-ce-amplifier'
+  | 'diag-bjt-08-darlington-complementary-bench-test';
+
+export type MosfetDiagramId =
+  | 'diag-mos-01-structure-symbols-body-diode'
+  | 'diag-mos-02-packages-pin-identification'
+  | 'diag-mos-03-output-transfer-characteristics'
+  | 'diag-mos-04-types-variants-gallery'
+  | 'diag-mos-05-datasheet-curves-rdson-soa'
+  | 'diag-mos-06-low-side-switch-gate-drive'
+  | 'diag-mos-07-jfet-self-bias-drain-curves'
+  | 'diag-mos-08-gate-protection-troubleshooting-bench';
+
+export type OpampDiagramId =
+  | 'diag-op-01-fundamentals-symbol-transfer'
+  | 'diag-op-02-packages-pin-identification'
+  | 'diag-op-03-closed-loop-model-impedance'
+  | 'diag-op-04-types-variants-comparator'
+  | 'diag-op-05-datasheet-curves-limits'
+  | 'diag-op-06-flagship-amplifiers-saturation'
+  | 'diag-op-07-diff-integrator-schmitt'
+  | 'diag-op-08-failure-troubleshooting-comparator-pullup';
+
+export type PowerDiagramId =
+  | 'diag-pwr-01-conversion-fundamentals'
+  | 'diag-pwr-02-packages-pin-identification'
+  | 'diag-pwr-03-mathematical-model'
+  | 'diag-pwr-04-types-variants-gallery'
+  | 'diag-pwr-05-datasheet-curves-limits'
+  | 'diag-pwr-06-flagship-applications'
+  | 'diag-pwr-07-failure-troubleshooting'
+  | 'diag-pwr-08-selection-reference-projects';
+
+export type LogicDiagramId =
+  | 'diag-log-01-logic-levels-noise-margins'
+  | 'diag-log-02-packages-pin-identification'
+  | 'diag-log-03-mathematical-model'
+  | 'diag-log-04-types-variants-gallery'
+  | 'diag-log-05-datasheet-curves-limits'
+  | 'diag-log-06-flagship-applications'
+  | 'diag-log-07-failure-troubleshooting'
+  | 'diag-log-08-selection-projects';
+
+export type SensorsDiagramId =
+  | 'diag-sen-01-sensing-fundamentals'
+  | 'diag-sen-02-packages-pin-identification'
+  | 'diag-sen-03-mathematical-model'
+  | 'diag-sen-04-types-variants-gallery'
+  | 'diag-sen-05-datasheet-curves-limits'
+  | 'diag-sen-06-flagship-applications'
+  | 'diag-sen-07-failure-troubleshooting'
+  | 'diag-sen-08-selection-projects';
+
+export type ElectromechanicalDiagramId =
+  | 'diag-em-01-electromechanical-fundamentals'
+  | 'diag-em-02-packages-terminal-identification'
+  | 'diag-em-03-mathematical-model'
+  | 'diag-em-04-types-variants-gallery'
+  | 'diag-em-05-datasheet-curves-limits'
+  | 'diag-em-06-flagship-applications'
+  | 'diag-em-07-failure-troubleshooting'
+  | 'diag-em-08-selection-projects';
+
+export type ProtectionDiagramId =
+  | 'diag-pro-01-protection-fundamentals'
+  | 'diag-pro-02-packages-identification'
+  | 'diag-pro-03-mathematical-model'
+  | 'diag-pro-04-types-variants-gallery'
+  | 'diag-pro-05-datasheet-curves-limits'
+  | 'diag-pro-06-flagship-applications'
+  | 'diag-pro-07-failure-troubleshooting'
+  | 'diag-pro-08-selection-projects';
+
 export type ComponentDiagramId =
   | ResistorDiagramId
   | CapacitorDiagramId
-  | InductorDiagramId;
+  | InductorDiagramId
+  | DiodeDiagramId
+  | BjtDiagramId
+  | MosfetDiagramId
+  | OpampDiagramId
+  | PowerDiagramId
+  | LogicDiagramId
+  | SensorsDiagramId
+  | ElectromechanicalDiagramId
+  | ProtectionDiagramId;
 
 export interface ComponentCircuitDiagramComponent {
   refDes: string;
@@ -348,10 +447,83 @@ export type InductorCalculatorId =
   | 'calc-ind-14-copper-loss'
   | 'calc-ind-15-saturation-margin';
 
+export type DiodeCalculatorId =
+  | 'calc-dio-01-led-series-resistor'
+  | 'calc-dio-02-shockley-dynamic-resistance'
+  | 'calc-dio-03-half-wave-rectifier'
+  | 'calc-dio-04-full-wave-bridge-rectifier'
+  | 'calc-dio-05-zener-regulator-design'
+  | 'calc-dio-06-diode-thermal-dissipation';
+
+export type BjtCalculatorId =
+  | 'calc-bjt-01-voltage-divider-bias'
+  | 'calc-bjt-02-switch-base-resistor'
+  | 'calc-bjt-03-small-signal-gm-rpi-gain'
+  | 'calc-bjt-04-power-dissipation-thermal'
+  | 'calc-bjt-05-load-line-endpoints';
+
+export type MosfetCalculatorId =
+  | 'calc-mos-01-conduction-loss-thermal'
+  | 'calc-mos-02-gate-drive-charge'
+  | 'calc-mos-03-switching-loss-estimate'
+  | 'calc-mos-04-square-law-drain-current'
+  | 'calc-mos-05-jfet-self-bias-qpoint';
+
+export type OpampCalculatorId =
+  | 'calc-op-01-inverting-amplifier'
+  | 'calc-op-02-noninverting-bandwidth-slew'
+  | 'calc-op-03-differential-amplifier'
+  | 'calc-op-04-integrator-ramp'
+  | 'calc-op-05-schmitt-trigger-thresholds';
+
+export type PowerCalculatorId =
+  | 'calc-pwr-01-lm317-output'
+  | 'calc-pwr-02-linear-thermal'
+  | 'calc-pwr-03-buck-duty-loss'
+  | 'calc-pwr-04-ldo-headroom'
+  | 'calc-pwr-05-battery-runtime';
+
+export type LogicCalculatorId =
+  | 'calc-log-01-noise-margins'
+  | 'calc-log-02-fanout-drive'
+  | 'calc-log-03-open-drain-pullup'
+  | 'calc-log-04-delay-budget'
+  | 'calc-log-05-rc-debounce-schmitt';
+
+export type SensorsCalculatorId =
+  | 'calc-sen-01-ntc-beta'
+  | 'calc-sen-02-thermistor-divider'
+  | 'calc-sen-03-adc-resolution'
+  | 'calc-sen-04-ultrasonic-ranging'
+  | 'calc-sen-05-bridge-output';
+
+export type ElectromechanicalCalculatorId =
+  | 'calc-em-01-crystal-load-capacitance'
+  | 'calc-em-02-relay-coil-driver'
+  | 'calc-em-03-dc-motor-stall-driver'
+  | 'calc-em-04-switch-debounce-rc'
+  | 'calc-em-05-speaker-power';
+
+export type ProtectionCalculatorId =
+  | 'calc-pro-01-fuse-selection-i2t'
+  | 'calc-pro-02-tvs-peak-pulse'
+  | 'calc-pro-03-ptc-selection'
+  | 'calc-pro-04-reverse-polarity-loss'
+  | 'calc-pro-05-ntc-inrush';
+
 export type ComponentCalculatorId =
   | ResistorCalculatorId
   | CapacitorCalculatorId
-  | InductorCalculatorId;
+  | InductorCalculatorId
+  | DiodeCalculatorId
+  | BjtCalculatorId
+  | MosfetCalculatorId
+  | OpampCalculatorId
+  | PowerCalculatorId
+  | LogicCalculatorId
+  | SensorsCalculatorId
+  | ElectromechanicalCalculatorId
+  | ProtectionCalculatorId;
 
 export interface ComponentInteractiveCalculatorMeta {
   id: ComponentCalculatorId;

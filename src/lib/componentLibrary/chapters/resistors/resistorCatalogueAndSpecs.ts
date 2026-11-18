@@ -443,7 +443,7 @@ export const RESISTOR_TECHNOLOGY_COMPARISON_TABLE: readonly ComponentComparisonR
     technologyName: 'Bulk Metal Foil (Rolled NiCr)',
     classification: 'linear-fixed-passive',
     typicalTolerance: '±0.005% to ±0.05%',
-    tcrRangePpm: '±0.2 to ±2.5 ppm/°C',
+    tcrRangePpm: '±0.2 ppm/°C typical (±0.6 ppm/°C max spread, Z-Foil) to ±2.5 ppm/°C',
     powerRatingRange: '0.2 W to 10 W',
     maxWorkingVoltage: '200 V to 500 V',
     noisePerformance: 'Quantum Floor (-40 dB)',
@@ -532,7 +532,7 @@ export const RESISTOR_DATASHEET_PARAMETERS: readonly ComponentDatasheetParameter
     parameterName: 'Temperature Coefficient of Resistance (TCR)',
     symbol: '\\text{TCR} \\; (\\alpha)',
     typicalUnits: 'ppm/°C (10⁻⁶ / K)',
-    typicalRange: '±0.2 ppm/°C (Foil) to ±250 ppm/°C (Thick Film)',
+    typicalRange: '±0.2 ppm/°C typical (Foil; ±0.6 ppm/°C max spread) to ±250 ppm/°C (Thick Film)',
     physicalMeaning: 'Reversible fractional shift in resistance per degree Celsius change in element temperature.',
     designImpact: 'Often dominates total error budget in precision analog circuits when self-heating or ambient swings are large.',
     howToVerifyOnBench: 'Measure resistance at 25°C and 85°C in a thermal chamber and compute ΔR / (R_25 · ΔT).',
@@ -696,12 +696,12 @@ export const RESISTOR_CIRCUIT_DIAGRAM_SPECS: readonly ComponentCircuitDiagramSpe
     components: [
       { refDes: 'R_B', type: 'resistor', value: '2.2 kΩ', description: 'Base current-limiting resistor' },
       { refDes: 'R_BE', type: 'resistor', value: '47 kΩ', description: 'Base-emitter turn-off bleed resistor' },
-      { refDes: 'Q1', type: 'bjt-npn', value: '2N3904 (β_min ≥ 100)', description: 'NPN bipolar switching transistor' },
+      { refDes: 'Q1', type: 'bjt-npn', value: '2N3904 (β_min ≥ 100)', description: 'NPN bipolar switching transistor (β_min ≥ 100 is the datasheet h_FE minimum at I_C = 10 mA, V_CE = 1 V)' },
       { refDes: 'R_C', type: 'resistor', value: '1.0 kΩ (0.25 W)', description: 'Collector load resistor' },
     ],
     nodeVoltages: [
-      { nodeName: 'V_B (Base)', nominalValue: '+0.75 V', meaning: 'Forward-biased base-emitter PN junction voltage V_BE(sat)' },
-      { nodeName: 'V_C (Collector Saturated)', nominalValue: '+0.15 V', meaning: 'Low saturation drop V_CE(sat) when Q1 is ON' },
+      { nodeName: 'V_B (Base)', nominalValue: '+0.75 V', meaning: 'Forward-biased base-emitter PN junction voltage V_BE(sat) — a typical operating value; the datasheet guarantees only the range 0.65–0.85 V at I_C = 10 mA, I_B = 1 mA' },
+      { nodeName: 'V_C (Collector Saturated)', nominalValue: '+0.15 V', meaning: 'Low saturation drop V_CE(sat) when Q1 is ON — a typical operating value; the datasheet guarantee is a maximum of 0.2 V at I_C = 10 mA, I_B = 1 mA' },
     ],
     currentPaths: [
       { branchName: 'I_B (Base Drive)', direction: 'V_IN (+3.3V) → R_B → Q1 Base → Emitter (GND)', nominalValue: '1.16 mA' },

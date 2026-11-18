@@ -69,18 +69,16 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       title: "Laboratory Circuit Schematic: Precision Ohm's Law Test Fixture",
       circuitId: 'lab-01-schematic-diagram',
       type: 'SCHEMATIC',
-      asciiDiagram: `  [ DC Bench Power Supply ]
-      (+) Terminal --------------------+----> (DMM #1: DC Current In)
-                                       |      [ Ammeter: mA Mode    ]
-                                       |      (DMM #1: DC Current Out)
-                                       |                 |
-                                       |                 v
-                                       |      +----------+----------+
-                                       |      |                     |
-                                       |  [ DMM #2: Voltmeter ]  [ Test Resistor: R_x ]
-                                       |  [ Input Z > 10 MΩ   ]  [ 100 Ω 1% 1W       ]
-                                       |      |                     |
-      (-) Terminal --------------------+------+---------------------+ (Ground Return)`,
+      asciiDiagram: `  MAIN LOOP (one series path — the ammeter is IN this loop):
+      [ DC Bench Power Supply ]
+      (+) Terminal ----> [ DMM #1: Ammeter, DC mA Mode ] ----> o TP1
+                                                                 |
+                                                      [ Test Resistor: R_x = 100 Ω 1% 1W ]
+                                                                 |
+      (-) Terminal -------------------------------------------- o TP2 (Ground Return)
+
+  VOLTMETER (in parallel, across R_x ONLY — not across the supply or the ammeter):
+      [ DMM #2: Voltmeter, Input Z > 10 MΩ ] : (+) lead to TP1, (-) lead to TP2`,
       schematicNodes: ['Power Supply (+)', 'Ammeter Input', 'Resistor High Node', 'Ground 0V Return'],
       diagramExplanation: {
         whatItRepresents: 'Physical bench wiring for synchronous voltage-current logging.',
@@ -332,7 +330,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "The four-measurement method",
-        caption: "Measure V_oc with no load; measure R_th with power off; predict the loaded voltage on paper; then clip the load on and verify. Four steps that turn Thévenin's theorem from algebra into a bench skill.",
+        caption: "Measure V_oc with no load; find R_th by the half-voltage method — the load that pulls V_L down to exactly half of V_oc is R_th itself (do not ohmmeter the tap of a divider still wired to the supply: a switched-off supply's output impedance corrupts that reading); predict the loaded voltage on paper; then clip the load on and verify. Four steps that turn Thévenin's theorem from algebra into a bench skill.",
         diagramId: "ch7-p-thevenin-method",
       },
       {

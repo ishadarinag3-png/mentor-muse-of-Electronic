@@ -35,7 +35,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
       }
     ],
     calculators: [
-      { formulaId: 'skin_depth', name: 'Skin Depth (δ)', equation: 'δ = sqrt(ρ / (π * f * μ))', description: 'Calculates high-frequency current depth in conductors' },
+      { formulaId: 'skin_depth', name: 'Skin Depth (δ)', equation: 'δ = sqrt(ρ / (π * f * µ))', description: 'Calculates high-frequency current depth in conductors' },
       { formulaId: 'resonant_frequency', name: 'Resonant Frequency (LC)', equation: 'f0 = 1 / (2 * π * sqrt(L * C))', description: 'Calculates resonance of filtering components' }
     ],
     workbenchPresets: [
@@ -227,7 +227,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                           '1N4007 is too physically large for breadboards.'
                         ],
                         correctIndex: 1,
-                        explanation: 'Standard silicon rectifiers take hundreds of nanoseconds to turn on and possess large junction capacitance. An ESD pulse reaches its destructive peak in under 1 nanosecond; only avalanche TVS diodes respond in picoseconds.',
+                        explanation: 'Standard silicon rectifiers respond in microseconds (as the keyed option states) and possess large junction capacitance. An ESD pulse reaches its destructive peak in under 1 nanosecond; only avalanche TVS diodes respond in picoseconds.',
                         difficulty: 'MEDIUM'
                       }
                     ],
@@ -420,7 +420,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       schematicAscii: 'DC Bias Source -> [10k] -> Node A -> [Capacitor under test to GND]; AC test signal injected via 100 nF coupling cap to Node A.',
                       wiringSteps: [
                         '1. Measure capacitance at 0V DC with an LCR meter.',
-                        '2. Apply 10V DC bias across the capacitor through a 100 kΩ isolation resistor.',
+                        '2. Apply 10V DC bias across the capacitor through a 10 kΩ isolation resistor (the resistor in the components list and the schematic).',
                         '3. Measure the resulting AC impedance to calculate effective capacitance under bias.'
                       ],
                       powerSupply: 'Adjustable DC Bench Supply (0-20V)',
@@ -519,7 +519,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
         title: 'Lab 24.1: GaN HEMT vs Silicon MOSFET Nanosecond Switching Comparison',
         objective: 'Measure dV/dt slew rates exceeding 50 V/ns on a half-bridge GaN evaluation board.',
         equipment: ['500 MHz+ High-Bandwidth Oscilloscope with isolated high-voltage probe', 'Isolated DC Power Supply (48V)'],
-        components: ['EPC2001C GaN HEMT (100V, 25A)', 'LMG1210 Half-Bridge Gate Driver'],
+        components: ['EPC2001C GaN HEMT (100V, 36A continuous I_D — 25 A is only the R_DS(on) test current)', 'LMG1210 Half-Bridge Gate Driver'],
         safetyWarnings: [
           'GaN dV/dt rates exceeding 100 V/ns can destroy standard passive probes through displacement current (i = C_probe * dv/dt).',
           'Use spring-tip ground connections under 5 mm length.'
@@ -631,7 +631,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     ],
                     buildIt: {
                       components: [
-                        { name: 'GaN Power Transistor', value: 'EPC2001C (100V, 25A)' },
+                        { name: 'GaN Power Transistor', value: 'EPC2001C (100V, 36A continuous I_D — 25 A is only the R_DS(on) test current)' },
                         { name: 'High-speed Gate Driver', value: 'TI LMG1210' },
                         { name: 'Gate Resistor', value: '1.0 Ω 0402' }
                       ],
@@ -876,21 +876,22 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Cascade or direct? The efficiency maths decides',
-                        caption: 'Go Deeper\'s worked comparison, drawn to scale. Cascading 12 V → 5 V buck (η1 = 90%) → 3.3 V LDO (η2 = Vout/Vin = 66%) multiplies out to η_branch = 59.4% — an LDO\'s efficiency is only its voltage ratio, the drop is burned as heat. A dedicated synchronous buck straight from 12 V to 3.3 V achieves η ≈ 90% (the single buck efficiency used throughout this lesson) and cuts the wasted heat by over 50%. Yet the ADC still gets its LDO, for the reason in Measure It: the buck rail carries 15–30 mV of ripple at 500 kHz, while the LDO analog rail sits below a 0.5 mV noise floor.',
+                        caption: 'Go Deeper\'s worked comparison, drawn to scale. Cascading 12 V → 5 V buck (η1 = 90%) → 3.3 V LDO (η2 = Vout/Vin = 66%) multiplies out to η_branch = 59.4% — an LDO\'s efficiency is only its voltage ratio, the drop is burned as heat. A dedicated synchronous buck straight from 12 V to 3.3 V achieves η ≈ 90% (the single buck efficiency used throughout this lesson) and cuts the wasted heat by over 50%. Yet the ADC still gets its LDO, for the reason in Measure It: the buck rail carries 15–30 mV of ripple at 650 kHz, while the LDO analog rail sits below a 0.5 mV noise floor.',
                         diagramId: 'syl-f25-p-power-efficiency'
                       }
                     ],
                     buildIt: {
                       components: [
                         { name: 'Main Buck Converter', value: 'TPS563200 (12V to 3.3V, 3A part; 2A design load in the tree)' },
-                        { name: 'Ultra-Low Noise LDO', value: 'TPS7A4700 (3.3V to 3.0V analog)' },
+                        { name: 'Ultra-Low Noise LDO', value: 'TPS7A4700 (3.3V to 3.0V analog — light load only, see wiring step 4)' },
                         { name: 'Sequencing Supervisor', value: 'TPS3808 (single-rail supervisor — one per monitored rail)' }
                       ],
                       schematicAscii: '12V In -> [Buck TPS563200] -> 3.3V Digital; 3.3V Digital -> [LDO TPS7A4700] -> 3.0V Clean Analog.',
                       wiringSteps: [
                         '1. Place the 12V to 3.3V buck stage near the power entry connector.',
                         '2. Route 3.3V through an LC ferrite bead filter to the input of the analog LDO.',
-                        '3. Keep analog and digital ground planes separated or connected at a single star point under the ADC.'
+                        '3. Keep analog and digital ground planes separated or connected at a single star point under the ADC.',
+                        '4. Keep the 3.0V analog load light: the 3.3V to 3.0V drop leaves only 300 mV of headroom, and the TPS7A4700 dropout is 307 mV typ at 1 A (TI SBVS204), so this rail only stays in regulation at light load, well below 1 A — it feeds the low-current analog/ADC load, not a general 1 A rail.'
                       ],
                       powerSupply: '12V DC 3A bench supply (36 W — the full design load draws ≈28.4 W)',
                       safetyNotes: ['Verify thermal dissipation of linear LDOs: P = (Vin - Vout) * Iload.']
@@ -899,7 +900,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       tool: 'Oscilloscope',
                       mode: 'AC coupling, 20 MHz bandwidth limit, 5 mV/div',
                       testPoints: [
-                        { point: 'Buck 3.3V Rail', probeConnection: 'AC probe on output cap', expectedValue: '15 mV to 30 mV switching ripple at 500 kHz' },
+                        { point: 'Buck 3.3V Rail', probeConnection: 'AC probe on output cap', expectedValue: '15 mV to 30 mV switching ripple at 650 kHz (the TPS563200 fixed switching frequency, TI SLVSCB0D)' },
                         { point: 'LDO 3.0V Analog Rail', probeConnection: 'AC probe on LDO cap', expectedValue: '< 0.5 mV flat noise floor' },
                         { point: 'Total input draw at full design load', probeConnection: 'Bench supply current meter on the 12V input', expectedValue: '≈2.37 A (≈28.4 W in for ≈25.3 W useful out, η_total ≈ 88.8%)' }
                       ],
@@ -913,7 +914,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'Different chips inside a device need different voltages and amounts of power. A power tree is the map that shows how to turn one battery into all the clean voltages needed without wasting battery life as heat.',
-                      level2Engineering: 'Power trees must account for startup sequencing: many FPGAs and complex SoCs specify that V_IO (3.3V) must ramp up after or before V_CORE (1.0V) within a strictly bounded window (e.g. Δt < 10 ms); violation causes latch-up, high shoot-through current, or permanent silicon damage.',
+                      level2Engineering: 'Power trees must account for startup sequencing: many FPGAs and complex SoCs specify that V_IO (3.3V) must ramp up after or before V_CORE (1.0V) within a strictly bounded window (e.g. Δt < 10 ms). A violation typically causes excess inrush current, failed configuration, or unpredictable start-up; latch-up or permanent silicon damage is possible on some devices but is device-specific, not a general consequence of a sequencing violation.',
                       level3Physics: 'Linear regulators drop voltage through continuous conduction across a pass transistor operating in the active region (P_loss = (Vin - Vout) * I), converting excess electrical potential energy directly into phonon vibrations (heat). Buck converters store energy intermittently in magnetic fields (inductor core) and electric fields (dielectric), theoretically dissipating zero energy aside from parasitic copper and switching losses.',
                       level4Math: 'Total system power efficiency is strictly the ratio of total useful output power to total input power across system boundaries: η_total = (∑ P_out,i) / P_in = (P_core + P_io + P_analog + ...) / P_in. For a cascading serial branch (e.g. 12V -> 5V buck at η1 = 90% -> 3.3V LDO at η2 = V_out/V_in = 66%), branch efficiency is the product: η_branch = η1 * η2 = 0.90 * (3.3 / 5.0) = 59.4%. In contrast, feeding a dedicated synchronous buck directly from 12V to 3.3V achieves η ≈ 90%, cutting wasted heat by over 50%. Applied to this lesson\'s one load table, the same arithmetic gives the whole tree: inputs 15.0/0.90 + 6.6/0.90 + 4.0/0.90 ≈ 16.7 + 7.3 + 4.4 ≈ 28.4 W (≈2.37 A from the 12 V rail); useful outputs 14.0 W direct at 5 V + 0.66 W at the ADC + 6.6 W digital + 4.0 W core ≈ 25.3 W; η_total ≈ 25.3/28.4 ≈ 88.8%, with ≈3.2 W lost as heat (bucks ≈2.84 W + LDO (5 − 3.3) V × 0.2 A ≈ 0.34 W). The ADC\'s 0.66 W is drawn from inside the 5 V rail\'s 15.0 W — it is not an additional load on the supply.',
                       level5Research: 'Modern high-performance server architectures are transitioning from 12V distribution to 48V bus architectures using Gallium Nitride switched-capacitor hybrid multi-phase converters, reducing I²R distribution copper losses by a factor of 16 (P_loss = (P / 48)² * R = (1/16) * P_12V_loss).'
@@ -931,7 +932,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         question: 'Why is powering a sensitive 24-bit Sigma-Delta ADC reference pin directly from a 3.3V switching buck converter considered poor engineering practice?',
                         options: [
                           'The buck converter cannot output enough current for the ADC.',
-                          'The high-frequency switching ripple (typically 20 mV to 50 mV) directly modulates the reference voltage, severely corrupting ADC measurement accuracy and dynamic range.',
+                          'The high-frequency switching ripple (typically 15 mV to 30 mV on this bench buck — the Measure It range for the same rail) directly modulates the reference voltage, severely corrupting ADC measurement accuracy and dynamic range.',
                           'Buck converters only work with digital microcontrollers.',
                           'The ADC will draw negative current from the converter.'
                         ],
@@ -1158,7 +1159,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       level1Simple: 'The long black alligator wire on your oscilloscope probe acts like an antenna that picks up fake radio noise and makes clean signals look like jagged messes on your screen. Always use the short metal spring tip for fast signals.',
                       level2Engineering: 'Illustrative lumped model: An assumed 15 cm ground lead introduces an estimated inductance of ~1 nH/mm (L ≈ 150 nH). Combined with typical probe input capacitance C_in ≈ 15 pF, the undamped series resonant frequency evaluates to f_res = 1 / (2 * π * sqrt(L * C)) ≈ 106 MHz. Any fast edge with frequency components near this resonance excites ringing, whose exact damping ratio ζ = (R_source + R_damping) / (2 * sqrt(L / C)) depends on circuit source impedance and probe damping resistance.',
                       level3Physics: 'Faraday’s Law of Induction states that electromotive force induced around any closed loop equals the negative time rate of change of magnetic flux through the loop: EMF = -d/dt ∬ B·dA. Minimizing loop area A by swapping a 15 cm lead for a 5 mm spring tip reduces loop area by a factor of >20, attenuating induced noise by over 26 dB.',
-                      level4Math: 'The maximum rise time that can be faithfully measured by an oscilloscope/probe combination without distortion is t_meas = sqrt(t_signal² + t_scope² + t_probe²). For a 100 MHz scope (t_scope = 0.35 / 100 MHz = 3.5 ns), signals with rise times faster than 3.5 ns will always be slew-rate limited by the scope hardware.',
+                      level4Math: 'The maximum rise time that can be faithfully measured by an oscilloscope/probe combination without distortion is t_meas = sqrt(t_signal² + t_scope² + t_probe²). For a 100 MHz scope (t_scope = 0.35 / 100 MHz = 3.5 ns), signals with rise times faster than 3.5 ns will always be bandwidth limited by the scope hardware (the limit is the scope bandwidth, 0.35 / BW — not slew rate).',
                       level5Research: 'For multi-gigahertz measurements (DDR5, PCIe Gen 5), passive probes are completely obsolete; research labs use active differential probes with internal GaAs buffer FETs right in the probe tip (input capacitance < 0.2 pF, bandwidth > 25 GHz) soldered directly with damping micro-resistors.'
                     },
                     punjabiGuide: {

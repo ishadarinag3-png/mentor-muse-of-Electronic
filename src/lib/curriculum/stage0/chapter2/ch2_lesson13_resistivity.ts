@@ -62,10 +62,10 @@ export const LESSON_13_RESISTIVITY: CurriculumLesson = {
   ],
   assumptions: [
     'Homogeneous, isotropic material composition.',
-    'Low-field regime where mobility μ is independent of electric field (no velocity saturation).'
+    'Low-field regime where mobility µ is independent of electric field (no velocity saturation).'
   ],
   workedExample: {
-    problemStatement: 'An electric toaster heating element is manufactured using a Nichrome wire (resistivity ρ = 1.10 × 10⁻⁶ Ω·m at room temperature) with wire diameter d = 0.644 mm (AWG 22, cross-sectional area A = 3.26 × 10⁻⁷ m²).\n(a) Calculate the required wire length L to achieve a room-temperature resistance of R = 14.4 Ω (designed for 1000W at 120V).\n(b) If an engineer accidentally used copper wire (ρ = 1.72 × 10⁻⁸ Ω·m) with the exact same length and diameter, calculate the resulting resistance and current if plugged into 120V.',
+    problemStatement: 'An electric toaster heating element is manufactured using a Nichrome wire (resistivity ρ = 1.10 × 10⁻⁶ Ω·m at room temperature) with wire diameter d = 0.644 mm (AWG 22, cross-sectional area A = 3.26 × 10⁻⁷ m²).\n(a) Calculate the required wire length L to achieve a resistance of R = 14.4 Ω (the operating — hot — resistance designed for 1000W at 120V).\n(b) If an engineer accidentally used copper wire (ρ = 1.72 × 10⁻⁸ Ω·m) with the exact same length and diameter, calculate the resulting resistance and current if plugged into 120V.',
     givenValues: {
       'Nichrome Resistivity (ρ_ni)': '1.10 x 10^-6 Ω·m',
       'Copper Resistivity (ρ_cu)': '1.72 x 10^-8 Ω·m',
@@ -79,7 +79,7 @@ export const LESSON_13_RESISTIVITY: CurriculumLesson = {
       'Step 3: Calculate resulting copper current: I_cu = V / R_cu = 120.0 V / 0.225 Ω = 533.3 Amperes.',
       'Step 4: Analyze consequence: 533 A on a 120V line instantly trips the circuit breaker or causes an explosive arc flash, demonstrating why high-resistivity alloys are essential for heating elements.'
     ],
-    finalAnswer: 'Nichrome Wire Length L = 4.27 m; Copper Resistance = 0.225 Ω (Fault Current = 533 A - Explosive Overload!)'
+    finalAnswer: 'Nichrome Wire Length L = 4.27 m; Copper Resistance = 0.225 Ω (Fault Current = 533 A - Explosive Overload!). Note: 14.4 Ω is the hot (operating) resistance, R = V²/P = 120²/1000; nichrome\'s temperature coefficient is very small (α ≈ 0.0004/°C), so hot and room-temperature resistance differ by only a few percent up to roughly 25% at full element temperature — sizing the length from room-temperature resistivity is therefore a close approximation, not an exact cold-resistance design.'
   },
   circuitDiagram: {
     title: 'The 24-Order-of-Magnitude Resistivity Spectrum of Matter',
@@ -153,7 +153,7 @@ export const LESSON_13_RESISTIVITY: CurriculumLesson = {
   ],
   practicalInterpretation: [
     'Silicon Doping in Integrated Circuits: Pure silicon has high resistivity (2300 Ω·m). Ion implantation of phosphorus (N-type) or boron (P-type) at concentrations of 10¹⁹ atoms/cm³ drops resistivity to 0.001 Ω·cm (10⁻⁵ Ω·m), converting semiconductor silicon into conductive interconnects and transistor channels.',
-    'Gold Wire Bonding: While copper and silver have slightly lower resistivity, gold (2.44 × 10⁻⁸ Ω·m) is used for microscopic bond wires (25 μm diameter) connecting silicon dies to IC lead frames because gold never forms an insulating oxide layer at room temperature.'
+    'Gold Wire Bonding: While copper and silver have slightly lower resistivity, gold (2.44 × 10⁻⁸ Ω·m) is used for microscopic bond wires (25 µm diameter) connecting silicon dies to IC lead frames because gold never forms an insulating oxide layer at room temperature.'
   ],
   measurementProcedure: {
     tool: 'DMM',

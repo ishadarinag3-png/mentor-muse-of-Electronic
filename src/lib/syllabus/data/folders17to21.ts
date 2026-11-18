@@ -66,8 +66,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
         folderId: 'folder-17-instrumentation-measurement',
         title: 'Project 17: Precision 4-Wire Kelvin Milliohm Meter (1 mΩ to 10 Ω)',
         level: 'Advanced',
-        description: 'Build a dedicated handheld instrument for measuring PCB trace resistance, transformer windings, and battery contact resistance with 100 μΩ resolution using a 100 mA pulsed current source and an INA128 instrumentation amplifier.',
-        specifications: ['Measurement range: 1 mΩ to 10.00 Ω', 'Resolution: 100 μΩ', 'Pulsed current source (100 mA) prevents test component self-heating', 'OLED digital readout'],
+        description: 'Build a dedicated handheld instrument for measuring PCB trace resistance, transformer windings, and battery contact resistance with 100 µΩ resolution using a 100 mA pulsed current source and an INA128 instrumentation amplifier.',
+        specifications: ['Measurement range: 1 mΩ to 10.00 Ω', 'Resolution: 100 µΩ', 'Pulsed current source (100 mA) prevents test component self-heating', 'OLED digital readout'],
         schematicConcept: 'LM317 or precision op-amp 100mA current generator -> 4-wire Kelvin alligator clips -> INA128 diff amp (Gain = 100) -> 16-bit ADS1115 ADC -> Microcontroller.',
         billOfMaterials: ['INA128 instrumentation amplifier', 'ADS1115 16-bit I2C ADC', 'LM317 precision current regulator', 'Kelvin clips (gold-plated)'],
         status: 'AVAILABLE',
@@ -131,7 +131,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                                                   |                      |
   [ High-Z Voltmeter (R_in > 10 GΩ) ] --[ R_lead3 ]----+                      +----[ R_lead4 ]---- (Ref)
   
-  Current through R_lead3 and R_lead4 is 0.000 μA -> Voltage drop across sense leads is exactly 0.000 V!
+  Current through R_lead3 and R_lead4 is ≈ 0 µA (under 100 pA) -> Voltage drop across sense leads is ≈ 0 V (under 0.1 nV)!
   V_measured = I * R_x.`
                     },
                     curriculumVisuals: [
@@ -191,8 +191,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     goDeeper: {
                       level1Simple: 'Testing tiny resistances with regular meter probes gives the wrong answer because the test wires have their own resistance. Using four wires lets you measure the true resistance without measuring the wires.',
                       level2Engineering: 'In a 2-wire setup, R_measured = R_unknown + 2*R_lead + 2*R_contact. In a 4-wire setup, the voltmeter input impedance is > 10 GΩ, so sense current I_sense < 100 pA. The voltage drop across sense leads is V_drop = I_sense * R_lead < 100 pA * 1 Ω = 0.1 nV, which is completely negligible.',
-                      level3Physics: 'Thermal EMFs (Seebeck effect) arise at metal junctions (e.g. copper lead to tin-lead solder, ~3 μV/°C). High-end 4-wire systems use Current-Reversal Offset Compensation (OCOMP): V_true = (V_forward - V_reverse) / 2, subtracting parasitic thermocouple voltages.',
-                      level4Math: 'Measurement sensitivity: S = dV/dR = I_force. For I_force = 100 mA, sensitivity is 100 mV/Ω (or 100 μV/mΩ). A 6.5-digit DMM with 0.1 μV resolution can therefore resolve 1 μΩ.',
+                      level3Physics: 'Thermal EMFs (Seebeck effect) arise at metal junctions (e.g. copper lead to tin-lead solder, ~3 µV/°C). High-end 4-wire systems use Current-Reversal Offset Compensation (OCOMP): V_true = (V_forward - V_reverse) / 2, subtracting parasitic thermocouple voltages.',
+                      level4Math: 'Measurement sensitivity: S = dV/dR = I_force. For I_force = 100 mA, sensitivity is 100 mV/Ω (or 100 µV/mΩ). A 6.5-digit DMM with 0.1 µV resolution can therefore resolve 1 µΩ.',
                       level5Research: 'Quantum Hall effect standards and cryogenic Josephson voltage arrays employ superconducting 4-terminal quantum Hall bars in high magnetic fields (B > 10 Tesla) at 1.4 Kelvin to define the international standard of electrical resistance (the von Klitzing constant R_K = h / e² ≈ 25812.807 Ω) with zero contact resistance.'
                     },
                     punjabiGuide: {
@@ -934,11 +934,11 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
         title: 'Lab 21.1: Building a Precision Low-Noise Photodiode Transimpedance Amplifier (TIA)',
         objective: 'Construct a transimpedance amplifier using a BPW34 PIN photodiode and a low-bias-current JFET op-amp (TL072), calculate feedback capacitor Cf to prevent oscillation, and measure optical bandwidth.',
         equipment: ['Oscilloscope', 'Bench DC Supply (±12V or ±5V)', 'Signal Generator pulsing an LED light source', 'Breadboard'],
-        components: ['BPW34 PIN Photodiode', 'TL072 or OPA134 Op-Amp', 'Rf = 1 MΩ 1% Resistor', 'Cf = 2.2 pF to 10 pF Compensation Cap'],
+        components: ['BPW34 PIN Photodiode', 'TL072 or OPA134 Op-Amp', 'Rf = 1 MΩ 1% Resistor', 'Cf = 5 pF Compensation Cap (the fitted value)'],
         safetyWarnings: ['Never stare directly into laser diodes or high-power infrared LEDs!'],
         procedureSteps: [
           '1. Connect BPW34 photodiode with cathode to virtual ground (Inverting op-amp input) and anode to GND (Zero-bias photovoltaic mode).',
-          '2. Place 1 MΩ feedback resistor between output and inverting input (Gain = 1 V / 1 μA).',
+          '2. Place 1 MΩ feedback resistor between output and inverting input (Gain = 1 V / 1 µA).',
           '3. Shine a pulsed LED light at 10 kHz onto the photodiode: observe output ringing or oscillation if Cf is omitted.',
           '4. Install a 5 pF capacitor across the 1 MΩ feedback resistor.',
           '5. Observe clean, stable square pulses with zero overshoot.'
@@ -1052,7 +1052,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Why the 5 pF capacitor is not optional',
-                        caption: 'The Lab’s two scope traces, before and after. Without Cf, a 10 kHz pulsed LED makes the output ring — the BPW34’s junction capacitance (Cj ≈ 20–70 pF) forms a pole with Rf in the feedback path, the 90° phase lag destroys the phase margin, and the amplifier oscillates (Measure It puts the singing at ≈ 500 kHz). With Cf = 5 pF in parallel with Rf, the phase-lead zero restores the margin and the pulses come out clean with zero overshoot. If it still sings, the lesson’s fix is to raise Cf toward 10 pF.',
+                        caption: 'The Lab’s two scope traces, before and after. Without Cf, a 10 kHz pulsed LED makes the output ring — the BPW34’s junction capacitance (Cj ≈ 70 pF at 0 V bias) forms a pole with Rf in the feedback path, the 90° phase lag destroys the phase margin, and the amplifier oscillates (Measure It puts the singing at ≈ 500 kHz). With Cf = 5 pF in parallel with Rf, the phase-lead zero restores the margin and the pulses come out clean with zero overshoot. If it still sings, the lesson’s fix is to raise Cf toward 10 pF.',
                         diagramId: 'syl-f21-p-tia-stability'
                       }
                     ],
@@ -1061,7 +1061,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         { name: 'PIN Photodiode', value: 'BPW34' },
                         { name: 'Low-Bias-Current Op-Amp', value: 'TL072 or OPA134' },
                         { name: 'Feedback Resistor', value: '1 MΩ 1%' },
-                        { name: 'Compensation Capacitor', value: '4.7 pF or 10 pF Ceramic' }
+                        { name: 'Compensation Capacitor', value: '5 pF Ceramic (the fitted value — wiring step 4, the schematic and the Lab all fit 5 pF)' }
                       ],
                       schematicAscii: `  BPW34 Cathode ---> Op-Amp Pin 2 (Inverting Input)
   BPW34 Anode   ---> GND
@@ -1096,9 +1096,9 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'A photodiode makes a tiny current when light hits it. An op-amp amplifier turns that current into a voltage signal you can read, but needs a tiny capacitor to keep it from shaking and squealing.',
-                      level2Engineering: 'The photodiode junction capacitance Cj (typically 20 pF to 70 pF for BPW34 at 0V) combines with the op-amp input capacitance Ccm + Cdiff to form total input capacitance Cin. Cin interacts with Rf to create a pole in the feedback factor β(s) = 1 / (1 + s*Rf*Cin), which introduces a 90° phase lag. This phase lag destroys the op-amp phase margin at the loop gain crossover frequency, causing oscillation.',
+                      level2Engineering: 'The photodiode junction capacitance Cj (≈ 70 pF typ for BPW34 at 0 V — Vishay: 70 pF typ at VR = 0 V, falling to 25 pF typ / 40 pF max at VR = 3 V; the 20–70 pF spread is the bias dependence, not a spread at 0 V) combines with the op-amp input capacitance Ccm + Cdiff to form total input capacitance Cin. Cin interacts with Rf to create a pole in the feedback factor β(s) = 1 / (1 + s*Rf*Cin), which introduces a 90° phase lag. This phase lag destroys the op-amp phase margin at the loop gain crossover frequency, causing oscillation.',
                       level3Physics: 'Photons with energy greater than the bandgap (h*ν ≥ Eg) generate electron-hole pairs in the depletion region. Under the built-in electric field, electrons are swept to the n-cathode and holes to the p-anode, creating photocurrent I_photo = P_optical * R_responsivity. For silicon at 850 nm, typical responsivity is R ≈ 0.6 A/W.',
-                      level4Math: 'To achieve a maximally flat Butterworth 45° phase margin response, the compensation capacitor must satisfy: Cf = sqrt( (Cin + Cf) / (2 * π * Rf * GBW) ) ≈ sqrt( Cin / (2 * π * Rf * GBW) ). The resulting -3dB optical signal bandwidth is f_-3dB = sqrt( GBW / (2 * π * Rf * Cin) ). Bandwidth check for the capacitor this lesson actually fits (Cf = 5 pF): with the BPW34 at 0 V bias, Cj ≈ 70 pF (Vishay datasheet), so Cin ≈ 80 pF including the op-amp\'s input capacitance, and the TL072\'s GBW ≈ 3 MHz. The formula above then gives an optimum Cf ≈ √(80 pF/(2π × 1 MΩ × 3 MHz)) ≈ 2.1 pF, which would set f_-3dB ≈ √(3 MHz/(2π × 1 MΩ × 80 pF)) ≈ 77 kHz. The fitted 5 pF is deliberately larger than that optimum: it buys phase margin (the flat, non-peaked response the Lab traces show) at the price of bandwidth, pulling the usable bandwidth down toward the Rf·Cf pole, f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Gain is unchanged throughout: Vout = +I_ph·R_f for this wiring, at every frequency the TIA passes.',
+                      level4Math: 'To achieve a maximally flat Butterworth response (the Butterworth, Q = 0.707 design point corresponds to ≈ 65° phase margin — a 45° margin would give a peaked response), the compensation capacitor must satisfy: Cf = sqrt( (Cin + Cf) / (2 * π * Rf * GBW) ) ≈ sqrt( Cin / (2 * π * Rf * GBW) ). The resulting -3dB optical signal bandwidth is f_-3dB = sqrt( GBW / (2 * π * Rf * Cin) ). Bandwidth check for the capacitor this lesson actually fits (Cf = 5 pF): with the BPW34 at 0 V bias, Cj ≈ 70 pF (Vishay datasheet), so Cin ≈ 80 pF including the op-amp\'s input capacitance, and the TL072\'s GBW ≈ 3 MHz. The formula above then gives an optimum Cf ≈ √(80 pF/(2π × 1 MΩ × 3 MHz)) ≈ 2.1 pF, which would set f_-3dB ≈ √(3 MHz/(2π × 1 MΩ × 80 pF)) ≈ 77 kHz. The fitted 5 pF is deliberately larger than that optimum: it buys phase margin (the flat, non-peaked response the Lab traces show) at the price of bandwidth, pulling the usable bandwidth down toward the Rf·Cf pole, f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Gain is unchanged throughout: Vout = +I_ph·R_f for this wiring, at every frequency the TIA passes.',
                       level5Research: 'In 400 Gbps coherent optical transceivers, germanium-silicon Avalanche Photodiodes (APDs) operate near internal impact-ionization avalanche breakdown (providing 10x multiplication gain M ≈ 10) integrated directly with monolithically co-packaged BiCMOS SiGe heterojunction bipolar transistor TIAs.'
                     },
                     punjabiGuide: {

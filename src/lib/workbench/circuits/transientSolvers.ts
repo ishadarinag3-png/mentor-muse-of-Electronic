@@ -232,7 +232,12 @@ export function solveRLCResonance(params: {
     solverType: 'ANALYTICAL',
     modelType: 'IDEAL',
     modelAssumptions: [`Ideal ${topology} RLC topology`, 'Zero capacitor ESR', 'Zero inductor core loss'],
-    primaryEquation: 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{series}} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}, \\quad \\Delta f = \\frac{f_0}{Q}',
+    // C4-08 (D-CALC-011): the displayed Q formula must match the
+    // topology — the parallel solver previously printed the series
+    // form while substituting parallel-correct values.
+    primaryEquation: topology === 'SERIES'
+      ? 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{series}} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}, \\quad \\Delta f = \\frac{f_0}{Q}'
+      : 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{parallel}} = R\\sqrt{\\frac{C}{L}}, \\quad \\Delta f = \\frac{f_0}{Q}',
     substitutedEquation: `f_0 = \\frac{1}{2\\pi\\sqrt{(${l} \\text{ H})(${c} \\text{ F})}} = ${formatEngineeringSI(f0, 'Hz')}`,
     nodeVoltages: { 'GND': 0 },
     branchCurrents: {},

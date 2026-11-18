@@ -32,7 +32,7 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Pulsed Drain Current', symbol: 'I_DM', max: 160, unit: 'A', conditions: 'Repetitive rating; pulse width limited by max. junction temperature', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Maximum Power Dissipation', symbol: 'P_D', max: 94, unit: 'W', conditions: 'T_C = 25°C', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Gate-to-Source Voltage', symbol: 'V_GS', min: -20, max: 20, unit: 'V', conditions: 'Continuous', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
-      { parameter: 'Single Pulse Avalanche Energy', symbol: 'E_AS', max: 130, unit: 'mJ', conditions: 'I_AS = 25A, V_DD = 25V, L = 410μH', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
+      { parameter: 'Single Pulse Avalanche Energy', symbol: 'E_AS', max: 130, unit: 'mJ', conditions: 'I_AS = 25A, V_DD = 25V, L = 410µH', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Operating Junction and Storage Temperature Range', symbol: 'T_J, T_STG', min: -55, max: 175, unit: '°C', conditions: '', sourceLocation: 'Page 1, Absolute Maximum Ratings' }
     ],
     recommendedOperatingConditions: [
@@ -41,11 +41,11 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Recommended Operating Continuous Drain Current', symbol: 'I_D(op)', min: 0, typ: 25, max: 35, unit: 'A', conditions: 'With appropriate heat sinking ensuring TJ <= 125°C', sourceLocation: 'Thermal Management Guidelines' }
     ],
     electricalCharacteristics: [
-      { parameter: 'Drain-to-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250μA, T_J = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
-      { parameter: 'Static Drain-to-Source On-Resistance', symbol: 'R_DS(on)', typ: 13.5, max: 17.5, unit: 'mΩ', testCondition: 'V_GS = 10V, I_D = 25A, Pulse Test: Pulse width <= 400μs, duty cycle <= 2%', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
-      { parameter: 'Gate Threshold Voltage', symbol: 'V_GS(th)', min: 2.0, max: 4.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250μA', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
+      { parameter: 'Drain-to-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250µA, T_J = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
+      { parameter: 'Static Drain-to-Source On-Resistance', symbol: 'R_DS(on)', typ: 13.5, max: 17.5, unit: 'mΩ', testCondition: 'V_GS = 10V, I_D = 25A, Pulse Test: Pulse width <= 400µs, duty cycle <= 2%', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
+      { parameter: 'Gate Threshold Voltage', symbol: 'V_GS(th)', min: 2.0, max: 4.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250µA', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
       { parameter: 'Forward Transconductance', symbol: 'g_fs', min: 19, unit: 'S', testCondition: 'V_DS = 25V, I_D = 25A', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
-      { parameter: 'Drain-to-Source Leakage Current', symbol: 'I_DSS', max: 25, unit: 'μA', testCondition: 'V_DS = 55V, V_GS = 0V, T_J = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
+      { parameter: 'Drain-to-Source Leakage Current', symbol: 'I_DSS', max: 25, unit: 'µA', testCondition: 'V_DS = 55V, V_GS = 0V, T_J = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
       { parameter: 'Gate-to-Source Forward Leakage', symbol: 'I_GSS', max: 100, unit: 'nA', testCondition: 'V_GS = 20V', sourceLocation: 'Page 2, Table: Electrical Characteristics' }
     ],
     thermalCharacteristics: [
@@ -96,9 +96,9 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Gate-Source Drive Voltage', symbol: 'V_GS(drive)', min: 10, typ: 10, max: 15, unit: 'V', conditions: '', sourceLocation: 'Vishay Siliconix App Note' }
     ],
     electricalCharacteristics: [
-      { parameter: 'Drain-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250μA', sourceLocation: 'Page 2, Specifications' },
+      { parameter: 'Drain-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250µA', sourceLocation: 'Page 2, Specifications' },
       { parameter: 'Static Drain-Source On-State Resistance', symbol: 'R_DS(on)', max: 24, unit: 'mΩ', testCondition: 'V_GS = 10V, I_D = 25A', sourceLocation: 'Page 2, Specifications' },
-      { parameter: 'Gate-Source Threshold Voltage', symbol: 'V_GS(th)', min: 2.0, max: 4.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250μA', sourceLocation: 'Page 2, Specifications' }
+      { parameter: 'Gate-Source Threshold Voltage', symbol: 'V_GS(th)', min: 2.0, max: 4.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250µA', sourceLocation: 'Page 2, Specifications' }
     ],
     thermalCharacteristics: [
       { parameter: 'Maximum Junction-to-Ambient', symbol: 'R_θJA', max: 62.5, unit: '°C/W', conditions: '', sourceLocation: 'Page 1, Thermal Resistance' },
@@ -138,11 +138,11 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Logic Level Gate Driving Voltage', symbol: 'V_GS(drive)', min: 4.0, typ: 5.0, max: 10.0, unit: 'V', conditions: 'Designed for direct 5V MCU logic drive (e.g. Arduino/AVR)', sourceLocation: 'Page 1, Description' }
     ],
     electricalCharacteristics: [
-      { parameter: 'Drain-to-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250μA', sourceLocation: 'Page 2, Electrical Characteristics' },
+      { parameter: 'Drain-to-Source Breakdown Voltage', symbol: 'V_(BR)DSS', min: 55, unit: 'V', testCondition: 'V_GS = 0V, I_D = 250µA', sourceLocation: 'Page 2, Electrical Characteristics' },
       { parameter: 'Static Drain-to-Source On-Resistance (Vgs=10V)', symbol: 'R_DS(on)_10V', typ: 22, max: 28, unit: 'mΩ', testCondition: 'V_GS = 10V, I_D = 25A', sourceLocation: 'Page 2, Electrical Characteristics' },
       { parameter: 'Static Drain-to-Source On-Resistance (Vgs=5V)', symbol: 'R_DS(on)_5V', typ: 27, max: 35, unit: 'mΩ', testCondition: 'V_GS = 5.0V, I_D = 25A', sourceLocation: 'Page 2, Electrical Characteristics' },
       { parameter: 'Static Drain-to-Source On-Resistance (Vgs=4V)', symbol: 'R_DS(on)_4V', typ: 30, max: 39, unit: 'mΩ', testCondition: 'V_GS = 4.0V, I_D = 21A', sourceLocation: 'Page 2, Electrical Characteristics' },
-      { parameter: 'Gate Threshold Voltage', symbol: 'V_GS(th)', min: 1.0, max: 2.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250μA', sourceLocation: 'Page 2, Electrical Characteristics' }
+      { parameter: 'Gate Threshold Voltage', symbol: 'V_GS(th)', min: 1.0, max: 2.0, unit: 'V', testCondition: 'V_DS = V_GS, I_D = 250µA', sourceLocation: 'Page 2, Electrical Characteristics' }
     ],
     thermalCharacteristics: [
       { parameter: 'Junction-to-Case Thermal Resistance', symbol: 'R_θJC', max: 1.4, unit: '°C/W', conditions: '', sourceLocation: 'Page 1, Thermal' },
@@ -192,8 +192,8 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Input Bias Current', symbol: 'I_B', typ: 10, max: 35, unit: 'nA', testCondition: 'T_A = 25°C', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
       { parameter: 'Input Offset Current', symbol: 'I_OS', typ: 1, max: 10, unit: 'nA', testCondition: 'T_A = 25°C', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
       { parameter: 'Gain Bandwidth Product', symbol: 'GBW', typ: 1.2, unit: 'MHz', testCondition: 'V_S = 30V, C_L = 20pF, f = 100 kHz', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
-      { parameter: 'Slew Rate', symbol: 'SR', typ: 0.5, unit: 'V/μs', testCondition: 'G = +1, V_O = 1V to 9V, V_S = 15V', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
-      { parameter: 'Quiescent Current (Per Amplifier)', symbol: 'I_Q', typ: 300, max: 450, unit: 'μA', testCondition: 'V_S = 5V, I_O = 0A', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
+      { parameter: 'Slew Rate', symbol: 'SR', typ: 0.5, unit: 'V/µs', testCondition: 'G = +1, V_O = 1V to 9V, V_S = 15V', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
+      { parameter: 'Quiescent Current (Per Amplifier)', symbol: 'I_Q', typ: 300, max: 450, unit: 'µA', testCondition: 'V_S = 5V, I_O = 0A', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
       { parameter: 'Common-Mode Rejection Ratio', symbol: 'CMRR', min: 70, typ: 90, unit: 'dB', testCondition: 'V_CM = 0V to (V+) - 2V', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' },
       { parameter: 'Power Supply Rejection Ratio', symbol: 'PSRR', min: 75, typ: 95, unit: 'dB', testCondition: 'V_S = 3V to 36V', sourceLocation: 'Page 7, Table: Electrical Characteristics: LM358B' }
     ],
@@ -242,7 +242,7 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Input Offset Voltage (LM358A)', symbol: 'V_OS(A)', typ: 1.0, max: 2.0, unit: 'mV', testCondition: 'V_CC = 5V to 30V, V_CM = 0V, T_A = 25°C', sourceLocation: 'Page 6, Electrical Characteristics' },
       { parameter: 'Input Bias Current', symbol: 'I_B', typ: 20, max: 100, unit: 'nA', testCondition: 'T_A = 25°C', sourceLocation: 'Page 6, Electrical Characteristics' },
       { parameter: 'Unity-Gain Bandwidth', symbol: 'B_1', typ: 0.7, unit: 'MHz', testCondition: 'V_CC = 30V, T_A = 25°C', sourceLocation: 'Page 6, Electrical Characteristics' },
-      { parameter: 'Slew Rate', symbol: 'SR', typ: 0.3, unit: 'V/μs', testCondition: 'V_CC = 15V, T_A = 25°C', sourceLocation: 'Page 6, Electrical Characteristics' }
+      { parameter: 'Slew Rate', symbol: 'SR', typ: 0.3, unit: 'V/µs', testCondition: 'V_CC = 15V, T_A = 25°C', sourceLocation: 'Page 6, Electrical Characteristics' }
     ],
     thermalCharacteristics: [
       { parameter: 'Junction-to-Ambient (DIP-8)', symbol: 'R_θJA', typ: 105.0, unit: '°C/W', conditions: '', sourceLocation: 'Page 5, Thermal' },
@@ -324,7 +324,7 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
       { parameter: 'Continuous Reverse Voltage', symbol: 'V_R', max: 75, unit: 'V', conditions: '', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Continuous Forward Current', symbol: 'I_F', max: 300, unit: 'mA', conditions: 'T_A = 25°C', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Repetitive Peak Forward Current', symbol: 'I_FRM', max: 500, unit: 'mA', conditions: '', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
-      { parameter: 'Non-Repetitive Peak Forward Surge Current (1μs)', symbol: 'I_FSM', max: 2.0, unit: 'A', conditions: 't = 1.0 μs', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
+      { parameter: 'Non-Repetitive Peak Forward Surge Current (1µs)', symbol: 'I_FSM', max: 2.0, unit: 'A', conditions: 't = 1.0 µs', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Power Dissipation', symbol: 'P_tot', max: 500, unit: 'mW', conditions: 'T_amb <= 25°C, lead length = 4mm', sourceLocation: 'Page 1, Absolute Maximum Ratings' },
       { parameter: 'Junction Temperature', symbol: 'T_j', max: 175, unit: '°C', conditions: '', sourceLocation: 'Page 1, Absolute Maximum Ratings' }
     ],
@@ -335,7 +335,7 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
     electricalCharacteristics: [
       { parameter: 'Forward Voltage Drop (at 10mA)', symbol: 'V_F_10mA', typ: 0.65, max: 1.0, unit: 'V', testCondition: 'I_F = 10 mA, T_j = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
       { parameter: 'Forward Voltage Drop (at 100mA)', symbol: 'V_F_100mA', max: 1.2, unit: 'V', testCondition: 'I_F = 100 mA, T_j = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
-      { parameter: 'Reverse Breakdown Voltage', symbol: 'V_(BR)', min: 100, unit: 'V', testCondition: 'I_R = 100 μA', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
+      { parameter: 'Reverse Breakdown Voltage', symbol: 'V_(BR)', min: 100, unit: 'V', testCondition: 'I_R = 100 µA', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
       { parameter: 'Reverse Leakage Current', symbol: 'I_R', typ: 25, max: 50, unit: 'nA', testCondition: 'V_R = 20 V, T_j = 25°C', sourceLocation: 'Page 2, Table: Electrical Characteristics' },
       { parameter: 'Diode Capacitance', symbol: 'C_D', typ: 1.5, max: 4.0, unit: 'pF', testCondition: 'V_R = 0 V, f = 1 MHz', sourceLocation: 'Page 2, Table: Electrical Characteristics' }
     ],
@@ -377,8 +377,8 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
     ],
     electricalCharacteristics: [
       { parameter: 'Maximum Instantaneous Forward Voltage', symbol: 'V_F', typ: 0.9, max: 1.1, unit: 'V', testCondition: 'I_F = 1.0 A, T_A = 25°C', sourceLocation: 'Page 2, Electrical Characteristics' },
-      { parameter: 'Maximum DC Reverse Current at Rated DC Voltage', symbol: 'I_R_25C', typ: 0.05, max: 5.0, unit: 'μA', testCondition: 'Rated V_DC, T_A = 25°C', sourceLocation: 'Page 2, Electrical Characteristics' },
-      { parameter: 'Maximum DC Reverse Current at High Temp', symbol: 'I_R_125C', typ: 5.0, max: 50.0, unit: 'μA', testCondition: 'Rated V_DC, T_A = 125°C', sourceLocation: 'Page 2, Electrical Characteristics' },
+      { parameter: 'Maximum DC Reverse Current at Rated DC Voltage', symbol: 'I_R_25C', typ: 0.05, max: 5.0, unit: 'µA', testCondition: 'Rated V_DC, T_A = 25°C', sourceLocation: 'Page 2, Electrical Characteristics' },
+      { parameter: 'Maximum DC Reverse Current at High Temp', symbol: 'I_R_125C', typ: 5.0, max: 50.0, unit: 'µA', testCondition: 'Rated V_DC, T_A = 125°C', sourceLocation: 'Page 2, Electrical Characteristics' },
       { parameter: 'Typical Junction Capacitance', symbol: 'C_J', typ: 15, unit: 'pF', testCondition: '4.0 V, 1 MHz', sourceLocation: 'Page 2, Electrical Characteristics' }
     ],
     thermalCharacteristics: [
@@ -433,7 +433,7 @@ export const AUTHORITATIVE_DATASHEETS: Record<string, DatasheetRecord> = {
     switchingCharacteristics: [
       { parameter: 'Current-Gain Bandwidth Product', symbol: 'f_T', min: 300, typ: 350, unit: 'MHz', testCondition: 'I_C = 10 mA, V_CE = 20 V, f = 100 MHz', sourceLocation: 'Page 2, Small-Signal Characteristics' },
       { parameter: 'Output Capacitance', symbol: 'C_obo', max: 4.0, unit: 'pF', testCondition: 'V_CB = 5.0 V, I_E = 0, f = 1.0 MHz', sourceLocation: 'Page 2, Small-Signal Characteristics' },
-      { parameter: 'Noise Figure', symbol: 'NF', max: 5.0, unit: 'dB', testCondition: 'I_C = 100 μA, V_CE = 5.0 V, R_S = 1.0 kΩ, f = 1.0 kHz', sourceLocation: 'Page 2, Small-Signal Characteristics' }
+      { parameter: 'Noise Figure', symbol: 'NF', max: 5.0, unit: 'dB', testCondition: 'I_C = 100 µA, V_CE = 5.0 V, R_S = 1.0 kΩ, f = 1.0 kHz', sourceLocation: 'Page 2, Small-Signal Characteristics' }
     ],
     revision: '2N3903/D, Rev. 7',
     publicationDate: 'February 2010',

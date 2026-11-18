@@ -35,8 +35,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           { symbol: 'V_F', meaning: 'Diode / Load Forward Voltage Drop', unit: 'Volts (V)' },
           { symbol: 'I_F', meaning: 'Desired Forward Operating Current', unit: 'Amperes (A)' }
         ],
-        workedSubstitution: 'V_supply = 5.0 V, Green LED V_F = 2.1 V, desired I_F = 15 mA (0.015 A) => R = (5.0 - 2.1) / 0.015 = 2.9 / 0.015 = 193.3 Ω (Nearest standard 1% value: 196 Ω or 200 Ω)',
-        result: 'R_limit = 196 Ω (Standard E96 Value)',
+        workedSubstitution: 'V_supply = 5.0 V, Green LED V_F = 2.1 V, desired I_F = 15 mA (0.015 A) => R = (5.0 - 2.1) / 0.015 = 2.9 / 0.015 = 193.3 Ω (Nearest standard 1% value: 191 Ω)',
+        result: 'R_limit = 191 Ω (Standard E96 Value — the nearest E96 value to 193.3 Ω)',
         calculatorFormulaId: 'ohms_law_v'
       }
     ],
@@ -226,7 +226,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     intuitionAnalogy: 'Think of resistor technologies like different building materials for water pipes: Carbon composition is like packed sand inside a pipe (rugged against single water hammer spikes, but rough and unpredictable); Metal film is like a precision polished glass tube (stable and quiet); Wirewound is like a giant coiled copper spring (handles massive heat and flow, but acts like an inductive coil).',
     microscopicPhysics: 'In thin metal film resistors, a sub-micron layer of nickel-chromium (NiCr) alloy is deposited via physical vapor sputtering onto an alumina ceramic core. A laser cuts a helical groove to extend the path length $L$ and reduce cross-section $A$, yielding precision resistance with near-zero voltage coefficient and minimal $1/f$ flicker noise.',
     formalDefinition: 'A Resistor Technology refers to the physical composition, geometric form factor, and manufacturing methodology used to synthesize a resistive element with specific tolerance, thermal stability, power dissipation, and high-frequency characteristics.',
-    coreTheory: 'Comparison of Technologies: (1) Carbon Composition: Solid rod of carbon powder and ceramic binder. High surge energy absorption, but poor tolerance (±10%), high thermal drift (+1000 ppm/°C), and severe current noise; (2) Carbon Film: Hydrocarbon film deposited on ceramic rod; moderate precision (±5%), low cost; (3) Metal Film: NiCr alloy film on ceramic core; high precision (±0.1% to ±1%), low TCR (±25 to ±50 ppm/°C), ultra-low noise; (4) Metal Oxide Film: Tin oxide film; withstands high operating temperatures up to 250°C, flameproof; (5) Wirewound: Manganin/Nichrome wire coiled around ceramic core; massive power handling (5W-500W), ultra-precision (±0.01%), but significant parasitic series inductance ($L_s$); (6) Thick Film SMD: Ruthenium oxide paste screen-printed on alumina; low cost, standard workhorse; (7) Thin Film SMD: Sputtered NiCr metal film; ultra-high precision (±0.05%), TCR down to ±5 ppm/°C.',
+    coreTheory: 'Comparison of Technologies: (1) Carbon Composition: Solid rod of carbon powder and ceramic binder. High surge energy absorption, but poor tolerance (±10%), high thermal drift (≈ ±1000 ppm/°C, sign varies), and severe current noise; (2) Carbon Film: Hydrocarbon film deposited on ceramic rod; moderate precision (±5%), low cost; (3) Metal Film: NiCr alloy film on ceramic core; high precision (±0.1% to ±1%), low TCR (±25 to ±50 ppm/°C), ultra-low noise; (4) Metal Oxide Film: Tin oxide film; withstands high operating temperatures up to 250°C, flameproof; (5) Wirewound: Manganin/Nichrome wire coiled around ceramic core; massive power handling (5W-500W), ultra-precision (±0.01%), but significant parasitic series inductance ($L_s$); (6) Thick Film SMD: Ruthenium oxide paste screen-printed on alumina; low cost, standard workhorse; (7) Thin Film SMD: Sputtered NiCr metal film; ultra-high precision (±0.05%), TCR down to ±5 ppm/°C.',
     mathematicalModel: [
       {
         id: 'eq-tcr-resistance-shift',
@@ -247,7 +247,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Define TCR as the fractional change in resistance per degree Celsius multiplied by $10^6$: $\\text{TCR} = \\frac{1}{R_0} \\frac{dR}{dT} \\times 10^6\\text{ ppm/°C}$.',
       'Integrate over operating temperature range $\\Delta T = T - T_0$: $\\int \\frac{dR}{R} = \\frac{\\text{TCR}}{10^6} \\int dT$.',
       'For linear temperature ranges: $\\Delta R = R_0 \\cdot \\left(\\frac{\\text{TCR}}{10^6}\\right) \\cdot \\Delta T$.',
-      'Compare technologies: Carbon comp has TCR ≈ ±1200 ppm/°C (severe drift); Thin-film precision has TCR ≈ ±10 ppm/°C (virtually zero drift).'
+      'Compare technologies: Carbon comp has TCR ≈ ±1000 ppm/°C, sign varies (severe drift); Thin-film precision has TCR ≈ ±10 ppm/°C (virtually zero drift).'
     ],
     assumptions: ['TCR is approximately linear over standard operating range (-40°C to +125°C)'],
     workedExample: {
@@ -668,7 +668,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Step 3: Decode "R020" (R Delimiter): R represents decimal point => 0.020 Ω = 20 mΩ (precision current sense shunt).',
         'Step 4: Decode "01A" (EIA-96): Code 01 = 100, Letter A = x1 => 100 · 1 = 100 Ω 1%.',
         'Step 5: Decode "68B" (EIA-96): Code 68 = 499, Letter B = x10 => 499 · 10 = 4,990 Ω = 4.99 kΩ 1%.',
-        'Step 6: Decode "000": Zero-Ohm Jumper (used as a 0 Ω PCB link with typical resistance < 20 mΩ).',
+        'Step 6: Decode "000": Zero-Ohm Jumper (used as a 0 Ω PCB link; its small resistance is vendor-dependent — Yageo RC_L jumpers are rated < 50 mΩ maximum, and sub-20 mΩ parts exist from other vendors).',
         'Step 7: Decode "68Z" (EIA-96): Code 68 = 499, Letter Z = x0.001 => 499 · 0.001 = 0.499 Ω 1% (the Z multiplier covers sub-1 Ω 1% values, e.g. current-sense parts).',
         'Step 8: Map standard SMD power ratings (Yageo RC series, rated at 70°C): 0402 = 1/16 W (62.5 mW); 0603 = 1/10 W (100 mW); 0805 = 1/8 W (125 mW); 1206 = 1/4 W (250 mW); 2512 = 1.0 W (1000 mW). Higher figures sold for the same footprint (e.g. 1/4 W in 0805, 1/2 W in 1206, 2.0 W in 2512) are high-power variants, not the standard rating — always check the exact series datasheet.'
       ],
@@ -772,7 +772,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     commonMisconceptions: [
       {
         misconception: 'An SMD resistor marked "000" is a dead short that will blow a fuse.',
-        scientificReality: 'A "000" SMD resistor is a legitimate Zero-Ohm Jumper engineered as a 0 Ω link with a rated maximum current (e.g. 1A to 2A) and small contact resistance (< 20 mΩ), intentionally used for PCB configuration.'
+        scientificReality: 'A "000" SMD resistor is a legitimate Zero-Ohm Jumper engineered as a 0 Ω link with a rated maximum current (e.g. 1A to 2A) and small contact resistance (vendor-dependent; Yageo RC_L rates its jumpers at < 50 mΩ maximum), intentionally used for PCB configuration.'
       }
     ],
     troubleshootingMatrix: [
@@ -1076,7 +1076,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       problemStatement: 'A power inverter current sense amplifier measures current through a $10\\text{ m}\\Omega$ ($0.010\\ \\Omega$) shunt resistor during a rapid switching transient where current rises at $di/dt = 50\\text{ A/}\\mu\\text{s}$ ($5.0 \\times 10^7\\text{ A/s}$). (a) If an un-compensated wirewound resistor with $L_s = 20\\text{ nH}$ is used, calculate the parasitic inductive voltage error $V_L = L_s (di/dt)$ superimposed on the true resistive signal. (b) Compare this error against the true resistive drop at $I = 10\\text{ A}$.',
       givenValues: {
         'Shunt Resistance (R)': '0.010 Ω (10 mΩ)',
-        'Rate of Current Rise (di/dt)': '5.0 x 10^7 A/s (50 A/μs)',
+        'Rate of Current Rise (di/dt)': '5.0 x 10^7 A/s (50 A/µs)',
         'Parasitic Inductance (L_s)': '20 nH (20 x 10^-9 H)',
         'True Current (I)': '10.0 A'
       },
@@ -1211,7 +1211,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Draws/describes the lumped equivalent model: Ideal $R_0$ in series with $L_s$, in parallel with $C_p$.',
         'Explains that at low frequencies $|Z| = R_0$ (pure resistance).',
         'Explains that at medium frequencies, series inductance $L_s$ causes $|Z|$ to rise inductively ($|Z| \\approx \\omega L_s$).',
-        'Explains that at self-resonance $f_0 = 1 / [2\\pi \\sqrt{L_s C_p}]$, impedance reaches a peak, and above $f_0$ parallel capacitance $C_p$ shunts the component, causing $|Z|$ to drop toward zero ($|Z| \\approx 1 / \\omega C_p$).'
+        'Explains that at self-resonance $f_0 = 1 / [2\\pi \\sqrt{L_s C_p}]$, the behaviour of $|Z|$ depends on $R_0$ — a pronounced peak occurs only in the low-$R_0$ (shunt) case, while the film part shown in this chapter stays roughly flat and then dips past $f_0$ — and above $f_0$ parallel capacitance $C_p$ shunts the component, causing $|Z|$ to drop toward zero ($|Z| \\approx 1 / \\omega C_p$).'
       ]
     },
     bookReferences: [
@@ -1261,8 +1261,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           { symbol: 'R', meaning: 'Resistance Value', unit: 'Ohms (Ω)' },
           { symbol: '\\Delta f', meaning: 'Measurement Bandwidth', unit: 'Hertz (Hz)' }
         ],
-        workedSubstitution: 'R = 100.0 kΩ (10^5 Ω) at room temperature T = 300 K (27°C) across audio bandwidth Δf = 20.0 kHz (20,000 Hz) => V_n = sqrt(4 * 1.38e-23 * 300 * 100,000 * 20,000) = sqrt(3.312e-11) = 5.755e-6 V = 5.76 μV_rms',
-        result: 'V_n = 5.76 μV_rms (Fundamental Thermal Noise Floor)'
+        workedSubstitution: 'R = 100.0 kΩ (10^5 Ω) at room temperature T = 300 K (27°C) across audio bandwidth Δf = 20.0 kHz (20,000 Hz) => V_n = sqrt(4 * 1.38e-23 * 300 * 100,000 * 20,000) = sqrt(3.312e-11) = 5.755e-6 V = 5.76 µV_rms',
+        result: 'V_n = 5.76 µV_rms (Fundamental Thermal Noise Floor)'
       }
     ],
     derivationSteps: [
@@ -1283,12 +1283,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Boltzmann Constant': '1.38 x 10^-23 J/K'
       },
       stepByStepSolution: [
-        'Step 1: Calculate noise for 1.0 MΩ: V_n1 = sqrt(4 · 1.38e-23 · 300 · 1,000,000 · 10,000) = sqrt(1.656e-10) = 1.287 x 10^-5 V = 12.87 μV_rms.',
-        'Step 2: Calculate noise for 10.0 kΩ: V_n2 = sqrt(4 · 1.38e-23 · 300 · 10,000 · 10,000) = sqrt(1.656e-12) = 1.287 x 10^-6 V = 1.29 μV_rms.',
+        'Step 1: Calculate noise for 1.0 MΩ: V_n1 = sqrt(4 · 1.38e-23 · 300 · 1,000,000 · 10,000) = sqrt(1.656e-10) = 1.287 x 10^-5 V = 12.87 µV_rms.',
+        'Step 2: Calculate noise for 10.0 kΩ: V_n2 = sqrt(4 · 1.38e-23 · 300 · 10,000 · 10,000) = sqrt(1.656e-12) = 1.287 x 10^-6 V = 1.29 µV_rms.',
         'Step 3: Calculate improvement ratio: V_n1 / V_n2 = sqrt(1,000,000 / 10,000) = sqrt(100) = 10.0x reduction.',
         'Step 4: Design takeaway: In low-noise analog preamplifiers, keep resistor values as low as possible (consistent with input impedance limits) because thermal noise scales with $\\sqrt{R}$.'
       ],
-      finalAnswer: '1.0 MΩ Noise = 12.87 μV_rms; 10 kΩ Noise = 1.29 μV_rms (10x noise floor reduction)'
+      finalAnswer: '1.0 MΩ Noise = 12.87 µV_rms; 10 kΩ Noise = 1.29 µV_rms (10x noise floor reduction)'
     },
     circuitDiagram: {
       title: 'Resistor Noise Equivalent Circuit & Sulfur Corrosion Mechanism',
@@ -1569,7 +1569,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'Creepage and Clearance Distances: High-voltage PCB traces require minimum physical spacing (e.g. > 2.5 mm for 400V per IEC 60950/62368). Splitting a high-voltage divider into 4 series SMD resistors provides the physical distance needed to prevent PCB surface arcing.',
-      'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking.'
+      'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking (A-grade LT5400 figures: matching ratio ±0.010% at 25 °C and matching drift 0.2 ppm/°C; the B/C grades are looser — check the grade ordered).'
     ],
     measurementProcedure: {
       tool: 'DMM',

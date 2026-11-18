@@ -379,7 +379,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 02 (Basic Components)
- * from Stage 0 Chapter 4 (11 lessons on Resistor construction, SMD codes, tolerances, networks).
+ * from Stage 0 Chapter 4 (8 lessons on Resistor construction, SMD codes, tolerances, networks).
  */
 export function getFolder02Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-02-basic-components';
@@ -393,7 +393,7 @@ export function getFolder02Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 4,
       title: 'Resistor Construction, EIA Codes, Thermal Derating & Parasitics',
-      description: 'Complete 11-lesson module covering carbon/metal/wirewound construction, color bands, SMD markings, E-series tolerances, power derating curves, and high-frequency parasitics.',
+      description: 'Complete 8-lesson module covering carbon/metal/wirewound construction, color bands, SMD markings, E-series tolerances, power derating curves, and high-frequency parasitics.',
       chapters: [
         {
           id: ch4_1Id,
@@ -431,7 +431,7 @@ export function getFolder02Stage0Modules(): SyllabusModule[] {
               1,
               'Series/Parallel Networks, Potentiometers, Rheostats & Parasitic Inductance',
               'Equivalent resistance proofs, current sharing, and high-frequency resistor models.',
-              CHAPTER_4_LESSONS.slice(5, 11)
+              CHAPTER_4_LESSONS.slice(5, 8)
             )
           ]
         }
@@ -526,7 +526,7 @@ export function getFolder03Stage0Modules(): SyllabusModule[] {
               'top-03-03-01-01-thevenin-norton-superposition',
               1,
               'Source Transformation, Superposition, Thévenin & Norton Theorems',
-              'Step-by-step source deactivation and open-circuit/short-circuit impedance extraction.',
+              'Step-by-step independent-source deactivation, the test-source method for circuits with dependent sources, and open-circuit/short-circuit impedance extraction.',
               CHAPTER_3_LESSONS.slice(16, 20)
             )
           ]
@@ -600,7 +600,7 @@ export function getFolder17Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 26 (Laboratory Manuals & Workbenches)
- * from Stage 0 Chapter 7 (4 comprehensive empirical laboratory manuals with regression & fault trees).
+ * from Stage 0 Chapter 7 (3 comprehensive empirical laboratory manuals with regression & fault trees).
  */
 export function getFolder26Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-26-lab-manuals-workbenches';
@@ -613,7 +613,7 @@ export function getFolder26Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 2,
       title: 'Empirical Bench Protocols: Regression, KCL/KVL Verification & Fault Isolation',
-      description: 'Complete 4-lesson laboratory manual sequence with least-squares V-I regression, multi-node KCL/KVL error budgets, and live fault troubleshooting.',
+      description: 'Complete 3-lesson laboratory manual sequence with least-squares V-I regression, multi-node KCL/KVL error budgets, and live fault troubleshooting.',
       chapters: [
         {
           id: ch2_1Id,

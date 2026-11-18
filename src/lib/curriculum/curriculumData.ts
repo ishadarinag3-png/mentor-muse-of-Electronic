@@ -23,7 +23,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     ],
     prerequisites: ['ch1-electric-charge'],
     intuitionAnalogy: 'Think of voltage as water pressure produced by a pump, current as the volumetric flow rate of water (liters per second) moving through a pipe, and resistance as a constriction or valve in the pipe. Increasing pressure increases flow; constricting the pipe reduces flow.',
-    microscopicPhysics: 'In metallic conductors, valence electrons form a delocalized "electron sea". When an electric field (E = V/L) is applied across a wire, electrons accelerate and collide inelasticly with the vibrating lattice ions with a mean free time τ. The resulting average drift velocity vd = μ × E creates macroscopic current I = n × q × A × vd.',
+    microscopicPhysics: 'In metallic conductors, valence electrons form a delocalized "electron sea". When an electric field (E = V/L) is applied across a wire, electrons accelerate and collide inelasticly with the vibrating lattice ions with a mean free time τ. The resulting average drift velocity vd = µ × E creates macroscopic current I = n × q × A × vd.',
     coreTheory: "Ohm's law states that for a conductor at constant temperature, the current is directly proportional to the potential difference across it. If resistance remains constant regardless of applied voltage, the device is considered 'ohmic'.",
     mathematicalModel: [
       {

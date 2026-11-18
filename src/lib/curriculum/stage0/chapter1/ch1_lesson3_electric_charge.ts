@@ -154,7 +154,7 @@ export const LESSON_3_ELECTRIC_CHARGE: CurriculumLesson = {
   ],
   practicalInterpretation: [
     'Battery capacity is universally rated in milliampere-hours (mAh) or Ampere-hours (Ah), which are simply direct units of total electric charge (1 Ah = 3600 Coulombs). A 5000 mAh battery stores 18,000 Coulombs of movable charge.',
-    'Electrostatic Discharge (ESD): Walking across a carpet can separate a tiny charge of just 1.0 μC (10⁻⁶ C), but on the low parasitic capacitance of a human body (~100 pF), this small charge generates V = Q/C = 10⁻⁶ / 10⁻¹⁰ = 10,000 Volts, which can instantly puncture the 5nm gate oxide of a MOSFET.'
+    'Electrostatic Discharge (ESD): Walking across a carpet can separate a tiny charge of just 1.0 µC (10⁻⁶ C), but on the low parasitic capacitance of a human body (~100 pF), this small charge generates V = Q/C = 10⁻⁶ / 10⁻¹⁰ = 10,000 Volts, which can instantly puncture the 5nm gate oxide of a MOSFET.'
   ],
   measurementProcedure: {
     tool: 'DMM',
@@ -163,7 +163,7 @@ export const LESSON_3_ELECTRIC_CHARGE: CurriculumLesson = {
       'Measure the terminal voltage V across the known capacitance C.',
       'Calculate stored charge using Q = C · V.'
     ],
-    expectedReading: 'For a 1000 μF capacitor charged to 12.0 V, stored charge is Q = (1000 x 10⁻⁶ F) * 12.0 V = 0.012 C (12 mC).',
+    expectedReading: 'For a 1000 µF capacitor charged to 12.0 V, stored charge is Q = (1000 x 10⁻⁶ F) * 12.0 V = 0.012 C (12 mC).',
     safetyPrecautions: ['Always discharge high-voltage capacitors through a 1 kΩ power resistor before touching; never short with a screwdriver.']
   },
   commonMisconceptions: [
@@ -189,7 +189,7 @@ export const LESSON_3_ELECTRIC_CHARGE: CurriculumLesson = {
         '4,000 C',
         '14,400 C',
         '240,000 C',
-        '1.602 x 10^19 C'
+        '1.602 x 10^-19 C'
       ],
       correctOptionIndex: 1,
       explanation: '4000 mAh = 4.0 Ah. Since 1 hour = 3600 seconds, total charge Q = (4.0 A) * (3600 s) = 14,400 Coulombs.',

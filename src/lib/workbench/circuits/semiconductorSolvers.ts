@@ -11,8 +11,14 @@ export function solveDiodeCircuit(params: {
   rLimit: number; // Ohms
   modelType?: 'CONSTANT_VF' | 'SHOCKLEY';
   vfAssumed?: number; // Volts (default 0.7V for Si, 2.0V for LED)
-  isSaturationCurrent?: number; // Amps (e.g. 1e-14 A for 1N4148)
-  idealityFactor?: number; // n (default 1.0 - 2.0)
+  // C4-08 (G-CALC-001): the Shockley defaults are the published
+  // fitted 1N4148 pair Is ≈ 2.52 nA, n = 1.752 (the standard LTspice
+  // 1N4148 model). The former default (Is = 1e-14 A, n = 1.0) was
+  // the generic SPICE diode default, misattributed to the 1N4148 —
+  // real fitted 1N4148 models sit 3–6 orders of magnitude higher in
+  // Is with n well above 1 (Register G).
+  isSaturationCurrent?: number; // Amps (default 2.52e-9 A — LTspice 1N4148 model)
+  idealityFactor?: number; // n (default 1.752 — LTspice 1N4148 model)
   temperatureC?: number; // Celsius (default 27C)
 }): WorkbenchAnalysisResult {
   const {
@@ -20,8 +26,8 @@ export function solveDiodeCircuit(params: {
     rLimit,
     modelType = 'CONSTANT_VF',
     vfAssumed = 0.7,
-    isSaturationCurrent = 1e-14,
-    idealityFactor = 1.0,
+    isSaturationCurrent = 2.52e-9,
+    idealityFactor = 1.752,
     temperatureC = 27
   } = params;
 
@@ -376,10 +382,16 @@ export function solveDiodeCircuit(params: {
   return {
     mode: 'DC',
     solverType: 'ANALYTICAL',
-    modelType: modelType === 'CONSTANT_VF' ? 'TYPICAL' : 'DATASHEET',
-    modelAssumptions: modelType === 'CONSTANT_VF' 
+    // C4-08 (D-CALC-010): the Shockley branch is an IDEAL Shockley
+    // model with user-supplied Is/n — it was labelled 'DATASHEET',
+    // overstating its fidelity. It is 'TYPICAL', and its limits are
+    // disclosed: no series resistance, no reverse breakdown, and Is
+    // held constant with temperature (Is(T) is the dominant real
+    // diode temperature effect; only Vt(T) is modelled here).
+    modelType: 'TYPICAL',
+    modelAssumptions: modelType === 'CONSTANT_VF'
       ? [`Assumed constant forward drop Vf = ${vfAssumed} V`, 'Neglected dynamic bulk resistance']
-      : [`Shockley equation with Is = ${isSaturationCurrent.toExponential(2)} A`, `Ideality n = ${idealityFactor}`, `Temperature T = ${temperatureC}°C`],
+      : [`Shockley equation with Is = ${isSaturationCurrent.toExponential(2)} A`, `Ideality n = ${idealityFactor}`, `Temperature T = ${temperatureC}°C`, 'Ideal Shockley model: no series (bulk) resistance and no reverse breakdown modelled', 'Is is held constant with temperature — real Is roughly doubles every ~10 °C (the dominant diode temperature effect); only Vt varies with T here'],
     primaryEquation: modelType === 'CONSTANT_VF'
       ? 'I_D = \\frac{V_S - V_f}{R}'
       : 'I_D = I_S \\left(e^{\\frac{V_D}{n V_T}} - 1\\right), \\quad V_T = \\frac{kT}{q}',
@@ -466,6 +478,38 @@ export function solveBJTDCEmitter(params: {
   const pRb = Math.pow(iB, 2) * rb;
   const pTotal = vcc * iC + vin * iB;
 
+  // C4-08 (M-CALC-004): this solver previously returned empty
+  // safetyNotices at every operating point, although its resistor
+  // and device dissipations are among the largest in the workbench.
+  // Rating guidance now mirrors the Ohm's-law / diode patterns:
+  // >0.25 W in a resistor (typical 1/4 W rating, 2× derating) and
+  // >0.5 W in the transistor (typical small-signal TO-92 class —
+  // the specific part's datasheet rating always governs).
+  if (pRc > 0.25) {
+    safetyNotices.push({
+      severity: pRc > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Collector resistor dissipation is ${formatEngineeringSI(pRc, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a collector resistor rated for at least ${formatEngineeringSI(pRc * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pRb > 0.25) {
+    safetyNotices.push({
+      severity: pRb > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Base resistor dissipation is ${formatEngineeringSI(pRb, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a base resistor rated for at least ${formatEngineeringSI(pRb * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pTransistor > 0.5) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_TRANSISTOR_POWER_DISSIPATION',
+      message: `Transistor dissipation is ${formatEngineeringSI(pTransistor, 'W')}, exceeding the rating of typical small-signal transistors (TO-92 class ≈ 0.5 W without heatsinking).`,
+      recommendation: 'Check the specific transistor\'s datasheet power rating and junction-temperature limits before building this operating point; add heatsinking or reduce the dissipation.'
+    });
+  }
+
   metrics.push(
     { id: 'mode', label: 'Operating Region', value: 0, unit: '', formatted: mode, category: 'RATIO' },
     { id: 'ib', label: 'Base Current (IB)', value: iB, unit: 'A', formatted: formatEngineeringSI(iB, 'A'), category: 'CURRENT' },
@@ -515,6 +559,7 @@ export function solveMOSFETSwitch(params: {
   if (!Number.isFinite(knTransconductance) || knTransconductance <= 0) throw new Error('INVALID_TRANSCONDUCTANCE_KN');
 
   const statusNotes: string[] = [];
+  const safetyNotices: SafetyNotice[] = [];
   const metrics: TelemetryMetric[] = [];
   let mode: 'CUTOFF' | 'LINEAR_ON' | 'SATURATION';
   let iDrain = 0;
@@ -586,6 +631,29 @@ export function solveMOSFETSwitch(params: {
   const pLoad = Math.pow(iDrain, 2) * rLoad;
   const pTotal = vdd * iDrain;
 
+  // C4-08 (M-CALC-004): this solver previously returned empty
+  // safetyNotices at every operating point — its own preset
+  // dissipates 14.26 W in the load resistor in silence. Rating
+  // guidance now mirrors the Ohm's-law / diode patterns: >0.25 W
+  // in the load resistor (typical 1/4 W rating, 2× derating) and
+  // >1 W in the device (heatsinking / datasheet check).
+  if (pLoad > 0.25) {
+    safetyNotices.push({
+      severity: pLoad > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Load resistor dissipation is ${formatEngineeringSI(pLoad, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a load resistor rated for at least ${formatEngineeringSI(pLoad * 2, 'W')} (50% derating).`
+    });
+  }
+  if (pMosfet > 1.0) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_MOSFET_POWER_DISSIPATION',
+      message: `MOSFET conduction dissipation is ${formatEngineeringSI(pMosfet, 'W')}, which requires a suitably rated device and heatsinking.`,
+      recommendation: 'Check the specific MOSFET\'s datasheet power rating and thermal resistance before building this operating point; add a heatsink or choose a lower-Rds(on) device.'
+    });
+  }
+
   metrics.push(
     { id: 'mode', label: 'Operating State', value: 0, unit: '', formatted: mode, category: 'RATIO' },
     { id: 'id', label: 'Drain Current (ID)', value: iDrain, unit: 'A', formatted: formatEngineeringSI(iDrain, 'A'), category: 'CURRENT' },
@@ -606,7 +674,7 @@ export function solveMOSFETSwitch(params: {
     powerDissipation: { 'P_MOSFET': pMosfet, 'P_Load': pLoad },
     metrics,
     statusNotes,
-    safetyNotices: [],
+    safetyNotices,
     validation: {
       kclValid: true,
       kvlValid: true,
