@@ -14,6 +14,12 @@
  *      shows the 14 canonical topic groups (and no Books & Reference
  *      quick link), and — Knight's reported bug — opens AGAIN after a
  *      full lesson journey.
+ *   2e. iPhone safe-area regression: with a CDP-emulated 47px top safe
+ *      area (Dynamic-Island standalone PWA), the sticky header must pad
+ *      itself out of the system status band, no header control may sit
+ *      inside the band or overlap another, all first-row targets are
+ *      >= 40px, and the hamburger still opens the drawer (whose close
+ *      button must also clear the band).
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -560,6 +566,102 @@ async function main() {
         }
       } catch (err) {
         record('side panel: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2e) iPhone safe-area regression (Knight's iPhone 15 Pro report,
+    // 2026-11-18): in an installed (standalone) PWA the status bar /
+    // Dynamic Island overlays the top 47 CSS px of the web view, and iOS
+    // claims touches that start in that band — the header rendered
+    // straight into it (no safe-area padding), so the clock/island
+    // painted over the controls and the hamburger appeared dead.
+    // Chromium has no system UI, so the band is emulated with a CDP
+    // safe-area override and the fix is asserted geometrically: the
+    // sticky header pads itself by env(safe-area-inset-top), every
+    // first-row control starts at or below the band with a >= 40px
+    // target, no two header controls overlap, and the hamburger tap
+    // still opens the drawer (whose close button also clears the band).
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 393, height: 852, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        const cdp = await page.createCDPSession();
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        });
+        await gotoAndSettle(page, `${base}/`);
+        // Render the Back pill too (the state in Knight's screenshot).
+        await page.tap('#mobile-nav-btn-syllabus');
+        await new Promise((r) => setTimeout(r, 800));
+        const geo = await page.evaluate(() => {
+          const box = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+          };
+          const header = document.querySelector('header');
+          const controls = {
+            burger: box(document.getElementById('side-panel-open-btn')),
+            back: box(document.getElementById('header-global-back-btn')),
+            brand: box(document.getElementById('brand-logo-btn')),
+            search: box(document.getElementById('header-global-search-input')),
+          };
+          const present = Object.values(controls).filter(Boolean);
+          let overlap = false;
+          for (let i = 0; i < present.length; i++) {
+            for (let j = i + 1; j < present.length; j++) {
+              const a = present[i];
+              const b = present[j];
+              if (
+                Math.min(a.right, b.right) - Math.max(a.x, b.x) > 0 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y) > 0
+              ) {
+                overlap = true;
+              }
+            }
+          }
+          return {
+            headerPadTop: header ? getComputedStyle(header).paddingTop : null,
+            controls,
+            allBelowBand: present.every((b) => b.y >= 47),
+            allTargets40: present.every((b) => b.h >= 40),
+            overlap,
+          };
+        });
+        const geoErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'iphone safe-area: header pads 47px; controls below the status band, >=40px, no overlaps',
+          geo.headerPadTop === '47px' &&
+            geo.allBelowBand &&
+            geo.allTargets40 &&
+            !geo.overlap &&
+            geoErrs.length === 0,
+          `padTop=${geo.headerPadTop}, burgerY=${geo.controls.burger ? Math.round(geo.controls.burger.y) : 'n/a'}, backH=${geo.controls.back ? Math.round(geo.controls.back.h) : 'n/a'}, searchH=${geo.controls.search ? Math.round(geo.controls.search.h) : 'n/a'}, overlap=${geo.overlap}`
+        );
+
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const panel = await page.evaluate(() => {
+          const d = document.getElementById('side-panel-drawer');
+          const close = document.getElementById('side-panel-close-btn');
+          if (!d || !close) return { open: false, closeY: null };
+          const r = close.getBoundingClientRect();
+          return { open: d.getBoundingClientRect().width > 0, closeY: r.y };
+        });
+        record(
+          'iphone safe-area: hamburger opens panel; drawer close button below the band',
+          panel.open && panel.closeY !== null && panel.closeY >= 47,
+          `open=${panel.open}, closeY=${panel.closeY}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-iphone-safe-area-panel.png') });
+        }
+      } catch (err) {
+        record('iphone safe-area: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
