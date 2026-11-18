@@ -20,7 +20,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
     prerequisites: ['ohms-experimental-verification', 'meas-dmm-architecture-modes'],
     whyItMatters: 'Executing physical measurement protocols converts abstract equations into empirical engineering competence, teaching students how to quantify measurement uncertainty and isolate instrument artifacts.',
     intuitionAnalogy: 'Think of this lab like calibrating a speedometer in a car: You set 10 distinct engine RPM targets, record the measured tire rotation speeds, plot the scatter points on a graph, and calculate the exact mathematical ratio (slope) to prove mechanical linearity.',
-    microscopicPhysics: 'Applying an external electric potential accelerates electrons through the copper-nickel resistive film. By keeping power dissipation low (< 100 mW), thermal lattice phonon vibrations remain constant, allowing drift velocity to scale in direct linear proportion to applied voltage.',
+    microscopicPhysics: 'Applying an external electric potential accelerates electrons through the copper-nickel resistive film. By keeping power dissipation inside the resistor\'s 1.0 W rating (at most ≈ 0.81 W at the worked example\'s 9 V top step), thermal lattice phonon vibrations remain nearly constant, allowing drift velocity to scale in direct linear proportion to applied voltage.',
     formalDefinition: 'Laboratory Experiment 1 is an empirical investigation that verifies the linear constitutive relation $V = I \\cdot R$ by plotting the V-I characteristic of an unknown metal film resistor and extracting the experimental slope $R = \\Delta V / \\Delta I$.',
     coreTheory: 'Laboratory Protocol: (1) Equipment: Adjustable DC bench power supply (0-30V), two 4.5-digit DMMs (one in DC Volts mode, one in DC mA mode), 100 Ω 1% 1W metal film resistor, breadboard, and banana-to-alligator leads; (2) Circuit Topology: Power supply connects in series with DMM #1 (Ammeter) and Resistor $R_x$. DMM #2 (Voltmeter) is connected directly across the terminals of $R_x$; (3) Data Acquisition: Step voltage from 1.00V to 10.00V in 1.00V increments. Record $V_{\\text{measured}}$ and $I_{\\text{measured}}$ at each step; (4) Regression: $R_{\\text{exp}} = \\frac{\\sum (I_k - \\bar{I})(V_k - \\bar{V})}{\\sum (I_k - \\bar{I})^2}$; (5) Error Analysis: $\\text{Percentage Error} = \\frac{|R_{\\text{exp}} - R_{\\text{nominal}}|}{R_{\\text{nominal}}} \\times 100\\%$.',
     mathematicalModel: [
@@ -46,7 +46,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       'Divide to find experimental best-fit slope $R_{\\text{exp}}$.',
       'Calculate correlation coefficient $r = \\frac{\\sum (I_k - \\bar{I})(V_k - \\bar{V})}{\\sqrt{\\sum (I_k - \\bar{I})^2 \\sum (V_k - \\bar{V})^2}}$ and confirm $r^2 > 0.9999$.'
     ],
-    assumptions: ['Isothermal laboratory environment (23°C ± 2°C)', 'Resistor power stays well below 1.0W rating (max power at 10V is 100 mW)'],
+    assumptions: ['Isothermal laboratory environment (23°C ± 2°C)', 'Resistor power does not exceed its 1.0 W rating (max power at 10 V is 1.0 W, reached only at the top step)'],
     workedExample: {
       problemStatement: 'In Lab 1, a student records the following data points for a nominal 100 Ω resistor: (1.00V, 10.02mA), (3.00V, 30.05mA), (5.00V, 50.08mA), (7.00V, 70.11mA), (9.00V, 90.15mA). (a) Calculate individual resistance values at each voltage. (b) Compute the average experimental resistance $\\bar{R}$. (c) Calculate the percentage deviation from the nominal 100.0 Ω value.',
       givenValues: {
@@ -69,18 +69,16 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       title: "Laboratory Circuit Schematic: Precision Ohm's Law Test Fixture",
       circuitId: 'lab-01-schematic-diagram',
       type: 'SCHEMATIC',
-      asciiDiagram: `  [ DC Bench Power Supply ]
-      (+) Terminal --------------------+----> (DMM #1: DC Current In)
-                                       |      [ Ammeter: mA Mode    ]
-                                       |      (DMM #1: DC Current Out)
-                                       |                 |
-                                       |                 v
-                                       |      +----------+----------+
-                                       |      |                     |
-                                       |  [ DMM #2: Voltmeter ]  [ Test Resistor: R_x ]
-                                       |  [ Input Z > 10 MΩ   ]  [ 100 Ω 1% 1W       ]
-                                       |      |                     |
-      (-) Terminal --------------------+------+---------------------+ (Ground Return)`,
+      asciiDiagram: `  MAIN LOOP (one series path — the ammeter is IN this loop):
+      [ DC Bench Power Supply ]
+      (+) Terminal ----> [ DMM #1: Ammeter, DC mA Mode ] ----> o TP1
+                                                                 |
+                                                      [ Test Resistor: R_x = 100 Ω 1% 1W ]
+                                                                 |
+      (-) Terminal -------------------------------------------- o TP2 (Ground Return)
+
+  VOLTMETER (in parallel, across R_x ONLY — not across the supply or the ammeter):
+      [ DMM #2: Voltmeter, Input Z > 10 MΩ ] : (+) lead to TP1, (-) lead to TP2`,
       schematicNodes: ['Power Supply (+)', 'Ammeter Input', 'Resistor High Node', 'Ground 0V Return'],
       diagramExplanation: {
         whatItRepresents: 'Physical bench wiring for synchronous voltage-current logging.',
@@ -112,7 +110,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "The lab wired up",
-        caption: "Supply, fused ammeter in series, 100 Ω test resistor, voltmeter across the resistor alone — the exact topology of Chapter 5's verification experiment, now in your hands. Step the supply 1 V at a time to 9 V and log each pair.",
+        caption: "Supply, fused ammeter in series, 100 Ω test resistor, voltmeter across the resistor alone — the exact topology of Chapter 5's verification experiment, now in your hands. Step the supply 1 V at a time to 10 V and log each pair.",
         primary: true,
         diagramId: "ch7-d-lab1-setup",
       },
@@ -121,7 +119,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "What success looks like",
-        caption: "Nine honest points on a straight line through the origin, slope about 99.8 Ω against a 100 Ω ±5% nominal: PASS. If your points curve upward at high voltage, the resistor is heating and its value is drifting — real physics, worth a note in your lab book.",
+        caption: "Five honest points on a straight line through the origin, slope about 99.8 Ω against a 100 Ω ±1% nominal: PASS. If your points curve upward at high voltage, the resistor is heating and its value is drifting — real physics, worth a note in your lab book.",
         diagramId: "ch7-p-lab1-plot",
       },
       {
@@ -152,10 +150,11 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         'Verify DMM #1 is set to DC mA and DMM #2 is set to DC Volts.',
         'Turn on the power supply and adjust output to 1.00 V (confirmed on DMM #2).',
         'Record V and I. Increment voltage by 1.00 V up to 10.00 V, logging all 10 pairs.',
+        'At the 10.00 V top step the resistor dissipates 1.0 W — 100% of its 1 W rating. Treat this step as a deliberate, brief, supervised measurement only: hold it just long enough to record the reading (no more than about 10 seconds), then reduce the voltage or switch off. Do not leave the resistor running at the top step.',
         'Enter data into spreadsheet, plot V vs I, and compute linear regression slope.'
       ],
       expectedReading: 'Perfect straight line through origin with slope = nominal resistor value ±1%.',
-      safetyPrecautions: ['Ensure power supply current limit is set to 200 mA before powering the circuit.']
+      safetyPrecautions: ['Ensure power supply current limit is set to 200 mA before powering the circuit.', 'Hot-component caution: at and near the top step the test resistor will be hot — do not touch it during or immediately after the sweep, and let it cool before handling or re-wiring.', 'Derating note: running at 100% of rating here is a brief, supervised measurement, not a normal operating point. For a resistor that must run continuously, follow the foundational derating rule — specify a part rated at least 2× the expected dissipation (see the foundational Ohm\'s Law lesson: at 1.0 W dissipation, that means a 2 W or larger part for continuous use).']
     },
     commonMisconceptions: [
       {
@@ -215,7 +214,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
     level: 'LEVEL_1_FOUNDATIONS',
     depthClassification: 'LAB',
     moduleTitle: 'Chapter 7: Practical Laboratory Experiments & Engineering Case Studies',
-    title: 'Lab 4: Loaded Voltage Dividers, Thévenin Equivalence & Source Impedance',
+    title: 'Lab 2: Loaded Voltage Dividers, Thévenin Equivalence & Source Impedance',
     shortDescription: 'Hands-on laboratory experiment: construct a $10\\text{ k}\\Omega / 10\\text{ k}\\Omega$ voltage divider, measure open-circuit voltage, connect varying load resistances ($100\\text{ k}\\Omega, 10\\text{ k}\\Omega, 1.0\\text{ k}\\Omega$), observe voltage sag, and verify Thévenin equivalent model.',
     estimatedMinutes: 30,
     learningObjectives: [
@@ -224,11 +223,11 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       'Verify the Thévenin equivalent circuit ($V_{\\text{th}}, R_{\\text{th}}$) experimentally using the half-voltage method.',
       'Demonstrate why a resistive voltage divider cannot be used as an efficient power supply for low-resistance loads.'
     ],
-    prerequisites: ['circ-voltage-dividers', 'circ-series-parallel-reduction', 'meas-voltage-measurement-loading'],
+    prerequisites: ['ch3_l7_voltage_divider', 'ch3_l6_series_parallel_reduction', 'meas-voltage-measurement-loading'],
     whyItMatters: 'One of the most common beginner engineering blunders is attempting to power a 5V microcontroller or motor from a 12V supply using two resistors; this lab proves empirically why the voltage sags to near-zero under load.',
     intuitionAnalogy: 'Think of an unloaded voltage divider like a seesaw in perfect balance. As long as nobody sits on it (no load), it stays at exact mid-height (half voltage). As soon as a heavy person sits on one side (connecting a low-resistance load), the seesaw tilts heavily toward the ground (voltage collapses).',
     microscopicPhysics: 'Connecting a load resistor $R_L$ in parallel with the bottom divider resistor $R_2$ provides an alternate conduction path, increasing total branch current through the top resistor $R_1$. The increased $I \\cdot R_1$ drop leaves less remaining potential across the parallel combination.',
-    formalDefinition: 'Laboratory Experiment 4 is an empirical investigation of loaded voltage divider behavior, proving that output voltage is governed by $V_{\\text{out}} = V_{\\text{in}} \\cdot \\frac{R_2 \\parallel R_L}{R_1 + (R_2 \\parallel R_L)} = V_{\\text{th}} \\cdot \\frac{R_L}{R_L + R_{\\text{th}}}$.',
+    formalDefinition: 'Laboratory Experiment 2 is an empirical investigation of loaded voltage divider behavior, proving that output voltage is governed by $V_{\\text{out}} = V_{\\text{in}} \\cdot \\frac{R_2 \\parallel R_L}{R_1 + (R_2 \\parallel R_L)} = V_{\\text{th}} \\cdot \\frac{R_L}{R_L + R_{\\text{th}}}$.',
     coreTheory: 'Laboratory Protocol: (1) Construct divider with $V_{\\text{supply}} = 10.0\\text{ V}$ and $R_1 = R_2 = 10.0\\text{ k}\\Omega$ ($1\\%$ metal film); (2) Measure open-circuit voltage $V_{\\text{oc}} = 5.00\\text{ V}$; (3) Connect loads $R_L = 100\\text{ k}\\Omega$, $47\\text{ k}\\Omega$, $10\\text{ k}\\Omega$, $4.7\\text{ k}\\Omega$, $1.0\\text{ k}\\Omega$; (4) Measure loaded terminal voltage $V_L$ for each load; (5) Determine Thévenin resistance $R_{\\text{th}}$: find load resistance where output drops to exactly half of open-circuit voltage ($V_L = V_{\\text{oc}} / 2 = 2.50\\text{ V} \\implies R_{\\text{th}} = R_L = 5.0\\text{ k}\\Omega$).',
     mathematicalModel: [
       {
@@ -254,7 +253,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
     ],
     assumptions: ['Linear resistors', 'Ideal DC power supply with zero output impedance'],
     workedExample: {
-      problemStatement: 'In Lab 4, a divider has $V_{\\text{in}} = 12.0\\text{ V}$, $R_1 = 10.0\\text{ k}\\Omega$, and $R_2 = 10.0\\text{ k}\\Omega$. A student connects a load resistor $R_L = 1.0\\text{ k}\\Omega$ expecting 6.0V. (a) Calculate the actual loaded output voltage. (b) Calculate the power wasted in $R_1$ vs useful power delivered to $R_L$. (c) Explain why this circuit is completely unsuited as a power supply.',
+      problemStatement: 'In Lab 2, a divider has $V_{\\text{in}} = 12.0\\text{ V}$, $R_1 = 10.0\\text{ k}\\Omega$, and $R_2 = 10.0\\text{ k}\\Omega$. A student connects a load resistor $R_L = 1.0\\text{ k}\\Omega$ expecting 6.0V. (a) Calculate the actual loaded output voltage. (b) Calculate the power wasted in $R_1$ vs useful power delivered to $R_L$. (c) Explain why this circuit is completely unsuited as a power supply.',
       givenValues: {
         'Supply Voltage': '12.0 V',
         'R1': '10.0 kΩ',
@@ -273,7 +272,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       finalAnswer: 'V_L = 1.00 V (83.3% sag!); Efficiency = 7.6% — Voltage dividers cannot drive low-impedance loads without active buffer amplifiers'
     },
     circuitDiagram: {
-      title: 'Lab 4 Circuit: Unloaded vs. Loaded Voltage Divider',
+      title: 'Lab 2 Circuit: Unloaded vs. Loaded Voltage Divider',
       circuitId: 'lab-04-schematic-diagram',
       type: 'SCHEMATIC',
       asciiDiagram: `  (A) UNLOADED DIVIDER (Open Circuit):
@@ -331,7 +330,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "The four-measurement method",
-        caption: "Measure V_oc with no load; measure R_th with power off; predict the loaded voltage on paper; then clip the load on and verify. Four steps that turn Thévenin's theorem from algebra into a bench skill.",
+        caption: "Measure V_oc with no load; find R_th by the half-voltage method — the load that pulls V_L down to exactly half of V_oc is R_th itself (do not ohmmeter the tap of a divider still wired to the supply: a switched-off supply's output impedance corrupts that reading); predict the loaded voltage on paper; then clip the load on and verify. Four steps that turn Thévenin's theorem from algebra into a bench skill.",
         diagramId: "ch7-p-thevenin-method",
       },
       {
@@ -398,7 +397,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       }
     ],
     masteryCheck: {
-      prompt: 'Explain the results of Lab 4, deriving the loaded voltage divider equation in terms of Thévenin parameters and explaining why passive resistive dividers are strictly prohibited from being used as DC power regulators for dynamic loads.',
+      prompt: 'Explain the results of Lab 2, deriving the loaded voltage divider equation in terms of Thévenin parameters and explaining why passive resistive dividers are strictly prohibited from being used as DC power regulators for dynamic loads.',
       rubricCriteria: [
         'Derives $V_L = V_{\\text{th}} \\cdot [R_L / (R_{\\text{th}} + R_L)]$.',
         'Explains that dynamic load current fluctuations cause output voltage to fluctuate uncontrollably ($V = V_{\\text{th}} - I_{\\text{load}} R_{\\text{th}}$).',
@@ -416,7 +415,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         sectionTitle: '1.4.1 Loaded Voltage Dividers and Thévenin Models'
       }
     ],
-    punjabiSummary: 'ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਲੈਬ 4 (Lab 4 - Loaded Voltage Divider): ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਦੇ ਆਊਟਪੁੱਟ ’ਤੇ ਜਦੋਂ ਕੋਈ ਲੋਡ ਰਸਿਸਟਰ ($R_L$) ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਵੋਲਟੇਜ ਡਿੱਗ ਜਾਂਦੀ ਹੈ (Voltage Sag)। ਜੇਕਰ ਲੋਡ ਰਸਿਸਟੈਂਸ ਥੈਵੇਨਿਨ ਰਸਿਸਟੈਂਸ ਦੇ ਬਰਾਬਰ ਹੋਵੇ ($R_L = R_{\\text{th}}$), ਤਾਂ ਵੋਲਟੇਜ ਅੱਧੀ ਰਹਿ ਜਾਂਦੀ ਹੈ। ਇਸ ਲਈ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਨੂੰ ਕਦੇ ਵੀ ਮੋਟਰਾਂ ਜਾਂ ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰਾਂ ਨੂੰ ਪਾਵਰ ਦੇਣ ਲਈ ਪਾਵਰ ਸਪਲਾਈ ਵਜੋਂ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ।'
+    punjabiSummary: 'ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਲੈਬ 2 (Lab 2 - Loaded Voltage Divider): ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਦੇ ਆਊਟਪੁੱਟ ’ਤੇ ਜਦੋਂ ਕੋਈ ਲੋਡ ਰਸਿਸਟਰ ($R_L$) ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਵੋਲਟੇਜ ਡਿੱਗ ਜਾਂਦੀ ਹੈ (Voltage Sag)। ਜੇਕਰ ਲੋਡ ਰਸਿਸਟੈਂਸ ਥੈਵੇਨਿਨ ਰਸਿਸਟੈਂਸ ਦੇ ਬਰਾਬਰ ਹੋਵੇ ($R_L = R_{\\text{th}}$), ਤਾਂ ਵੋਲਟੇਜ ਅੱਧੀ ਰਹਿ ਜਾਂਦੀ ਹੈ। ਇਸ ਲਈ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਨੂੰ ਕਦੇ ਵੀ ਮੋਟਰਾਂ ਜਾਂ ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰਾਂ ਨੂੰ ਪਾਵਰ ਦੇਣ ਲਈ ਪਾਵਰ ਸਪਲਾਈ ਵਜੋਂ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ।'
   },
   {
     id: 'case-study-automotive-sensor-harness',
@@ -434,7 +433,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
       'Diagnose sensor ADC drift caused by ground potential shifts between sensor chassis and ECU microcontrollers.',
       'Implement star-grounding (single-point ground) and differential sensing architectures to eliminate ground loop errors.'
     ],
-    prerequisites: ['circ-reference-nodes-ground', 'ohms-law-constitutive-model', 'quant-voltage-potential-difference'],
+    prerequisites: ['ch3_l2_nodes_branches_loops', 'ohms-law-constitutive-model', 'ch2-voltage-energy-per-charge'],
     whyItMatters: 'In automotive and aerospace systems, ground loops cause phantom sensor faults, uncommanded vehicle accelerations, and false engine check lights, leading to multi-million-dollar safety recalls.',
     intuitionAnalogy: 'Think of two people standing on a floating wooden dock measuring their height against a fixed ruler on the shore. If a 200kg person jumps onto the dock (heavy motor current), the entire dock sinks 10cm into the water (ground potential shifts). The second person’s measured height instantly shifts by 10cm, even though their actual body didn’t change at all!',
     microscopicPhysics: 'A copper chassis wire or PCB ground trace is not an ideal zero-ohm equipotential conductor; it has a finite resistivity $\\rho$ and resistance $R = \\rho L / A$. When heavy current $I(t)$ flows through this common resistance, Ohm’s Law dictates a potential gradient $V_{\\text{ground}}(x) = I(t) \\cdot R(x)$, elevating local ground above true zero potential.',
@@ -538,7 +537,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "Find it, split it, prove it",
-        caption: "Voltage-drop testing under load exposes the 0.50 V that a power-off ohmmeter swore did not exist. The fix is a star ground — separate return wires meeting only at the battery — and the same loaded test then reads 0.01 V.",
+        caption: "Voltage-drop testing under load exposes the 0.50 V that a power-off ohmmeter swore did not exist. The fix is a star ground — separate return wires meeting only at the battery — and the same loaded test then reads under 1 mV.",
         diagramId: "ch7-p-star-fix",
       },
       {

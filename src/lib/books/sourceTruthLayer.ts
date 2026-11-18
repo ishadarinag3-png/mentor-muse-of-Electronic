@@ -19,6 +19,36 @@ export type ReaderStatus = 'AVAILABLE' | 'UNAVAILABLE';
 export type PageTextStatus = 'AVAILABLE' | 'UNAVAILABLE';
 export type RAGStatus = 'UNAVAILABLE' | 'VERIFIED';
 export type CitationStatus = 'VERIFIED' | 'UNVERIFIED';
+
+/**
+ * Separable citation verification levels (P1.3, 2026-11-17). Each level states
+ * exactly what has been established about a citation — no more:
+ * - UNVERIFIED: nothing established (unknown book, mismatched document).
+ * - METADATA_CHECKED: the book exists in the catalogue and its bibliographic
+ *   metadata (title, edition, page count) is on record; the source document
+ *   itself is not available in the app.
+ * - DOCUMENT_AVAILABLE: the source document binary is available locally
+ *   (e.g. a demo fixture), but the cited page has not been retrieved/checked.
+ * - PAGE_RETRIEVED: the cited page is within the document and its text (or a
+ *   remote retrieval index entry) is available. Retrieval establishes that the
+ *   page EXISTS — it does not establish that the page supports the claim.
+ * - CLAIM_SUPPORTED / HUMAN_REVIEWED: reserved for a future claim-level
+ *   evidence ledger (passage comparison / human review). This layer NEVER
+ *   returns them: no code in the app compares a cited passage against a
+ *   lesson claim, so no citation may be presented as claim-verified.
+ *
+ * Legacy note: `citationStatus: 'VERIFIED'` is retained in the type for
+ * compatibility but is never returned by verifyCitationTruth since P1.3 —
+ * it previously fired on retrieval-index presence alone, which overstated
+ * what had been checked.
+ */
+export type CitationVerificationLevel =
+  | 'UNVERIFIED'
+  | 'METADATA_CHECKED'
+  | 'DOCUMENT_AVAILABLE'
+  | 'PAGE_RETRIEVED'
+  | 'CLAIM_SUPPORTED'
+  | 'HUMAN_REVIEWED';
 export type DocumentType = 'REAL_SOURCE_DOCUMENT' | 'DEMO_SAMPLE_DOCUMENT' | 'METADATA_ONLY_BOOK';
 
 export interface BookTruthReport {
@@ -42,6 +72,8 @@ export interface CitationTruthReport {
   bookId: string;
   requestedPage: number;
   citationStatus: CitationStatus;
+  /** What has actually been established about this citation (see type docs). */
+  verificationLevel: CitationVerificationLevel;
   evidenceState: EvidenceTruthState;
   isPageWithinBounds: boolean;
   isRealSourceDocument: boolean;
@@ -156,6 +188,7 @@ export function verifyCitationTruth(
       bookId,
       requestedPage,
       citationStatus: 'UNVERIFIED',
+      verificationLevel: 'UNVERIFIED',
       evidenceState: 'UNAVAILABLE',
       isPageWithinBounds: false,
       isRealSourceDocument: false,
@@ -169,6 +202,7 @@ export function verifyCitationTruth(
       bookId,
       requestedPage,
       citationStatus: 'UNVERIFIED',
+      verificationLevel: 'UNVERIFIED',
       evidenceState: 'UNAVAILABLE',
       isPageWithinBounds: false,
       isRealSourceDocument: false,
@@ -181,10 +215,11 @@ export function verifyCitationTruth(
       bookId,
       requestedPage,
       citationStatus: 'UNVERIFIED',
+      verificationLevel: 'METADATA_CHECKED',
       evidenceState: 'METADATA_ONLY',
       isPageWithinBounds: false,
       isRealSourceDocument: false,
-      reason: `PDF document for '${truthReport.title}' is not available locally.`
+      reason: `Bibliographic metadata for '${truthReport.title}' is on record, but the PDF document is not available in the app, so the cited page cannot be retrieved and the claim is unverified.`
     };
   }
 
@@ -193,6 +228,7 @@ export function verifyCitationTruth(
       bookId,
       requestedPage,
       citationStatus: 'UNVERIFIED',
+      verificationLevel: 'DOCUMENT_AVAILABLE',
       evidenceState: 'UNAVAILABLE',
       isPageWithinBounds: false,
       isRealSourceDocument: truthReport.documentType === 'REAL_SOURCE_DOCUMENT',
@@ -205,6 +241,7 @@ export function verifyCitationTruth(
       bookId,
       requestedPage,
       citationStatus: 'UNVERIFIED',
+      verificationLevel: 'DOCUMENT_AVAILABLE',
       evidenceState: 'LOCAL_DOCUMENT',
       isPageWithinBounds: true,
       isRealSourceDocument: false,
@@ -216,11 +253,12 @@ export function verifyCitationTruth(
     return {
       bookId,
       requestedPage,
-      citationStatus: 'VERIFIED',
-      evidenceState: 'SOURCE_VERIFIED',
+      citationStatus: 'UNVERIFIED',
+      verificationLevel: 'PAGE_RETRIEVED',
+      evidenceState: 'RETRIEVAL_AVAILABLE',
       isPageWithinBounds: true,
       isRealSourceDocument: true,
-      reason: `Citation verified via real remote retrieval index.`
+      reason: `Page ${requestedPage} is retrievable via a configured remote retrieval index. Retrieval establishes that the page exists in the source; the cited claim has not been compared against the page text, so the citation is not claim-verified.`
     };
   }
 
@@ -228,10 +266,11 @@ export function verifyCitationTruth(
     bookId,
     requestedPage,
     citationStatus: 'UNVERIFIED',
+    verificationLevel: 'PAGE_RETRIEVED',
     evidenceState: 'PAGE_TEXT_AVAILABLE',
     isPageWithinBounds: true,
     isRealSourceDocument: truthReport.isAuthoritative,
-    reason: `Citation unverified remotely; page text extracted locally from PDF.js (Page ${requestedPage}).`
+    reason: `Page text extracted locally from PDF.js (Page ${requestedPage}). Page retrieval alone does not verify that the page supports the cited claim.`
   };
 }
 

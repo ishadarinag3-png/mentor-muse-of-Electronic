@@ -29,10 +29,7 @@ import {
   getSyllabusLessonById,
 } from '../src/lib/syllabus/syllabusRegistry';
 import { searchGlobalCatalog } from '../src/lib/globalSearch';
-import { calculateUserStudyStats, getPastWeekStudyData } from '../src/lib/study/studyStatsService';
-import { getDailyGoalStatus } from '../src/lib/study/dailyGoalService';
 import { OverviewSection } from '../src/components/overview/OverviewSection';
-import { WeeklyStudyChart } from '../src/components/overview/WeeklyStudyChart';
 import { BreadcrumbTrail } from '../src/components/common/BreadcrumbTrail';
 import { BOOKS_LIBRARY } from '../src/lib/books/libraryData';
 
@@ -75,7 +72,15 @@ async function main() {
 
   const assetsDir = path.resolve(process.cwd(), 'dist/assets');
   const assetFiles = fs.readdirSync(assetsDir);
-  const mainIndexJs = assetFiles.find((f) => /^index-.*\.js$/.test(f));
+  // The entry chunk is the index-*.js that dist/index.html actually loads.
+  // Lazy chapter chunks built from chapters/*/index.ts share the index-*.js
+  // name pattern (diodes, BJT, ...), so a bare readdir find() can pick a lazy
+  // chunk instead of the entry — select via the HTML reference (P2B.3-BJT fix;
+  // every assertion below is unchanged).
+  const htmlEntryMatch = distHtml.match(/assets\/(index-[^"']+\.js)/);
+  const mainIndexJs =
+    (htmlEntryMatch && assetFiles.includes(htmlEntryMatch[1]) ? htmlEntryMatch[1] : undefined) ||
+    assetFiles.find((f) => /^index-.*\.js$/.test(f));
   assert(mainIndexJs, 'Main index-*.js must exist in dist/assets');
 
   const mainJsContent = fs.readFileSync(path.join(assetsDir, mainIndexJs), 'utf8');
@@ -243,7 +248,11 @@ async function main() {
   // ---------------------------------------------------------------------------
   const firstTwoIds = [CURRICULUM_LESSON_INDEX[0].id, CURRICULUM_LESSON_INDEX[1].id];
 
-  // 1. Initial Overview visit + WeeklyStudyChart
+  // 1. Initial Overview visit. (The WeeklyStudyChart render assertion that
+  // used to sit here was removed with the feature: the study trackers were
+  // deleted on Knight's order, 2026-11-17 — see TRACKER-REMOVAL-REPORT.md.
+  // The Overview-visit intent is kept and extended: the Overview must show
+  // its ONE simple progress element and none of the tracker widgets.)
   const overviewHtml = renderToString(
     React.createElement(OverviewSection, {
       onSelectTab: () => {},
@@ -252,15 +261,32 @@ async function main() {
       completedLessonIds: firstTwoIds,
     })
   );
-  const chartHtml = renderToString(
-    React.createElement(WeeklyStudyChart, {
-      completedLessonIds: firstTwoIds,
-      onSelectTab: () => {},
-    })
-  );
   assert(overviewHtml.includes('Resume Study:'), 'Overview must render Resume Study CTA');
-  assert(chartHtml.includes('Weekly Study Activity (Minutes / Day)'), 'WeeklyStudyChart must render');
-  console.log('[PASS] Task 3.1: Initial Overview visit and WeeklyStudyChart verified.');
+  assert(
+    overviewHtml.includes('overview-curriculum-progress'),
+    'Overview must render the simple curriculum progress element'
+  );
+  assert(
+    overviewHtml.includes('Overall curriculum status'),
+    'Overview progress element must report overall curriculum status'
+  );
+  assert(
+    overviewHtml.includes('lessons completed'),
+    'Overview progress element must report lessons completed'
+  );
+  assert(
+    !overviewHtml.includes('Daily Learning Minutes Target'),
+    'Tracker widget (daily minutes target) must not render on Overview'
+  );
+  assert(
+    !overviewHtml.includes('Weekly Study Activity'),
+    'Tracker widget (weekly study activity) must not render on Overview'
+  );
+  assert(
+    !overviewHtml.includes('Daily Lesson Target'),
+    'Tracker widget (daily lesson target) must not render on Overview'
+  );
+  console.log('[PASS] Task 3.1: Initial Overview visit, simple progress element, and tracker absence verified.');
 
   // 2 & 3. Continue Learning & Curriculum lesson selection
   const nextIncomplete =
@@ -358,15 +384,24 @@ async function main() {
     `[PASS] Task 3.8 & 3.9: Previous/Next lesson and ${crossModuleTransitions} cross-module boundaries verified.`
   );
 
-  // 10. Progress persistence
-  const stats = calculateUserStudyStats(firstTwoIds);
-  assert.strictEqual(stats.lessonsCompleted, 2);
-  assert.strictEqual(stats.totalLessons, 85);
-  const weekSummary = getPastWeekStudyData(firstTwoIds);
-  assert.strictEqual(weekSummary.totalLessons, 85);
-  const goalState = getDailyGoalStatus(firstTwoIds);
-  assert(goalState.targetLessons >= 1);
-  console.log('[PASS] Task 3.10: Progress persistence (lesson IDs, stats, weekly chart, daily goal) verified.');
+  // 10. Progress persistence. (The stats / weekly-chart / daily-goal
+  // assertions that used to sit here tested services deleted with the
+  // trackers — Knight's order, 2026-11-17; see TRACKER-REMOVAL-REPORT.md.
+  // The remaining intent is kept: lesson completion is the one progress
+  // record — the completed IDs resolve against the 85-lesson index and
+  // drive the Overview's simple progress element, asserted in Task 3.1.)
+  assert.strictEqual(CURRICULUM_LESSON_INDEX.length, 85);
+  for (const id of firstTwoIds) {
+    assert(
+      CURRICULUM_LESSON_INDEX.some((l) => l.id === id),
+      `Completed lesson ${id} must resolve in the curriculum index`
+    );
+  }
+  assert(
+    overviewHtml.includes('Overall curriculum status'),
+    'Overview progress element must reflect recorded completions'
+  );
+  console.log('[PASS] Task 3.10: Progress persistence (lesson IDs + simple Overview progress) verified.');
 
   // 11. Study modal
   const { FullScreenStudyModal } = await import('../src/components/study/FullScreenStudyModal');

@@ -17,8 +17,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Differentiate between weak and strong pull-up/pull-down resistor selection criteria.',
       'Explain how resistors establish DC operating bias points in discrete transistor networks.'
     ],
-    prerequisites: ['quant-resistance-conductance', 'circ-nodes-branches-loops-meshes'],
-    whyItMatters: 'Resistors represent over 60% of all components on modern circuit boards; selecting improper resistance or functional topology causes logic float errors, destroyed LEDs, or severe thermal instability.',
+    prerequisites: ['ch2-conductance', 'ch3_l2_nodes_branches_loops'],
+    whyItMatters: 'Selecting improper resistance or functional topology causes logic float errors, destroyed LEDs, or severe thermal instability.',
     intuitionAnalogy: 'Think of a resistor as a precision hydraulic restrictor or orifice in a piping network: by controlling the flow rate of fluid (charge) and converting excess kinetic energy into heat, it regulates pressure (potential) across every junction in the system.',
     microscopicPhysics: 'A macroscopic resistor is an ohmic conductor where drifting conduction electrons continually collide with lattice atoms and thermal phonons. The mechanical momentum imparted to the atomic lattice manifests macroscopically as Joule heating ($P = I^2 R$).',
     formalDefinition: 'A Resistor is a two-terminal passive electrical component that implements electrical resistance as a linear circuit element, governed by the constitutive relationship $v(t) = R \\cdot i(t)$.',
@@ -35,8 +35,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           { symbol: 'V_F', meaning: 'Diode / Load Forward Voltage Drop', unit: 'Volts (V)' },
           { symbol: 'I_F', meaning: 'Desired Forward Operating Current', unit: 'Amperes (A)' }
         ],
-        workedSubstitution: 'V_supply = 5.0 V, Green LED V_F = 2.1 V, desired I_F = 15 mA (0.015 A) => R = (5.0 - 2.1) / 0.015 = 2.9 / 0.015 = 193.3 Ω (Nearest standard 1% value: 196 Ω or 200 Ω)',
-        result: 'R_limit = 196 Ω (Standard E96 Value)',
+        workedSubstitution: 'V_supply = 5.0 V, Green LED V_F = 2.1 V, desired I_F = 15 mA (0.015 A) => R = (5.0 - 2.1) / 0.015 = 2.9 / 0.015 = 193.3 Ω (Nearest standard 1% value: 191 Ω)',
+        result: 'R_limit = 191 Ω (Standard E96 Value — the nearest E96 value to 193.3 Ω)',
         calculatorFormulaId: 'ohms_law_v'
       }
     ],
@@ -96,7 +96,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         kind: "PHOTO",
         placement: "INTRO",
         title: "Resistors by the thousand: tape-and-reel stock",
-        caption: "Axial resistors ship on banded tape by the thousand — and over 60% of all components on a modern board are resistors. This chapter is about choosing and using the hardest-working simple part in electronics.",
+        caption: "Axial resistors ship on banded tape by the thousand. This chapter is about choosing and using the hardest-working simple part in electronics.",
         photo: {
           src: "/photos/ch4-l01-resistors.jpg",
           alt: "Resistors by the thousand: tape-and-reel stock",
@@ -180,8 +180,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           '330 Ω',
           '500 Ω'
         ],
-        correctOptionIndex: 1,
-        explanation: 'R = (V_supply - V_F) / I_F = (5.0 V - 1.8 V) / 0.010 A = 3.2 V / 0.010 A = 320 Ω. (Nearest standard E24 value is 330 Ω or 320 Ω).',
+        correctOptionIndex: 2,
+        explanation: 'R = (V_supply - V_F) / I_F = (5.0 V - 1.8 V) / 0.010 A = 3.2 V / 0.010 A = 320 Ω exactly — but 320 Ω is not a standard 5% value (it is in neither the E24 nor the E96 series), so it is not a value you can fit as a standard part. The nearest E24 value is 330 Ω, which is what you fit.',
         hint: 'Subtract forward drop from supply, then divide by target current in Amperes.'
       }
     ],
@@ -221,12 +221,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Select the optimal resistor technology based on precision, temperature coefficient (TCR), power handling, and parasitic inductance.',
       'Explain why wirewound resistors exhibit high parasitic inductance at radio frequencies.'
     ],
-    prerequisites: ['res-fundamentals-roles', 'quant-resistance-conductance'],
+    prerequisites: ['res-fundamentals-roles', 'ch2-conductance'],
     whyItMatters: 'Using a noisy carbon film resistor in a medical ECG preamplifier corrupts patient signals, while using a wirewound resistor in a high-speed switching power supply causes ringing and transistor destruction due to parasitic inductance.',
     intuitionAnalogy: 'Think of resistor technologies like different building materials for water pipes: Carbon composition is like packed sand inside a pipe (rugged against single water hammer spikes, but rough and unpredictable); Metal film is like a precision polished glass tube (stable and quiet); Wirewound is like a giant coiled copper spring (handles massive heat and flow, but acts like an inductive coil).',
     microscopicPhysics: 'In thin metal film resistors, a sub-micron layer of nickel-chromium (NiCr) alloy is deposited via physical vapor sputtering onto an alumina ceramic core. A laser cuts a helical groove to extend the path length $L$ and reduce cross-section $A$, yielding precision resistance with near-zero voltage coefficient and minimal $1/f$ flicker noise.',
     formalDefinition: 'A Resistor Technology refers to the physical composition, geometric form factor, and manufacturing methodology used to synthesize a resistive element with specific tolerance, thermal stability, power dissipation, and high-frequency characteristics.',
-    coreTheory: 'Comparison of Technologies: (1) Carbon Composition: Solid rod of carbon powder and ceramic binder. High surge energy absorption, but poor tolerance (±10%), high thermal drift (+1000 ppm/°C), and severe current noise; (2) Carbon Film: Hydrocarbon film deposited on ceramic rod; moderate precision (±5%), low cost; (3) Metal Film: NiCr alloy film on ceramic core; high precision (±0.1% to ±1%), low TCR (±25 to ±50 ppm/°C), ultra-low noise; (4) Metal Oxide Film: Tin oxide film; withstands high operating temperatures up to 250°C, flameproof; (5) Wirewound: Manganin/Nichrome wire coiled around ceramic core; massive power handling (5W-500W), ultra-precision (±0.01%), but significant parasitic series inductance ($L_s$); (6) Thick Film SMD: Ruthenium oxide paste screen-printed on alumina; low cost, standard workhorse; (7) Thin Film SMD: Sputtered NiCr metal film; ultra-high precision (±0.05%), TCR down to ±5 ppm/°C.',
+    coreTheory: 'Comparison of Technologies: (1) Carbon Composition: Solid rod of carbon powder and ceramic binder. High surge energy absorption, but poor tolerance (±10%), high thermal drift (≈ ±1000 ppm/°C, sign varies), and severe current noise; (2) Carbon Film: Hydrocarbon film deposited on ceramic rod; moderate precision (±5%), low cost; (3) Metal Film: NiCr alloy film on ceramic core; high precision (±0.1% to ±1%), low TCR (±25 to ±50 ppm/°C), ultra-low noise; (4) Metal Oxide Film: Tin oxide film; withstands high operating temperatures up to 250°C, flameproof; (5) Wirewound: Manganin/Nichrome wire coiled around ceramic core; massive power handling (5W-500W), ultra-precision (±0.01%), but significant parasitic series inductance ($L_s$); (6) Thick Film SMD: Ruthenium oxide paste screen-printed on alumina; low cost, standard workhorse; (7) Thin Film SMD: Sputtered NiCr metal film; ultra-high precision (±0.05%), TCR down to ±5 ppm/°C.',
     mathematicalModel: [
       {
         id: 'eq-tcr-resistance-shift',
@@ -247,7 +247,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Define TCR as the fractional change in resistance per degree Celsius multiplied by $10^6$: $\\text{TCR} = \\frac{1}{R_0} \\frac{dR}{dT} \\times 10^6\\text{ ppm/°C}$.',
       'Integrate over operating temperature range $\\Delta T = T - T_0$: $\\int \\frac{dR}{R} = \\frac{\\text{TCR}}{10^6} \\int dT$.',
       'For linear temperature ranges: $\\Delta R = R_0 \\cdot \\left(\\frac{\\text{TCR}}{10^6}\\right) \\cdot \\Delta T$.',
-      'Compare technologies: Carbon comp has TCR ≈ ±1200 ppm/°C (severe drift); Thin-film precision has TCR ≈ ±10 ppm/°C (virtually zero drift).'
+      'Compare technologies: Carbon comp has TCR ≈ ±1000 ppm/°C, sign varies (severe drift); Thin-film precision has TCR ≈ ±10 ppm/°C (virtually zero drift).'
     ],
     assumptions: ['TCR is approximately linear over standard operating range (-40°C to +125°C)'],
     workedExample: {
@@ -420,12 +420,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Select standard resistor values from the E12 (10%), E24 (5%), and E96 (1%) decade series without non-standard fabrication costs.',
       'Calculate the nominal, minimum, and maximum resistance limits based on tolerance band specifications.'
     ],
-    prerequisites: ['res-fundamentals-roles', 'quant-resistance-conductance'],
+    prerequisites: ['res-fundamentals-roles', 'ch2-conductance'],
     whyItMatters: 'Designing a circuit with a non-standard resistor value (e.g. 3.42 kΩ instead of standard E96 3.40 kΩ or 3.48 kΩ) inflates Bill of Materials (BOM) cost by 50x or halts manufacturing entirely.',
     intuitionAnalogy: 'Think of standard resistor values like standard wrench sizes (e.g. 10mm, 12mm, 13mm, 14mm): Toolmakers do not make every fractional millimeter wrench because adjacent sizes overlap in utility. Similarly, resistor values are spaced geometrically so that a resistor’s tolerance band touches the next value in the series without wasteful gaps.',
     microscopicPhysics: 'During automated industrial manufacturing, resistive rods or films are fabricated with a statistical normal distribution (Gaussian curve) around nominal values. Binning resistors into standard logarithmic ranges ensures 100% of manufactured parts are utilized without scrap.',
     formalDefinition: 'The EIA E-Series (IEC 60063) is a system of preferred numbers used for electronic components, where each decade ($1.0$ to $10.0$) is divided into $N$ logarithmically spaced steps: $R_k = 10^{k/N}$, rounded to standard significant figures.',
-    coreTheory: 'Resistor Color Code Mnemonic: "BBROYGBVGW" (Black=0, Brown=1, Red=2, Orange=3, Yellow=4, Green=5, Blue=6, Violet=7, Gray=8, White=9). Multipliers: Gold = 0.1, Silver = 0.01. Tolerances: Brown = ±1%, Red = ±2%, Gold = ±5%, Silver = ±10%, Green = ±0.5%, Blue = ±0.25%, Violet = ±0.1%. Decoding Rules: (1) 4-Band: Band 1 (1st digit), Band 2 (2nd digit), Band 3 (Multiplier $10^x$), Band 4 (Tolerance); (2) 5-Band (Precision): Band 1 (1st digit), Band 2 (2nd digit), Band 3 (3rd digit), Band 4 (Multiplier), Band 5 (Tolerance); (3) 6-Band: Adds 6th band for Temperature Coefficient (TCR in ppm/°C). Standard Series: E12 (12 values/decade, 10% tolerance: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82); E24 (24 values/decade, 5%); E96 (96 values/decade, 1%).',
+    coreTheory: 'Resistor Color Code Mnemonic: "BBROYGBVGW" (Black=0, Brown=1, Red=2, Orange=3, Yellow=4, Green=5, Blue=6, Violet=7, Gray=8, White=9). Multipliers: Gold = 0.1, Silver = 0.01. Tolerances: Brown = ±1%, Red = ±2%, Gold = ±5%, Silver = ±10%, Green = ±0.5%, Blue = ±0.25%, Violet = ±0.1%, Grey = ±0.05%. Decoding Rules: (1) 4-Band: Band 1 (1st digit), Band 2 (2nd digit), Band 3 (Multiplier $10^x$), Band 4 (Tolerance); (2) 5-Band (Precision): Band 1 (1st digit), Band 2 (2nd digit), Band 3 (3rd digit), Band 4 (Multiplier), Band 5 (Tolerance); (3) 6-Band: Adds 6th band for Temperature Coefficient (TCR in ppm/°C). 6th-band TCR colours (IEC 60062, in ppm/°C): Black = 250, Brown = 100, Red = 50, Orange = 15, Yellow = 25, Green = 20, Blue = 10, Violet = 5, Grey = 1. Worked decode: a 10.0 kΩ 6-band part whose 6th band is Brown (100 ppm/°C) drifts by at most 100 ppm of its value per °C — 1 Ω per °C on a 10.0 kΩ part. Standard Series: E12 (12 values/decade, 10% tolerance: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82); E24 (24 values/decade, 5%); E96 (96 values/decade, 1%).',
     mathematicalModel: [
       {
         id: 'eq-e-series-formula',
@@ -628,12 +628,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Interpret decimal "R" notation for sub-10 ohm and fractional milliohm current sense shunts.',
       'Compare standard imperial (0402, 0603, 0805, 1206, 2512) and metric (1005, 1608, 2012, 3216, 6432) package dimensions and power ratings.'
     ],
-    prerequisites: ['res-color-codes-standard-values', 'quant-resistance-conductance'],
+    prerequisites: ['res-color-codes-standard-values', 'ch2-conductance'],
     whyItMatters: 'Over 95% of modern electronics uses SMD components; confusing imperial 0603 with metric 0603 (which is actually imperial 0201) leads to un-solderable PCBs and board-level assembly failures.',
     intuitionAnalogy: 'Think of SMD resistor codes like scientific notation written on a grain of rice: because there is no room to print color bands, engineers use compact numeric exponents (e.g. 472 = $47 \\times 10^2 = 4.7\\text{ k}\\Omega$) and alphanumeric lookup hashes (e.g. 01C = $100 \\times 10^2 = 10\\text{ k}\\Omega$).',
     microscopicPhysics: 'In miniature SMD packages (like 0402 or 0201), the physical chip surface area is less than $1.0\\text{ mm}^2$. Printing 4 numerical digits becomes unreadable under factory microscopes, necessitating the compressed 3-character EIA-96 standard code.',
     formalDefinition: 'SMD Resistor Markings are standardized alphanumeric conventions (IEC 60062 / EIA-96) printed on planar ceramic chip resistors to indicate nominal resistance value and tolerance in miniature surface-mount packaging.',
-    coreTheory: 'Marking Systems: (1) 3-Digit System (Standard 5%): First two digits are significant figures; 3rd digit is the multiplier power of 10. (e.g., "103" = $10 \\times 10^3 = 10\\text{ k}\\Omega$; "470" = $47 \\times 10^0 = 47\\ \\Omega$); (2) 4-Digit System (Standard 1%): First three digits are significant figures; 4th digit is the multiplier. (e.g., "1002" = $100 \\times 10^2 = 10.0\\text{ k}\\Omega$; "4701" = $470 \\times 10^1 = 4.70\\text{ k}\\Omega$); (3) "R" Decimal Point Delimiter: Used when resistance is below standard integer base. (e.g., "4R7" = $4.7\\ \\Omega$; "R050" = $0.050\\ \\Omega = 50\\text{ m}\\Omega$; "0R00" = $0.00\\ \\Omega$ Zero-Ohm Jumper); (4) EIA-96 System (Precision 1% in 0603): 2-digit number (01 to 96) represents E96 value from lookup table, followed by a Multiplier Letter ($Y=0.01, X=0.1, A=1, B=10, C=100, D=1000, E=10000, F=100000$). E.g. "01" = 100, so "01C" = $100 \\times 100 = 10.0\\text{ k}\\Omega$.',
+    coreTheory: 'Marking Systems: (1) 3-Digit System (Standard 5%): First two digits are significant figures; 3rd digit is the multiplier power of 10. (e.g., "103" = $10 \\times 10^3 = 10\\text{ k}\\Omega$; "470" = $47 \\times 10^0 = 47\\ \\Omega$); (2) 4-Digit System (Standard 1%): First three digits are significant figures; 4th digit is the multiplier. (e.g., "1002" = $100 \\times 10^2 = 10.0\\text{ k}\\Omega$; "4701" = $470 \\times 10^1 = 4.70\\text{ k}\\Omega$); (3) "R" Decimal Point Delimiter: Used when resistance is below standard integer base. (e.g., "4R7" = $4.7\\ \\Omega$; "R050" = $0.050\\ \\Omega = 50\\text{ m}\\Omega$; "0R00" = $0.00\\ \\Omega$ Zero-Ohm Jumper); (4) EIA-96 System (Precision 1% in 0603): 2-digit number (01 to 96) represents E96 value from lookup table, followed by a Multiplier Letter ($Z=0.001, Y=0.01, X=0.1, A=1, B=10, C=100, D=1000, E=10000, F=100000$). E.g. "01" = 100, so "01C" = $100 \\times 100 = 10.0\\text{ k}\\Omega$.',
     mathematicalModel: [
       {
         id: 'eq-smd-power-density',
@@ -642,18 +642,18 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         plain: 'P_max = (T_J,max - T_A) / R_theta_JA',
         variables: [
           { symbol: 'P_{\\text{max}}', meaning: 'Maximum Allowable Continuous Power Dissipation', unit: 'Watts (W)' },
-          { symbol: 'T_{J,\\text{max}}', meaning: 'Maximum Allowable Internal Silicon/Film Junction Temp', unit: '°C (typically 125°C to 155°C)' },
+          { symbol: 'T_{J,\\text{max}}', meaning: 'Maximum Allowable Resistive-Film Hot-Spot Temperature (a resistor has no semiconductor junction; its heat leaves via the terminations and solder joints)', unit: '°C (typically 125°C to 155°C)' },
           { symbol: 'T_A', meaning: 'Ambient Operating Temperature', unit: '°C' },
-          { symbol: 'R_{\\theta JA}', meaning: 'Package Thermal Resistance Junction-to-Ambient', unit: '°C/W' }
+          { symbol: 'R_{\\theta JA}', meaning: 'Thermal Resistance, Termination-to-Ambient (board-dependent)', unit: '°C/W' }
         ],
-        workedSubstitution: '0805 SMD package with R_theta_JA = 300 °C/W, T_J,max = 125°C, T_A = 50°C => P_max = (125 - 50) / 300 = 75 / 300 = 0.250 W = 250 mW (1/4 Watt)',
-        result: 'P_max = 250 mW (1/4 W Rating for 0805 Package)'
+        workedSubstitution: '0805 SMD package with R_theta_JA ≈ 300 °C/W (order-of-magnitude estimate only — the true figure depends on the board copper), T_max = 125°C, T_A = 50°C => P_max ≈ (125 - 50) / 300 = 75 / 300 ≈ 0.250 W. This rough thermal estimate does NOT set the rating: the standard 0805 rating is 1/8 W (see result).',
+        result: 'Standard 0805 rating = 1/8 W (125 mW, Yageo RC series at 70°C); 1/4 W in this footprint is a high-power variant only'
       }
     ],
     derivationSteps: [
       'In EIA-96 system, 96 standardized E96 decade values are indexed sequentially from 01 (value 100) to 96 (value 976).',
       'Look up the 2-digit index in the EIA-96 table: Index $01 = 100$, Index $12 = 130$, Index $24 = 174$, Index $47 = 301$, Index $68 = 499$.',
-      'Determine multiplier from the suffix letter: $Y = 10^{-2}, X = 10^{-1}, A = 10^0, B = 10^1, C = 10^2, D = 10^3, E = 10^4, F = 10^5$.',
+      'Determine multiplier from the suffix letter: $Z = 10^{-3}, Y = 10^{-2}, X = 10^{-1}, A = 10^0, B = 10^1, C = 10^2, D = 10^3, E = 10^4, F = 10^5$.',
       'Multiply base value by multiplier: $R = \\text{Base} \\times \\text{Multiplier}$. Example: "68C" $\\implies 499 \\times 10^2 = 49,900\\ \\Omega = 49.9\\text{ k}\\Omega$.'
     ],
     assumptions: ['0402 and 0201 packages are often un-marked due to microscopic size; values must be tracked via tape-and-reel labels'],
@@ -668,8 +668,9 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Step 3: Decode "R020" (R Delimiter): R represents decimal point => 0.020 Ω = 20 mΩ (precision current sense shunt).',
         'Step 4: Decode "01A" (EIA-96): Code 01 = 100, Letter A = x1 => 100 · 1 = 100 Ω 1%.',
         'Step 5: Decode "68B" (EIA-96): Code 68 = 499, Letter B = x10 => 499 · 10 = 4,990 Ω = 4.99 kΩ 1%.',
-        'Step 6: Decode "000": Zero-Ohm Jumper (used as a 0 Ω PCB link with typical resistance < 20 mΩ).',
-        'Step 7: Map standard SMD power ratings: 0402 = 1/16 W (62.5 mW); 0603 = 1/10 W (100 mW); 0805 = 1/8 W to 1/4 W (125-250 mW); 1206 = 1/4 W (250 mW); 2512 = 1.0 W to 2.0 W (High-Power Current Shunt).'
+        'Step 6: Decode "000": Zero-Ohm Jumper (used as a 0 Ω PCB link; its small resistance is vendor-dependent — Yageo RC_L jumpers are rated < 50 mΩ maximum, and sub-20 mΩ parts exist from other vendors).',
+        'Step 7: Decode "68Z" (EIA-96): Code 68 = 499, Letter Z = x0.001 => 499 · 0.001 = 0.499 Ω 1% (the Z multiplier covers sub-1 Ω 1% values, e.g. current-sense parts).',
+        'Step 8: Map standard SMD power ratings (Yageo RC series, rated at 70°C): 0402 = 1/16 W (62.5 mW); 0603 = 1/10 W (100 mW); 0805 = 1/8 W (125 mW); 1206 = 1/4 W (250 mW); 2512 = 1.0 W (1000 mW). Higher figures sold for the same footprint (e.g. 1/4 W in 0805, 1/2 W in 1206, 2.0 W in 2512) are high-power variants, not the standard rating — always check the exact series datasheet.'
       ],
       finalAnswer: '332 = 3.3kΩ; 4701 = 4.7kΩ; R020 = 20mΩ; 01A = 100Ω; 68B = 4.99kΩ; 000 = Zero-Ohm Jumper'
     },
@@ -771,7 +772,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     commonMisconceptions: [
       {
         misconception: 'An SMD resistor marked "000" is a dead short that will blow a fuse.',
-        scientificReality: 'A "000" SMD resistor is a legitimate Zero-Ohm Jumper engineered as a 0 Ω link with a rated maximum current (e.g. 1A to 2A) and small contact resistance (< 20 mΩ), intentionally used for PCB configuration.'
+        scientificReality: 'A "000" SMD resistor is a legitimate Zero-Ohm Jumper engineered as a 0 Ω link with a rated maximum current (e.g. 1A to 2A) and small contact resistance (vendor-dependent; Yageo RC_L rates its jumpers at < 50 mΩ maximum), intentionally used for PCB configuration.'
       }
     ],
     troubleshootingMatrix: [
@@ -834,11 +835,11 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Select appropriate resistor power ratings applying conservative engineering derating factors (50% rule of thumb).',
       'Explain the thermal degradation mechanisms of solder joints and PCB FR4 substrates caused by overheated resistors.'
     ],
-    prerequisites: ['res-fundamentals-roles', 'quant-energy-power-joule'],
+    prerequisites: ['res-fundamentals-roles', 'ch2-power'],
     whyItMatters: 'Operating a resistor at 100% of its rated power in an enclosed industrial enclosure where internal ambient reaches 85°C causes thermal runaway, burned PCB laminates, and open-circuit component failure.',
     intuitionAnalogy: 'Think of a resistor like an incandescent lightbulb inside a sealed plastic box: the electrical power entering the filament is 100% converted to heat. If the room is already hot (high ambient temperature), the bulb cannot shed heat into the surrounding air, and the glass housing will melt unless you reduce the wattage.',
     microscopicPhysics: 'Thermal energy generated by Joule scattering ($I^2 R$) flows from the resistive film through the ceramic core and metal leads into the PCB copper planes via Fourier’s Law of Heat Conduction: $q = -k \\nabla T$. The thermal resistance $R_{\\theta JA}$ (in °C/W) represents the temperature gradient required to drive 1 Watt of thermal heat flux into the environment.',
-    formalDefinition: 'A Resistor Power Rating is the maximum continuous electrical power (in Watts) that a resistor can dissipate at a standard reference ambient temperature ($T_{\\text{amb}} = 70^\\circ\\text{C}$) without exceeding its maximum rated internal film junction temperature ($T_{J,\\text{max}}$).',
+    formalDefinition: 'A Resistor Power Rating is the maximum continuous electrical power (in Watts) that a resistor can dissipate at a standard reference ambient temperature ($T_{\\text{amb}} = 70^\\circ\\text{C}$) without exceeding its maximum rated internal film hot-spot temperature ($T_{J,\\text{max}}$).',
     coreTheory: 'Standard Derating Curve: Resistors are rated for 100% full power from $-55^\\circ\\text{C}$ up to $+70^\\circ\\text{C}$. Above $70^\\circ\\text{C}$, the allowable power decreases linearly down to 0% power at the maximum storage temperature ($T_{\\text{max}} = 125^\\circ\\text{C}$ or $155^\\circ\\text{C}$). Derated Power Formula: $P_{\\text{allowable}} = P_{\\text{rated}} \\cdot \\left[ (T_{\\text{max}} - T_A) / (T_{\\text{max}} - 70^\\circ\\text{C}) \\right]$. Engineering Rule of Thumb: In high-reliability designs, never operate a resistor above 50% of its rated power ($P_{\\text{actual}} \\le 0.50 \\cdot P_{\\text{rated}}$) to maintain surface temperatures below $85^\\circ\\text{C}$ and prevent long-term resistance drift.',
     mathematicalModel: [
       {
@@ -866,24 +867,24 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     ],
     assumptions: ['Steady-state thermal equilibrium', 'Constant convective cooling and standard 2-layer PCB copper pour'],
     workedExample: {
-      problemStatement: 'A power supply feedback shunt resistor has $R = 0.50\\ \\Omega$ and carries a continuous DC current of $I = 1.2\\text{ A}$. (a) Calculate the actual power dissipated in the resistor. (b) If the circuit operates inside an enclosed case at $T_A = 85^\\circ\\text{C}$, and you have a 1/2 Watt ($0.50\\text{ W}$) 1206 resistor ($T_{\\text{derate}} = 70^\\circ\\text{C}$, $T_{\\text{max}} = 155^\\circ\\text{C}$), determine if this resistor is safe to use. (c) Select a properly rated package applying a 50% design margin.',
+      problemStatement: 'A power supply feedback shunt resistor has $R = 0.50\\ \\Omega$ and carries a continuous DC current of $I = 1.2\\text{ A}$. (a) Calculate the actual power dissipated in the resistor. (b) If the circuit operates inside an enclosed case at $T_A = 85^\\circ\\text{C}$, and you have a 1/2 Watt 1206 resistor (a high-power variant — a standard 1206 is rated 1/4 W) ($T_{\\text{derate}} = 70^\\circ\\text{C}$, $T_{\\text{max}} = 155^\\circ\\text{C}$), determine if this resistor is safe to use. (c) Select a properly rated package applying a 50% design margin.',
       givenValues: {
         'Current (I)': '1.2 A',
         'Resistance (R)': '0.50 Ω',
         'Ambient Temperature (T_A)': '85 °C',
-        'Candidate Resistor Rating': '0.50 W (1206 footprint)',
+        'Candidate Resistor Rating': '0.50 W (1206 footprint, high-power variant; a standard 1206 is rated 0.25 W)',
         'T_max': '155 °C',
         'T_derate': '70 °C'
       },
       stepByStepSolution: [
         'Step 1: Calculate actual electrical power dissipated: P_actual = I^2 · R = (1.2 A)^2 · 0.50 Ω = 1.44 · 0.50 = 0.720 Watts (720 mW).',
-        'Step 2: Check candidate resistor rating: The candidate resistor is rated for only 0.50 W even at 25°C, so 0.72W exceeds its nominal rating immediately.',
+        'Step 2: Check candidate resistor rating: The candidate is a high-power-variant 1206 rated 0.50 W (a standard 1206 is rated only 0.25 W). Even the variant’s 0.50 W rating is exceeded immediately by 0.72W.',
         'Step 3: Calculate derated allowable power for candidate at 85°C: P_allowable = 0.50 W · [ (155 - 85) / (155 - 70) ] = 0.50 · (70 / 85) = 0.412 Watts.',
         'Step 4: Analyze failure: Actual dissipation (0.72 W) is 175% of allowable limit (0.41 W); the 1206 resistor will overheat and fail.',
         'Step 5: Select proper resistor: Applying a 50% derating margin at 85°C requires P_allowable ≥ P_actual / 0.50 = 0.72 W / 0.50 = 1.44 Watts.',
         'Step 6: Nominal rating needed: P_nominal ≥ 1.44 W / (70 / 85) = 1.44 / 0.8235 = 1.75 Watts. Select a 2.0 Watt 2512 SMD or 3.0 Watt chassis-mount power resistor.'
       ],
-      finalAnswer: 'P_actual = 0.72 W; 0.5W 1206 resistor will fail; Select a 2.0W (2512 SMD) resistor for reliable operation'
+      finalAnswer: 'P_actual = 0.72 W; 0.5W (high-power variant) 1206 resistor will fail; Select a 2.0W (2512 SMD) resistor for reliable operation'
     },
     circuitDiagram: {
       title: 'Resistor Thermal Power Derating Curve Graph',
@@ -1043,7 +1044,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Calculate pulse energy absorption and action integral ($I^2 t$) for high-voltage transient surge events.',
       'Explain how parasitic lead inductance causes ringing and voltage overshoot in high-speed gate driver circuits.'
     ],
-    prerequisites: ['res-construction-technologies', 'quant-resistance-conductance'],
+    prerequisites: ['res-construction-technologies', 'ch2-conductance'],
     whyItMatters: 'Using an inductive wirewound resistor as a current sense shunt in a 500 kHz GaN fast-switching converter generates massive false inductive voltage spikes ($V = L \\cdot di/dt$), falsely tripping overcurrent protection and destroying power switches.',
     intuitionAnalogy: 'Think of an ideal resistor like pure frictionless sponge that slows water down. In reality, the metal leads and internal geometry act like a tiny water turbine (inductance that opposes rapid changes in flow) and tiny parallel bypass side-channels (capacitance that lets high-frequency ripples skip around the sponge entirely).',
     microscopicPhysics: 'Any current loop possesses magnetic self-inductance ($L = \\Phi / I$), which in axial leaded and wirewound resistors arises from the coiled helical geometry. Parallel capacitance ($C_p$) arises from electrostatic displacement fields across the ceramic substrate and between adjacent spirals of the laser trim groove.',
@@ -1075,7 +1076,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       problemStatement: 'A power inverter current sense amplifier measures current through a $10\\text{ m}\\Omega$ ($0.010\\ \\Omega$) shunt resistor during a rapid switching transient where current rises at $di/dt = 50\\text{ A/}\\mu\\text{s}$ ($5.0 \\times 10^7\\text{ A/s}$). (a) If an un-compensated wirewound resistor with $L_s = 20\\text{ nH}$ is used, calculate the parasitic inductive voltage error $V_L = L_s (di/dt)$ superimposed on the true resistive signal. (b) Compare this error against the true resistive drop at $I = 10\\text{ A}$.',
       givenValues: {
         'Shunt Resistance (R)': '0.010 Ω (10 mΩ)',
-        'Rate of Current Rise (di/dt)': '5.0 x 10^7 A/s (50 A/μs)',
+        'Rate of Current Rise (di/dt)': '5.0 x 10^7 A/s (50 A/µs)',
         'Parasitic Inductance (L_s)': '20 nH (20 x 10^-9 H)',
         'True Current (I)': '10.0 A'
       },
@@ -1210,7 +1211,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Draws/describes the lumped equivalent model: Ideal $R_0$ in series with $L_s$, in parallel with $C_p$.',
         'Explains that at low frequencies $|Z| = R_0$ (pure resistance).',
         'Explains that at medium frequencies, series inductance $L_s$ causes $|Z|$ to rise inductively ($|Z| \\approx \\omega L_s$).',
-        'Explains that at self-resonance $f_0 = 1 / [2\\pi \\sqrt{L_s C_p}]$, impedance reaches a peak, and above $f_0$ parallel capacitance $C_p$ shunts the component, causing $|Z|$ to drop toward zero ($|Z| \\approx 1 / \\omega C_p$).'
+        'Explains that at self-resonance $f_0 = 1 / [2\\pi \\sqrt{L_s C_p}]$, the behaviour of $|Z|$ depends on $R_0$ — a pronounced peak occurs only in the low-$R_0$ (shunt) case, while the film part shown in this chapter stays roughly flat and then dips past $f_0$ — and above $f_0$ parallel capacitance $C_p$ shunts the component, causing $|Z|$ to drop toward zero ($|Z| \\approx 1 / \\omega C_p$).'
       ]
     },
     bookReferences: [
@@ -1241,12 +1242,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       'Explain the mechanism of silver-sulfide ($Ag_2S$) corrosion in industrial SMD resistors and how anti-sulfur resistors prevent open-circuit failure.',
       'Diagnose burned vs drifted resistors using visual inspection and bench DMM measurements.'
     ],
-    prerequisites: ['res-power-derating-thermal', 'quant-energy-power-joule'],
+    prerequisites: ['res-power-derating-thermal', 'ch2-power'],
     whyItMatters: 'In industrial environments containing sulfur gas (rubber manufacturing, oil refineries, wastewater plants), standard SMD resistors fail open-circuit within months due to silver corrosion, completely disabling mission-critical control systems.',
     intuitionAnalogy: 'Think of a resistor like a bridge over a river: excessive traffic heat can burn the timber (thermal burnout), harsh acid rain can dissolve the metal bolts over years (sulfur corrosion / silver migration), and random thermal vibration of the bridge planks creates a steady background hum (Johnson thermal noise).',
     microscopicPhysics: 'Johnson-Nyquist thermal noise is an inescapable fundamental thermodynamic limit caused by the random thermal agitation of charge carriers inside any conductive material at temperature $T > 0\\text{ K}$. It possesses a flat white-noise power spectral density $S_v(f) = 4 k_B T R\\ \\text{V}^2/\\text{Hz}$.',
     formalDefinition: 'A Resistor Failure Mode is a physical or chemical degradation mechanism that causes a resistor’s electrical parameters (resistance, noise, breakdown voltage) to drift outside acceptable operational tolerance limits or transition into a catastrophic open or short state.',
-    coreTheory: 'Primary Failure Modes: (1) Over-Power Burnout: Severe electrical overload vaporizes the resistive film, resulting in a permanent open circuit (fails OPEN > 99% of cases); (2) Voltage Arcing: Exceeding maximum working voltage (e.g. 200V for 0805) causes dielectric breakdown across laser trim kerfs; (3) Sulfur Corrosion: Atmospheric sulfur compounds ($H_2S$) react with silver inner terminations to form non-conductive silver sulfide ($Ag_2S$), cracking the protective glaze and opening the circuit; (4) Long-Term Resistance Drift: High-temperature operation causes atomic oxidation of the metal alloy, causing resistance to increase by 1% to 5% over thousands of hours; (5) Current Noise: Non-thermal $1/f$ flicker noise arising from micro-scale electron hopping across granular boundaries.',
+    coreTheory: 'Primary Failure Modes: (1) Over-Power Burnout: Severe electrical overload vaporizes the resistive film, resulting in a permanent open circuit (fails OPEN in the overwhelming majority of cases); (2) Voltage Arcing: Exceeding maximum working voltage (e.g. 200V for 0805) causes dielectric breakdown across laser trim kerfs; (3) Sulfur Corrosion: Atmospheric sulfur compounds ($H_2S$) react with silver inner terminations to form non-conductive silver sulfide ($Ag_2S$), cracking the protective glaze and opening the circuit; (4) Long-Term Resistance Drift: High-temperature operation causes atomic oxidation of the metal alloy, causing resistance to increase by 1% to 5% over thousands of hours; (5) Current Noise: Non-thermal $1/f$ flicker noise arising from micro-scale electron hopping across granular boundaries.',
     mathematicalModel: [
       {
         id: 'eq-johnson-nyquist-noise',
@@ -1260,8 +1261,8 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
           { symbol: 'R', meaning: 'Resistance Value', unit: 'Ohms (Ω)' },
           { symbol: '\\Delta f', meaning: 'Measurement Bandwidth', unit: 'Hertz (Hz)' }
         ],
-        workedSubstitution: 'R = 100.0 kΩ (10^5 Ω) at room temperature T = 300 K (27°C) across audio bandwidth Δf = 20.0 kHz (20,000 Hz) => V_n = sqrt(4 * 1.38e-23 * 300 * 100,000 * 20,000) = sqrt(3.312e-11) = 5.755e-6 V = 5.76 μV_rms',
-        result: 'V_n = 5.76 μV_rms (Fundamental Thermal Noise Floor)'
+        workedSubstitution: 'R = 100.0 kΩ (10^5 Ω) at room temperature T = 300 K (27°C) across audio bandwidth Δf = 20.0 kHz (20,000 Hz) => V_n = sqrt(4 * 1.38e-23 * 300 * 100,000 * 20,000) = sqrt(3.312e-11) = 5.755e-6 V = 5.76 µV_rms',
+        result: 'V_n = 5.76 µV_rms (Fundamental Thermal Noise Floor)'
       }
     ],
     derivationSteps: [
@@ -1282,12 +1283,12 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Boltzmann Constant': '1.38 x 10^-23 J/K'
       },
       stepByStepSolution: [
-        'Step 1: Calculate noise for 1.0 MΩ: V_n1 = sqrt(4 · 1.38e-23 · 300 · 1,000,000 · 10,000) = sqrt(1.656e-10) = 1.287 x 10^-5 V = 12.87 μV_rms.',
-        'Step 2: Calculate noise for 10.0 kΩ: V_n2 = sqrt(4 · 1.38e-23 · 300 · 10,000 · 10,000) = sqrt(1.656e-12) = 1.287 x 10^-6 V = 1.29 μV_rms.',
+        'Step 1: Calculate noise for 1.0 MΩ: V_n1 = sqrt(4 · 1.38e-23 · 300 · 1,000,000 · 10,000) = sqrt(1.656e-10) = 1.287 x 10^-5 V = 12.87 µV_rms.',
+        'Step 2: Calculate noise for 10.0 kΩ: V_n2 = sqrt(4 · 1.38e-23 · 300 · 10,000 · 10,000) = sqrt(1.656e-12) = 1.287 x 10^-6 V = 1.29 µV_rms.',
         'Step 3: Calculate improvement ratio: V_n1 / V_n2 = sqrt(1,000,000 / 10,000) = sqrt(100) = 10.0x reduction.',
         'Step 4: Design takeaway: In low-noise analog preamplifiers, keep resistor values as low as possible (consistent with input impedance limits) because thermal noise scales with $\\sqrt{R}$.'
       ],
-      finalAnswer: '1.0 MΩ Noise = 12.87 μV_rms; 10 kΩ Noise = 1.29 μV_rms (10x noise floor reduction)'
+      finalAnswer: '1.0 MΩ Noise = 12.87 µV_rms; 10 kΩ Noise = 1.29 µV_rms (10x noise floor reduction)'
     },
     circuitDiagram: {
       title: 'Resistor Noise Equivalent Circuit & Sulfur Corrosion Mechanism',
@@ -1308,7 +1309,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         whatItRepresents: 'Thévenin noise model of a real resistor and the chemical mechanism of sulfur-induced open-circuit failure.',
         keyParts: ['Ideal Noiseless Resistance', 'Gaussian RMS Thermal Noise Source', 'Silver Termination Layer', 'Silver Sulfide Corrosion Zone'],
         signalRelationships: 'Thermal noise appears as a voltage generator in series with the noiseless resistor.',
-        whatToNotice: 'Resistors almost ALWAYS fail in an OPEN-CIRCUIT condition (> 99.5% of catastrophic failures). Resistors virtually never fail as dead short circuits.',
+        whatToNotice: 'Resistors almost ALWAYS fail in an OPEN-CIRCUIT condition (in the overwhelming majority of catastrophic failures). Resistors virtually never fail as dead short circuits.',
         commonMistake: 'Assuming a failed resistor will short out and blow upstream supply fuses.'
       }
     },
@@ -1318,7 +1319,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         kind: "PHOTO",
         placement: "INTRO",
         title: "Failure, autopsied",
-        caption: "A burnt resistor, cut open after failure. Resistors almost never fail short — over 99% of catastrophic failures end open-circuit, usually after heat has carbonised or cracked the element.",
+        caption: "A burnt resistor, cut open after failure. Resistors almost never fail short — the overwhelming majority of catastrophic failures end open-circuit, usually after heat has carbonised or cracked the element.",
         photo: {
           src: "/photos/ch4-l07-burnt-resistor.jpg",
           alt: "Failure, autopsied",
@@ -1537,7 +1538,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "Divide the stress",
-        caption: "Four 250 kΩ parts in series share a 400 V bus: 100 V and 40 mW each, comfortably inside a 150 V / 125 mW rating that a single 0805 would violate on both counts at once.",
+        caption: "Four 250 kΩ 1206 parts in series share a 400 V bus: 100 V and 40 mW each, comfortably inside their 200 V / 250 mW rating — where a single 0805 (150 V / 125 mW) facing the whole bus would violate both limits at once.",
         primary: true,
         diagramId: "ch4-d-hv-string",
       },
@@ -1568,7 +1569,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'Creepage and Clearance Distances: High-voltage PCB traces require minimum physical spacing (e.g. > 2.5 mm for 400V per IEC 60950/62368). Splitting a high-voltage divider into 4 series SMD resistors provides the physical distance needed to prevent PCB surface arcing.',
-      'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking.'
+      'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking (A-grade LT5400 figures: matching ratio ±0.010% at 25 °C and matching drift 0.2 ppm/°C; the B/C grades are looser — check the grade ordered).'
     ],
     measurementProcedure: {
       tool: 'DMM',

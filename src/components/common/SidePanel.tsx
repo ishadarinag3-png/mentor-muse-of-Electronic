@@ -586,10 +586,9 @@ export const SidePanel: React.FC<SidePanelProps> = ({
               <p className="text-xs font-bold text-red-400">Reset all lesson progress?</p>
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                 This clears: your {totalCompleted} completed course lesson
-                {totalCompleted === 1 ? '' : 's'} of {totalLessons}, today&apos;s daily-goal
-                completions, all Component Library progress, bookmarks and notes, and your concept
-                mastery records. Kept: your study streak and daily activity history, book bookmarks,
-                book notes and last-read pages, total study time, and theme/settings.
+                {totalCompleted === 1 ? '' : 's'} of {totalLessons}, all Component Library progress,
+                bookmarks and notes, and your concept mastery records. Kept: book bookmarks,
+                book notes and last-read pages, and theme/settings.
               </p>
               <div className="flex gap-2 mt-2.5">
                 <button

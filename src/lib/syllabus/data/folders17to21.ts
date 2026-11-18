@@ -66,8 +66,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
         folderId: 'folder-17-instrumentation-measurement',
         title: 'Project 17: Precision 4-Wire Kelvin Milliohm Meter (1 mΩ to 10 Ω)',
         level: 'Advanced',
-        description: 'Build a dedicated handheld instrument for measuring PCB trace resistance, transformer windings, and battery contact resistance with 100 μΩ resolution using a 100 mA pulsed current source and an INA128 instrumentation amplifier.',
-        specifications: ['Measurement range: 1 mΩ to 10.00 Ω', 'Resolution: 100 μΩ', 'Pulsed current source (100 mA) prevents test component self-heating', 'OLED digital readout'],
+        description: 'Build a dedicated handheld instrument for measuring PCB trace resistance, transformer windings, and battery contact resistance with 100 µΩ resolution using a 100 mA pulsed current source and an INA128 instrumentation amplifier.',
+        specifications: ['Measurement range: 1 mΩ to 10.00 Ω', 'Resolution: 100 µΩ', 'Pulsed current source (100 mA) prevents test component self-heating', 'OLED digital readout'],
         schematicConcept: 'LM317 or precision op-amp 100mA current generator -> 4-wire Kelvin alligator clips -> INA128 diff amp (Gain = 100) -> 16-bit ADS1115 ADC -> Microcontroller.',
         billOfMaterials: ['INA128 instrumentation amplifier', 'ADS1115 16-bit I2C ADC', 'LM317 precision current regulator', 'Kelvin clips (gold-plated)'],
         status: 'AVAILABLE',
@@ -131,9 +131,28 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                                                   |                      |
   [ High-Z Voltmeter (R_in > 10 GΩ) ] --[ R_lead3 ]----+                      +----[ R_lead4 ]---- (Ref)
   
-  Current through R_lead3 and R_lead4 is 0.000 μA -> Voltage drop across sense leads is exactly 0.000 V!
+  Current through R_lead3 and R_lead4 is ≈ 0 µA (under 100 pA) -> Voltage drop across sense leads is ≈ 0 V (under 0.1 nV)!
   V_measured = I * R_x.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f17-v-kelvin-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two wires lie, four wires tell the truth',
+                        caption: 'The lesson’s own shunt measured both ways. In 2-wire mode the same leads carry the test current and sense the voltage, so R_lead + contact ≈ 0.15 Ω per side adds ≈ 0.30 Ω and the meter reads 0.35 Ω for a 0.05 Ω shunt — the lesson’s 600% error. In 4-wire Kelvin mode the outer FORCE leads carry 1.000 A while the inner SENSE leads feed a voltmeter with R_in > 10 GΩ, so I_sense < 100 pA and the sense-lead drop is under 0.1 nV: V_sense = 50.0 mV gives R = 0.0500 Ω, the true value.',
+                        primary: true,
+                        diagramId: 'syl-f17-d-kelvin-compare'
+                      },
+                      {
+                        id: 'syl-f17-v-kelvin-error',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The fixed lead error, drawn to scale',
+                        caption: 'Why the error is catastrophic only for small resistors: the leads add roughly the same ≈ 0.30 Ω (leads run 0.2–0.5 Ω) whatever you measure, so against a 0.05 Ω shunt the error is six times the signal. The panel also carries the lesson’s two bench checks — wiggle the FORCE leads and the 4-wire reading does not move; a drifting reading means self-heating (P = I²R = 0.05 W here, safe) or Seebeck EMFs ≈ 3 µV/°C, cancelled by current reversal: V_true = (V_forward − V_reverse) / 2.',
+                        diagramId: 'syl-f17-p-kelvin-error'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Precision Shunt Resistor', value: '0.1 Ω 1% 5W' },
@@ -172,8 +191,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     goDeeper: {
                       level1Simple: 'Testing tiny resistances with regular meter probes gives the wrong answer because the test wires have their own resistance. Using four wires lets you measure the true resistance without measuring the wires.',
                       level2Engineering: 'In a 2-wire setup, R_measured = R_unknown + 2*R_lead + 2*R_contact. In a 4-wire setup, the voltmeter input impedance is > 10 GΩ, so sense current I_sense < 100 pA. The voltage drop across sense leads is V_drop = I_sense * R_lead < 100 pA * 1 Ω = 0.1 nV, which is completely negligible.',
-                      level3Physics: 'Thermal EMFs (Seebeck effect) arise at metal junctions (e.g. copper lead to tin-lead solder, ~3 μV/°C). High-end 4-wire systems use Current-Reversal Offset Compensation (OCOMP): V_true = (V_forward - V_reverse) / 2, subtracting parasitic thermocouple voltages.',
-                      level4Math: 'Measurement sensitivity: S = dV/dR = I_force. For I_force = 100 mA, sensitivity is 100 mV/Ω (or 100 μV/mΩ). A 6.5-digit DMM with 0.1 μV resolution can therefore resolve 1 μΩ.',
+                      level3Physics: 'Thermal EMFs (Seebeck effect) arise at metal junctions (e.g. copper lead to tin-lead solder, ~3 µV/°C). High-end 4-wire systems use Current-Reversal Offset Compensation (OCOMP): V_true = (V_forward - V_reverse) / 2, subtracting parasitic thermocouple voltages.',
+                      level4Math: 'Measurement sensitivity: S = dV/dR = I_force. For I_force = 100 mA, sensitivity is 100 mV/Ω (or 100 µV/mΩ). A 6.5-digit DMM with 0.1 µV resolution can therefore resolve 1 µΩ.',
                       level5Research: 'Quantum Hall effect standards and cryogenic Josephson voltage arrays employ superconducting 4-terminal quantum Hall bars in high magnetic fields (B > 10 Tesla) at 1.4 Kelvin to define the international standard of electrical resistance (the von Klitzing constant R_K = h / e² ≈ 25812.807 Ω) with zero contact resistance.'
                     },
                     punjabiGuide: {
@@ -339,10 +358,29 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                |                                                                                             |
                +---------------------[ Sensor Feedback (Encoder / IMU) ]<------------------------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f18-v-pid-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The PID loop: present, past and future in one controller',
+                        caption: 'The closed loop drawn as the lesson defines it: setpoint r (150 RPM in Measure It) minus encoder feedback y gives the error e(t) = r − y, and the controller output is the sum of three views of that error — P, Kp·e, reacts to the PRESENT error; I, Ki·∫e dt, accumulates the PAST and ramps until the offset is zero; D, Kd·de/dt, anticipates the FUTURE and brakes the approach. In the s-domain C(s) = Kp + Ki/s + Kd·s. The Build It loop runs it digitally (integral += e·dt, derivative = (e − e_last)/dt) with the integral clamped — the lesson’s anti-windup safety note.',
+                        primary: true,
+                        diagramId: 'syl-f18-d-pid-loop'
+                      },
+                      {
+                        id: 'syl-f18-v-pid-step',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'One step, three controllers',
+                        caption: 'The Lab’s tuning story as three step responses to the same 0 → 150 RPM step. Kp alone (Lab step 2) rises fast but droops — a permanent steady-state offset. Adding Ki drives that offset to exactly zero (Measure It: 0 RPM error even under thumb load) but the accumulated push overshoots. Adding Kd brakes the approach for the critically damped settle the lesson targets: rise time < 150 ms, overshoot < 5%, settling time < 250 ms. The failure signatures are the lesson’s own: violent vibration means Kd is amplifying sensor noise; slow hunting means Ki is too large.',
+                        diagramId: 'syl-f18-p-pid-step'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller', value: 'Arduino Uno or ESP32' },
-                        { name: 'Motor Driver', value: 'DRV8833 or L298N' },
+                        { name: 'Motor Driver', value: 'L298N (12 V build) — or DRV8833 only if the motor supply is ≤ 10.8 V' },
                         { name: 'Geared DC Motor with Encoder', value: '12V 300 RPM' }
                       ],
                       schematicAscii: `  MCU PWM ---> Driver IN1/IN2 ---> Motor (+)/(-)
@@ -355,7 +393,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         'Apply a braking load with your thumb: hear the motor grunt and increase power automatically to hold constant speed!'
                       ],
                       powerSupply: '12V 2A DC Supply',
-                      safetyNotes: ['Implement anti-windup clamping on the integral term to prevent the controller from saturation lock-up!']
+                      safetyNotes: ['Implement anti-windup clamping on the integral term to prevent the controller from saturation lock-up!', 'DRV8833 voltage limit (TI datasheet SLVSAR1): its motor supply VM is rated 2.7 V to 10.8 V (11.8 V absolute maximum) — never run it from this build\'s 12 V supply; use the L298N for 12 V, or drop the motor supply to ≤ 10.8 V for the DRV8833.']
                     },
                     measureIt: {
                       tool: 'Oscilloscope / Serial Plotter',
@@ -377,7 +415,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                       level1Simple: 'PID is the brain that keeps machines on target. P pushes harder when you are far away, I remembers past mistakes and fixes stubborn errors, and D acts like a shock absorber so you don’t crash into the target.',
                       level2Engineering: 'Transfer function of parallel PID in s-domain: C(s) = Kp + Ki/s + Kd*s = (Kd*s² + Kp*s + Ki) / s. The zero locations allow loop shapers to place lead compensation, increasing phase margin at the gain crossover frequency to guarantee stability.',
                       level3Physics: 'Mechanical systems have inertia (mass m) and damping (friction b), governed by Newton’s second law F = m*d²x/dt² + b*dx/dt + k*x. In Laplace space, this is a second-order pole pair. The PID controller introduces two zeros and one integrator pole to reshape the open-loop root locus.',
-                      level4Math: 'Bilinear Tustin approximation for digital implementation: s ≈ (2/T) * (1 - z⁻¹) / (1 + z⁻¹). Integral term: I[k] = I[k-1] + (Ki * T / 2) * (e[k] + e[k-1]). Derivative term with 1st-order filter: D[k] = (Kd / (T + N*Kd)) * (e[k] - e[k-1]) + (N*T / (T + N*Kd)) * D[k-1].',
+                      level4Math: 'Bilinear Tustin approximation for digital implementation: s ≈ (2/T) * (1 - z⁻¹) / (1 + z⁻¹). Integral term: I[k] = I[k-1] + (Ki * T / 2) * (e[k] + e[k-1]). Derivative term with 1st-order filter: D[k] = (Kd / (T + N*Kd)) * (e[k] - e[k-1]) + (N*T / (T + N*Kd)) * D[k-1]. Worked tuning example (original numbers for this lesson\'s own plant — verify them on your bench against Measure It): plant = the Build It 12 V geared motor, idealised as speed ≈ (PWM/255) × 300 RPM, loop at 200 Hz (T = 5 ms), setpoint stepped 0 → 150 RPM. Try Kp = 1.2 PWM counts per RPM, Ki = 6.0 PWM counts per (RPM·s), Kd = 0.012 PWM counts per (RPM/s). (1) At the step instant e = 150 RPM, so the P term alone asks for u_P = Kp·e = 1.2 × 150 = 180 of 255 counts. (2) P alone cannot hold the target: at equilibrium u = Kp·e_ss and speed = (u/255) × 300, giving speed ≈ 88 RPM and a permanent droop e_ss ≈ 62 RPM — exactly the offset the integral term exists to remove. (3) Holding 150 RPM needs u ≈ (150/300) × 255 ≈ 128 counts; at zero error the P and D terms contribute nothing, so the integral must supply all 128 counts: ∫e dt = 128/Ki ≈ 21.3 RPM·s accumulated during the rise — which is why the integral is clamped (anti-windup, Build It): an unclamped accumulator wound up during a long rise overshoots by the same arithmetic. (4) Braking check: while the speed climbs at 1,000 RPM/s toward the setpoint, de/dt = −1,000 RPM/s, so u_D = Kd·(de/dt) = 0.012 × (−1,000) = −12 counts — a gentle brake, not a slam; vibration means Kd is amplifying encoder noise, slow hunting means Ki is too large (Troubleshoot It). Treat Measure It\'s figures (rise < 150 ms, overshoot < 5%, settling < 250 ms) as targets to test these starting gains against, not as results these gains guarantee.',
                       level5Research: 'Modern aerospace rockets (SpaceX Falcon 9) and autonomous vehicles augment classical PID with Model Predictive Control (MPC) and Linear Quadratic Regulators (LQR), solving real-time quadratic optimization matrices every 10 milliseconds to satisfy strict actuator force and trajectory constraints.'
                     },
                     punjabiGuide: {
@@ -535,6 +573,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   Output FF2 (Q2) -----------------------------------|_______________________
                                                        (Solid, glitch-free Logic 0!)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f19-v-cdc-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Two flip-flops between chaos and the state machine',
+                        caption: 'The FPGA synchronizer drawn for THIS lesson’s framing (not the 74HC74 bench of Folder 08): an asynchronous input — a button, or a signal from another domain such as the 100 MHz memory clock crossing into the 50 MHz system clock — enters FF1 on the receiving clock and may leave it metastable, balanced at the bistable saddle point with Q1 hovering at Vdd/2 ≈ 1.65 V. FF2 samples one whole clock period later, after FF1 has resolved, so the state machine only sees the clean Q2. The Verilog is the lesson’s own: sync_1 <= async_input; sync_2 <= sync_1; safe = sync_2.',
+                        primary: true,
+                        diagramId: 'syl-f19-d-cdc-synchronizer'
+                      },
+                      {
+                        id: 'syl-f19-v-cdc-timing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The clock edge that catches the change mid-flight',
+                        caption: 'The timing view of the same failure: the async input changes INSIDE the setup/hold aperture at a 50 MHz clock edge, so Q1 hesitates in metastable limbo — the ghostly plateaus at Vdd/2 that Measure It captures on a persistence display — then resolves before the next edge, and Q2 comes out 100% clean and clock-aligned. Why one extra flop is enough is exponential: MTBF = e^(tr/τ) / (T0 · f_clk · f_data) with tr = T_clk − t_setup, so a whole extra period of resolution time stretches the MTBF from seconds to thousands of years. The warning stands: never sync a multi-bit bus bit-by-bit (0x0F corrupts to 0x1E) — use an asynchronous FIFO.',
+                        diagramId: 'syl-f19-p-cdc-timing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'FPGA Development Board', value: 'Lattice iCE40 or Artix-7' },
@@ -576,7 +633,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'If an input button changes at the exact nanosecond the clock ticks, the chip freezes in confusion for a fraction of a second. Passing the signal through two flip-flops gives it time to recover before making a mistake.',
-                      level2Engineering: 'Mean Time Between Failures (MTBF) is governed by: MTBF = e^(tr / τ) / (T0 * f_clk * f_data), where tr is the slack resolution time available (tr = T_clk - t_setup), τ is the circuit settling time constant (gain-bandwidth of the latch cross-coupled inverters), and T0 is an empirical technology factor. Adding a second flip-flop adds an entire T_clk to tr, increasing MTBF from seconds to thousands of years!',
+                      level2Engineering: 'Mean Time Between Failures (MTBF) is governed by: MTBF = e^(tr / τ) / (T0 * f_clk * f_data), where tr is the slack resolution time available (tr = T_clk - t_setup), τ is the circuit settling time constant (gain-bandwidth of the latch cross-coupled inverters), and T0 is an empirical technology factor. Adding a second flip-flop adds an entire T_clk to tr, increasing MTBF from seconds to thousands of years! Worked example (illustrative device constants only — real τ and T0 come from your FPGA vendor\'s characterisation of the exact part): take τ = 200 ps and T0 = 1×10⁻¹⁰ s, with this lesson\'s clocks f_clk = 50 MHz and an asynchronous input changing at f_data = 1 MHz, so T0·f_clk·f_data = 5,000 /s. If downstream logic samples the first flop after only tr = 2 ns of resolution time, MTBF = e^(tr/τ)/(T0·f_clk·f_data) = e^10/5,000 ≈ 4.4 s — failures every few seconds. Give the signal the second flop, so tr grows by a whole clock period to ≈20 ns: MTBF = e^100/5,000 ≈ 5×10³⁹ s (≈10³² years). Nothing about the part changed — only tr, inside an exponential; that is the whole reason the two-flop synchronizer works.',
                       level3Physics: 'A flip-flop memory element consists of two cross-coupled CMOS inverters forming a bistable potential well. The energy landscape has two deep minima (Logic 0 and Logic 1) separated by a saddle-point potential barrier. An input arriving during setup time injects charge that balances the circuit right at the saddle point, where net restoring force dV/dt = 0.',
                       level4Math: 'Small-signal differential equation near equilibrium: d(ΔV)/dt = (A - 1) * ΔV / τ_gate = ΔV / τ_effective. Resolution time t_res = τ * ln(Vdd / |ΔV_init|). Because the initial voltage offset ΔV_init can be arbitrarily close to zero, the resolution time is mathematically unbounded, leading to the probabilistic MTBF formula.',
                       level5Research: 'In ultra-low-power near-threshold computing (operating at Vdd ≈ 400 mV), inverter gain drops dramatically, causing settling time constant τ to increase by over 10x, making conventional synchronizers inadequate and necessitating self-timed asynchronous QDI (Quasi-Delay-Insensitive) micropipeline architectures.'
@@ -739,6 +796,25 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   Reconstructed False Alias:   \_______________/^^^^^^^^^^^^^^^\_______
   The computer sees a 1 kHz tone (f_alias = |10 kHz - 9 kHz| = 1 kHz)!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f20-v-nyquist-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: '9 kHz in, 1 kHz out: aliasing drawn point by point',
+                        caption: 'The lesson’s own demo drawn exactly: the true 9 kHz sine (dashed) sampled at fs = 10 kHz. Every sample dot lies honestly on the true wave, but each lands 9/10 of a cycle after the previous one, so joining the same dots reconstructs a false 1 kHz sine — f_alias = |fs − f| = |10 kHz − 9 kHz| = 1 kHz. Nyquist–Shannon demands fs > 2·f_max; at fs = 10 kHz only signals below 5 kHz are safe. The cure panel is the Build It bench: an RC low-pass (1 kΩ + 100 nF, fc = 1.59 kHz) before the ADC attenuates the 9 kHz tone by more than 15 dB and the false 1 kHz vanishes.',
+                        primary: true,
+                        diagramId: 'syl-f20-d-nyquist-sampling'
+                      },
+                      {
+                        id: 'syl-f20-v-nyquist-spectrum',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Over the fold: how 9 kHz comes back as 1 kHz',
+                        caption: 'The frequency-domain view of the same event: sampling mirrors the spectrum around fs/2 = 5 kHz, so the true 9 kHz tone folds back across the fold and re-enters the baseband at 1 kHz, indistinguishable from a genuine 1 kHz signal — which is why no algorithm can remove an alias after digitising. The lesson’s guard numbers ride along: human hearing to 20 kHz is why CD audio samples at 44.1 kHz, and the quantisation floor SQNR = 6.02·N + 1.76 dB gives the 10-bit practice ADC its 61.96 dB.',
+                        diagramId: 'syl-f20-p-nyquist-spectrum'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Microcontroller with ADC', value: 'Arduino or STM32' },
@@ -858,11 +934,11 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
         title: 'Lab 21.1: Building a Precision Low-Noise Photodiode Transimpedance Amplifier (TIA)',
         objective: 'Construct a transimpedance amplifier using a BPW34 PIN photodiode and a low-bias-current JFET op-amp (TL072), calculate feedback capacitor Cf to prevent oscillation, and measure optical bandwidth.',
         equipment: ['Oscilloscope', 'Bench DC Supply (±12V or ±5V)', 'Signal Generator pulsing an LED light source', 'Breadboard'],
-        components: ['BPW34 PIN Photodiode', 'TL072 or OPA134 Op-Amp', 'Rf = 1 MΩ 1% Resistor', 'Cf = 2.2 pF to 10 pF Compensation Cap'],
+        components: ['BPW34 PIN Photodiode', 'TL072 or OPA134 Op-Amp', 'Rf = 1 MΩ 1% Resistor', 'Cf = 5 pF Compensation Cap (the fitted value)'],
         safetyWarnings: ['Never stare directly into laser diodes or high-power infrared LEDs!'],
         procedureSteps: [
           '1. Connect BPW34 photodiode with cathode to virtual ground (Inverting op-amp input) and anode to GND (Zero-bias photovoltaic mode).',
-          '2. Place 1 MΩ feedback resistor between output and inverting input (Gain = 1 V / 1 μA).',
+          '2. Place 1 MΩ feedback resistor between output and inverting input (Gain = 1 V / 1 µA).',
           '3. Shine a pulsed LED light at 10 kHz onto the photodiode: observe output ringing or oscillation if Cf is omitted.',
           '4. Install a 5 pF capacitor across the 1 MΩ feedback resistor.',
           '5. Observe clean, stable square pulses with zero overshoot.'
@@ -923,7 +999,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     estimatedMinutes: 30,
                     prerequisites: ['01 Electronics Foundations', '05 Operational Amplifiers'],
                     keyComponents: ['PIN Photodiode (BPW34)', 'JFET Op-Amp (TL072)', '1MΩ Resistor', '5pF Cap'],
-                    whatIsIt: 'A Transimpedance Amplifier (TIA) is an operational amplifier circuit that converts an input current (such as the photocurrent produced by a photodiode) into a proportional output voltage: Vout = -I_in * Rf.',
+                    whatIsIt: 'A Transimpedance Amplifier (TIA) is an operational amplifier circuit that converts an input current (such as the photocurrent produced by a photodiode) into a proportional output voltage: Vout = +I_ph * Rf. The sign is positive for this lesson\'s wiring (BPW34 cathode to Pin 2, anode to GND) because the photocurrent flows out of the summing node toward ground, so the feedback current through Rf must flow from the output into the node, which makes the output positive.',
                     whyDoWeNeedIt: 'Photodiodes produce tiny currents (nanoamps to microamps) that are linear with optical power. Simply passing this current through a large resistor causes non-linearity because the voltage across the photodiode changes. A TIA holds the photodiode at virtual ground (0.00V), guaranteeing perfect linearity over 6 orders of magnitude.',
                     physicalIntuition: 'Think of catching drops of rain in a funnel: if the funnel has a narrow exit, water backs up and spills. The op-amp acts like an active pump, instantly siphoning away every drop of charge as fast as it arrives so no pressure builds up.',
                     realWorldAnalogy: 'A conveyor belt that whisks away packages the instant they land on the loading dock, keeping the dock completely clear.',
@@ -945,22 +1021,57 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
   
   C_f stabilizes the circuit: f_pole = 1 / (2 * π * R_f * C_f).`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f21-v-bpw34-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The lesson’s photodiode, real: a BPW34',
+                        caption: 'A real BPW34 PIN photodiode — the exact part this lesson builds with. The clear epoxy package lets light reach the large dark square active area in the middle, where photons with h·ν ≥ Eg free the electron-hole pairs that become Iph. The + and − marks printed beside the legs in the photograph identify the terminals: in this lesson the cathode goes to the op-amp’s inverting input and the anode to GND. Silicon responsivity at 850 nm is ≈ 0.6 A/W (Go Deeper), so the currents are microamps at best — hence the amplifier that follows.',
+                        photo: {
+                          src: '/photos/syl-f21-bpw34.jpg',
+                          alt: 'A real BPW34 photodiode in a clear square epoxy package showing the dark active area in the centre and plus and minus terminal markings at its two legs',
+                          fileName: 'Bpw34frp.jpg',
+                          credit: 'Dantor',
+                          license: 'CC BY-SA 3.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bpw34frp.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f21-v-tia-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The TIA circuit: light in, voltage out, diode held at zero',
+                        caption: 'The lesson’s circuit drawn properly: BPW34 cathode to the TL072 inverting input (Pin 2), anode to GND, non-inverting input grounded, and Rf = 1 MΩ in parallel with Cf = 5 pF between output (Pin 1) and Pin 2. The op-amp holds Pin 2 at virtual ground — 0.000 V on the meter — so the diode never develops its own voltage and the response stays linear over 6 orders of magnitude. Gain is one resistor: Vout = +Iph·Rf, and with Rf = 1 MΩ the Lab’s rule is 1 µA in → 1 V out; Cf sets the pole f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Bench magnitudes (Measure It): dark < 5 mV, flashlight ≈ +3.50 V.',
+                        primary: true,
+                        diagramId: 'syl-f21-d-tia-circuit'
+                      },
+                      {
+                        id: 'syl-f21-v-tia-stability',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Why the 5 pF capacitor is not optional',
+                        caption: 'The Lab’s two scope traces, before and after. Without Cf, a 10 kHz pulsed LED makes the output ring — the BPW34’s junction capacitance (Cj ≈ 70 pF at 0 V bias) forms a pole with Rf in the feedback path, the 90° phase lag destroys the phase margin, and the amplifier oscillates (Measure It puts the singing at ≈ 500 kHz). With Cf = 5 pF in parallel with Rf, the phase-lead zero restores the margin and the pulses come out clean with zero overshoot. If it still sings, the lesson’s fix is to raise Cf toward 10 pF.',
+                        diagramId: 'syl-f21-p-tia-stability'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'PIN Photodiode', value: 'BPW34' },
                         { name: 'Low-Bias-Current Op-Amp', value: 'TL072 or OPA134' },
                         { name: 'Feedback Resistor', value: '1 MΩ 1%' },
-                        { name: 'Compensation Capacitor', value: '4.7 pF or 10 pF Ceramic' }
+                        { name: 'Compensation Capacitor', value: '5 pF Ceramic (the fitted value — wiring step 4, the schematic and the Lab all fit 5 pF)' }
                       ],
                       schematicAscii: `  BPW34 Cathode ---> Op-Amp Pin 2 (Inverting Input)
   BPW34 Anode   ---> GND
   Op-Amp Pin 3  ---> GND (Non-Inverting Input)
-  Rf (1M) || Cf (5pF) across Pin 2 and Pin 6 (Output)`,
+  Rf (1M) || Cf (5pF) across Pin 2 and Pin 1 (Output)`,
                       wiringSteps: [
                         'Power TL072 with ±12V (or ±5V) dual supply; bypass each rail with 100 nF caps.',
                         'Connect non-inverting input (Pin 3) solidly to GND.',
                         'Connect photodiode cathode to inverting input (Pin 2) and anode to GND.',
-                        'Connect 1 MΩ resistor and 5 pF capacitor in parallel between Pin 2 and Pin 6.',
+                        'Connect 1 MΩ resistor and 5 pF capacitor in parallel between Pin 2 and Pin 1 (the TL072 amplifier-1 output).',
                         'Wave your hand over the photodiode in room light: observe output voltage swing between 0.2V and 2.5V.'
                       ],
                       powerSupply: 'Dual ±12V DC Rails',
@@ -971,8 +1082,8 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                       mode: 'DC Coupled 1V/div',
                       testPoints: [
                         { point: 'Inverting Input (Pin 2)', probeConnection: 'Ch1 on Pin 2', expectedValue: '0.000 V (Virtual Ground)' },
-                        { point: 'Output in complete darkness', probeConnection: 'Ch2 on Pin 6', expectedValue: '< 5 mV (Dark offset)' },
-                        { point: 'Output under room flashlight', probeConnection: 'Ch2 on Pin 6', expectedValue: '+3.50 V (Clean linear response)' }
+                        { point: 'Output in complete darkness', probeConnection: 'Ch2 on Pin 1', expectedValue: '< 5 mV (Dark offset)' },
+                        { point: 'Output under room flashlight', probeConnection: 'Ch2 on Pin 1', expectedValue: '+3.50 V (Clean linear response)' }
                       ],
                       abnormalReadingNotes: 'If the output oscillates continuously at ~500 kHz, C_f is missing or too small. Increase C_f to 10 pF.'
                     },
@@ -985,9 +1096,9 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'A photodiode makes a tiny current when light hits it. An op-amp amplifier turns that current into a voltage signal you can read, but needs a tiny capacitor to keep it from shaking and squealing.',
-                      level2Engineering: 'The photodiode junction capacitance Cj (typically 20 pF to 70 pF for BPW34 at 0V) combines with the op-amp input capacitance Ccm + Cdiff to form total input capacitance Cin. Cin interacts with Rf to create a pole in the feedback factor β(s) = 1 / (1 + s*Rf*Cin), which introduces a 90° phase lag. This phase lag destroys the op-amp phase margin at the loop gain crossover frequency, causing oscillation.',
+                      level2Engineering: 'The photodiode junction capacitance Cj (≈ 70 pF typ for BPW34 at 0 V — Vishay: 70 pF typ at VR = 0 V, falling to 25 pF typ / 40 pF max at VR = 3 V; the 20–70 pF spread is the bias dependence, not a spread at 0 V) combines with the op-amp input capacitance Ccm + Cdiff to form total input capacitance Cin. Cin interacts with Rf to create a pole in the feedback factor β(s) = 1 / (1 + s*Rf*Cin), which introduces a 90° phase lag. This phase lag destroys the op-amp phase margin at the loop gain crossover frequency, causing oscillation.',
                       level3Physics: 'Photons with energy greater than the bandgap (h*ν ≥ Eg) generate electron-hole pairs in the depletion region. Under the built-in electric field, electrons are swept to the n-cathode and holes to the p-anode, creating photocurrent I_photo = P_optical * R_responsivity. For silicon at 850 nm, typical responsivity is R ≈ 0.6 A/W.',
-                      level4Math: 'To achieve a maximally flat Butterworth 45° phase margin response, the compensation capacitor must satisfy: Cf = sqrt( (Cin + Cf) / (2 * π * Rf * GBW) ) ≈ sqrt( Cin / (2 * π * Rf * GBW) ). The resulting -3dB optical signal bandwidth is f_-3dB = sqrt( GBW / (2 * π * Rf * Cin) ).',
+                      level4Math: 'To achieve a maximally flat Butterworth response (the Butterworth, Q = 0.707 design point corresponds to ≈ 65° phase margin — a 45° margin would give a peaked response), the compensation capacitor must satisfy: Cf = sqrt( (Cin + Cf) / (2 * π * Rf * GBW) ) ≈ sqrt( Cin / (2 * π * Rf * GBW) ). The resulting -3dB optical signal bandwidth is f_-3dB = sqrt( GBW / (2 * π * Rf * Cin) ). Bandwidth check for the capacitor this lesson actually fits (Cf = 5 pF): with the BPW34 at 0 V bias, Cj ≈ 70 pF (Vishay datasheet), so Cin ≈ 80 pF including the op-amp\'s input capacitance, and the TL072\'s GBW ≈ 3 MHz. The formula above then gives an optimum Cf ≈ √(80 pF/(2π × 1 MΩ × 3 MHz)) ≈ 2.1 pF, which would set f_-3dB ≈ √(3 MHz/(2π × 1 MΩ × 80 pF)) ≈ 77 kHz. The fitted 5 pF is deliberately larger than that optimum: it buys phase margin (the flat, non-peaked response the Lab traces show) at the price of bandwidth, pulling the usable bandwidth down toward the Rf·Cf pole, f_pole = 1/(2π·Rf·Cf) ≈ 31.8 kHz. Gain is unchanged throughout: Vout = +I_ph·R_f for this wiring, at every frequency the TIA passes.',
                       level5Research: 'In 400 Gbps coherent optical transceivers, germanium-silicon Avalanche Photodiodes (APDs) operate near internal impact-ionization avalanche breakdown (providing 10x multiplication gain M ≈ 10) integrated directly with monolithically co-packaged BiCMOS SiGe heterojunction bipolar transistor TIAs.'
                     },
                     punjabiGuide: {
@@ -1012,7 +1123,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
                         difficulty: 'HARD'
                       }
                     ],
-                    oneLineRevisionNote: 'A TIA converts photocurrent into voltage (Vout = -Iph × Rf); adding Cf in parallel with Rf is mandatory to prevent capacitance-induced oscillation.'
+                    oneLineRevisionNote: 'A TIA converts photocurrent into voltage (Vout = +Iph × Rf for this wiring — photocurrent flows out of the summing node); adding Cf in parallel with Rf is mandatory to prevent capacitance-induced oscillation.'
                   }
                 ]
               }

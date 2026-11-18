@@ -50,10 +50,10 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
         title: 'Lab 1.1: Hands-on Multimeter Continuity & Ohm’s Law Verification',
         objective: 'Construct a closed loop circuit on a breadboard, verify continuity, and confirm V = I × R with a Digital Multimeter using rated components and worst-case thermal derating.',
         equipment: ['Digital Multimeter (CAT II 300V rated)', 'Breadboard', '9V Battery (nominal 9.0V, open-circuit up to 9.6V fresh) or Bench DC Supply set to 9.0V', 'Jumper wires'],
-        components: ['470 Ω 1/4W 5% metal/carbon film resistor (Primary)', '1 kΩ 1/4W resistor (Low-power alternative)', '220 Ω 1/4W resistor (Derating comparison check)', 'Standard Red 5mm LED (e.g. Kingbright WP7113ID, Vf_typ = 2.0V, If_rec = 15 mA, If_max = 30 mA, Pd_max = 75 mW)'],
+        components: ['470 Ω 1/4W 5% metal/carbon film resistor (Primary)', '1 kΩ 1/4W resistor (Low-power alternative)', '220 Ω 1/4W resistor (Derating comparison check)', 'Standard Red 5mm LED (e.g. Kingbright WP7113ID — datasheet: Vf typ 1.9 V / max 2.3 V at 10 mA, If_max = 30 mA, Pd_max = 75 mW; this lesson designs at an assumed Vf ≈ 2.0 V and a chosen 15 mA operating current)'],
         safetyWarnings: [
           'Never connect an ammeter in parallel across a power source; this creates a short circuit that blows the DMM fuse.',
-          'Thermal derating requirement: A 220 Ω resistor on a fresh 9.5V battery drops 7.5V (I = 34.1 mA, P = 0.256 W), which exceeds a 0.25 W resistor rating and overheats the LED! Always use 470 Ω (P = 0.12 W, 48% derated) for safe 15 mA operation.'
+          'Thermal derating requirement: A 220 Ω resistor on a fresh 9.5V battery drops 7.5V (I = 34.1 mA, P = 0.256 W), which exceeds a 0.25 W resistor rating and overheats the LED! Always use 470 Ω (P = 0.104 W, 41.7% of the 0.25 W rating) for safe 15 mA operation.'
         ],
         procedureSteps: [
           '1. Calculate worst-case current: R = (V_supply - V_F) / I_target = (9.0V - 2.0V) / 0.015A = 467 Ω -> select standard 470 Ω E24 resistor.',
@@ -204,7 +204,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       level2Engineering: 'Voltage is potential difference (V = W / Q): one Volt is equal to one Joule of work performed per Coulomb of electric charge moved.',
                       level3Physics: 'In electrostatic terms, potential V is the line integral of the electric field: V = -∫ E · dl. The chemical reaction in a battery separates charges, creating an internal electric field that balances the electrochemical potential.',
                       level4Math: 'V(b) - V(a) = -∫_a^b E · dl. For a point charge, V(r) = (1 / 4πε0) * (q / r). Power delivered is P = dW/dt = V * (dq/dt) = V * I.',
-                      level5Research: 'In quantum mesoscopic conductors, chemical potential differences μ1 - μ2 drive Landauer-Büttiker ballistic electron transport through single-mode quantum point contacts with conductance quanta G0 = 2e²/h.'
+                      level5Research: 'In quantum mesoscopic conductors, chemical potential differences µ1 - µ2 drive Landauer-Büttiker ballistic electron transport through single-mode quantum point contacts with conductance quanta G0 = 2e²/h.'
                     },
                     punjabiGuide: {
                       technicalTerm: 'Voltage (Electrical Potential Difference)',
@@ -618,13 +618,13 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
         title: 'Lab 2.1: Measuring Capacitor Charging Curve & Time Constant (τ = R × C)',
         objective: 'Observe real capacitor charging on a DMM or oscilloscope and measure the time to reach 63.2% of supply voltage.',
         equipment: ['Stopwatch or Oscilloscope', 'DMM', 'Breadboard', '5V or 9V DC source'],
-        components: ['100 μF 25V Electrolytic Capacitor', '100 kΩ Resistor', 'SPDT Toggle Switch'],
+        components: ['100 µF 25V Electrolytic Capacitor', '100 kΩ Resistor', 'SPDT Toggle Switch'],
         safetyWarnings: [
           'Electrolytic capacitors are POLARIZED! Connecting backwards will cause internal gas buildup and rupture.',
           'Always observe the stripe on the capacitor marking the negative terminal.'
         ],
         procedureSteps: [
-          '1. Connect a 100 kΩ resistor in series with a 100 μF capacitor across 9V.',
+          '1. Connect a 100 kΩ resistor in series with a 100 µF capacitor across 9V.',
           '2. Calculate theoretical time constant: τ = R × C = 100,000 Ω × 0.0001 F = 10.0 seconds.',
           '3. Connect DMM in DC Volts mode across the capacitor.',
           '4. Flip switch and record voltage at t = 10s (should be 63.2% of 9V = 5.69V).'
@@ -641,8 +641,8 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
         level: 'Foundation',
         description: 'Construct a complete AC-to-DC rectifier using 4x 1N4007 diodes and a reservoir capacitor bank to reduce ripple voltage below 500 mV.',
         specifications: ['Input: 12V AC step-down transformer', 'Output: ~15V DC with < 500mV peak-to-peak ripple at 100mA load', 'Equipped with bleed resistor for safety'],
-        schematicConcept: 'Transformer secondary -> 4-diode bridge -> 1000 μF reservoir cap -> 10 kΩ bleeder resistor.',
-        billOfMaterials: ['4x 1N4007 diodes', '1x 1000 μF 25V electrolytic capacitor', '1x 100 nF ceramic capacitor', '1x 4.7 kΩ 1W bleeder resistor'],
+        schematicConcept: 'Transformer secondary -> 4-diode bridge -> 1000 µF reservoir cap -> 10 kΩ bleeder resistor.',
+        billOfMaterials: ['4x 1N4007 diodes', '1x 1000 µF 25V electrolytic capacitor', '1x 100 nF ceramic capacitor', '1x 4.7 kΩ 1W bleeder resistor'],
         status: 'AVAILABLE',
         estimatedHours: 4
       }
@@ -684,7 +684,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 25,
                     prerequisites: ['01 Electronics Foundations'],
-                    keyComponents: ['Electrolytic Capacitor (100μF)', 'Resistor (10kΩ)', 'LED'],
+                    keyComponents: ['Electrolytic Capacitor (100µF)', 'Resistor (10kΩ)', 'LED'],
                     whatIsIt: 'A capacitor consists of two conducting plates separated by an insulating dielectric. It stores electrical energy in an electric field.',
                     whyDoWeNeedIt: 'Batteries respond too slowly to microsecond current demands. Capacitors provide instantaneous current surges and smooth out noisy power lines.',
                     physicalIntuition: 'Think of an elastic rubber diaphragm stretched across a pipe. Water cannot cross the membrane, but flexing it allows water to push back and forth.',
@@ -734,28 +734,30 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Charging, drawn three ways: circuit, plates, curve',
-                        caption: 'The lesson\u2019s own build \u2014 5 V, pushbutton, 100 \u00b5F with a 1 k\u03a9 + LED branch in parallel \u2014 then a zoom between the plates, where the energy actually lives as an electric field in the dielectric, and finally the charging curve: \u03c4 = RC = 0.1 s, 3.16 V at one time constant, full by about 5\u03c4 \u2248 0.5 s, exactly the rise your Measure It step predicts.',
+                        caption: 'The lesson\u2019s own build \u2014 5 V, pushbutton, 100 \u00b5F with a 1 k\u03a9 charged through a series 1 kΩ (the LED branch is fitted only for the discharge phase) \u2014 then a zoom between the plates, where the energy actually lives as an electric field in the dielectric, and finally the charging curve: \u03c4 = RC = 0.1 s, 3.16 V at one time constant, full by about 5\u03c4 \u2248 0.5 s, exactly the rise your Measure It step predicts.',
                         primary: true,
                         diagramId: 'syl-f02-d-capacitor-charge'
                       }
                     ],
                     buildIt: {
                       components: [
-                        { name: '100 μF 16V Electrolytic Cap', value: '100 μF' },
+                        { name: '100 µF 16V Electrolytic Cap', value: '100 µF' },
                         { name: '1 kΩ Resistor', value: '1000 Ω' },
                         { name: 'Red 5mm LED', value: 'Vf = 2.0V' },
                         { name: 'Pushbutton Switch', value: 'Momentary NO' }
                       ],
-                      schematicAscii: `  (+5V) ---[ Pushbutton ]---+---[ 1 kΩ ]--->|--- (GND)
-                            |               (LED)
-                         [100μF Cap]
-                            |
-                          (GND)`,
+                      schematicAscii: `  CHARGING PATH: (+5V) ---[ Pushbutton ]---[ 1 kΩ ]---+ (Capacitor +)
+                                                        |
+                                                     [100µF Cap]
+                                                        |
+                                                      (GND)
+  DISCHARGE PATH (supply disconnected): (Capacitor +) ---[ 1 kΩ ]--->|--- (GND)
+                                                               (LED, in series with the 1 kΩ)`,
                       wiringSteps: [
-                        'Place 100 μF capacitor across power rails (observe (-) stripe to GND).',
-                        'Connect a 1 kΩ resistor and LED in parallel with the capacitor.',
-                        'Connect pushbutton between +5V supply and capacitor positive leg.',
-                        'Press the button for 1 second to charge the capacitor, then release.'
+                        'CHARGING PATH: place the 100 µF capacitor across the power rails (observe (-) stripe to GND) and wire the 1 kΩ resistor in SERIES in the charging path: +5V → pushbutton → 1 kΩ → capacitor positive leg. Leave the LED out for this phase.',
+                        'Press and hold the button for about 1 second: charging runs THROUGH the 1 kΩ, so τ_charge = R × C = 1 kΩ × 100 µF = 0.10 s — expect ≈3.16 V (63.2% of 5 V) at t = τ and ≈5.0 V after ~5τ ≈ 0.5 s.',
+                        'DISCHARGE PATH: release the button and disconnect the +5V lead, then connect the LED in series with the same 1 kΩ resistor directly across the capacitor (LED anode to capacitor +, cathode toward GND).',
+                        'Watch the LED fade: discharge runs through the LED branch (1 kΩ + LED) — initial current ≈ (5.0 − 2.0) V / 1 kΩ ≈ 3 mA, nominal τ_discharge = 1 kΩ × 100 µF = 0.10 s, with the capacitor voltage falling toward the LED forward voltage (≈2.0 V) as the LED fades out.'
                       ],
                       powerSupply: '5V DC Supply or USB Breakout',
                       safetyNotes: ['Never reverse polarity on an electrolytic capacitor. Overvoltage will boil the electrolyte and vent violently.']
@@ -845,7 +847,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     folderId: 'folder-02-basic-components',
                     lessonNumber: 1,
                     title: 'Inductive Kickback: Why Coils Spike and How to Snub Them',
-                    shortDescription: 'Master V = -L (di/dt): see why switching off a relay coil creates a 200V spike that destroys transistors, and how to tame it.',
+                    shortDescription: 'Master V = -L (di/dt): see why switching off a relay coil creates a spike well over 100 V — it can exceed 150 V — that destroys transistors, and how to tame it.',
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['01 Electronics Foundations'],
@@ -894,6 +896,22 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     },
                     curriculumVisuals: [
                       {
+                        id: 'syl-f02-v-inductor-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'A real relay on its driver board: the coil lives in the blue cube',
+                        caption: 'A real relay module of the kind this lesson drives. The blue cube is the relay itself \u2014 inside it is the coil this lesson is about \u2014 printed SRD-05VDC-SL-C, a 5 V-coil part (this lesson\u2019s bench relay is 12 V, but the driver problem is identical). The screw terminals on the left are its switch contacts; the three pins on the right take the control side, and the small driver parts along the bottom edge switch the coil current \u2014 the stage the flyback diode exists to protect.',
+                        photo: {
+                          src: '/photos/syl-f02-inductor-relays.jpg',
+                          alt: 'A blue Songle SRD-05VDC-SL-C relay mounted on a small black module board, with screw terminals on the left and three control pins on the right',
+                          fileName: 'SRD-05VDC-SL-C 5V one-channel relay module.jpg',
+                          credit: 'Suyash Dwivedi',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:SRD-05VDC-SL-C_5V_one-channel_relay_module.jpg'
+                        }
+                      },
+                      {
                         id: 'syl-f02-v-inductor-diagram',
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
@@ -920,13 +938,13 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Observe that when the transistor turns off, the spike is clamped to 12.7V.'
                       ],
                       powerSupply: '12V DC Bench Supply',
-                      safetyNotes: ['Without the diode, probe voltages can exceed 150V and damage low-voltage oscilloscope inputs.']
+                      safetyNotes: ['Without the diode, probe voltages can exceed 150V and damage low-voltage oscilloscope inputs.', 'Pinout warning: "2N2222" pinout depends on manufacturer and prefix — onsemi P2N2222A in TO-92 is C-B-E, not the E-B-C shown here for the 2N3904 / typical 2N2222A. Check the datasheet of the exact part in your hand before substituting.']
                     },
                     measureIt: {
                       tool: 'Oscilloscope',
                       mode: 'DC Coupling, Edge Trigger on Falling Edge',
                       testPoints: [
-                        { point: 'Collector without Diode', probeConnection: '10x Probe on Collector', expectedValue: '> 100V spike lasting < 2 μs (Dangerous)' },
+                        { point: 'Collector without Diode', probeConnection: '10x Probe on Collector', expectedValue: '> 100V spike lasting < 2 µs (Dangerous)' },
                         { point: 'Collector with Diode', probeConnection: '10x Probe on Collector', expectedValue: 'Clamped cleanly to 12.7V (12V + 0.7V Vf)' }
                       ],
                       abnormalReadingNotes: 'If the diode gets hot, ensure it is oriented in REVERSE bias across the coil, not forward bias!'
@@ -960,7 +978,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         difficulty: 'MEDIUM'
                       }
                     ],
-                    oneLineRevisionNote: 'Always install a reverse-biased flyback diode across any inductive load (relay, motor, solenoid) to clamp destructive back-EMF.'
+                    oneLineRevisionNote: 'Always install a reverse-biased flyback diode across any inductive load (relay, motor, solenoid) to clamp destructive back-EMF. Sign bridge: this lesson uses the EMF form V = −L·di/dt (the induced voltage opposing the change); the Inductors chapter writes the same law as the passive-sign voltage drop V_L = L·di/dt — same physics, opposite sign convention.'
                   }
                 ]
               }
@@ -1000,7 +1018,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     folderId: 'folder-02-basic-components',
                     lessonNumber: 1,
                     title: 'Diodes in Practice: Forward Drop, Threshold & Full-Wave Bridges',
-                    shortDescription: 'Discover why standard silicon diodes drop ~0.7V, how Schottky diodes drop only ~0.3V, and how 4 diodes convert AC into DC.',
+                    shortDescription: 'Discover why standard silicon diodes drop ~0.7V, how a Schottky diode drops less (1N5819: ≈0.45 V typical, 0.60 V max at 1 A), and how 4 diodes convert AC into DC.',
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['01 Electronics Foundations'],
@@ -1013,7 +1031,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     deepPunjabi: {
                       technicalTerm: 'Diode Rectification & Forward Drop (Vf)',
                       simpleEnglish: 'A diode only allows electric current to flow in one direction and takes a small 0.7V toll fee to open.',
-                      punjabiExplanation: 'ਡਾਇਓਡ ਇਲੈਕਟ੍ਰਾਨਿਕਸ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਵਾਲਵ (check valve) ਹੈ ਜੋ ਕਰੰਟ ਨੂੰ ਸਿਰਫ ਐਨੋਡ ਤੋਂ ਕੈਥੋਡ ਵੱਲ ਜਾਣ ਦਿੰਦਾ ਹੈ ਅਤੇ ਉਲਟਾ ਕਰੰਟ ਰੋਕਦਾ ਹੈ। ਸਿਲੀਕਾਨ ਡਾਇਓਡ (ਜਿਵੇਂ 1N4007) ਕਰੰਟ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਲਗਭਗ 0.7 ਵੋਲਟ (Vf) ਦਾ ਡ੍ਰੌਪ ਲੈਂਦਾ ਹੈ, ਜਦਕਿ ਸ਼ੌਟਕੀ ਡਾਇਓਡ (1N5819) ਸਿਰਫ 0.3 ਵੋਲਟ ਲੈਂਦਾ ਹੈ। 4 ਡਾਇਓਡ ਮਿਲ ਕੇ AC ਨੂੰ DC ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਬ੍ਰਿਜ ਰੈਕਟੀਫਾਇਰ ਬਣਾਉਂਦੇ ਹਨ।',
+                      punjabiExplanation: 'ਡਾਇਓਡ ਇਲੈਕਟ੍ਰਾਨਿਕਸ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਵਾਲਵ (check valve) ਹੈ ਜੋ ਕਰੰਟ ਨੂੰ ਸਿਰਫ ਐਨੋਡ ਤੋਂ ਕੈਥੋਡ ਵੱਲ ਜਾਣ ਦਿੰਦਾ ਹੈ ਅਤੇ ਉਲਟਾ ਕਰੰਟ ਰੋਕਦਾ ਹੈ। ਸਿਲੀਕਾਨ ਡਾਇਓਡ (ਜਿਵੇਂ 1N4007) ਕਰੰਟ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਲਗਭਗ 0.7 ਵੋਲਟ (Vf) ਦਾ ਡ੍ਰੌਪ ਲੈਂਦਾ ਹੈ, ਜਦਕਿ ਸ਼ੌਟਕੀ ਡਾਇਓਡ (1N5819) 1 A ਤੇ ਲਗਭਗ 0.45 ਵੋਲਟ (Vf typ; ਵੱਧ ਤੋਂ ਵੱਧ 0.60 V) ਲੈਂਦਾ ਹੈ — 0.3 ਵੋਲਟ ਵਾਲਾ ਅੰਕੜਾ ਸਿਰਫ ~0.1 A ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ। 4 ਡਾਇਓਡ ਮਿਲ ਕੇ AC ਨੂੰ DC ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਬ੍ਰਿਜ ਰੈਕਟੀਫਾਇਰ ਬਣਾਉਂਦੇ ਹਨ।',
                       practicalMetaphor: 'ਜਿਵੇਂ ਸੜਕ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਟੋਲ ਪਲਾਜ਼ਾ: ਗੱਡੀਆਂ ਸਿਰਫ ਇੱਕੋ ਦਿਸ਼ਾ ਵਿੱਚ ਜਾ ਸਕਦੀਆਂ ਹਨ ਅਤੇ ਲੰਘਣ ਲਈ ਨਿਸ਼ਚਿਤ ਟੋਲ (0.7V) ਦੇਣਾ ਪੈਂਦਾ ਹੈ।'
                     },
                     calculatorRef: {
@@ -1067,6 +1085,22 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         caption: 'The bridge from the lesson title, drawn properly: whichever AC terminal goes positive, one diode pair conducts and the load current still flows top to bottom \u2014 D1 + D4 on one half-cycle, D2 + D3 on the other. The panel underneath prices the toll with the lesson\u2019s bench numbers: 0.7 V per conducting silicon diode, so 5.0 V in leaves 4.3 V across the 1 k\u03a9 resistor, and every bridge peak loses 1.4 V to its two conducting diodes.',
                         primary: true,
                         diagramId: 'syl-f02-d-diode-bridge'
+                      },
+                      {
+                        id: 'syl-f02-v-diode-bridge-photo',
+                        kind: 'PHOTO',
+                        placement: 'APPLICATION',
+                        title: 'The bridge as one part: a real GBL04 bridge rectifier',
+                        caption: 'The four-diode bridge from the diagram, bought as a single packaged part: a real GBL04 bridge rectifier, shown front and back. On the front face the four legs are marked +, ~, ~, \u2212 \u2014 the two ~ legs take the AC in, and DC comes out of + and \u2212. Every supply that uses a bridge is choosing between four separate diodes and one part like this.',
+                        photo: {
+                          src: '/photos/syl-f02-diode-bridge-pack.jpg',
+                          alt: 'Two GBL04 bridge rectifier packages on a white background, the front one showing plus, tilde, tilde and minus markings above its four flat legs',
+                          fileName: 'GBL04 diode bridge.jpg',
+                          credit: 'Retired electrician',
+                          license: 'CC0 1.0',
+                          licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:GBL04_diode_bridge.jpg'
+                        }
                       }
                     ],
                     buildIt: {
@@ -1127,7 +1161,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         difficulty: 'EASY'
                       }
                     ],
-                    oneLineRevisionNote: 'Silicon diodes require ~0.7V forward bias to conduct; Schottky diodes drop only ~0.3V; reverse bias blocks current completely.'
+                    oneLineRevisionNote: 'Silicon diodes require ~0.7V forward bias to conduct; a Schottky 1N5819 drops ≈0.45 V typical (0.60 V max) at 1 A — its ~0.3 V figure (0.34 V max) applies only at ≈0.1 A; reverse bias blocks current completely.'
                   }
                 ]
               }
@@ -1281,6 +1315,25 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                    (GND)
   Without RL: Vout = 6.0V. With RL = 10k: Vout drops to 4.0V!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f03-v-thevenin-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The divider and its Thévenin equivalent, side by side',
+                        caption: 'Left: the lesson\u2019s 12 V divider \u2014 R1 = R2 = 10 k\u03a9 promises 6.0 V, but RL = 10 k\u03a9 in parallel with R2 drags the output to 4.0 V. Right: the same terminals modelled as one ideal source Vth = 6.0 V in series with Rth = R1 \u2225 R2 = 5 k\u03a9, which predicts the loaded voltage for ANY load: Vout = Vth \u00d7 RL/(Rth + RL). The bench build repeats it at 10 V: 5.00 V open, 3.33 V with RL = 10 k\u03a9, 4.76 V with RL = 100 k\u03a9.',
+                        primary: true,
+                        diagramId: 'syl-f03-d-thevenin-divider'
+                      },
+                      {
+                        id: 'syl-f03-v-loading-sag',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The sag curve: how output falls as the load gets heavier',
+                        caption: 'For the 10 V bench divider (Vth = 5.00 V, Rth = 5 k\u03a9), the output climbs toward the open-circuit voltage only as RL grows far beyond Rth: RL = 10 k\u03a9 (just 2 \u00d7 Rth) still sags to 3.33 V, while RL = 100 k\u03a9 (20 \u00d7 Rth) recovers to 4.76 V. That is the lesson\u2019s revision rule drawn as a curve: always verify RL \u226b Rth \u2014 or lower the divider resistors, or add a buffer.',
+                        diagramId: 'syl-f03-p-loading-sag'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'R1 Resistor', value: '10 kΩ 1/4W' },
@@ -1321,7 +1374,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'When you take power from a voltage divider, you steal current from the bottom resistor, making the voltage drop.',
-                      level2Engineering: 'Thévenin’s Theorem replaces the entire two-resistor network with an open-circuit voltage Vth = Vin * (R2/(R1+R2)) and a series source resistance Rth = R1 || R2 = (R1*R2)/(R1+R2). Connecting RL forms a new divider: Vout = Vth * (RL / (Rth + RL)).',
+                      level2Engineering: 'Thévenin’s Theorem replaces the entire two-resistor network with an open-circuit voltage Vth = Vin * (R2/(R1+R2)) and a series source resistance Rth = R1 || R2 = (R1*R2)/(R1+R2). Connecting RL forms a new divider: Vout = Vth * (RL / (Rth + RL)). Caveat: finding Rth by deactivating sources (voltage sources shorted, current sources opened) applies to independent sources only — if a circuit contains dependent (controlled) sources, keep them in place and use the test-source method (Rth = V_test / I_test, equivalently Rth = Voc / Isc), as treated in full in the course’s Chapter 3 lesson on Thévenin’s theorem.',
                       level3Physics: 'From conservation of energy and charge, connecting RL creates an additional parallel conduction channel for electrons, lowering node resistance and increasing current through upper branch R1, thus increasing voltage drop across R1.',
                       level4Math: 'Maximum power transfer theorem states that maximum power is delivered to the load when RL = Rth. At this matching condition, P_max = Vth² / (4 * Rth), and efficiency is exactly 50%.',
                       level5Research: 'In ultra-low-power nanoscale IoT sensors operating at sub-nanoampere quiescent currents, megohm resistive dividers dissipate unacceptable static power, necessitating capacitive dividers or sub-threshold CMOS voltage references.'
@@ -1509,9 +1562,44 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                                        |
                                                      (GND)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f04-v-mosfet-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The switch itself: an IRFZ44N in its TO-220 package',
+                        caption: 'A real IRFZ44N N-channel power MOSFET \u2014 the power device named in this lesson\u2019s key components. The metal tab with its mounting hole bolts to a heatsink (the tab is also the Drain connection), and the three legs are, left to right with the face toward you: Gate, Drain, Source. All that metal exists because a fully-enhanced switch still turns I\u00b2 \u00d7 R_DS(on) into heat \u2014 and a half-on one turns far more.',
+                        photo: {
+                          src: '/photos/syl-f04-mosfet-to220.jpg',
+                          alt: 'A single IRFZ44N power MOSFET in a TO-220 package on a white background, showing its metal heatsink tab with mounting hole and three straight legs',
+                          fileName: 'IRFZ44N N-Channel power MOSFET transistor (4).jpg',
+                          credit: 'Suyash Dwivedi',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:IRFZ44N_N-Channel_power_MOSFET_transistor_(4).jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f04-v-mosfet-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Low-side switch: load, flyback diode, gate network',
+                        caption: 'The lesson\u2019s build, drawn properly: the IRLZ44N sits between the 12 V load and ground \u2014 Drain to the load, Source to GND \u2014 with the 1N4007 across the load (stripe to +12 V) to catch the inductive kick at switch-off. The gate is driven through 100 \u03a9 and held down by 10 k\u03a9 so it can never float. Fully on at 5 V, V_DS = I_D × 25 mΩ max (under 0.05 V only below ≈2 A); the formula panel shows why a barely-on gate (3.3 V, where no R_DS(on) is guaranteed) turns 2.2 W of loss into 30 W.',
+                        primary: true,
+                        diagramId: 'syl-f04-d-mosfet-switch'
+                      },
+                      {
+                        id: 'syl-f04-v-mosfet-threshold',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The threshold trap: waking up is not turning on',
+                        caption: 'The practice question as a picture. The datasheet\u2019s V_GS(th) = 2.0\u20134.0 V band is only where 250 \u00b5A begins to flow \u2014 a 3.3 V microcontroller pin lands inside that band, leaving the MOSFET half-on with V_DS of 2\u20134 V and P = V_DS \u00d7 I_D heating it. The promise that matters is R_DS(on) = 17.5 m\u03a9 max, and it is only specified at V_GS = 10 V: always verify R_DS(on) at the gate voltage you actually have.',
+                        diagramId: 'syl-f04-p-mosfet-threshold'
+                      }
+                    ],
                     buildIt: {
                       components: [
-                        { name: 'N-Channel Logic-Level MOSFET', value: 'IRLZ44N or 2N7000' },
+                        { name: 'N-Channel Logic-Level MOSFET', value: 'IRLZ44N' },
                         { name: 'Gate Damping Resistor', value: '100 Ω 1/4W' },
                         { name: 'Gate Pull-Down Resistor', value: '10 kΩ 1/4W' },
                         { name: '12V Motor or 12V Lamp', value: 'Load' },
@@ -1527,11 +1615,11 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Connect Drain pin to negative terminal of the 12V load.',
                         'Connect positive terminal of the 12V load to +12V power supply.',
                         'Install flyback diode across the load: stripe (cathode) to +12V, anode to Drain.',
-                        'Connect 10 kΩ resistor from Gate to Source (prevents floating gate turn-on).',
+                        'Connect 10 kΩ resistor from Gate to Source (prevents floating gate turn-on). The PWM and boost lessons use 100 kΩ in the same role — both values work: 10 kΩ holds the gate down more firmly against coupled noise, while 100 kΩ loads the driving pin less.',
                         'Connect 100 Ω resistor from Gate to MCU output pin.'
                       ],
                       powerSupply: '12V 2A DC Supply for Load; 3.3V/5V for Gate logic',
-                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.']
+                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.', 'Do NOT substitute a 2N7000 for the IRLZ44N in this 12 V lamp/motor build: the 2N7000 is a small-signal part with I_D max 200 mA (onsemi datasheet) and cannot carry this load. Wire the IRLZ44N by pin NAME (Source to GND, Drain to the load, Gate through the 100 Ω resistor), never by leg position, and check the datasheet of the exact part in your hand.']
                     },
                     measureIt: {
                       tool: 'DMM',
@@ -1554,7 +1642,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       level1Simple: 'A MOSFET is an electric valve controlled by voltage on its Gate. To turn it fully ON with minimal resistance, the Gate voltage must reach the fully-enhanced level specified on its datasheet, not merely the bare threshold.',
                       level2Engineering: 'Crucial distinction: V_GS(th) is NOT the "ON" voltage! V_GS(th) is merely the gate voltage where the channel just begins conducting a tiny leakage current (typically 250 µA). To achieve specified milliohm R_DS(on), the gate must be driven to the test voltage in the On-Characteristics table (e.g. V_GS = 4.5V or 10V). Conduction loss is P_cond = I_D² * R_DS(on)(at actual V_GS, T_j). Dynamic switching loss depends on gate charge Q_G and driver current: t_sw ≈ Q_G / I_driver.',
                       level3Physics: 'Applying positive V_GS across the SiO2 dielectric attracts minority electrons to the p-type substrate surface, forming an inversion n-channel between source and drain. Strong inversion occurs when surface potential reaches 2φ_F. At low V_DS, the channel acts as an ohmic resistor; as V_DS increases toward V_GS - V_th, pinch-off occurs at the drain end, saturating drift velocity.',
-                      level4Math: 'Ohmic triode region (V_DS < V_GS - V_th): I_D = μ_n * C_ox * (W/L) * [(V_GS - V_th)*V_DS - 0.5*V_DS²]. In saturation (V_DS ≥ V_GS - V_th): I_D = 0.5 * μ_n * C_ox * (W/L) * (V_GS - V_th)² * (1 + λ*V_DS). Gate power dissipation during high-frequency switching: P_gate = Q_G * V_GS * f_sw.',
+                      level4Math: 'Ohmic triode region (V_DS < V_GS - V_th): I_D = µ_n * C_ox * (W/L) * [(V_GS - V_th)*V_DS - 0.5*V_DS²]. In saturation (V_DS ≥ V_GS - V_th): I_D = 0.5 * µ_n * C_ox * (W/L) * (V_GS - V_th)² * (1 + λ*V_DS). Gate power dissipation during high-frequency switching: P_gate = Q_G * V_GS * f_sw.',
                       level5Research: 'Modern silicon superjunction structures (e.g. CoolMOS) and wide-bandgap transistors (GaN HEMTs, SiC MOSFETs) dramatically reduce figure-of-merit (FOM = R_DS(on) * Q_G), enabling multi-megahertz power conversion with near-zero reverse recovery charge Q_rr.'
                     },
                     punjabiGuide: {
@@ -1567,15 +1655,15 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     practiceQuestions: [
                       {
                         id: 'q-mosfet-1',
-                        question: 'A power MOSFET datasheet lists V_GS(th) = 2.0V to 4.0V (at I_D = 250 µA), and R_DS(on) = 18 mΩ (at V_GS = 10V). Why will this device overheat if driven directly from a 3.3V microcontroller pin under a 10A continuous load?',
+                        question: 'A power MOSFET datasheet lists V_GS(th) = 2.0V to 4.0V (at I_D = 250 µA), and R_DS(on) = 17.5 mΩ max (at V_GS = 10V). Why will this device overheat if driven directly from a 3.3V microcontroller pin under a 10A continuous load?',
                         options: [
                           'Because 3.3V exceeds the maximum gate-source dielectric breakdown voltage.',
-                          'Because at V_GS = 3.3V, the MOSFET is barely at threshold or in the active region with high V_DS and huge conduction losses (P = V_DS * I_D), rather than fully enhanced at 18 mΩ.',
+                          'Because at V_GS = 3.3V, the MOSFET is barely at threshold or in the active region with high V_DS and huge conduction losses (P = V_DS * I_D), rather than fully enhanced at 17.5 mΩ max.',
                           'Because the 3.3V pin draws too much DC gate current continuously from the MCU.',
                           'Because threshold voltage increases linearly with load current.'
                         ],
                         correctIndex: 1,
-                        explanation: 'V_GS(th) is only the onset of conduction (250 µA). At 3.3V, the channel is not strongly inverted; the device may drop several volts across Drain-Source. At 10A and 3V drop, it dissipates 30W instead of (10A)² * 0.018Ω = 1.8W, leading to rapid thermal destruction.',
+                        explanation: 'V_GS(th) is only the onset of conduction (250 µA). At 3.3V, the channel is not strongly inverted; the device may drop several volts across Drain-Source. At 10A and 3V drop, it dissipates 30W instead of (10A)² * 0.0175Ω = 1.75W, leading to rapid thermal destruction.',
                         difficulty: 'HARD'
                       }
                     ],
@@ -1623,7 +1711,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 35,
                     prerequisites: ['01 Electronics Foundations', '03 Circuit Analysis'],
-                    keyComponents: ['2N3904 / BC547 NPN BJT', 'Resistors (47kΩ, 10kΩ, 4.7kΩ, 1kΩ)', 'Electrolytic Capacitors (10μF, 47μF)'],
+                    keyComponents: ['2N3904 / BC547 NPN BJT', 'Resistors (47kΩ, 10kΩ, 4.7kΩ, 1kΩ)', 'Electrolytic Capacitors (10µF, 47µF)'],
                     whatIsIt: 'A Bipolar Junction Transistor (BJT) is a current-controlled current source. In a common-emitter configuration, an input AC voltage at the Base modulates Collector current, generating an amplified, inverted AC voltage across the Collector resistor.',
                     whyDoWeNeedIt: 'Transistor current gain β varies wildly (from 100 to 300) between batches and with temperature. Four-resistor voltage-divider biasing makes the amplifier stable and independent of β.',
                     physicalIntuition: 'Small forward bias current injected into the thin Base region opens the gate for millions of electrons to be swept across into the high-voltage Collector region.',
@@ -1659,18 +1747,53 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
             |                       |
    Cin      |        Collector      +---- Cout ----> Vout (Av ≈ -4.7)
   ---||-----+--------\\ C            |
-   10μF     |          |            |
+   10µF     |          |            |
   Vin       |     B |--| 2N3904     |
             |          | E
          [ R2 = 10k ]  | Emitter
             |          +------------+
             |          |            |
-            |       [ Re = 1k ]  [ Ce = 47μF Bypass ]
+            |       [ Re = 1k ]  [ Ce = 47µF Bypass ]
             |          |            |
             +----------+------------+
                         |
                        GND (0V)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f04-v-bjt-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The amplifier\u2019s transistor: a 2N3904 in TO-92',
+                        caption: 'A real 2N3904 \u2014 the exact transistor this lesson builds with \u2014 in its TO-92 package: a small black body with one flat face, the part number printed on it, and three legs. The Build It pinout rule starts from this flat face: held toward you with the legs down, the pins are Emitter (1), Base (2), Collector (3). Every voltage in the schematic visual was measured on a transistor that looks exactly like this.',
+                        photo: {
+                          src: '/photos/syl-f04-bjt-2n3904.jpg',
+                          alt: 'A single 2N3904 transistor in a black TO-92 package with its flat face and printed 2N 3904 marking visible and three long metal legs',
+                          fileName: '2N3904 NPN Transistor.jpg',
+                          credit: 'WaxPhilosophic',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:2N3904_NPN_Transistor.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f04-v-bjt-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The four-resistor common-emitter amplifier, fully labelled',
+                        caption: 'The lesson\u2019s amplifier with every DC voltage the Measure It table expects: the 47 k\u03a9 / 10 k\u03a9 divider pins the base at Vb \u2248 2.10 V, the 1 k\u03a9 emitter resistor holds Ve \u2248 1.45 V and feeds back against thermal drift, and the 4.7 k\u03a9 collector resistor drops the collector to Vc \u2248 5.2 V \u2014 the mid-rail Q-point. Gain is set by resistors, not by the transistor: Av \u2248 \u2212Rc/Re = \u22124.7, rising toward \u2212Rc/re when the 47 \u00b5F bypass capacitor shorts Re for AC.',
+                        primary: true,
+                        diagramId: 'syl-f04-d-bjt-ce-amp'
+                      },
+                      {
+                        id: 'syl-f04-v-bjt-waveform',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'What the oscilloscope shows: bigger, inverted, centred',
+                        caption: 'The Build It test drawn out: 100 mV peak-to-peak at 1 kHz into the base comes out of the collector at about 470 mV peak-to-peak \u2014 and upside-down, because Av \u2248 \u22124.7 and the minus sign is a 180\u00b0 inversion. Under both waves sits the reason it works: with no signal, the collector rests at Vc \u2248 5.2\u20135.5 V, just under Vcc/2, so the wave has room to swing up and down before it clips.',
+                        diagramId: 'syl-f04-p-ce-waveform'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '2N3904 NPN BJT', value: 'TO-92' },
@@ -1678,7 +1801,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         { name: 'R2 Resistor', value: '10 kΩ 1/4W' },
                         { name: 'Rc Resistor', value: '4.7 kΩ 1/4W' },
                         { name: 'Re Resistor', value: '1 kΩ 1/4W' },
-                        { name: 'Input/Output Coupling Caps', value: '10 μF 25V Electrolytic' }
+                        { name: 'Input/Output Coupling Caps', value: '10 µF 25V Electrolytic' }
                       ],
                       schematicAscii: `  (+12V) ---+---[ 47k ]---+--- Base (2N3904)
             +---[ 4.7k ]--+--- Collector (2N3904)
@@ -1687,11 +1810,11 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Construct the base divider: 47 kΩ from +12V to Base, 10 kΩ from Base to GND.',
                         'Connect 1 kΩ from Emitter to GND.',
                         'Connect 4.7 kΩ from +12V to Collector.',
-                        'Measure DC voltages: V_base ≈ 2.1V, V_emitter ≈ 1.45V, V_collector ≈ 5.2V to 6.5V (ideal midpoint!).',
-                        'Inject a 100 mV peak-to-peak 1 kHz sine wave at Base through 10 μF capacitor: observe ~470 mV inverted output at Collector.'
+                        'Measure DC voltages: V_base ≈ 2.1V, V_emitter ≈ 1.45V, V_collector ≈ 5.2V to 5.5V (ideal midpoint!).',
+                        'Inject a 100 mV peak-to-peak 1 kHz sine wave at Base through 10 µF capacitor: observe ~470 mV inverted output at Collector.'
                       ],
                       powerSupply: '12V DC regulated',
-                      safetyNotes: ['Verify transistor pinout: holding flat face toward you, pins are Emitter (1), Base (2), Collector (3) on 2N3904.']
+                      safetyNotes: ['Verify transistor pinout: holding flat face toward you, pins are Emitter (1), Base (2), Collector (3) on 2N3904.', 'BC547 is electrically suitable but its TO-92 pinout is C-B-E — the reverse of the 2N3904’s E-B-C. If you fit a BC547, it goes in rotated 180° relative to the 2N3904 positions shown. Always check the pinout on the datasheet of the exact part in your hand.']
                     },
                     measureIt: {
                       tool: 'DMM & Oscilloscope',
@@ -1699,7 +1822,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       testPoints: [
                         { point: 'V_Base (DC)', probeConnection: 'Red on Base, Black on GND', expectedValue: '2.10 V DC' },
                         { point: 'V_Emitter (DC)', probeConnection: 'Red on Emitter, Black on GND', expectedValue: '1.45 V DC (Vb - 0.65V)' },
-                        { point: 'V_Collector (DC)', probeConnection: 'Red on Collector, Black on GND', expectedValue: '5.5 V to 6.5 V DC (Midpoint Q-Point)' },
+                        { point: 'V_Collector (DC)', probeConnection: 'Red on Collector, Black on GND', expectedValue: '5.2 V to 5.5 V DC (Midpoint Q-Point)' },
                         { point: 'AC Voltage Gain (Av)', probeConnection: 'CH1 on Base, CH2 on Collector', expectedValue: '-4.7x (Inverted 180°)' }
                       ],
                       abnormalReadingNotes: 'If V_Collector is stuck at +12V, transistor is in cutoff (check base divider). If V_Collector is near 1.5V, transistor is in saturation.'
@@ -1713,7 +1836,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'A transistor amplifier makes weak signals louder. Four resistors keep the circuit balanced at the center of power.',
-                      level2Engineering: 'Voltage gain without bypass cap is Av = -Rc / (Re + re), where re = 26mV / Ie is intrinsic emitter dynamic resistance. Adding a bypass capacitor Ce across Re grounds AC signals at the emitter, increasing gain to Av ≈ -Rc / re (typically 50x to 150x).',
+                      level2Engineering: 'Voltage gain without bypass cap is Av = -Rc / (Re + re), where re = 26mV / Ie is intrinsic emitter dynamic resistance. Adding a bypass capacitor Ce across Re grounds AC signals at the emitter, increasing gain to Av ≈ -Rc / re (for this lesson’s own bias point, Ie ≈ 1.45 mA gives re ≈ 17.8 Ω and Av ≈ -264; 50x to 150x is typical of lower-current bias points).',
                       level3Physics: 'Electrons diffuse from the heavily doped n+ emitter across the p-type base into the reverse-biased collector-base depletion region, where the strong electric field sweeps them into the collector.',
                       level4Math: 'Transconductance gm = Ic / Vt ≈ Ic / 25.9mV at 300K. Small-signal base input resistance r_pi = β / gm = β * re. Output resistance ro = Va / Ic, where Va is the Early voltage.',
                       level5Research: 'In ultra-low-noise discrete audio preamps, matched super-matched transistor pairs (e.g., THAT3000 series) with collector-base noise voltage below 0.8 nV/√Hz achieve performance exceeding modern monolithic op-amps.'
@@ -1808,7 +1931,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
           '4. Connect Pin 2 directly to Pin 1 (Output tied to Inverting input: Voltage Follower).',
           '5. Connect a heavy 1 kΩ load to Pin 1: output remains rock-solid at 5.00V!'
         ],
-        expectedObservations: 'The op-amp provides virtually infinite input impedance (drawing 0 μA from divider) and low output impedance, driving the load without sag.',
+        expectedObservations: 'The op-amp provides virtually infinite input impedance (drawing 0 µA from divider) and low output impedance, driving the load without sag.',
         status: 'AVAILABLE'
       }
     ],
@@ -1895,6 +2018,41 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
   Pin (-) is a VIRTUAL GROUND (0.00V)! |
   Current I = Vin / Rin flows entirely through Rf into Output.`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f05-v-opamp-photo',
+                        kind: 'PHOTO',
+                        placement: 'INTRO',
+                        title: 'The chip itself: an LM358 soldered on a real board',
+                        caption: 'A real Texas Instruments LM358 — the dual op-amp this lesson builds with — soldered onto a working board, its name printed on the 8-pin body. This one is the surface-mount version; your Build It uses the same chip in a DIP-8 package for the breadboard, with the same pin functions: Pin 1 output, Pin 2 (−), Pin 3 (+), Pin 4 GND, Pin 8 +12 V. Two amplifiers share this one chip — that is what “Dual” means.',
+                        photo: {
+                          src: '/photos/syl-f05-opamp-lm358.jpg',
+                          alt: 'Close-up of a Texas Instruments LM358 dual op-amp in an 8-pin surface-mount package soldered on a green circuit board, the LM358 marking legible on its body',
+                          fileName: 'Auerswald COMfort 2000 Base - controller - Texas Instruments LM358-0252.jpg',
+                          credit: 'Raimond Spekking',
+                          license: 'CC BY-SA 4.0',
+                          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+                          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Auerswald_COMfort_2000_Base_-_controller_-_Texas_Instruments_LM358-0252.jpg'
+                        }
+                      },
+                      {
+                        id: 'syl-f05-v-opamp-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Inverting amplifier: Rin, Rf and the virtual ground',
+                        caption: 'The lesson’s amplifier drawn properly: Vin drives Pin 2 (−) through Rin = 10 kΩ, Rf = 100 kΩ feeds the output back to the same pin, and Pin 3 (+) is grounded — so negative feedback holds Pin 2 at 0.00 V ± 2 mV, a virtual ground that no wire creates. Rule 1 sends all of the input current through Rf, and the gain is pure resistor ratio: Av = −Rf/Rin = −10, so +0.5 V in gives −5.0 V out.',
+                        primary: true,
+                        diagramId: 'syl-f05-d-opamp-inverting'
+                      },
+                      {
+                        id: 'syl-f05-v-opamp-feedback',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'How negative feedback holds the balance — and the follower',
+                        caption: 'The golden rules as a working loop: if Pin 2 drifts, the output swings the other way and Rf drags it back until Pin 2 = Pin 3 again — and if the output hits the rail, that balance fails, which is exactly the Measure It fault check. Underneath, the same rules at work in Lab 5.1’s voltage follower: a weak 100 kΩ + 100 kΩ divider makes 5.0 V, and because Pin 3 draws ~0 current while Pin 1 drives the load, the output holds 5.00 V even into a heavy 1 kΩ load.',
+                        diagramId: 'syl-f05-p-feedback-loop'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'LM358 Dual Op-Amp IC', value: 'DIP-8' },
@@ -1904,19 +2062,19 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       ],
                       schematicAscii: `  LM358 Pinout:
   Pin 8 = Vcc (+12V)
-  Pin 4 = GND (0V)
+  Pin 4 = Negative supply (-12V)
   Pin 3 = Non-inverting (+) -> Connect to GND
   Pin 2 = Inverting (-) -> Junction of Rin and Rf
   Pin 1 = Output -> Connected to other side of Rf`,
                       wiringSteps: [
-                        'Power the LM358: Pin 8 to +12V, Pin 4 to GND.',
-                        'Connect Pin 3 directly to GND (0V).',
+                        'Power the LM358 from a dual ±12V supply: Pin 8 to +12V, Pin 4 to -12V.',
+                        'Connect Pin 3 directly to GND (0V, the midpoint of the ±12V supply).',
                         'Connect 10 kΩ resistor from signal source to Pin 2.',
                         'Connect 100 kΩ resistor from Pin 2 to Pin 1.',
-                        'Apply +0.5V DC to the input: measure Pin 1 output (should read -5.0V if dual supply, or near 0V on single supply). For single supply, bias Pin 3 to +6V midpoint!'
+                        'Apply +0.5V DC to the input: measure Pin 1 output — it should read -5.0V. The ±12V dual supply is what lets the output swing below 0V to reach it.'
                       ],
-                      powerSupply: 'Dual Supply ±12V (or Single +12V with midpoint bias)',
-                      safetyNotes: ['Never exceed supply voltage ratings (LM358 max 32V). Always decouple Pin 8 to Pin 4 with a 100 nF capacitor.']
+                      powerSupply: 'Dual Supply ±12V',
+                      safetyNotes: ['Never exceed supply voltage ratings (LM358: 32 V is the absolute-maximum supply rating — design to the recommended maximum of 30 V). Always decouple Pin 8 to Pin 4 with a 100 nF capacitor.']
                     },
                     measureIt: {
                       tool: 'DMM',
@@ -1932,15 +2090,15 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       symptom: 'Op-amp output is locked at the positive supply rail (+12V) and does not respond',
                       steps: [
                         { stepNumber: 1, checkDescription: 'Is feedback resistor Rf connected to the INVERTING input (-), NOT the non-inverting (+)?', yesNext: 'Proceed to step 2', noNext: 'Swap input connections: feedback to non-inverting creates positive feedback (latch-up comparator)!' },
-                        { stepNumber: 2, checkDescription: 'Measure voltage at (+) and (-). Is (+) higher than (-)?', yesNext: 'Check input voltage; if expected gain drives Vout beyond power rail, circuit is clipped', noNext: 'Check if IC has blown or is missing ground connection on Pin 4' }
+                        { stepNumber: 2, checkDescription: 'Measure voltage at (+) and (-). Is (+) higher than (-)?', yesNext: 'Check input voltage; if expected gain drives Vout beyond power rail, circuit is clipped', noNext: 'Check if IC has blown or is missing its Pin 4 supply connection (-12V)' }
                       ]
                     },
                     goDeeper: {
                       level1Simple: 'An op-amp is a chip that amplifies voltage. Two resistors determine how many times bigger the output is.',
                       level2Engineering: 'Open-loop gain Aol is typically > 100,000 (100 dB). Closed-loop gain is Acl = -Rf / Rin (inverting) or 1 + Rf / Rin (non-inverting). Negative feedback sacrifices open-loop gain to gain linearity, bandwidth, and low output impedance.',
-                      level3Physics: 'The input stage is a matched differential BJT or JFET pair with a current mirror load. Small mismatches in base-emitter voltages or gate thresholds create an input offset voltage Vos (typically 0.5 mV to 3 mV for LM358).',
+                      level3Physics: 'The input stage is a matched differential BJT or JFET pair with a current mirror load. Small mismatches in base-emitter voltages or gate thresholds create an input offset voltage Vos (for the LM358: 3 mV typical, 7 mV maximum).',
                       level4Math: 'Closed-loop transfer function: Vout = Vin * [ - (Rf/Rin) / (1 + (1 + Rf/Rin)/Aol) ]. As Aol → ∞, Vout → - (Rf/Rin) * Vin. Gain-Bandwidth Product (GBWP) is constant: Bandwidth = GBWP / Closed_Loop_Gain.',
-                      level5Research: 'Auto-zeroing and chopper-stabilized op-amps modulate DC offset and 1/f flicker noise to high frequencies where they are filtered out, achieving sub-microvolt offset drift (< 0.05 μV/°C) for precision medical sensors.'
+                      level5Research: 'Auto-zeroing and chopper-stabilized op-amps modulate DC offset and 1/f flicker noise to high frequencies where they are filtered out, achieving sub-microvolt offset drift (< 0.05 µV/°C) for precision medical sensors.'
                     },
                     punjabiGuide: {
                       technicalTerm: 'Operational Amplifier (Op-Amp / ਆਪਰੇਸ਼ਨਲ ਐਂਪਲੀਫਾਇਰ)',
@@ -2045,7 +2203,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                    +-------------------->( - )|
                    |                          | \\
              [ R_ref2 = 10k ]                 |  >---+----[ Output Vout ]
-             (V_ref = 6.0V)                   | /    |    (0V or +12V)
+             (V_ref = 6.0V)                   | /    |    (0V or ≈ +11V)
                                        +>( + )|      |
                                        |      |      |
    Vin (Sensor) ---[ Rin = 10 kΩ ]-----+      |      |
@@ -2053,6 +2211,25 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                                        +---[ Rf = 100 kΩ ]--+
                                         Positive Feedback!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f05-v-schmitt-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Non-inverting Schmitt trigger: reference, input, positive feedback',
+                        caption: 'The lesson’s build drawn properly: two 10 kΩ resistors divide the 12 V rail to set Vref = 6.0 V at Pin 2 (−); the sensor signal reaches Pin 3 (+) through Rin = 10 kΩ; and Rf = 100 kΩ feeds the output back to Pin 3 — positive feedback, the opposite pin from the golden-rules amplifier. That feedback moves the threshold with the output state: HIGH lifts the trip point to UTP = 6.60 V, LOW drops it to LTP = 5.50 V.',
+                        primary: true,
+                        diagramId: 'syl-f05-d-schmitt-trigger'
+                      },
+                      {
+                        id: 'syl-f05-v-schmitt-hysteresis',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Noisy signal in, clean square wave out — and the memory loop',
+                        caption: 'Why the two thresholds matter: the noisy sensor signal wiggles across the 6.0 V reference again and again, which would make a plain comparator chatter hundreds of times — but the Schmitt output switches only once, at UTP = 6.60 V on the way up, and once back at LTP = 5.50 V on the way down. The transfer curve underneath shows the same memory as a loop: the 1.10 V gap between the thresholds is the hysteresis band, and noise smaller than it cannot retrigger the output.',
+                        diagramId: 'syl-f05-p-schmitt-hysteresis'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Dual Op-Amp / Comparator', value: 'LM358 or LM393' },
@@ -2070,7 +2247,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Connect a 10 kΩ potentiometer across 12V to supply adjustable Vin from 0V to 12V.',
                         'Connect wiper of potentiometer through a 10 kΩ resistor to Pin 3 (Non-inverting input +).',
                         'Connect a 100 kΩ resistor between Pin 1 (Output) and Pin 3 (+ input) for positive feedback.',
-                        'Slowly turn pot up: output stays LOW until Vin reaches ~6.55V (UTP), snapping HIGH instantly to +11V. Slowly turn pot down: output stays HIGH until Vin drops below ~5.45V (LTP), snapping LOW to 0V!'
+                        'Slowly turn pot up: output stays LOW until Vin reaches ~6.60V (UTP), snapping HIGH instantly to +11V. Slowly turn pot down: output stays HIGH until Vin drops below ~5.50V (LTP), snapping LOW to 0V!'
                       ],
                       powerSupply: '12V DC single supply',
                       safetyNotes: ['If using open-collector comparator LM393, you must connect a 4.7 kΩ pull-up resistor from Pin 1 (Output) to +12V!']
@@ -2080,8 +2257,8 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       mode: 'DC Volts',
                       testPoints: [
                         { point: 'V_ref (Pin 2 Inverting input)', probeConnection: 'Red on Pin 2, Black on GND', expectedValue: '6.00 V DC' },
-                        { point: 'Upper Trigger Point (UTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '6.55 V (point where output switches high)' },
-                        { point: 'Lower Trigger Point (LTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '5.45 V (point where output switches low)' },
+                        { point: 'Upper Trigger Point (UTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '6.60 V (point where output switches high)' },
+                        { point: 'Lower Trigger Point (LTP)', probeConnection: 'Red on Potentiometer wiper, Black on GND', expectedValue: '5.50 V (point where output switches low)' },
                         { point: 'Hysteresis Band (Vh)', probeConnection: 'Calculated: UTP - LTP', expectedValue: '1.10 V noise immunity deadband!' }
                       ],
                       abnormalReadingNotes: 'If output switches at exactly 6.0V in both directions, the 100 kΩ positive feedback resistor is disconnected or connected to the wrong pin.'
@@ -2097,7 +2274,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       level1Simple: 'A Schmitt trigger snaps like a mouse trap: once it trips, it will not reset until the signal moves well back in the other direction.',
                       level2Engineering: 'Positive feedback shifts the effective threshold voltage at the (+) pin depending on output state: when Vout = Vhigh, threshold is elevated to UTP; when Vout = Vlow, threshold is lowered to LTP. Noise with peak-to-peak amplitude less than Vh cannot trigger false state transitions.',
                       level3Physics: 'The loop gain with positive feedback exceeds unity (Aol * β > 1), creating a regenerative unstable equilibrium point. The circuit undergoes rapid avalanche switching driven by device transconductance, limited only by internal slew rate and capacitive charging.',
-                      level4Math: 'For inverting Schmitt trigger with reference Vref: UTP = [ Vref * Rf + Voh * Rin ] / [ Rin + Rf ], LTP = [ Vref * Rf + Vol * Rin ] / [ Rin + Rf ]. Hysteresis width ΔV = (Voh - Vol) * [ Rin / (Rin + Rf) ].',
+                      level4Math: 'For this non-inverting Schmitt trigger, the output switches when the Pin-3 node voltage V+ crosses Vref at Pin 2. Superposition at Pin 3 gives the node voltage V+ = [ Vin * Rf + Vout * Rin ] / [ Rin + Rf ] — that expression is the Pin-3 node voltage, NOT the input threshold. Setting V+ = Vref and solving for the input gives the threshold form: Vin_trip = Vref(1 + Rin/Rf) − Vout·(Rin/Rf). With Vref = 6.0 V and Rin/Rf = 10 kΩ / 100 kΩ = 0.1: Vin_trip = 6.6 − 0.1·Vout. While the output is LOW (Vout = Vol = 0 V), the rising input trips at UTP = 6.60 V. While the output is HIGH (Vout = Voh = +11 V, the output HIGH level this lesson assumes), the falling input trips at LTP = 6.6 − 1.1 = 5.50 V. Hysteresis width ΔV = (Voh − Vol) * [ Rin / (Rin + Rf) ] = 11 V * 0.1 = 1.10 V.',
                       level5Research: 'High-speed sub-micron digital CMOS standard cell libraries implement Schmitt-trigger buffers at input pads using stacked cross-coupled nMOS/pMOS transistors with modulated substrate back-bias to suppress ground-bounce jitter.'
                     },
                     punjabiGuide: {

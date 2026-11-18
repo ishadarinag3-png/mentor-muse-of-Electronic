@@ -13,6 +13,7 @@ import { verifyCitationTruth } from './sourceTruthLayer';
 
 export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport> {
   const cases: DiagnosticCaseResult[] = [];
+  const skippedCases: DiagnosticCaseResult[] = [];
 
   // Case A: Missing Book
   try {
@@ -166,28 +167,23 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
     });
   }
 
-  // Case G: Retrieval Verified (using the bundled PDF test fixture)
-  try {
-    const retrievalRes = await runServerRetrievalTest('demo-test-fixture', 'What is Ohm law?');
-    const passed = retrievalRes.success && retrievalRes.verificationState === 'RETRIEVAL_VERIFIED';
-    cases.push({
-      code: 'CASE_G_RETRIEVAL_VERIFIED',
-      name: 'G. Live Retrieval Query Verification',
-      passed,
-      state: retrievalRes.verificationState,
-      diagnostic: passed
-        ? 'Live File Search retrieval test executed and verified successfully.'
-        : `Retrieval verification failed: ${retrievalRes.error}`
-    });
-  } catch (err: any) {
-    cases.push({
-      code: 'CASE_G_RETRIEVAL_VERIFIED',
-      name: 'G. Live Retrieval Query Verification',
-      passed: false,
-      state: 'ERROR',
-      diagnostic: err.message
-    });
-  }
+  // Case G: Live Retrieval Query Verification — RELOCATED (P1.7, 2026-11-17).
+  // This case asserts a LIVE Gemini File Search retrieval. Its result depended
+  // on the environment (presence of the fixture PDF on disk, a configured
+  // store ID, EEM_UNIT_TEST, and a real GEMINI_API_KEY): it passed locally via
+  // a canned fixture path and failed in a clean checkout without a key. A
+  // default-suite assertion must be deterministic and keyless, so the live
+  // assertion now lives in the opt-in entry `npm run test:live`
+  // (scripts/runLiveRetrievalTests.ts), which reports an explicit SKIPPED when
+  // no key/server is available. Here it is recorded as SKIPPED — not passed,
+  // not failed, and excluded from the pass/fail counts.
+  skippedCases.push({
+    code: 'CASE_G_RETRIEVAL_VERIFIED',
+    name: 'G. Live Retrieval Query Verification',
+    passed: false,
+    state: 'SKIPPED',
+    diagnostic: 'Live-retrieval assertion relocated to the opt-in live-integration entry (npm run test:live); the default suite is keyless and deterministic.'
+  });
 
   // Case H: Retrieval Failure
   try {
@@ -367,6 +363,7 @@ export async function runPhase1DiagnosticSuite(): Promise<Phase1DiagnosticReport
     passedCases,
     failedCases,
     overallStatus: failedCases === 0 ? 'PASSED' : 'FAILED',
-    cases
+    cases,
+    skippedCases
   };
 }

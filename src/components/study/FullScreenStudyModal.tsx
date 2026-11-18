@@ -41,7 +41,6 @@ import { generateLessonPipeline, GenerationStepState } from '../../lib/curriculu
 import { saveGeneratedLesson, getLessonById } from '../../lib/curriculum/lessonStore';
 import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
-import { addStudyTime } from '../../lib/study/studyStatsService';
 import { recordConceptAttempt, getConceptMastery } from '../../lib/curriculum/masteryStore';
 import { safeSetItem, safeRemoveItem } from '../../lib/safeStorage';
 import { useModalFocus } from '../../lib/useModalFocus';
@@ -242,16 +241,14 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
     });
   }, [selectedAnswers, revealedHints, masteryInput, masteryChecked, currentStep, activeLesson.id]);
 
-  // Track active study duration while modal is open (increments every 5 seconds) and lock body scroll
+  // Lock body scroll while the modal is open. (This effect used to also
+  // bank study-time seconds every 5s — that telemetry was deleted with
+  // the study trackers.)
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const timer = setInterval(() => {
-      addStudyTime(5);
-    }, 5000);
     return () => {
-      clearInterval(timer);
       document.body.style.overflow = prevOverflow;
     };
   }, [isOpen]);
@@ -479,7 +476,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
             <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
           </div>
           <div className="text-center space-y-2 max-w-md">
-            <h3 className="text-xl font-bold text-white">Synthesizing Verified Lesson Module</h3>
+            <h3 className="text-xl font-bold text-white">Synthesizing Lesson Module</h3>
             <p className="text-sm text-slate-400 font-mono">{generationState.message || 'Processing engineering pipeline...'}</p>
           </div>
           <div className="w-64 bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
@@ -808,6 +805,60 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
                     </span>
                   </div>
                 </div>
+
+                {/* Additional worked examples (optional workedExamples[] — same card, rendered when a lesson carries more than one) */}
+                {(activeLesson.workedExamples ?? []).map((extraExample, extraIdx) => (
+                  <div key={extraIdx} className="bg-gradient-to-br from-slate-900 to-slate-950 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2 text-amber-400 font-bold text-base sm:text-lg">
+                        <Sparkles className="w-5 h-5" />
+                        <span>Additional Worked Example</span>
+                      </div>
+                      {extraExample.calculatorId && (
+                        <button
+                          onClick={() => onOpenCalculatorFormula(extraExample.calculatorId!)}
+                          className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 hover:bg-amber-400 transition-colors"
+                        >
+                          <CalcIcon className="w-3.5 h-3.5" />
+                          <span>Test in Calculator</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <p className="text-base sm:text-lg text-white font-medium mb-4">
+                      <MathTextRenderer text={sanitizeLessonText(extraExample.problemStatement)} />
+                    </p>
+
+                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-4">
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Given Parameters:</p>
+                      <div className="flex flex-wrap gap-3">
+                        {Object.entries(extraExample.givenValues).map(([k, v]) => (
+                          <span key={k} className="px-3 py-1 rounded-lg bg-slate-800 text-xs font-mono text-amber-300 border border-slate-700">
+                            {k}: <strong>{v}</strong>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-4">
+                      {extraExample.stepByStepSolution.map((solStep, idx) => (
+                        <div key={idx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-200">
+                          <span className="text-amber-400 font-bold">↳</span>
+                          <span>
+                            <MathTextRenderer text={sanitizeLessonText(solStep)} />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between">
+                      <span className="text-xs uppercase font-bold text-emerald-400">Final Computed Answer</span>
+                      <span className="font-mono text-base sm:text-lg font-bold text-emerald-300">
+                        <MathTextRenderer text={extraExample.finalAnswer} />
+                      </span>
+                    </div>
+                  </div>
+                ))}
 
               </div>
             )}

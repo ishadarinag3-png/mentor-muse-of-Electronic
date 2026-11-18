@@ -10,7 +10,11 @@ Every practical exercise in the application is assigned an explicit safety tier:
 
 ```
 [ SAFE_LOW_VOLTAGE_BEGINNER ]
-  │  ├── Voltage: ≤ 12V DC (SELV - Safety Extra-Low Voltage)
+  │  ├── Voltage: ≤ 12V DC (low voltage; the course shorthand "SELV" is used
+  │  │             only in this limited sense — in IEC 60364-4-41, SELV is a
+  │  │             defined protective measure requiring supply from a safety
+  │  │             isolating source with protective separation, and this tier
+  │  │             label is a course classification, not an IEC certification)
   │  ├── Current: ≤ 500 mA (bench supply or 9V battery)
   │  ├── Stored Energy: ≤ 0.5 Joules
   │  └── Target: Independent entry-level learners, solderless breadboards
@@ -30,8 +34,11 @@ Every practical exercise in the application is assigned an explicit safety tier:
 [ MAINS_OR_HIGH_VOLTAGE_QUALIFIED_PERSONNEL_ONLY ]
   │  ├── Voltage: > 60V DC or > 30V AC RMS (including 120V/230V AC mains, 320V DC bus)
   │  ├── Hazards: Lethal electric shock, arc flash, probe ground explosion
-  │  └── Mandatory Gate: Restricted to certified qualified personnel with isolation
-  │                        transformers and CAT III/IV differential probes.
+  │  └── Mandatory Gate: SIMULATION-ONLY for learners of this app. Physical work
+  │                        at these voltages belongs exclusively to certified
+  │                        qualified personnel in equipped facilities (see §3) —
+  │                        it is not part of this course's practical work, and no
+  │                        transformer or probe makes it a learner activity.
   │
 [ SIMULATION_ONLY ]
   │  ├── Theoretical or destructive scenarios (short-circuits, breakdown tests)
@@ -56,7 +63,7 @@ Every practical exercise in the application is assigned an explicit safety tier:
 | **09** | Lab 9.1: Microcontroller GPIO & ISR | 3.3V DC, 100 mA | Exceeding 20 mA GPIO pin rating | `SAFE_LOW_VOLTAGE_BEGINNER` | Current limiting series resistor on all digital inputs/outputs |
 | **10** | Lab 10.1: Buck Converter Efficiency | 12V-to-5V, 2.0A | Inductor saturation, hot switching MOSFET | `LOW_VOLTAGE_SUPERVISED` | Bench supply set to 2.5A current limit; thermal probe |
 | **11** | Lab 11.1: Isolated SELV Flyback | 12V-to-5V, 1.0A | Leakage spike on primary switch | `LOW_VOLTAGE_SUPERVISED` | Fast RCD clamp; isolated oscilloscope probe |
-| **11** | Proj 11: Offline 320V Mains SMPS | 120V/230V AC mains, 320V DC bus | **Lethal shock**, arc fault, scope ground short | `MAINS_OR_HIGH_VOLTAGE_QUALIFIED_PERSONNEL_ONLY` | **Safety Gate:** Isolation transformer, differential probe, high-voltage PPE, verified zero voltage discharge before touching |
+| **11** | Proj 11: Offline 320V Mains SMPS | 120V/230V AC mains, 320V DC bus | **Lethal shock**, arc fault, scope ground short | `MAINS_OR_HIGH_VOLTAGE_QUALIFIED_PERSONNEL_ONLY` | **SIMULATION-ONLY in this app.** In qualified facilities only: CAT III differential-probe measurement, high-voltage PPE, verified zero-energy discharge before touching (see §3 — an isolation transformer there is a measurement aid for the DUT, never a licence to touch, and never a reason to float an oscilloscope) |
 | **12** | Lab 12.1: Microstrip Return Loss | 0 dBm ($1\text{ mW}$), 1 GHz | Sensitive VNA port ESD damage | `LOW_VOLTAGE_SUPERVISED` | DC-block capacitor; torque wrench on SMA connectors |
 | **13** | Lab 13.1: Superheterodyne Receiver | 9.0V DC, 50 mA | Local oscillator radiation interference | `SAFE_LOW_VOLTAGE_BEGINNER` | Keep oscillator output shielded |
 | **14** | Lab 14.1: Diode IV Curve Tracer | 10V sweep, 100 mA | Reverse breakdown overheating | `SAFE_LOW_VOLTAGE_BEGINNER` | 100 Ω current-sensing shunt in series |
@@ -80,6 +87,6 @@ Every practical exercise in the application is assigned an explicit safety tier:
 Under no circumstances may an introductory or intermediate learner be instructed to connect physical test probes to unisolated 120V/230V AC mains or 320V DC rectified bus capacitors.
 
 ### Strict Requirements for Advanced Supervised Facilities:
-1. **Galvanic Isolation:** The Unit Under Test (UUT) must be powered strictly through a 1:1 medical/industrial grade Isolation Transformer.
-2. **Oscilloscope Grounding:** Never connect the alligator ground clip of a standard single-ended oscilloscope probe to any primary-side reference. The ground clip is internally connected to Earth ground; connecting it to a floating primary reference causes a catastrophic line-to-earth dead short circuit. A high-voltage active differential probe (rated CAT III 1000V) is mandatory.
-3. **Capacitor Discharge Protocol:** High-voltage capacitors must be discharged using an enclosed, adequately rated pulsed-power discharge resistor bank (e.g. $10\text{ k}\Omega$ 50W wirewound with insulated leads), NEVER an undersized 1/4W or 5W carbon resistor. Zero energy must be verified with a CAT III DMM before any physical contact.
+1. **Isolating the DUT is not the same as making it safe — and never float the instrument:** In a qualified facility, a 1:1 isolation transformer may power the Unit Under Test (UUT) so that one point of the primary can serve as a measurement reference. It does NOT make the primary side safe to touch: every point of an isolated primary can still sit at lethal potential relative to another point, and removing the earth reference also removes the fault path that lets RCD/GFCI protection trip. The oscilloscope and all other instruments keep their protective earth connected at all times — defeating protective earth ("floating the scope") is prohibited. Primary-side measurement is by properly rated differential probe only (point 2). For learners of this app, none of this applies: mains and 320V bus work is simulation-only.
+2. **Oscilloscope Grounding:** Never connect the alligator ground clip of a standard single-ended oscilloscope probe to any primary-side reference. The ground clip is internally connected to Earth ground; connecting it to a floating primary reference causes a catastrophic line-to-earth dead short circuit. A high-voltage active differential probe (rated CAT III 1000V, with a common-mode range and CMRR adequate for the full bus voltage) is mandatory.
+3. **Capacitor Discharge Protocol:** High-voltage capacitors must be discharged using an enclosed, adequately rated pulsed-power discharge resistor bank (e.g. $10\text{ k}\Omega$ 50W wirewound with insulated leads), NEVER an undersized 1/4W or 5W carbon resistor. The bank must be rated for the capacitor's stored pulse energy ($\frac{1}{2}CV^2$ — a charged 320V bus bank can store several joules), each resistor's working-voltage rating must exceed the bus voltage (wattage alone is not sufficient), and lead/enclosure insulation must be rated for the bus voltage. After discharging, wait at least one minute and re-verify: dielectric absorption can restore a dangerous fraction of the voltage on large electrolytics. Zero energy must be verified with a CAT III DMM before any physical contact.

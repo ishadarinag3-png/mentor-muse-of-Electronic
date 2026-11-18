@@ -48,7 +48,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         objective: 'Construct an isolated precision voltage feedback circuit using a TL431 shunt regulator and PC817 optocoupler, verify 2.50V reference accuracy, and measure loop response.',
         equipment: ['Bench DC Supply', 'DMM', 'Breadboard', 'Oscilloscope'],
         components: ['TL431 Shunt Regulator (TO-92)', 'PC817 Optocoupler', 'Precision 1% resistors (10kΩ, 10kΩ, 1kΩ)', '100nF feedback capacitor'],
-        safetyWarnings: ['Ensure test voltage stays below 20V DC when working on breadboards; do not connect to AC mains without isolation transformer!'],
+        safetyWarnings: ['Ensure test voltage stays below 20V DC when working on breadboards; never connect this circuit to AC mains — mains-powered work is simulation-only in this course (an isolation transformer does not make mains work safe for learners).'],
         procedureSteps: [
           '1. Connect TL431 Cathode to Optocoupler LED cathode through a 1 kΩ bias resistor.',
           '2. Set up a voltage divider (Rtop = 10kΩ, Rbottom = 10kΩ) connected to the TL431 Ref pin for a 5.0V regulated target.',
@@ -63,13 +63,13 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
       {
         id: 'proj-11-isolated-flyback-supply',
         folderId: 'folder-11-smps-engineering',
-        title: 'Project 11: 15W Universal Offline Isolated Flyback Power Supply',
-        level: 'Intermediate',
-        description: 'Design a high-efficiency isolated flyback converter converting 85V-265V AC to 12V 1.25A DC with RCD primary clamp, customized gapped EE20 transformer, and safety clearance compliant PCB.',
-        specifications: ['Input: 85V - 265V AC 50/60Hz', 'Output: 12.0V DC ± 2% at 1.25A', 'Isolation rating: 3000V AC dielectric withstand', 'Efficiency: > 82%'],
-        schematicConcept: 'AC bridge rectifier -> Bulk cap -> UC3842 controller -> 650V MOSFET -> Gapped Flyback transformer -> Secondary Schottky -> TL431/Opto feedback.',
-        billOfMaterials: ['UC3842 PWM IC', 'STP10NK60Z MOSFET', 'EE20/10/6 Ferrite core & bobbin', 'TL431 & PC817', 'UF4007 fast diodes'],
-        status: 'AVAILABLE',
+        title: 'Project 11: 15W Universal Offline Isolated Flyback Power Supply — Simulation Study (Simulation-Only)',
+        level: 'Simulation-Only',
+        description: 'SIMULATION-ONLY in this course — a simulation study only; do not build this mains project. Study a high-efficiency isolated flyback converter converting 85V-265V AC to 12V 1.25A DC with RCD primary clamp and customized gapped EE20 transformer in a circuit simulator. The 320V primary-side version is SIMULATION-ONLY in this course; it is not a supervised-bench option for app learners — learners build only the isolated low-voltage (<24V) demonstrator or use circuit simulators. Mains-to-low-voltage separation is set by IEC 62368-1 / IEC 60664-1 (≈3 mm or more clearance and ≈6–8 mm creepage for reinforced insulation at 230 V mains); no learner-built PCB is clearance-compliant by assertion.',
+        specifications: ['Simulation input: 85V - 265V AC 50/60Hz', 'Simulated output: 12.0V DC ± 2% at 1.25A', 'Isolation rating (design target in simulation): 3000V AC dielectric withstand', 'Efficiency (design target in simulation): > 82%'],
+        schematicConcept: 'AC bridge rectifier -> Bulk cap -> UC3842 controller -> 650V MOSFET -> Gapped Flyback transformer -> Secondary Schottky -> TL431/Opto feedback. (Simulation schematic only — not a bench build.)',
+        billOfMaterials: ['Simulation only — no bill of materials: do not purchase or build mains hardware for this project.'],
+        status: 'SIMULATION_ONLY',
         estimatedHours: 12
       }
     ],
@@ -119,14 +119,14 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                     visualDiagram: {
                       type: 'circuit',
                       title: 'Primary RCD Snubber Clamping Network',
-                      description: 'When the MOSFET opens, leakage current forces diode D_snub into conduction, charging C_snub and dissipating the spike energy in R_snub.',
+                      description: 'When the MOSFET opens, leakage current forces diode D_snub into conduction, charging C_snub and dissipating the spike energy in R_snub. (R_snub is in parallel with C_snub; that pair is in series with D_snub.)',
                       asciiArt: `  (+ High-Voltage DC Rail = 320V) ----------------------+
                                                         |
                                           +-------------+-------------+
                                           |                           |
-                                      [ R_snub ]                  [ Primary ]
-                                          |                        Winding
-                                      [ C_snub ]                      |
+                                  +---[ R_snub ]---+              [ Primary ]
+                                  |                |               Winding
+                                  +---[ C_snub ]---+                  |
                                           |                           |
                                     [<| D_snub (Fast UF4007) ]        |
                                           |                           |
@@ -138,6 +138,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                                                         |
                                                       (GND)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f11-v-flyback-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'Flyback primary with its RCD clamp, drawn properly',
+                        caption: 'The lesson’s primary side drawn properly: the +320 V rail feeds the primary winding down to the 600 V MOSFET’s drain, and the snubber branch — UF4007 (1000 V, 1 A, 75 ns) in series with R_snub = 68 kΩ 2 W in parallel with C_snub = 2.2 nF 1 kV — returns from that same drain node to the rail. With the MOSFET ON the diode is reverse-biased and the snubber does nothing; at turn-OFF the leakage current (L_leak ≈ 2–5% of Lp) is forced up through the diode, charges C_snub, and bleeds away in R_snub instead of spiking the drain. The 320 V side is simulation-only in this course — the learner build is the isolated 24 V SELV demonstrator.',
+                        primary: true,
+                        diagramId: 'syl-f11-d-flyback-snubber'
+                      },
+                      {
+                        id: 'syl-f11-v-flyback-spike',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'The drain spike, with and without the clamp',
+                        caption: 'What the differential probe sees at turn-off. Without a snubber, V = L_leak·(di/dt) throws the drain past 500 V in nanoseconds and the MOSFET dies. With the RCD clamp the drain rises only to a clean flat-topped V_snub plateau; Measure It’s rule is to keep that peak below 80% of V_DS(max), retuning R_snub/C_snub if it creeps higher. A smoking R_snub means C_snub is too large (shrink 10 nF toward 2.2 nF) or leakage exceeds 5% — and modern active-clamp designs recover 85–95% of this energy instead of burning it.',
+                        diagramId: 'syl-f11-p-flyback-spike'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Ultra-Fast Diode', value: 'UF4007 (1000V 1A 75ns)' },
@@ -157,10 +176,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         'Connect parallel combination of 68 kΩ 2W resistor and 2.2 nF 1kV cap between diode cathode and +320V rail.',
                         'Keep PCB traces as short as possible to minimize stray parasitic loop inductance!'
                       ],
-                      powerSupply: 'Isolated Low-Voltage 24V SELV Demonstrator (Recommended for Learners) or Laboratory Isolated DC Bus (Supervised Only)',
+                      powerSupply: 'Isolated Low-Voltage 24V SELV Demonstrator (the learner build — SELV here means a sub-24V output from a safety-isolating supply). The 320V primary-side version is SIMULATION-ONLY in this course; it is not a supervised-bench option for app learners.',
                       safetyNotes: [
-                        'ELECTRICAL SAFETY GATE: Primary offline DC buses (>300V) pose severe shock and arc-flash hazards. Beginners must use isolated low-voltage (<24V SELV) demonstrators or circuit simulators.',
-                        'CAPACITOR DISCHARGE RATING: Never use an undersized bleeder resistor! At 320V, a 10 kΩ resistor experiences an initial power dissipation of P = V²/R = (320)² / 10,000 = 10.24 W, which rapidly destroys a 5W resistor! Use a high-voltage ceramic composition discharge probe (e.g. 50 kΩ to 100 kΩ 20W rated) and verify 0.0V with a CAT III 600V DMM before touching.',
+                        'ELECTRICAL SAFETY GATE: Primary offline DC buses (>300V) pose severe shock and arc-flash hazards. Learners of this course build only the isolated low-voltage (<24V) demonstrator or use circuit simulators — the 320V build is simulation-only here.',
+                        'CAPACITOR DISCHARGE RATING: Never use an undersized bleeder resistor! At 320V, a 10 kΩ resistor experiences an initial power dissipation of P = V²/R = (320)² / 10,000 = 10.24 W, which rapidly destroys a 5W resistor! Use a high-voltage ceramic composition discharge probe (e.g. 50 kΩ to 100 kΩ 20W rated) and verify 0.0V with a CAT III 600V DMM before touching. The discharge device must also be rated for the full bus working voltage and for the capacitor\'s stored pulse energy (½CV²), not just steady wattage, with insulation rated for the bus voltage; after discharging, wait and re-verify, because dielectric absorption can make the voltage creep back.',
                         'OSCILLOSCOPE GROUND HAZARD: NEVER attach a standard earth-referenced oscilloscope ground clip to primary-side ground on a mains-connected board! Standard scope ground clips are tied to mains safety earth; connecting to primary ground creates a catastrophic direct phase-to-earth dead short circuit that will vaporize the probe and damage the scope. Always use an isolated high-voltage differential probe (e.g. 1000V CAT III differential) or an isolated battery-powered oscilloscope.'
                       ]
                     },
@@ -183,7 +202,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       level1Simple: 'When a switch turns off high-speed electricity, the magnetic coils produce a giant electrical spark. A snubber circuit acts like a sponge to soak up that spark safely.',
                       level2Engineering: 'Leakage energy E_leak = 0.5 * L_leak * I_peak². This energy must be dissipated every switching cycle. Total snubber power dissipation P_snub = 0.5 * L_leak * I_peak² * f_sw * [ V_snub / (V_snub - V_reflected) ], where V_reflected = (Np/Ns) * (Vout + V_diode).',
                       level3Physics: 'Because magnetic lines of force in the uncoupled leakage volume cannot transfer to the secondary windings, Faraday’s law induces an instantaneous counter-EMF V = -L_leak * (di/dt). The high di/dt of nanosecond MOSFET turn-off creates hundred-volt potentials across microscopic distances.',
-                      level4Math: 'Resistor selection: R_snub = [ 2 * V_snub * (V_snub - V_reflected) ] / [ L_leak * I_peak² * f_sw ]. Capacitor selection: C_snub = V_snub / (ΔV_ripple * R_snub * f_sw), ensuring snubber voltage ripple stays under 10%.',
+                      level4Math: 'Resistor selection: R_snub = [ 2 * V_snub * (V_snub - V_reflected) ] / [ L_leak * I_peak² * f_sw ]. Capacitor selection: C_snub = V_snub / (ΔV_ripple * R_snub * f_sw), ensuring snubber voltage ripple stays under 10%. Worked design (recompute each step from the formulas above): take Lp = 500 µH with 2% leakage, so L_leak = 10 µH; I_peak = 1.0 A; f_sw = 65 kHz; V_reflected = 100 V; choose V_snub = 150 V. Step 1 — leakage energy per cycle: E_leak = ½·L_leak·I_peak² = ½ × 10 µH × (1.0 A)² = 5.0 µJ. Step 2 — snubber power: P_snub = E_leak·f_sw·[V_snub/(V_snub − V_reflected)] = 5.0 µJ × 65 kHz × [150/(150 − 100)] = 0.98 W, so fit a 2 W resistor (about 2× derating). Step 3 — resistor: R_snub = 2·V_snub·(V_snub − V_reflected)/(L_leak·I_peak²·f_sw) = 2 × 150 × 50/(10 µH × 1.0² × 65 kHz) ≈ 23 kΩ (check: V_snub²/R_snub = 150²/23 kΩ ≈ 0.98 W ✓). Step 4 — capacitor for ΔV_ripple = 10% of V_snub = 15 V: C_snub = V_snub/(ΔV_ripple·R_snub·f_sw) = 150/(15 × 23 kΩ × 65 kHz) ≈ 6.7 nF, so fit the standard 6.8 nF (ripple then ≈14.7 V, ≈9.8% ✓). Step 5 — check the drain: peak ≈ 320 V + 150 V = 470 V, which is 78% of the 600 V MOSFET\'s V_DS(max) — inside Measure It\'s 80% rule ✓. (A design example for these stated values, not the demonstrator\'s BOM: the 24 V SELV build above fits 68 kΩ / 2.2 nF for its own transformer.)',
                       level5Research: 'Modern active clamp flyback (ACF) converters replace the passive dissipative RCD snubber with an auxiliary high-side GaN transistor and clamp capacitor, recovering 85% to 95% of the leakage energy back into the load and achieving zero-voltage switching (ZVS) at 500 kHz in ultra-compact 65W USB-C GaN chargers (small residual losses occur due to device R_DS(on) conduction, gate charge, and core eddy currents).'
                     },
                     punjabiGuide: {
@@ -227,7 +246,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     folderNumber: 12,
     folderCode: '12',
     title: 'RF & High-Frequency Electronics',
-    description: 'Transmission lines, characteristic impedance (Z0 = 50 Ω), reflections and VSWR, the Smith Chart, S-parameters (S11, S21), RF impedance matching networks (L, Pi, T), low-noise amplifiers (LNAs), and microstrip design.',
+    description: 'Transmission lines, characteristic impedance (Z0 = 50 Ω), reflections and VSWR, the Smith Chart, S-parameters (S11, S21), reflection coefficient, VSWR and TDR measurements, low-noise amplifiers (LNAs), and microstrip design.',
     level: 'LEVEL 4 — ADVANCED',
     levelNumber: 4,
     iconName: 'Radio',
@@ -344,6 +363,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   Case 2: ZL = Short (0 Ω) -> Γ = -1.0 (Full out-of-phase reflection flips polarity!)
   Case 3: ZL = 50 Ω Match  -> Γ =  0.0 (Zero reflection: 100% of wave energy absorbed!)`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f12-v-matching-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'One line, three endings: open, short, matched',
+                        caption: 'The lesson’s line drawn properly: a 50 Ω source launches a wave down a 50 Ω RG58 cable (Z0 = √(L/C)), and only the load decides what comes back. Γ = (ZL − Z0)/(ZL + Z0): an open gives Γ = +1.0 and the voltages add (1 V becomes 2 V at the end), a short gives Γ = −1.0 and the echo returns inverted, and ZL = 50 Ω gives Γ = 0.0 — 100% of the wave energy absorbed, nothing reflected. Delivered power follows P_trans = P_inc·(1 − |Γ|²), and the practice load checks out: 150 Ω on this line gives Γ = +0.50.',
+                        primary: true,
+                        diagramId: 'syl-f12-d-impedance-matching'
+                      },
+                      {
+                        id: 'syl-f12-v-reflection-tdr',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'TDR: timing the echo on 10 m of RG58',
+                        caption: 'The Build It bench as a scope trace. The incident step is 1.00 V; in RG58 (εr ≈ 2.25) the wave runs at ≈ 20 cm/ns, so the 10 m trip takes ≈ 50 ns and the echo returns at ≈ 100 ns. Open far end: a +1.00 V echo steps the trace up to 2.00 V total. Short: the inverted echo cancels it to zero. The 50 Ω terminator: 0.00 V reflected — a clean flat top. If a reflection survives the terminator, Measure It blames a drifted terminator or a kinked, crushed cable.',
+                        diagramId: 'syl-f12-p-reflection-tdr'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: '50 Ω BNC Coaxial Cable', value: '10 meters RG58' },
@@ -455,7 +493,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
       }
     ],
     calculators: [
-      { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance' }
+      { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance — valid only with d in km and f in GHz (with d in km and f in MHz the constant is 32.45, not 92.45)' }
     ],
     workbenchPresets: [
       { presetId: 'ac-impedance-phasor', name: 'Mixer Sum & Difference Frequency Spectra', category: 'AC & Frequency', description: 'Simulate RF and LO intermodulation products' }
@@ -487,7 +525,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Project 13: 40-Meter (7 MHz) Amateur Radio CW Morse Code Transceiver',
         level: 'Advanced',
         description: 'Build a functioning direct-conversion radio transceiver for the 40-meter amateur radio band (7.030 MHz QRP calling frequency) with a crystal oscillator, diode ring mixer, and high-gain audio active filter.',
-        specifications: ['Operating frequency: 7.030 MHz ± 2 kHz', 'Receive sensitivity: < 0.5 μV for 10 dB SNR', 'Transmitter output power: 1.5 Watts RF into 50 Ω', 'Sidetone audio generator included'],
+        specifications: ['Operating frequency: 7.030 MHz ± 2 kHz', 'Receive sensitivity: < 0.5 µV for 10 dB SNR', 'Transmitter output power: 1.5 Watts RF into 50 Ω', 'Sidetone audio generator included'],
         schematicConcept: 'Antenna -> T/R switch -> Bandpass filter -> SA612 direct conversion mixer -> LM386 audio amp -> Power amp (2N3866).',
         billOfMaterials: ['7.030 MHz crystals', 'SA612 mixer IC', 'LM386 audio amp', '2N3866 or BD139 RF power transistor', 'Toroid cores (T37-2, T37-6)'],
         status: 'AVAILABLE',
@@ -558,6 +596,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                                                                 v
                                                    [ Audio / Baseband Out ]`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f13-v-superhet-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The superhet chain: only the oscillator tunes',
+                        caption: 'Armstrong’s architecture drawn as one chain: antenna → preselector → RF amp → SA612 mixer → FIXED high-Q IF filter → IF amp → detector → audio. The block that tunes is the local oscillator feeding the mixer, never the filter. The lesson bench runs it in numbers: RF = 10.000 MHz into Pin 1, LO = 10.455 MHz into Pin 6, and Pin 4 delivers f_IF = |10.455 − 10.000| = 455 kHz through the ceramic filter. FM radios play the same trick at scale — the whole 88–108 MHz band lands on one fixed 10.7 MHz IF with constant 200 kHz bandwidth.',
+                        primary: true,
+                        diagramId: 'syl-f13-d-superheterodyne'
+                      },
+                      {
+                        id: 'syl-f13-v-superhet-mixing',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Mixing makes sum and difference — and an image',
+                        caption: 'Mixing is multiplication: cos(ω₁t)·cos(ω₂t) = ½[cos((ω₁−ω₂)t) + cos((ω₁+ω₂)t)]. On the bench frequencies that is a difference at 455 kHz (kept by the IF filter) and a sum at 20.455 MHz (discarded). The flaw is drawn too: any signal at f_image = f_RF + 2·f_IF — 10.910 MHz on the bench, 1910 kHz in the AM practice question (1000 kHz station, 1455 kHz LO) — lands on the same IF, and only the preselector before the mixer can reject it.',
+                        diagramId: 'syl-f13-p-superhet-mixing'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Gilbert Cell Mixer IC', value: 'SA612 / NE602' },
@@ -774,6 +831,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   
   Forward Bias (+ on P, - on N) compresses depletion width and flattens the barrier!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f14-v-pn-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The junction itself: ions, field and the bent bands',
+                        caption: 'Why 0.7 V exists, drawn two ways. Top: where P meets N, diffused carriers recombine and leave fixed negative acceptor ions on the P side and fixed positive donor ions on the N side of a carrier-free depletion region; their field points from N to P and its built-in potential is V0 ≈ 0.7 V in silicon. Bottom: the same fact as band bending — the conduction band steps up by q·V0 across the junction, so N-side electrons face an uphill climb thermal energy almost never makes. V0 = (kT/q)·ln(Na·Nd/ni²) with ni ≈ 1.5×10¹⁰ cm⁻³ and Vt = kT/q ≈ 25.85 mV at 300 K.',
+                        primary: true,
+                        diagramId: 'syl-f14-d-pn-junction'
+                      },
+                      {
+                        id: 'syl-f14-v-pn-bias',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Forward bias flattens the hill — then current explodes',
+                        caption: 'Apply + to P and − to N and the barrier falls to q·(V0 − Vd) while the depletion width narrows by W = √([2ε_si/q]·[1/Na + 1/Nd]·(V0 − V_bias)): current floods across. From there the Shockley law I = Is·(e^(Vd/(n·Vt)) − 1), Is ≈ 10⁻¹⁴ A, rules — every extra 60 mV multiplies current tenfold. The DMM table is the same wall at bench scale: silicon 0.62–0.68 V, Schottky 0.25–0.35 V, germanium ≈ 0.25 V at ~1 mA — typical bench readings at the DMM\'s diode-test current, not datasheet guarantees (manufacturer sheets guarantee only maxima at higher currents: 1N4148 V_F ≤ 1.0 V at 10 mA; 1N5819 V_F ≤ 0.6 V at 1 A; the 1N34A is specified only as V_F ≤ 1.0 V at 5 mA, so ≈0.25 V is a typical observation for a healthy part, not a guaranteed limit); a 1.1 V reading at high current is bulk resistance (Vf = V_junction + I·R_bulk), not a taller wall.',
+                        diagramId: 'syl-f14-p-pn-barrier-bias'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'Silicon Diode', value: '1N4148' },
@@ -798,10 +874,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       mode: 'Diode Mode & DC Volts',
                       testPoints: [
                         { point: '1N4148 Silicon Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.62 V to 0.68 V' },
-                        { point: '1N5819 Schottky Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.28 V to 0.34 V' },
+                        { point: '1N5819 Schottky Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.25 V to 0.35 V' },
                         { point: 'Reverse Bias (any diode)', probeConnection: 'Red on Cathode, Black on Anode', expectedValue: 'OL (Open Loop / Infinite)' }
                       ],
-                      abnormalReadingNotes: 'If a diode reads 0.00V in both directions, it has suffered dielectric breakdown and is shorted internally. If it reads OL in both directions, the bonding wire has burned open.'
+                      abnormalReadingNotes: 'If a diode reads 0.00V in both directions, it has suffered dielectric breakdown and is shorted internally. If it reads OL in both directions, the bonding wire has burned open. All three forward-drop ranges in this lesson are typical bench expectations at the DMM\'s ~1 mA diode-test current, not datasheet limits.'
                     },
                     troubleshootIt: {
                       symptom: 'Diode forward voltage is measured at 1.1V instead of 0.7V in a high-current circuit',
@@ -889,7 +965,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         objective: 'Create a minimum-geometry CMOS inverter layout using the open-source SkyWater 130nm PDK, verify Design Rule Checks (DRC), and perform parasitic RC extraction.',
         equipment: ['Linux Workstation with KLayout or Magic VLSI CAD software', 'SkyWater 130nm PDK files'],
         components: ['N-well layer', 'Diff layer', 'Poly gate layer', 'Metal 1 contact layer'],
-        safetyWarnings: ['Ensure CAD grid snapping is set to manufacturing lambda (0.005 μm) to avoid non-manufacturable off-grid layout fractures.'],
+        safetyWarnings: ['Ensure CAD grid snapping is set to manufacturing lambda (0.005 µm) to avoid non-manufacturable off-grid layout fractures.'],
         procedureSteps: [
           '1. Draw N-well and P-substrate active diffusion regions.',
           '2. Route continuous polysilicon gate across both N and P diffusions to form self-aligned PMOS and NMOS channels.',
@@ -908,7 +984,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Project 15: 8-Bit Hardware Pseudo-Random Number Generator ASIC for Tiny Tapeout',
         level: 'Professional',
         description: 'Design, synthesize, place-and-route, and sign off an 8-bit Linear Feedback Shift Register (LFSR) digital ASIC macro targeting the Efabless / SkyWater 130nm shuttle via the open-source OpenLane toolflow.',
-        specifications: ['Die area: 100 μm × 160 μm (Tiny Tapeout tile)', 'Clock frequency: > 50 MHz', 'Zero DRC/LVS violations and zero timing violations at worst-case slow-slow corner (125°C, 1.62V)'],
+        specifications: ['Die area: 100 µm × 160 µm (Tiny Tapeout tile)', 'Clock frequency: > 50 MHz', 'Zero DRC/LVS violations and zero timing violations at worst-case slow-slow corner (125°C, 1.62V)'],
         schematicConcept: 'Verilog RTL -> Yosys synthesis -> OpenROAD floorplanning & placement -> CTS -> Routing -> Magic DRC/LVS -> GDSII output.',
         billOfMaterials: ['Verilog RTL source', 'OpenLane configuration script', 'SkyWater 130nm standard cell library'],
         status: 'AVAILABLE',
@@ -965,15 +1041,34 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       asciiArt: `  (+ VDD Rail) -----------------------+
                                       |
                      [ Source: P+ ]   |
-  Input Gate ===> [ Poly Gate (W_p = 2 μm) ]  PMOS Transistor (Hole current)
+  Input Gate ===> [ Poly Gate (W_p = 2 µm) ]  PMOS Transistor (Hole current)
                      [ Drain:  P+ ]   |
                                       +-----> Output Node (C_load)
                      [ Drain:  N+ ]   |
-  Input Gate ===> [ Poly Gate (W_n = 1 μm) ]  NMOS Transistor (Electron current)
+  Input Gate ===> [ Poly Gate (W_n = 1 µm) ]  NMOS Transistor (Electron current)
                      [ Source: N+ ]   |
                                       |
   (GND Rail) -------------------------+`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f15-v-cmos-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The inverter layout: one gate, two widths',
+                        caption: 'The lesson’s SkyWater 130 nm layout pass drawn properly: the PMOS sits in its 2.0 µm × 2.0 µm N-well with P-diffusion width Wp = 1.0 µm, the NMOS sits on the P-substrate with N-diffusion width Wn = 0.42 µm — a ratio of ≈ 2.4 — and one continuous polysilicon gate of length L = 0.15 µm crosses both. The width pays a physics debt: µn ≈ 1400 cm²/(V·s) against µp ≈ 450 cm²/(V·s) are bulk silicon values (bulk ratio ≈ 3.1); the effective channel (surface) mobilities in a MOSFET are lower, ≈500 against ≈200 cm²/(V·s), giving the ≈ 2.5 sizing ratio used in practice, so equal channel resistance R_ch = 1/[µ·Cox·(W/L)·(Vgs − Vth)] demands (W/L)p = (µn/µp)·(W/L)n. The lesson’s simplified sketch states the same rule as Wp = 2 µm vs Wn = 1 µm — a round-number illustration (ratio 2.0); the layout pair above (1.0 µm / 0.42 µm, ratio ≈ 2.4) is the actual sized design used in Build It and Measure It. One rule, two presentations, not two designs.',
+                        primary: true,
+                        diagramId: 'syl-f15-d-cmos-sizing'
+                      },
+                      {
+                        id: 'syl-f15-v-cmos-edges',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'What the width buys: rise and fall in step',
+                        caption: 'The payoff, in the lesson’s own simulation numbers. Sized PMOS: rise ≈ 35 ps, fall ≈ 34 ps — symmetric, with the switching threshold at Vdd/2 and both noise margins equal (the folder lab’s extraction reads ≈ 35 ps / ≈ 28 ps under its stated 10 fF load — a different load condition from the simulation pair above, which is why the fall time differs; it is the same sized inverter, not a second design). Undersized PMOS: the lesson’s abnormal reading — a ≈ 90 ps rise against a ≈ 30 ps fall — which drags the threshold below Vdd/2, skews duty cycles and degrades noise margin. Delay itself scales as tp = 0.69·R_eff·C_load; width is how R_eff is bought down.',
+                        diagramId: 'syl-f15-p-cmos-edges'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'SkyWater 130nm Open PDK', value: 'PDK files' },
@@ -981,15 +1076,15 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       ],
                       schematicAscii: `  Layout Layers:
   1. N-Well box for PMOS
-  2. Active diffusion: P-diff (top, width 1.0μm), N-diff (bottom, width 0.42μm)
-  3. Vertical Polysilicon line crossing both diffusions (length 0.15μm)
+  2. Active diffusion: P-diff (top, width 1.0µm), N-diff (bottom, width 0.42µm)
+  3. Vertical Polysilicon line crossing both diffusions (length 0.15µm)
   4. Metal 1 contacts to VDD, GND, In, Out`,
                       wiringSteps: [
                         'Open layout editor with 130nm technology file loaded.',
-                        'Draw N-Well box: 2.0 μm × 2.0 μm.',
-                        'Place P-diffusion strip inside N-Well with width W_p = 1.0 μm.',
-                        'Place N-diffusion strip on P-substrate with width W_n = 0.42 μm (Ratio W_p/W_n ≈ 2.4).',
-                        'Draw continuous Polysilicon strip through both gates with length L = 0.15 μm.',
+                        'Draw N-Well box: 2.0 µm × 2.0 µm.',
+                        'Place P-diffusion strip inside N-Well with width W_p = 1.0 µm.',
+                        'Place N-diffusion strip on P-substrate with width W_n = 0.42 µm (Ratio W_p/W_n ≈ 2.4).',
+                        'Draw continuous Polysilicon strip through both gates with length L = 0.15 µm.',
                         'Place contacts and run DRC check: verify zero errors.'
                       ],
                       powerSupply: '1.8V Core VDD',
@@ -1013,7 +1108,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'In computer chips, pulling electricity up to 1 is harder than pulling it down to 0. Designers make the top switch twice as wide so 1s and 0s flip at the same speed.',
-                      level2Engineering: 'Channel resistance R_ch = 1 / [ μ * Cox * (W/L) * (Vgs - Vth) ]. Electron mobility in silicon μn ≈ 1400 cm²/(V·s), while hole mobility μp ≈ 450 cm²/(V·s) (mobility ratio μn / μp ≈ 2.5 to 3.0). To balance on-resistance Rn = Rp, we must set (W/L)p = (μn / μp) * (W/L)n.',
+                      level2Engineering: 'Channel resistance R_ch = 1 / [ µ * Cox * (W/L) * (Vgs - Vth) ]. Electron mobility in silicon µn ≈ 1400 cm²/(V·s), while hole mobility µp ≈ 450 cm²/(V·s) — those are bulk low-field values, whose ratio is ≈ 3.1. In a MOSFET channel the effective surface mobilities are lower (≈500 vs ≈200 cm²/(V·s)), giving the ≈ 2.5 mobility ratio that sizing practice uses. To balance on-resistance Rn = Rp, we must set (W/L)p = (µn / µp) * (W/L)n.',
                       level3Physics: 'The difference in mobility originates in the electronic band structure of silicon. Electrons reside in the six conduction band ellipsoidal valleys with low effective transverse mass m*t ≈ 0.19 m0. Holes reside in the degenerate heavy-hole valence band with significantly larger effective mass m*hh ≈ 0.49 m0, leading to much lower scattering velocity.',
                       level4Math: 'Propagation delay tp = 0.5 * (tpHL + tpLH). Symmetric switching threshold Vm = (Vdd - |Vtp| + Vtn * sqrt(βn/βp)) / (1 + sqrt(βn/βp)). Sizing βp = βn sets Vm = Vdd / 2, maximizing both high and low noise margins equally.',
                       level5Research: 'In sub-3nm Gate-All-Around (GAA) nanosheet transistors and Complementary FETs (CFETs), designers vertically stack the PMOS nanosheet directly on top of the NMOS nanosheet on a single vertical pitch, eliminating standard cell footprint penalties and providing independent channel strain engineering for hole mobility enhancement.'
@@ -1023,12 +1118,12 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       simpleEnglish: 'Why PMOS transistors must be made twice as wide as NMOS on silicon chips.',
                       punjabiText: 'ਸਿਲੀਕਾਨ ਚਿੱਪ ਦੇ ਅੰਦਰ ਇਲੈਕਟ੍ਰਾਨ (Electrons) ਬਹੁਤ ਤੇਜ਼ੀ ਨਾਲ ਦੌੜਦੇ ਹਨ, ਜਦਕਿ ਹੋਲਜ਼ (Holes) ਭਾਰੇ ਹੋਣ ਕਾਰਨ ਹੌਲੀ ਚੱਲਦੇ ਹਨ। ਜੇਕਰ ਅਸੀਂ ਦੋਵੇਂ ਟਰਾਂਜ਼ਿਸਟਰ ਇੱਕੋ ਜਿੱਡੇ ਬਣਾਈਏ, ਤਾਂ ਸਿਗਨਲ 1 ਬਣਨ ਵਿੱਚ 0 ਬਣਨ ਨਾਲੋਂ ਤਿੰਨ ਗੁਣਾ ਵੱਧ ਸਮਾਂ ਲਵੇਗਾ। ਇਸ ਲਈ ਚਿੱਪ ਡਿਜ਼ਾਈਨਰ PMOS ਟਰਾਂਜ਼ਿਸਟਰ ਨੂੰ NMOS ਨਾਲੋਂ ਦੁੱਗਣਾ ਚੌੜਾ ਬਣਾਉਂਦੇ ਹਨ।',
                       practicalExample: 'ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਪ੍ਰੋਸੈਸਰ ਦੇ ਅਰਬਾਂ ਟਰਾਂਜ਼ਿਸਟਰਾਂ ਵਿੱਚ ਇਹ ਅਨੁਪਾਤ ਬਣਿਆ ਹੁੰਦਾ ਹੈ ਤਾਂ ਜੋ 3 GHz ਤੋਂ ਵੱਧ ਸਪੀਡ ਤੇ ਵੀ ਡਾਟਾ ਖਰਾਬ ਨਾ ਹੋਵੇ।',
-                      technicalInterpretation: 'ਮੋਬਿਲਿਟੀ ਅਨੁਪਾਤ (Mobility Ratio μn/μp ≈ 2.5) ਕਾਰਨ ਬਰਾਬਰ ਰਾਈਜ਼ ਟਾਈਮ ਅਤੇ ਫਾਲ ਟਾਈਮ (Symmetric Rise/Fall Time) ਹਾਸਲ ਕਰਨ ਲਈ ਚੌੜਾਈ W_p = 2 × W_n ਰੱਖੀ ਜਾਂਦੀ ਹੈ।'
+                      technicalInterpretation: 'ਮੋਬਿਲਿਟੀ ਅਨੁਪਾਤ (Mobility Ratio µn/µp ≈ 2.5) ਕਾਰਨ ਬਰਾਬਰ ਰਾਈਜ਼ ਟਾਈਮ ਅਤੇ ਫਾਲ ਟਾਈਮ (Symmetric Rise/Fall Time) ਹਾਸਲ ਕਰਨ ਲਈ ਚੌੜਾਈ W_p = 2 × W_n ਰੱਖੀ ਜਾਂਦੀ ਹੈ।'
                     },
                     practiceQuestions: [
                       {
                         id: 'q-vlsi-1',
-                        question: 'Why is the electron mobility (μn) in silicon significantly higher than hole mobility (μp)?',
+                        question: 'Why is the electron mobility (µn) in silicon significantly higher than hole mobility (µp)?',
                         options: [
                           'Electrons carry more electric charge than holes.',
                           'Electrons have a lower effective mass in the silicon conduction band valleys compared to heavy holes in the valence band.',
@@ -1040,7 +1135,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         difficulty: 'HARD'
                       }
                     ],
-                    oneLineRevisionNote: 'PMOS width is sized 2x-3x larger than NMOS in CMOS logic to compensate for lower hole mobility (μn/μp ≈ 2.5).'
+                    oneLineRevisionNote: 'PMOS width is sized 2x-3x larger than NMOS in CMOS logic to compensate for lower hole mobility (µn/µp ≈ 2.5).'
                   }
                 ]
               }
@@ -1096,10 +1191,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Lab 16.1: Demonstrating Ground Bounce and the Return Current Path',
         objective: 'Observe ground bounce and inductive V = L di/dt spikes on an oscilloscope when high-speed digital outputs switch simultaneously with and without a solid ground plane.',
         equipment: ['Fast Oscilloscope (100MHz+)', 'Breadboard vs PCB test coupon', 'Fast logic buffer (74AC244 or 74HC574)'],
-        components: ['74AC244 Octal Buffer', '8x 50 Ω load resistors', '100 nF ceramic capacitor', 'Jumper wires'],
+        components: ['74AC244 Octal Buffer', '8x 220 Ω load resistors', '100 nF ceramic capacitor', 'Jumper wires'],
         safetyWarnings: ['Ensure scope ground spring clip is used instead of the 6-inch alligator ground lead to avoid pick-up loops.'],
         procedureSteps: [
-          '1. Connect all 8 outputs of a 74AC244 buffer driving 50 Ω loads simultaneously.',
+          '1. Connect all 8 outputs of a 74AC244 buffer driving 220 Ω loads simultaneously. (Loads are 220 Ω, not 50 Ω, on purpose: at a 5 V rail each output then delivers ≈23 mA, inside the 74AC244 datasheet\'s 24 mA rated output current (Fairchild/onsemi 74AC244) — 50 Ω loads would demand ≈100 mA per output, beyond both the 24 mA rating and the ±50 mA absolute maximum.)',
           '2. Power the IC through long thin jumper wires with no ground plane.',
           '3. Probe an unswitched quiet LOW output: observe a massive 1.2V ground bounce spike on the quiet line!',
           '4. Place a 100 nF ceramic capacitor directly across pins 10 and 20 and ground through a solid copper plane.',
@@ -1179,6 +1274,25 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
   IF YOU CUT THE PLANE:
   Return current must detour miles around the cut: Loop area explodes, creating a slot antenna!`
                     },
+                    curriculumVisuals: [
+                      {
+                        id: 'syl-f16-v-return-diagram',
+                        kind: 'DIAGRAM',
+                        placement: 'MECHANISM',
+                        title: 'The return hugs the trace — until you cut its plane',
+                        caption: 'The golden rule drawn twice. Cross-section: above ~100 kHz the return current in the Layer-2 ground plane crowds directly underneath the signal trace, so the loop is only the 0.1 mm dielectric height tall and radiates virtually nothing. Plan view: route that same trace across a split and the return cannot cross — it detours around the slot, the loop area explodes, and the board becomes a slot antenna. The enabling stackup is Build It’s: L1 signals, L2 continuous GND (never route on it), L3 power, L4 slow signals, with a GND via beside any signal via that changes layer.',
+                        primary: true,
+                        diagramId: 'syl-f16-d-return-current'
+                      },
+                      {
+                        id: 'syl-f16-v-return-density',
+                        kind: 'PROCESS',
+                        placement: 'THEORY',
+                        title: 'Where the return flows: ≈63% within 3h; ≈80% needs ±3h (6h)',
+                        caption: 'The return is not spread over the plane: its density follows J(x) = (I_total/π)·[h/(h² + x²)], so ≈63% of the return current flows within a total width of 3h (±1.5h either side); ≈80% needs ±3h — a 6h total width — the distribution that minimises stored magnetic energy. Folder Lab 16.1 measures the same physics as ground bounce: eight 74AC244 outputs switching together through long wires bounce a quiet line by 1.2 V (V = L·di/dt in the shared return); a solid plane plus a 100 nF capacitor across the supply pins drops it below 100 mV. Measure It’s emissions agree: under −60 dBm over solid plane, +25 dB over a split.',
+                        diagramId: 'syl-f16-p-return-density'
+                      }
+                    ],
                     buildIt: {
                       components: [
                         { name: 'KiCad EDA PCB Design Software', value: 'v7 or v8' },
@@ -1197,7 +1311,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         'Place a ground via right next to any signal via that transitions from Layer 1 to Layer 4.'
                       ],
                       powerSupply: 'Passive PCB Architecture',
-                      safetyNotes: ['Maintain at least 0.5mm clearance between high-voltage AC mains traces and low-voltage DC signals on the PCB!']
+                      safetyNotes: ['Mains-to-low-voltage separation is set by insulation standards, not rules of thumb. For 230 V mains, IEC 62368-1 / IEC 60664-1 require millimetre-scale clearance (≈3 mm or more) and much larger creepage (≈6–8 mm for reinforced insulation, pollution degree 2) between mains traces and low-voltage circuits. Never use sub-millimetre spacing anywhere near mains — and do not build mains-connected boards until you can apply the standard\'s tables.']
                     },
                     measureIt: {
                       tool: 'Near-Field Magnetic Probe & Spectrum Analyzer',
@@ -1219,7 +1333,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       level1Simple: 'Electricity always travels in a loop. For every wire sending a signal forward, electricity must return backward on the copper sheet underneath. If you cut that sheet, the electricity gets lost and radiates noise like an antenna.',
                       level2Engineering: 'At low frequencies (DC to ~1 kHz), return current spreads throughout the ground plane following the path of minimum resistance (shortest geometric distance). At high frequencies (> 100 kHz), inductive reactance dominates resistance (ωL >> R), and return current constricts directly beneath the signal trace to minimize mutual loop inductance L_loop.',
                       level3Physics: 'Faraday’s law of induction (EMF = -dΦ/dt) and Lenz’s law dictate that current distribution self-organizes to minimize total stored magnetic energy W_m = 0.5 * ∫ B·H dV. The image current in the ground plane mirrors the trace current, canceling the magnetic field in the far field.',
-                      level4Math: 'Return current density J(x) = (I_total / π) * [ h / (h² + x²) ], where h is the dielectric height between trace and plane and x is the lateral distance from the center of the trace. Approximately 80% of the return current is concentrated within a narrow strip of width 3*h directly beneath the trace.',
+                      level4Math: 'Return current density J(x) = (I_total / π) * [ h / (h² + x²) ], where h is the dielectric height between trace and plane and x is the lateral distance from the center of the trace. ≈63% of the return current flows within a total width of 3h (±1.5h either side); ≈80% needs ±3h — a 6h total width. (Integrating J(x): the fraction within ±a is (2/π)·arctan(a/h) — (2/π)·arctan(1.5) ≈ 62.6% and (2/π)·arctan(3) ≈ 79.5%.)',
                       level5Research: 'In 112 Gbps PAM4 SerDes channels on multi-layer megtron-7 server motherboards, microstrip surface roughness (characterized by Cannon-Huray snowball models) causes severe conductor skin-effect losses, requiring ultra-low-profile (VLP/HVLP) rolled copper foils and backdrilled vias to eliminate parasitic capacitive stubs.'
                     },
                     punjabiGuide: {

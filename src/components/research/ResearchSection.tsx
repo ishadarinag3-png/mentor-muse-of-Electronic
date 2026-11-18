@@ -377,6 +377,17 @@ export const ResearchSection: React.FC = () => {
               <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono">
                 {currentSession.provider}
               </span>
+              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono">
+                Retrieval: {
+                  currentSession.retrievalState === 'GROUNDED_WEB'
+                    ? 'Live web sources retrieved'
+                    : currentSession.retrievalState === 'UNGROUNDED_MODEL'
+                      ? 'Model answer — no sources retrieved'
+                      : currentSession.retrievalState === 'GROUNDED_CALL_FAILED'
+                        ? 'Live retrieval failed — local fallback'
+                        : 'Local engine only — no live retrieval'
+                }
+              </span>
             </div>
           </div>
 

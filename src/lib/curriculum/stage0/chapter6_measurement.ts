@@ -17,12 +17,12 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'Identify the proper probe jack configurations for Voltage, Resistance, Continuity, milliamp Current, and 10A High Current.',
       'Avoid the catastrophic "Ammeter Short" user error that destroys multimeter fuses and causes PCB arcing.'
     ],
-    prerequisites: ['ohms-law-constitutive-model', 'quant-voltage-potential-difference', 'quant-electric-current-ampere'],
+    prerequisites: ['ohms-law-constitutive-model', 'ch2-voltage-energy-per-charge', 'ch2-electric-current'],
     whyItMatters: 'Plugging a multimeter probe into the 10A current jack and attempting to measure mains or battery voltage creates a dead short circuit across the supply, vaporizing PCB traces or triggering explosive arc flashes.',
     intuitionAnalogy: 'Think of a DMM like a universal medical diagnostic kit: depending on which tool you attach (the rotary dial), it acts as an ultra-gentle stethoscope that listens without touching the body (Voltmeter with 10 MΩ input), or a blood flow meter that requires splicing directly into the artery (Ammeter with sub-ohm shunt). Connecting the artery flow meter across high pressure blows the gauge instantly.',
     microscopicPhysics: 'A Dual-Slope Integrating ADC integrates the unknown input voltage $V_{\\text{in}}$ onto a low-leakage polypropylene capacitor for a fixed time $T_1$ (integer multiple of $20\\text{ ms}$ for 50Hz or $16.67\\text{ ms}$ for 60Hz), then de-integrates back to zero using a known precision reference voltage $V_{\\text{ref}}$. Integrating over full line cycles cancels out $50/60\\text{ Hz}$ AC line hum by mathematical averaging: $\\int_0^T \\sin(2\\pi f t) dt = 0$.',
     formalDefinition: 'A Digital Multimeter (DMM) is a multi-function electronic measuring instrument that combines the capabilities of a high-impedance DC/AC voltmeter, a low-impedance ammeter, an ohmmeter with constant-current excitation, and a continuity tester into a single calibrated test instrument.',
-    coreTheory: 'Internal Blocks: (1) Voltmeter: Precision 10 MΩ compensated resistive ladder attenuator scales input down to 0-200 mV ADC range; (2) Ammeter: Ultra-low resistance manganin shunts ($0.01\\ \\Omega$ to $100\\ \\Omega$) convert branch current into proportional millivolt drop ($V = I \\cdot R_{\\text{shunt}}$); (3) Ohmmeter: Internal precision constant current source ($I_{\\text{ref}}$ from 1 μA to 1 mA) forces current through test resistor and measures resulting voltage ($R = V_{\\text{measured}} / I_{\\text{ref}}$); (4) Diode Test: Forces 1.0 mA DC current and measures junction forward drop in Volts (beeps if $V < 50\\text{ mV}$); (5) Continuity: Comparator beeps instantly if resistance is below $\\approx 30\\ \\Omega$ to $50\\ \\Omega$. Jack Rules: (a) COM (Black Probe) ALWAYS connected to ground/common; (b) V/Ω/Hz (Red Probe) for voltage, resistance, frequency, diode check; (c) mA/μA (Red Probe) for fused low currents (< 400 mA); (d) 10A (Red Probe) for high currents up to 10A (unfused or heavy HRC ceramic fused).',
+    coreTheory: 'Internal Blocks: (1) Voltmeter: Precision 10 MΩ compensated resistive ladder attenuator scales input down to 0-200 mV ADC range; (2) Ammeter: Ultra-low resistance manganin shunts ($0.01\\ \\Omega$ to $100\\ \\Omega$) convert branch current into proportional millivolt drop ($V = I \\cdot R_{\\text{shunt}}$); (3) Ohmmeter: Internal precision constant current source ($I_{\\text{ref}}$ from 1 µA to 1 mA) forces current through test resistor and measures resulting voltage ($R = V_{\\text{measured}} / I_{\\text{ref}}$); (4) Diode Test: Forces 1.0 mA DC current and measures junction forward drop in Volts (beeps if $V < 50\\text{ mV}$); (5) Continuity: Comparator beeps instantly if resistance is below $\\approx 30\\ \\Omega$ to $50\\ \\Omega$. Jack Rules: (a) COM (Black Probe) ALWAYS connected to ground/common; (b) V/Ω/Hz (Red Probe) for voltage, resistance, frequency, diode check; (c) mA/µA (Red Probe) for fused low currents (< 400 mA); (d) 10A (Red Probe) for high currents up to 10A (unfused or heavy HRC ceramic fused).',
     mathematicalModel: [
       {
         id: 'eq-dual-slope-adc-timing',
@@ -39,6 +39,20 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         ],
         workedSubstitution: 'N1 = 20,000 counts, V_ref = 2.000 V. De-integration completes in N2 = 12,450 counts => V_in = 2.000 * (12450 / 20000) = 2.000 * 0.6225 = 1.2450 Volts',
         result: 'V_in = 1.2450 V (4.5-Digit Precision Reading)'
+      },
+      {
+        id: 'eq-dmm-accuracy-spec',
+        name: 'Reading a DMM Accuracy Specification (±% of Reading + Counts)',
+        latex: '\\text{Uncertainty} = \\pm\\left( (\\%\\text{ of reading} \\times V_{\\text{reading}}) + (\\text{counts} \\times \\text{resolution}) \\right)',
+        plain: 'Uncertainty = ±( (% of reading × reading) + (counts × resolution) )',
+        variables: [
+          { symbol: 'V_{\\text{reading}}', meaning: 'Value shown on the DMM display', unit: 'Volts (V)' },
+          { symbol: '\\%\\text{ of reading}', meaning: 'First term of the manufacturer accuracy specification for the selected range', unit: 'Percent (%)' },
+          { symbol: '\\text{counts}', meaning: 'Second term of the specification: allowed error in units of the last displayed digit', unit: 'Counts (digits)' },
+          { symbol: '\\text{resolution}', meaning: 'Value of one count (the last displayed digit) on the selected range', unit: 'Volts (V)' }
+        ],
+        workedSubstitution: 'A meter specified at ±(0.5% of reading + 2 counts) displays 3.300 V on a range whose last digit is 0.001 V (1 count = 1 mV). Percentage term: 0.5% × 3.300 V = 0.0165 V = 16.5 mV. Counts term: 2 counts × 1 mV = 2 mV. Total uncertainty: 16.5 mV + 2 mV = 18.5 mV ≈ 0.019 V.',
+        result: 'Reading = 3.300 V ± 0.019 V — the true value lies between about 3.282 V and 3.319 V. Resolution (the 1 mV last digit) is not accuracy: the last digit, and part of the one before it, are uncertain.'
       }
     ],
     derivationSteps: [
@@ -74,19 +88,19 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
   |                                                                             |
   |  [ V/Ω/Hz Jack ] ----> [ 10 MΩ Resistive Attenuator ] --------+              |
   |                                                               |              |
-  |  [ mA/μA Jack  ] ----[ 100 Ω / 1 Ω Shunt ]--[ 440mA Fuse ]---+              |
+  |  [ mA/µA Jack  ] ----[ 100 Ω / 1 Ω Shunt ]--[ 440mA Fuse ]---+              |
   |                                                               |  Multiplexer |
   |  [ 10A Jack    ] ----[ 0.01 Ω Heavy Shunt ]-[ 11A HRC Fuse ]--+  Analog Bus  |
   |                                                               |      |       |
   |  [ COM Jack    ] ---------------------------------------------+      v       |
-  |                                                                [ Dual-Slope ]|
-  |                                                                [ 24-bit ADC ]|
+  |                                                                [ Integrating ]|
+  |                                                                [ Dual-Slope ADC ]|
   |                                                                      |       |
   |                                                                [ Microcontroller ]
   |                                                                      |       |
   |                                                                [ LCD Display ]
   +-----------------------------------------------------------------------------+`,
-      schematicNodes: ['V/Ω/Hz Jack', 'mA/μA Jack', '10A Jack', 'COM Jack', 'ADC Multiplexer Bus'],
+      schematicNodes: ['V/Ω/Hz Jack', 'mA/µA Jack', '10A Jack', 'COM Jack', 'ADC Multiplexer Bus'],
       diagramExplanation: {
         whatItRepresents: 'Internal routing of input signals from DMM physical jacks to the central ADC.',
         keyParts: ['10 MΩ Voltmeter Attenuator', 'Current Shunt Resistors', 'Internal Protection Fuses', 'Dual-Slope ADC', 'COM Common Return'],
@@ -147,7 +161,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       },
     ],
     practicalInterpretation: [
-      'Input Impedance in Voltage Mode: Standard handheld DMMs have an input impedance of exactly 10.0 MΩ across all DC voltage ranges. Benchtop 6.5-digit DMMs offer a selectable "> 10 GΩ" mode on low ranges (100mV, 1V, 10V) to eliminate loading errors completely on high-impedance circuits.',
+      'Input Impedance in Voltage Mode: Standard handheld DMMs have an input impedance of nominally 10 MΩ (tolerance per the instrument\'s specification) across their DC voltage ranges. Benchtop 6.5-digit DMMs offer a selectable "> 10 GΩ" mode on low ranges (100mV, 1V, 10V) to eliminate loading errors completely on high-impedance circuits.',
       'Auto-Ranging Speed: Manual ranging is faster than auto-ranging when taking repetitive measurements because it prevents the DMM from hunting through internal relay ranges on every probe touch.'
     ],
     measurementProcedure: {
@@ -226,14 +240,14 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'Explain why a voltmeter must always be connected in PARALLEL across the component under test.',
       'Calculate the percentage measurement error caused by voltmeter input impedance loading in high-resistance circuits.',
       'Differentiate between True-RMS, Average-Responding (RMS Calibrated), and Peak AC voltage measurements.',
-      'Calculate the crest factor and understand why inexpensive non-True-RMS meters read 40% low on pulsed PWM and TRIAC dimmer waveforms.'
+      'Calculate the crest factor and understand why inexpensive non-True-RMS meters read far low on pulsed waveforms — about 65% low on this lesson\'s PWM example, and 20–50% low across its TRIAC dimmer cases.'
     ],
-    prerequisites: ['meas-dmm-architecture-modes', 'ohms-vi-characteristics-linearity', 'circ-voltage-dividers'],
+    prerequisites: ['meas-dmm-architecture-modes', 'ohms-vi-characteristics-linearity', 'ch3_l7_voltage_divider'],
     whyItMatters: 'Measuring a high-impedance CMOS sensor or battery monitor with a standard meter alters the circuit voltage being measured, while using an average-responding meter on an inverter output gives false voltage readings that damage connected equipment.',
     intuitionAnalogy: 'Think of measuring tire air pressure with a tiny pocket gauge: every time you press the gauge onto the valve stem, a small puff of air escapes into the gauge. If the tire is huge (low impedance), that tiny lost air changes nothing; if the tire is a tiny bicycle tube (high impedance), the gauge itself deflates the tire, giving a false reading.',
     microscopicPhysics: 'When a voltmeter is placed across a circuit node, electrostatic charge flows from the circuit into the meter’s internal resistive ladder network until potential equilibrium is reached. In high-impedance networks, this current draw drains node potential, creating an inescapable loading perturbation described by Thévenin’s theorem.',
     formalDefinition: 'Voltmeter Loading Error is the systematic measurement discrepancy that occurs when the internal input resistance ($R_m$) of a voltmeter shunts the Thévenin output resistance ($R_{\\text{th}}$) of the circuit under test, reducing the measured terminal voltage below its open-circuit value: $V_{\\text{measured}} = V_{\\text{th}} \\cdot \\frac{R_m}{R_m + R_{\\text{th}}}$.',
-    coreTheory: 'Parallel Connection Rule: Voltage is a potential difference between two nodes; therefore, a voltmeter is placed in PARALLEL. Loading Error Formula: $\\text{Error}\\% = \\left( \\frac{V_{\\text{measured}} - V_{\\text{open}}}{V_{\\text{open}}} \\right) \\times 100\\% = -\\frac{R_{\\text{th}}}{R_m + R_{\\text{th}}} \\times 100\\%$. True-RMS vs Average: (1) Average-Responding Meters: Rectify AC to DC average and multiply by $1.1107$ (valid ONLY for pure sinusoidal waves); (2) True-RMS Meters: Internally compute the true root-mean-square heating value: $V_{\\text{rms}} = \\sqrt{\\frac{1}{T} \\int_0^T v^2(t) dt}$, measuring distorted waveforms (PWM, triac dimmers, square waves) with 100% accuracy.',
+    coreTheory: 'Parallel Connection Rule: Voltage is a potential difference between two nodes; therefore, a voltmeter is placed in PARALLEL. Loading Error Formula: $\\text{Error}\\% = \\left( \\frac{V_{\\text{measured}} - V_{\\text{open}}}{V_{\\text{open}}} \\right) \\times 100\\% = -\\frac{R_{\\text{th}}}{R_m + R_{\\text{th}}} \\times 100\\%$. True-RMS vs Average: (1) Average-Responding Meters: Rectify AC to DC average and multiply by $1.1107$ (valid ONLY for pure sinusoidal waves); (2) True-RMS Meters: Internally compute the true root-mean-square heating value: $V_{\\text{rms}} = \\sqrt{\\frac{1}{T} \\int_0^T v^2(t) dt}$. A true-RMS meter measures distorted waveforms correctly within its crest-factor rating and bandwidth; beyond the rated crest factor its accuracy is not specified and readings can be significantly in error.',
     mathematicalModel: [
       {
         id: 'eq-voltmeter-loading-formula',
@@ -370,7 +384,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
     commonMisconceptions: [
       {
         misconception: 'A digital multimeter draws zero current and never affects the circuit being measured.',
-        scientificReality: 'A standard DMM has a 10.0 MΩ input resistance and draws $I = V / 10\\text{ M}\\Omega$ (e.g. 1 μA at 10V). While negligible in low-impedance power circuits, this 1 μA current creates severe voltage drops in mega-ohm high-impedance circuits.'
+        scientificReality: 'A standard DMM has a 10.0 MΩ input resistance and draws $I = V / 10\\text{ M}\\Omega$ (e.g. 1 µA at 10V). While negligible in low-impedance power circuits, this 1 µA current creates severe voltage drops in mega-ohm high-impedance circuits.'
       }
     ],
     troubleshootingMatrix: [
@@ -431,10 +445,10 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
     learningObjectives: [
       'Explain why an ammeter must always be inserted strictly in SERIES by breaking the circuit path.',
       'Calculate Ammeter Burden Voltage ($V_{\\text{burden}} = I \\cdot R_{\\text{shunt}}$) and its loading error on low-voltage (1.2V / 3.3V) battery circuits.',
-      'Select between the high-current 10A unfused/fused input jack and the high-sensitivity mA/μA jack without blowing fuses.',
+      'Select between the high-current 10A unfused/fused input jack and the high-sensitivity mA/µA jack without blowing fuses.',
       'Compare in-line resistive shunt measurement with non-contact Hall-effect and Rogowski coil current clamp probes.'
     ],
-    prerequisites: ['meas-dmm-architecture-modes', 'ohms-law-constitutive-model', 'quant-electric-current-ampere'],
+    prerequisites: ['meas-dmm-architecture-modes', 'ohms-law-constitutive-model', 'ch2-electric-current'],
     whyItMatters: 'In modern low-voltage IoT devices powered from 1.8V or 3.3V, an ammeter on the mA range inserts a 10 Ω to 50 Ω shunt, dropping up to 500 mV of burden voltage and causing microcontrollers to crash during sleep-to-wake current logging.',
     intuitionAnalogy: 'Think of measuring water flow in a pipe with an inline water turbine meter: To measure the flow, you must cut the pipe and insert the turbine into the flow path (series connection). If the turbine creates high mechanical drag (burden resistance), it slows down the entire water flow, giving you a measurement that is lower than what flowed before you inserted the turbine.',
     microscopicPhysics: 'An ammeter cannot measure charge flow directly; it forces the circuit current $I$ through a precision internal four-terminal manganin alloy shunt resistor $R_{\\text{shunt}}$. The ADC measures the microscopic potential difference $\\Delta V = I \\cdot R_{\\text{shunt}}$ and applies Ohm’s Law to display current.',
@@ -517,7 +531,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         kind: "PHOTO",
         placement: "INTRO",
         title: "A source with a hidden resistor",
-        caption: "A CR2032 coin cell: 3 V with tens of ohms of internal resistance hiding inside. Small sources like this make burden impossible to ignore — connect an ammeter and the cell, the leads and the meter all share the same small voltage.",
+        caption: "A CR2032 coin cell: 3 V, with an internal resistance that is typically in the tens of ohms under a pulse load — a typical, load- and state-dependent figure, not a fixed value: it varies with the current drawn, state of charge and temperature. Small sources like this make burden impossible to ignore — connect an ammeter and the cell, the leads and the meter all share the same small voltage.",
         photo: {
           src: "/photos/ch6-l03-coin-cell.jpg",
           alt: "A source with a hidden resistor",
@@ -533,7 +547,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "The burden, drawn",
-        caption: "On its 200 mA range this meter inserts about 15 Ω into the loop. The 100 Ω load's current falls from a true 30.0 mA to a measured 26.1 mA, and 0.39 V of the 3.0 V supply never reaches the load at all.",
+        caption: "On its 40 mA range this meter inserts about 15 Ω into the loop. The 100 Ω load's current falls from a true 30.0 mA to a measured 26.1 mA, and 0.39 V of the 3.0 V supply never reaches the load at all.",
         primary: true,
         diagramId: "ch6-d-burden-circuit",
       },
@@ -563,7 +577,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       },
     ],
     practicalInterpretation: [
-      'The "μCurrent" Solution: To eliminate burden voltage in microamp IoT testing, active op-amp feedback virtual-ground current-to-voltage converters (transimpedance amplifiers) are used, reducing effective burden voltage to < 10 μV.',
+      'The "µCurrent" Solution: To eliminate burden voltage in microamp IoT testing, active op-amp feedback virtual-ground current-to-voltage converters (transimpedance amplifiers) are used, reducing effective burden voltage to < 10 µV.',
       '10A Range for Inrush: When measuring inductive loads (motors, relays) or power supplies with large input capacitors, start on the 10A jack to absorb initial inrush current before switching down to the sensitive mA range.'
     ],
     measurementProcedure: {
@@ -647,8 +661,8 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'Use the continuity beeper to rapidly trace PCB tracks, detect solder bridges, and verify ground planes.',
       'Test silicon, Schottky, and LED forward voltage drops using the dedicated Diode Test mode.'
     ],
-    prerequisites: ['meas-dmm-architecture-modes', 'quant-resistance-conductance', 'ohms-non-ohmic-devices'],
-    whyItMatters: 'Attempting to measure a $10\\text{ m}\\Omega$ current sense shunt with standard 2-wire multimeter leads results in a 5000% error due to test lead contact resistance, whereas 4-wire Kelvin sensing provides 0.01% laboratory accuracy.',
+    prerequisites: ['meas-dmm-architecture-modes', 'ch2-conductance', 'ohms-non-ohmic-devices'],
+    whyItMatters: 'Attempting to measure a $10\\text{ m}\\Omega$ current sense shunt with standard 2-wire multimeter leads results in an error of roughly 4000% to 10000% (for the $0.2\\ \\Omega$ to $0.5\\ \\Omega$ per lead stated in this lesson) due to test lead contact resistance, whereas 4-wire Kelvin sensing removes the lead-resistance error from the measurement — the accuracy actually achieved then belongs to the specified instrument, not to the connection method itself.',
     intuitionAnalogy: 'Think of 4-wire Kelvin sensing like ordering a delivery package: In a 2-wire system, the delivery truck driver also inspects and weighs the package while carrying it (heavy lead resistance corrupts the reading). In a 4-wire Kelvin system, one team carries the heavy package (Force leads) while a completely separate inspector with zero luggage takes the measurement (Sense leads drawing zero current).',
     microscopicPhysics: 'In 4-Wire Kelvin sensing, two "Force" wires pass a test current $I_{\\text{force}}$ through the unknown resistor. Two completely independent "Sense" wires connect directly to the resistor body terminals and route to a high-input-impedance ($> 10\\text{ G}\\Omega$) voltmeter. Because the voltmeter draws virtually zero current ($I_{\\text{sense}} \\approx 0$), the voltage drop across the sense lead resistance is strictly zero: $V_{\\text{sense\\_lead}} = I_{\\text{sense}} \\cdot R_{\\text{lead}} = 0$. The voltmeter measures 100% pure resistor potential drop.',
     formalDefinition: '4-Wire (Kelvin) Resistance Sensing is a precision electrical impedance measurement technique that uses separate pairs of current-carrying (Force) and voltage-sensing (Sense) electrodes to eliminate the resistance of test leads and contact interfaces from the measurement.',
@@ -674,7 +688,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'The displayed resistance is $R_{\\text{display}} = V_{\\text{measured}} / I_{\\text{test}} = R_x + 2 R_{\\text{lead}}$.',
       'In a 4-wire Kelvin system, separate Force leads carry current: $I_{\\text{force}}$ flows through Force Lead 1, $R_x$, and Force Lead 2.',
       'Sense leads connect directly across $R_x$ into an internal voltmeter with input impedance $R_{\\text{in}} > 10\\text{ G}\\Omega$.',
-      'Sense current is: $I_{\\text{sense}} = V_x / (R_{\\text{in}} + 2 R_{\\text{lead}}) \\approx 0.0000000001\\text{ A}$.',
+      'Sense current is: $I_{\\text{sense}} = V_x / (R_{\\text{in}} + 2 R_{\\text{lead}})$ — at the $V_x = 100\\text{ mV}$ sense voltage of this lesson\'s Kelvin diagram, $I_{\\text{sense}} \\approx 0.100\\text{ V} / 10\\text{ G}\\Omega \\approx 10\\text{ pA}$ (0.00000000001 A).',
       'The voltage drop across the sense leads is $V_{\\text{lead\\_drop}} = I_{\\text{sense}} R_{\\text{lead}} \\approx 0.0\\text{ nV}$.',
       'Therefore, $V_{\\text{sense}} = V_x = I_{\\text{force}} \\cdot R_x$, and $R_x = V_{\\text{sense}} / I_{\\text{force}}$ with zero lead resistance error.'
     ],
@@ -690,7 +704,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Step 2: Calculate 2-wire error: Error% = [ (0.540 - 0.100) / 0.100 ] · 100% = +440.0% error (completely unusable!).',
         'Step 3: Analyze "REL" zeroing: Touching probe tips together measures 0.440 Ω. Pressing REL subtracts 0.440 Ω. However, contact resistance varies by ±0.050 Ω depending on probe tip contact pressure and surface oxide, leaving up to ±50% residual error.',
         'Step 4: Analyze 4-wire Kelvin measurement: Force current (e.g. 100 mA) flows through separate leads. Sense probes measure voltage directly across resistor body. Lead resistance and contact resistance contribute ZERO error.',
-        'Step 5: Final Kelvin reading: R_kelvin = 0.1000 Ω ± 0.01%.'
+        'Step 5: Final Kelvin reading: R_kelvin = 0.1000 Ω, with the lead error removed — any remaining uncertainty is the instrument\'s own specified accuracy, not a property of the Kelvin connection.'
       ],
       finalAnswer: '2-Wire Reading = 0.540 Ω (+440% error); 4-Wire Kelvin Reading = 0.1000 Ω (0.0% lead error)'
     },
@@ -741,7 +755,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         kind: "DIAGRAM",
         placement: "THEORY",
         title: "Four-wire Kelvin sensing",
-        caption: "The force leads carry 1.000 A and may drop whatever they like; the sense leads clip inside the force points and carry about 10 nA, so their drops vanish. The meter reads the device alone: 100.0 mV across a true 0.100 Ω.",
+        caption: "The force leads carry 1.000 A and may drop whatever they like; the sense leads clip inside the force points and carry about 10 pA, so their drops vanish. The meter reads the device alone: 100.0 mV across a true 0.100 Ω.",
         primary: true,
         diagramId: "ch6-d-kelvin-setup",
       },
@@ -812,7 +826,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
           'It converts resistance into frequency.'
         ],
         correctOptionIndex: 1,
-        explanation: 'In 4-wire sensing, the sense voltmeter draws near-zero current ($< 1\\text{ pA}$). Because $V_{\\text{drop}} = I \\cdot R_{\\text{lead}} \\approx 0$, no voltage is dropped across the sense leads, measuring the exact potential across the DUT.',
+        explanation: 'In 4-wire sensing, the sense voltmeter draws near-zero current (about $10\\text{ pA}$ at a $100\\text{ mV}$ sense voltage into $10\\text{ G}\\Omega$). Because $V_{\\text{drop}} = I \\cdot R_{\\text{lead}} \\approx 0$, no voltage is dropped across the sense leads, measuring the exact potential across the DUT.',
         hint: 'Think about current flowing through the sense leads into a high-impedance meter.'
       }
     ],
@@ -853,8 +867,8 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'Differentiate between cheap glass fuses (which explode under high energy) and High Rupture Capacity (HRC) sand-filled ceramic fuses.',
       'Apply essential personal safety rules: One-Hand Rule, proper PPE, lead inspection, and category matching.'
     ],
-    prerequisites: ['meas-dmm-architecture-modes', 'quant-energy-power-joule'],
-    whyItMatters: 'Using a CAT II multimeter to measure a 480V industrial motor panel can trigger an explosive arc flash reaching 10,000°C, causing fatal blast injuries and vaporization of test equipment.',
+    prerequisites: ['meas-dmm-architecture-modes', 'ch2-power'],
+    whyItMatters: 'Using a CAT II multimeter to measure a 480V industrial motor panel can trigger an explosive arc flash, causing fatal blast injuries and vaporization of test equipment.',
     intuitionAnalogy: 'Think of CAT ratings like flood barrier heights: CAT I is a small plastic sandbag for garden puddles (electronics); CAT IV is a massive reinforced concrete sea wall built to withstand 10-meter tsunami storm surges (utility grid lightning strikes). If a tsunami hits a garden sandbag, it is instantly obliterated.',
     microscopicPhysics: 'When a utility lightning strike or inductive motor shutoff injects a 6,000V to 10,000V transient spike into a building power network, the high electric field $E = V/d$ ionizes the air gap between multimeter probe tips or PCB traces. The resulting plasma channel has near-zero resistance, allowing the building electrical transformer to dump thousands of Amperes of fault current into the plasma in milliseconds, generating explosive thermal plasma expansion (Arc Flash).',
     formalDefinition: 'IEC 61010 Measurement Overvoltage Categories (CAT I - CAT IV) define the transient impulse withstand capability of test instruments and probes based on their proximity to high-energy electrical distribution sources.',
@@ -866,7 +880,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         latex: 'V_{\\text{transient}} = \\begin{cases} 4,000\\text{ V} & \\text{CAT II 600V} \\\\ 6,000\\text{ V} & \\text{CAT III 600V} / \\text{CAT II 1000V} \\\\ 8,000\\text{ V} & \\text{CAT IV 600V} / \\text{CAT III 1000V} \\\\ 12,000\\text{ V} & \\text{CAT IV 1000V} \\end{cases}',
         plain: 'CAT_IV_600V = 8000V Transient Withstand; CAT_III_600V = 6000V Transient Withstand',
         variables: [
-          { symbol: 'V_{\\text{transient}}', meaning: 'Peak Impulse Test Voltage (1.2/50 μs Surge)', unit: 'Volts Peak (V_peak)' },
+          { symbol: 'V_{\\text{transient}}', meaning: 'Peak Impulse Test Voltage (1.2/50 µs Surge)', unit: 'Volts Peak (V_peak)' },
           { symbol: '\\text{CAT Rating}', meaning: 'IEC 61010 Installation Environment Category', unit: 'Category Level' }
         ],
         workedSubstitution: 'Measuring 480V 3-phase industrial motor panel: Requires minimum CAT III 600V or CAT IV 600V (survives 6 kV - 8 kV inductive switching spikes from motor contactors)',
@@ -877,7 +891,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       'The source impedance of the electrical grid decreases as you move closer to the utility substation: $Z_{\\text{grid}} \\to 0$.',
       'At low source impedance (CAT IV), available short-circuit fault current is massive: $I_{\\text{fault}} = V_{\\text{line}} / Z_{\\text{grid}} > 10,000\\text{ A}$.',
       'When an overvoltage transient breaks down insulation, the energy dumped into the arc is: $E = \\int V_{\\text{arc}} I_{\\text{fault}} dt$.',
-      'In CAT IV environments, energy is sufficient to explode copper metal into vapor ($1\\text{ cm}^3$ of copper expands to $67,000\\text{ cm}^3$ of vapor in $1\\text{ ms}$).',
+      'In CAT IV environments, the available fault energy is sufficient to vaporize copper metal explosively, generating a violent arc blast.',
       'To prevent catastrophic explosion, IEC 61010 mandates internal clearance distances, high-energy HRC fuses, and double insulation.'
     ],
     assumptions: ['Standard 50/60 Hz power distribution network', 'Standard atmospheric pressure'],
@@ -921,7 +935,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
                      |
                      v
   +-------------------------------------------------------------+
-  |  CAT I: Protected Electronic Secondary Circuits & Batteries  | (1,500V Transient)
+  |  CAT I: Protected Electronic Secondary Circuits & Batteries  | (2,500V Transient)
   +-------------------------------------------------------------+`,
       schematicNodes: ['CAT IV Utility Grid', 'CAT III Distribution Panel', 'CAT II Wall Receptacle', 'CAT I Electronic Circuit'],
       diagramExplanation: {
@@ -1009,7 +1023,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
     commonMisconceptions: [
       {
         misconception: 'A 250V glass fuse from an auto parts store is a fine replacement for a blown multimeter fuse if it has the same current rating (e.g. 10A).',
-        scientificReality: 'Glass fuses have an interrupt rating of only 35 Amps at 250V. In an industrial fault where 10,000 Amps flows, the glass fuse explodes into plasma. Multimeters require High Rupture Capacity (HRC) ceramic fuses rated for 20,000 Amps at 1,000V.'
+        scientificReality: 'Interrupt ratings are per-part, not a property of glass fuses in general: for example, one common low-breaking-capacity 5×20 mm glass cartridge fuse is rated to interrupt only 35 A at 250 V — always check the rating of the specific fuse in your hand. In an industrial fault where 10,000 Amps flows, a low-interrupt-rating glass fuse explodes into plasma. Multimeters require High Rupture Capacity (HRC) ceramic fuses rated for 20,000 Amps at 1,000V.'
       }
     ],
     troubleshootingMatrix: [

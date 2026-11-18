@@ -24,7 +24,6 @@ import { AIBookAssistantPanel } from './AIBookAssistantPanel';
 import { BookHighlightsModal } from './BookHighlightsModal';
 import { ReaderSettingsModal } from './ReaderSettingsModal';
 import { getReaderSettings, saveLastReadPage, getLastReadPage } from '../../lib/books/annotationsService';
-import { addStudyTime } from '../../lib/study/studyStatsService';
 import { useModalFocus } from '../../lib/useModalFocus';
 
 interface BookReaderModalProps {
@@ -122,15 +121,6 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
     }
     loadSettings();
   }, []);
-
-  // Track active study duration while reading textbook
-  useEffect(() => {
-    if (!isOpen) return;
-    const timer = setInterval(() => {
-      addStudyTime(5);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [isOpen]);
 
   useEffect(() => {
     let isCurrent = true;

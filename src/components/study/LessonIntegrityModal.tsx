@@ -23,7 +23,7 @@ export const LessonIntegrityModal: React.FC<LessonIntegrityModalProps> = ({
   const getStatusBadge = () => {
     switch (report.status) {
       case 'VERIFIED_READY':
-        return <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs rounded-full">VERIFIED READY (100% Quality)</span>;
+        return <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs rounded-full">ALL CITATIONS RETRIEVED</span>;
       case 'GENERATED_VALIDATED':
         return <span className="px-3 py-1 bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs rounded-full">GENERATED & VALIDATED</span>;
       case 'PARTIAL':
@@ -45,7 +45,7 @@ export const LessonIntegrityModal: React.FC<LessonIntegrityModalProps> = ({
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <div>
               <h3 className="text-base font-bold text-white">Lesson Content Integrity Audit</h3>
-              <p className="text-xs text-slate-400">10-Point Technical Rigor & Relevance Verification</p>
+              <p className="text-xs text-slate-400">10-Point Technical Rigor & Relevance Checks</p>
             </div>
           </div>
           <button
@@ -103,7 +103,7 @@ export const LessonIntegrityModal: React.FC<LessonIntegrityModalProps> = ({
         {/* Footer Actions */}
         <div className="px-6 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
           <span className="text-xs text-slate-400">
-            Authoritative curriculum standard v2.0
+            Curriculum standard v2.0
           </span>
           <div className="flex items-center gap-2">
             {onRegenerate && (

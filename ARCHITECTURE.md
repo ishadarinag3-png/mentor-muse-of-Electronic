@@ -13,6 +13,13 @@ The Electronics Engineering Mentor is a full-stack TypeScript web application se
 
 ## 2. Directory Structure
 
+> Known drift (noted 2026-11-17, P1.9): this tree is illustrative, not
+> exhaustive — several component names predate later renames (e.g. the
+> research UI is `ResearchSection.tsx`, the calculator is
+> `CalculatorSection.tsx`). `LaTeXRenderer` was removed from the listing: it
+> was deleted in the 2026-11-17 audit fixes (Group 10). Trust the filesystem
+> over this tree where they differ.
+
 ```text
 /
 ├── server.ts                         # Express production & dev server entry point
@@ -22,7 +29,7 @@ The Electronics Engineering Mentor is a full-stack TypeScript web application se
 ├── src/
 │   ├── App.tsx                       # Root application controller & modal router
 │   ├── components/
-│   │   ├── common/                   # Header, Sidebar, LaTeXRenderer, MathRenderer, SettingsModal
+│   │   ├── common/                   # Header, Sidebar, MathRenderer, SettingsModal
 │   │   ├── books/                    # BookReaderModal, BooksLibraryModal, PdfCanvasViewer
 │   │   ├── calculator/               # EngineeringCalculatorModal
 │   │   ├── workbench/                # CircuitWorkbenchModal, SchematicCanvas, PinoutViewer
@@ -48,12 +55,15 @@ The Electronics Engineering Mentor is a full-stack TypeScript web application se
 
 ## 3. Cloud SQL Database Schema (`src/db/schema.ts`)
 
+> Corrected 2026-11-17 (P1.9) to match the actual Drizzle schema; the previous
+> column lists described an earlier design that was never shipped.
+
 1. **`users`**:
-   - `id` (UUID PK), `firebase_uid` (Unique Text), `email` (Unique Text), `display_name`, `created_at`.
+   - `id` (serial PK), `uid` (Unique Text, Firebase Auth UID), `email`, `display_name`, `role` (default `student`), `created_at`, `updated_at`.
 2. **`documents`**:
-   - `id` (UUID PK), `book_id` (Unique Text), `owner_uid` (FK -> `users.firebase_uid`), `title`, `authors`, `file_name`, `file_size`, `mime_type`, `sha256_hash`, `storage_path`, `upload_status`, `indexing_status`, `rag_status`, `gemini_file_uri`, `gemini_file_name`, `file_search_store_name`, `file_search_document_name`, `retrieval_verified_at`, `last_error`, `metadata_json`, `created_at`, `updated_at`.
+   - `id` (serial PK), `document_id` (Unique Text), `book_id` (Unique Text), `owner_uid` (nullable; set for user uploads), `filename`, `mime_type`, `byte_length`, `sha256`, `storage_backend` (`local` | `gcs`), `storage_uri`, `upload_status`, `indexing_status`, `file_search_store_id`, `remote_document_name`, `actual_page_count`, `last_retrieval_verification_at`, `error_message`, `is_test_fixture`, `created_at`, `updated_at`.
 3. **`user_study_state`**:
-   - `id` (UUID PK), `user_uid` (Unique FK -> `users.firebase_uid`), `completed_lessons_json`, `bookmarks_json`, `notes_json`, `calculator_history_json`, `preferences_json`, `updated_at`.
+   - `id` (serial PK), `user_id` (FK -> `users.id`), `uid` (Unique Text), `completed_lessons_json`, `bookmarks_json`, `last_read_pages_json`, `notes_json`, `updated_at`. (Defined in the schema; client-side sync to this table is not yet wired — see README note / FA-008.)
 
 ---
 
@@ -80,3 +90,22 @@ Every textbook in the library transitions through strict, verifiable states:
 4. `INDEXED`: File Search operation completed (`operation.done === true`).
 5. `RETRIEVAL_VERIFIED`: A live grounded query (`fileSearch` tool against `fileSearchStoreName`) returned non-empty text and verified grounding chunks (`groundingMetadata.groundingChunks`).
 6. `FAILED`: Explicit failure state capturing the underlying error message.
+
+---
+
+## 6. Runtime & Node Version Note (2026-11-17, P1.9)
+
+- `render.yaml` pins `NODE_VERSION: "20"` for the production service.
+- The lockfile's `@firebase/app@0.16.5` and `@firebase/auth@1.13.9` declare
+  `engines: node >=24.12.0`. npm does not enforce engines by default, and the
+  production service has built and served successfully on Node 20 for every
+  deploy since 2026-11-17 (live `/api/health` verified) — so this is a latent
+  risk, not an observed failure.
+- The full local verification gate (lint, test:all, build, production smoke)
+  passes on Node v24.22.1 (the development VM). Node 20 was not available on
+  that VM, so the gate has not been re-run under Node 20 locally.
+- **Recommendation:** retire the mismatch deliberately in a separate approved
+  change — either raise the Render `NODE_VERSION` to 24 (matching the lockfile
+  engines and the locally tested runtime) with a watched deploy, or pin the
+  Firebase packages to versions whose engines admit Node 20. Do not flip the
+  pin without a deploy watch; Node 20 is proven in production today.

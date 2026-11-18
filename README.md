@@ -26,14 +26,14 @@ An enterprise-grade educational platform, circuit analysis workbench, engineerin
    - Tellegen's theorem power conservation verification ($\sum P_{\text{supplied}} = \sum P_{\text{absorbed}}$), KCL nodal residual verification, and KVL constitutive branch verification.
 6. **Laboratory Safety Engineering Gate**:
    - Explicit safety classifications across all 26 folders: `SAFE_LOW_VOLTAGE_BEGINNER`, `LOW_VOLTAGE_SUPERVISED`, `ADVANCED_LAB_ONLY`, `MAINS_OR_HIGH_VOLTAGE_QUALIFIED_PERSONNEL_ONLY`, and `SIMULATION_ONLY`.
-   - Mandatory high-voltage isolation transformer and differential probe gates for mains circuits (Folder 11).
+   - Folder 11 mains / 320V content is simulation-only for learners of this app; the qualified-facility measurement gates (CAT III differential probes, verified capacitor discharge) are documented in `docs/reports/LAB_SAFETY_REVIEW.md` §3 (corrected 2026-11-17: isolating a device under test never makes it safe to touch, and an oscilloscope's protective earth is never defeated).
 7. **Textbook Library & Gemini File Search RAG Pipeline**:
    - PDF streaming upload with SHA-256 integrity hashing and strict `%PDF-` magic-byte verification.
    - Explicit RAG lifecycle state machine: `NOT_UPLOADED` $\rightarrow$ `UPLOADED` $\rightarrow$ `INDEXING` $\rightarrow$ `INDEXED` $\rightarrow$ `RETRIEVAL_VERIFIED` (or `FAILED`).
    - Grounded textbook Q&A and deep research with explicit source citations and zero fabricated references.
 8. **Cloud SQL (PostgreSQL) & Firebase Authentication**:
    - Provisioned Cloud SQL PostgreSQL instance (`ai-studio-bd1fc595` in `asia-southeast1`, project `intelligent-cosine-kghtt`).
-   - Drizzle ORM schema (`users`, `documents`, `user_study_state`) with cross-device synchronization of notes, bookmarks, completed lessons, and textbook indexing metadata.
+   - Drizzle ORM schema (`users`, `documents`, `user_study_state`) holding accounts and textbook indexing metadata. **Note (corrected 2026-11-17):** cross-device synchronization of learner state (notes, bookmarks, completed lessons) is designed in this schema but is **not yet wired into the client** — the app currently keeps learner state on the device (localStorage/IndexedDB). See the audit register item FA-008.
 
 ---
 
@@ -65,7 +65,7 @@ The full-stack Express + Vite server listens on `http://0.0.0.0:3000`.
 
 ## Verification, Testing & Production Build
 
-- **Run Master Automated Test Suite** (61 assertions across 14 suites: Calculator & LaTeX Registry, MNA Solver, Math/KaTeX Security, API Security, Textbook RAG & Datasheet Separation, Syllabus Completeness, Navigation Boundaries, Technical Fact Checks, Lab Safety Gate, Anti-Generic Integrity, Study Streak, Global Search, Numerical Reliability, Curriculum Registry Integrity):
+- **Run Master Automated Test Suite** (69 assertions; count verified 2026-11-17 — run `npm run test:all` for the full 9-suite gate including syllabus, component-library, engineering, workbench, research and release-verification suites):
   ```bash
   npm test
   ```

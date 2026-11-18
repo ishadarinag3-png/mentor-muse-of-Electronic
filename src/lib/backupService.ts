@@ -21,18 +21,12 @@ export const APP_LOCALSTORAGE_KEYS: readonly string[] = [
   'elec_component_completed_lessons',
   'elec_component_bookmarks',
   'elec_component_notes',
-  // Streak (canonical) + retired UTC pair (still exported if present)
-  'elec_daily_study_streak',
-  'elec_study_streak_days',
-  'elec_last_active_date',
-  // Study time / daily telemetry
-  'elec_total_study_time_seconds',
-  'elec_daily_study_seconds_map',
-  'elec_session_study_seconds',
-  // Daily goals
-  'elec_daily_completed_lessons_by_date',
-  'elec_daily_goal_target_minutes',
-  'elec_daily_goal_target_lessons',
+  // (The streak / study-time / daily-goal keys are gone from this list:
+  // those trackers were deleted from the app, and App.tsx purges any
+  // leftover copies on startup, so they can no longer appear in a fresh
+  // export. A pre-removal backup file still restores without error —
+  // the elec_* prefix acceptance below lets its tracker values validate,
+  // and the startup purge removes them again on next load.)
   // Theme / display
   'elec_app_theme_mode',
   'elec_app_theme_preference',
@@ -104,8 +98,6 @@ const isStringArray = (v: unknown): boolean =>
 const isRecordOf = (valueCheck: (v: unknown) => boolean) => (v: unknown): boolean =>
   isRecord(v) && Object.values(v).every(valueCheck);
 
-const isNumberString = (raw: string): boolean => /^\d+$/.test(raw.trim());
-
 const KEY_VALIDATORS: Record<string, (raw: string) => boolean> = {
   elec_completed_lessons: (raw) => parsesTo(raw, isStringArray),
   elec_component_completed_lessons: (raw) => parsesTo(raw, isStringArray),
@@ -125,17 +117,6 @@ const KEY_VALIDATORS: Record<string, (raw: string) => boolean> = {
     ),
   elec_last_read_pages: (raw) =>
     parsesTo(raw, isRecordOf((v) => typeof v === 'number' && Number.isFinite(v))),
-  elec_daily_study_streak: (raw) =>
-    parsesTo(raw, (v) => isRecord(v) && typeof v.currentStreak === 'number'),
-  elec_study_streak_days: isNumberString,
-  elec_last_active_date: (raw) => /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()),
-  elec_total_study_time_seconds: isNumberString,
-  elec_session_study_seconds: isNumberString,
-  elec_daily_study_seconds_map: (raw) =>
-    parsesTo(raw, isRecordOf((v) => typeof v === 'number' && Number.isFinite(v))),
-  elec_daily_completed_lessons_by_date: (raw) => parsesTo(raw, isRecordOf(isStringArray)),
-  elec_daily_goal_target_minutes: isNumberString,
-  elec_daily_goal_target_lessons: isNumberString,
   elec_app_theme_mode: (raw) => ['dark', 'light', 'knight'].includes(raw.trim()),
   elec_app_theme_preference: (raw) => ['dark', 'light', 'knight', 'system'].includes(raw.trim()),
   elec_screen_scale_mode: (raw) =>

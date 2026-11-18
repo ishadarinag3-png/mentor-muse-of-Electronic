@@ -21,9 +21,9 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
       'Measure circuit voltage and current accurately using a digital multimeter (DMM) without blowing the fuse.',
       'Diagnose common circuit faults including open circuits, short circuits, and thermal drift.'
     ],
-    prerequisites: ['Basic algebra', 'Concept of electric charge and Coulombs'],
+    prerequisites: ['ch1-electric-charge'],
     intuitionAnalogy: 'Think of voltage as water pressure produced by a pump, current as the volumetric flow rate of water (liters per second) moving through a pipe, and resistance as a constriction or valve in the pipe. Increasing pressure increases flow; constricting the pipe reduces flow.',
-    microscopicPhysics: 'In metallic conductors, valence electrons form a delocalized "electron sea". When an electric field (E = V/L) is applied across a wire, electrons accelerate and collide inelasticly with the vibrating lattice ions with a mean free time τ. The resulting average drift velocity vd = μ × E creates macroscopic current I = n × q × A × vd.',
+    microscopicPhysics: 'In metallic conductors, valence electrons form a delocalized "electron sea". When an electric field (E = V/L) is applied across a wire, electrons accelerate and collide inelasticly with the vibrating lattice ions with a mean free time τ. The resulting average drift velocity vd = µ × E creates macroscopic current I = n × q × A × vd.',
     coreTheory: "Ohm's law states that for a conductor at constant temperature, the current is directly proportional to the potential difference across it. If resistance remains constant regardless of applied voltage, the device is considered 'ohmic'.",
     mathematicalModel: [
       {
@@ -36,8 +36,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'I', meaning: 'Current', unit: 'Amperes (A)' },
           { symbol: 'R', meaning: 'Resistance', unit: 'Ohms (Ω)' }
         ],
-        workedSubstitution: 'V = (0.02 A) * (220 Ω) = 4.4 V',
-        result: '4.4 V',
+        workedSubstitution: 'V = (0.022 A) * (150 Ω) = 3.3 V',
+        result: '3.3 V',
         calculatorFormulaId: 'ohms_law_v'
       },
       {
@@ -48,8 +48,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'P', meaning: 'Power Dissipated', unit: 'Watts (W)' }
         ],
-        workedSubstitution: 'P = (0.02 A)^2 * (220 Ω) = 0.088 W (88 mW)',
-        result: '88 mW',
+        workedSubstitution: 'P = (0.022 A)^2 * (150 Ω) = 0.0726 W (72.6 mW)',
+        result: '72.6 mW',
         calculatorFormulaId: 'power_i2r'
       }
     ],
@@ -252,7 +252,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
       'Model a voltage divider as a Thévenin equivalent voltage source and resistance.',
       'Design buffered voltage references using operational amplifiers.'
     ],
-    prerequisites: ["Ohm's Law", 'Series Resistor Circuits'],
+    prerequisites: ['lesson-ohms-law', 'ch3_l4_series_circuits'],
     intuitionAnalogy: 'Imagine two pipes in series draining a reservoir. The pressure at the junction between them depends on the ratio of how restrictive each pipe is. If the second pipe is very narrow compared to the first, almost the full reservoir pressure appears at the junction.',
     microscopicPhysics: 'In a series string of resistors, the same electron drift current passes sequentially through each resistive element. By Ohm’s Law, the potential drop across each resistor is directly proportional to its resistance value.',
     coreTheory: 'For two resistors R1 and R2 connected in series across supply Vin, the open-circuit output voltage across R2 is: Vout = Vin × [ R2 / (R1 + R2) ]. However, attaching a load resistance RL creates a parallel equivalent R2||RL, pulling the output voltage down.',
@@ -267,8 +267,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'R1', meaning: 'Upper Series Resistor', unit: 'Ω' },
           { symbol: 'R2', meaning: 'Lower Branch Resistor', unit: 'Ω' }
         ],
-        workedSubstitution: 'Vout = 10 V * (10 kΩ / (10 kΩ + 10 kΩ)) = 5.0 V',
-        result: '5.0 V',
+        workedSubstitution: 'Vout = 12 V * (3.3 kΩ / (8.70 kΩ + 3.3 kΩ)) = 3.3 V',
+        result: '3.3 V',
         calculatorFormulaId: 'voltage_divider'
       },
       {
@@ -279,8 +279,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'Rth', meaning: 'Equivalent Output Resistance', unit: 'Ω' }
         ],
-        workedSubstitution: 'Rth = (10 kΩ * 10 kΩ) / (10 kΩ + 10 kΩ) = 5.0 kΩ',
-        result: '5.0 kΩ'
+        workedSubstitution: 'Rth = (8.70 kΩ * 3.3 kΩ) / (8.70 kΩ + 3.3 kΩ) = 2.39 kΩ',
+        result: '2.39 kΩ'
       }
     ],
     derivationSteps: [
@@ -452,7 +452,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     level: 'LEVEL_2_CIRCUITS',
     moduleTitle: 'Module 2: Reactive AC Circuits',
     title: 'RC Filters, Time Constants & Frequency Response',
-    shortDescription: 'Analyze single-pole low-pass and high-pass RC networks in both time-domain (transient τ) and frequency-domain (Bode cutoff fc).',
+    shortDescription: 'Analyze single-pole low-pass RC networks in both time-domain (transient τ) and frequency-domain (Bode cutoff fc).',
     estimatedMinutes: 30,
     learningObjectives: [
       'Calculate the RC time constant τ and charging/discharging curves.',
@@ -460,10 +460,10 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
       'Interpret Bode magnitude and phase shift characteristics.',
       'Design anti-aliasing filters and debounce circuits for hardware switches.'
     ],
-    prerequisites: ["Ohm's Law", 'Capacitor Fundamentals', 'Complex Impedance'],
+    prerequisites: ['lesson-ohms-law', 'lesson-voltage-dividers'],
     intuitionAnalogy: 'Think of a capacitor as an elastic diaphragm in a pipe. At very slow oscillations (low frequencies), the diaphragm moves back and forth easily without letting fluid pass continuously (blocking DC). At very fast oscillations (high frequencies), the diaphragm rapidly absorbs pressure changes, behaving like an open conduit.',
     microscopicPhysics: 'When voltage across a capacitor changes, dielectric polarization and displacement current flow: I = C (dV/dt). High frequencies correspond to rapid voltage changes, allowing high displacement currents with minimal impedance (Xc = 1 / ωC).',
-    coreTheory: 'An RC low-pass filter passes low frequencies while attenuating frequencies above cutoff fc = 1 / (2πRC) at a rate of -20 dB/decade. At fc, the output amplitude is attenuated to 70.7% (-3dB) and lags by 45°.',
+    coreTheory: 'Decibels, used throughout this lesson: gain in decibels is dB = 10·log₁₀(P₂/P₁), which for voltages across equal impedances is dB = 20·log₁₀(V₂/V₁). So −3 dB means half the power, which is 0.707× the amplitude (1/√2). An RC low-pass filter passes low frequencies while attenuating frequencies above cutoff fc = 1 / (2πRC) at a rate of -20 dB/decade (each tenfold increase in frequency divides the amplitude by 10, i.e. −20 dB). At fc, the output amplitude is attenuated to 70.7% (-3dB) and lags by 45°.',
     mathematicalModel: [
       {
         id: 'eq-tau',
@@ -475,8 +475,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'R', meaning: 'Resistance', unit: 'Ω' },
           { symbol: 'C', meaning: 'Capacitance', unit: 'Farads (F)' }
         ],
-        workedSubstitution: 'τ = (10 kΩ) * (100 nF) = 1.0 ms',
-        result: '1.0 ms',
+        workedSubstitution: 'τ = (15.9 kΩ) * (10 nF) = 159 µs',
+        result: '159 µs',
         calculatorFormulaId: 'rc_time_constant'
       },
       {
@@ -487,8 +487,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'fc', meaning: 'Cutoff Frequency', unit: 'Hertz (Hz)' }
         ],
-        workedSubstitution: 'fc = 1 / (2 * π * 10 kΩ * 100 nF) = 159.15 Hz',
-        result: '159.2 Hz',
+        workedSubstitution: 'fc = 1 / (2 * π * 15.9 kΩ * 10 nF) = 1001 Hz (≈ 1.0 kHz)',
+        result: '1001 Hz',
         calculatorFormulaId: 'rc_cutoff'
       }
     ],
@@ -664,7 +664,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
       'Understand Gain-Bandwidth Product (GBWP) limitations and slew rate.',
       'Troubleshoot real-world op-amp circuits including rail saturation and parasitic oscillations.'
     ],
-    prerequisites: ["Ohm's Law", 'Voltage Dividers', 'KCL / KVL'],
+    prerequisites: ['lesson-ohms-law', 'lesson-voltage-dividers', 'ch3_l9_kirchhoff_current_law', 'ch3_l10_kirchhoff_voltage_law'],
     intuitionAnalogy: 'Think of an op-amp with negative feedback as a diligent cruise control system. It continuously measures the difference between its two inputs (the setpoint and current speed) and adjusts its output throttle with enormous effort until the difference is driven precisely to zero.',
     microscopicPhysics: 'An operational amplifier contains an internal high-gain differential transistor pair. With open-loop gain Aol exceeding 100,000 (100 dB), any tiny differential voltage (V+ - V-) is magnified until the negative feedback loop forces V- to match V+ within microvolts.',
     coreTheory: 'The Two Golden Rules for Op-Amps in Negative Feedback:\n1. Virtual Short: The output drives to maintain V+ ≈ V- (differential input voltage is 0V).\n2. Zero Input Current: High input impedance means I+ = I- = 0.',
@@ -680,8 +680,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
           { symbol: 'Rf', meaning: 'Feedback Resistor', unit: 'Ω' },
           { symbol: 'Rin', meaning: 'Input Resistor', unit: 'Ω' }
         ],
-        workedSubstitution: 'Vout = -(0.5 V) * (100 kΩ / 10 kΩ) = -5.0 V',
-        result: '-5.0 V',
+        workedSubstitution: 'Vout = -(0.25 V) * (100 kΩ / 10 kΩ) = -2.50 V',
+        result: '-2.50 V',
         calculatorFormulaId: 'opamp_inverting'
       },
       {
@@ -692,8 +692,8 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         variables: [
           { symbol: 'Av', meaning: 'Voltage Gain', unit: 'V/V' }
         ],
-        workedSubstitution: 'Vout = (0.5 V) * (1 + 100 kΩ / 10 kΩ) = +5.5 V',
-        result: '+5.5 V'
+        workedSubstitution: 'Vout = (0.25 V) * (1 + 100 kΩ / 10 kΩ) = +2.75 V',
+        result: '+2.75 V'
       }
     ],
     derivationSteps: [
@@ -786,12 +786,14 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'Always install 0.1 µF ceramic bypass capacitors directly adjacent to the V+ and V- supply pins to prevent high-frequency oscillation.',
-      'Observe output voltage swing limitations: Standard non-rail-to-rail op-amps (e.g. LM741, LM358) cannot swing closer than ~1.5V to their supply rails.'
+      'Observe output voltage swing limitations: An LM358\'s output can swing to within a few millivolts of its negative rail (5 mV typ, 20 mV max) but stays about 1.5 V short of its positive rail.',
+      'LM741 output swing (Texas Instruments LM741 datasheet SNOSC25D, §6.5): on ±15 V supplies the output swing is ±12 V min / ±14 V typ with a load of RL ≥ 10 kΩ, and ±10 V min / ±13 V typ with RL ≥ 2 kΩ — so an LM741 stays at least about 3 V short of each rail into a light load (5 V short guaranteed into 2 kΩ), and about 1–2 V short typically.'
     ],
     measurementProcedure: {
       tool: 'OSCILLOSCOPE',
       steps: [
         'Power op-amp with clean ±12V rails.',
+        'Build the inverting amplifier with Rin = 10 kΩ, Rf = 100 kΩ (gain −10, as in the worked example).',
         'Inject a 1 kHz, 100 mVpp sine wave into Vin.',
         'Measure Vout on Channel 2: Verify 1.0 Vpp output amplitude with 180° phase inversion.'
       ],

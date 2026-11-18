@@ -84,7 +84,7 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
     type: 'SCHEMATIC',
     asciiDiagram: `  +24V Supply Rail ---------[ Node A: V_A = +24.0 V ]
                                     |
-                                  [ R1 = 10k ]  --> Voltage Drop: V_R1 = 24V - 8V = 16.0V
+                                  [ R1 = 16k ]  --> Voltage Drop: V_R1 = 24V - 8V = 16.0V
                                     |
                             [ Node B: V_B = +8.0 V ]
                                     |
@@ -144,7 +144,7 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
       kind: "DIAGRAM",
       placement: "MECHANISM",
       title: "Every node, measured against ground",
-      caption: "The headline schematic of this lesson: a 24 V rail feeding R1 (10 kΩ) and R2 (8 kΩ) in series. Node A sits at +24.0 V, node B at +8.0 V and node C is the ground datum itself — so the drop across R1 is the difference, 24.0 − 8.0 = 16.0 V, and swapping the meter probes between A and B flips the sign.",
+      caption: "The headline schematic of this lesson: a 24 V rail feeding R1 (16 kΩ) and R2 (8 kΩ) in series. Node A sits at +24.0 V, node B at +8.0 V and node C is the ground datum itself — so the drop across R1 is the difference, 24.0 − 8.0 = 16.0 V, and swapping the meter probes between A and B flips the sign.",
       primary: true,
       diagramId: "ch1-d-node-potentials",
     },

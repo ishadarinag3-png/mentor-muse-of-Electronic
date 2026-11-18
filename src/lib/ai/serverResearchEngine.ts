@@ -86,6 +86,9 @@ export async function executeResearchQuery(
   let webSynthesis = '';
   let providerUsed = 'Local Deterministic Engineering Engine';
   let modelUsed = 'Deterministic Verified Rules';
+  // P1.8: track how the answer was actually produced, so the session can be
+  // labelled honestly (see ResearchSession.retrievalState).
+  let retrievalState: ResearchSession['retrievalState'] = 'LOCAL_ONLY';
 
   const ai = getSecureGeminiClient();
   if (ai) {
@@ -155,6 +158,8 @@ CRITICAL RULES:
       }
       const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks ??
         []) as unknown as GroundingChunkLike[];
+      // The call only counts as grounded if it actually retrieved sources.
+      retrievalState = groundingChunks.some((c) => c.web?.uri) ? 'GROUNDED_WEB' : 'UNGROUNDED_MODEL';
       groundingChunks.forEach((chunk, i: number) => {
         if (chunk.web?.uri) {
           const urlInfo = classifySourceUrl(chunk.web.uri, chunk.web.title);
@@ -179,6 +184,7 @@ CRITICAL RULES:
             : '';
       console.warn('Gemini research generation fallback triggered:', redactSensitiveInfo(errMessage));
       providerUsed = 'Local Deterministic Engineering Engine (Fallback)';
+      retrievalState = 'GROUNDED_CALL_FAILED';
       webSynthesis = '';
     }
   }
@@ -251,7 +257,25 @@ CRITICAL RULES:
     claims,
     provider: providerUsed,
     model: modelUsed,
-    verificationState: hasAuthoritative ? (conflicts.length > 0 ? 'CONFLICTING' : 'VERIFIED') : 'SOURCE_SUPPORTED'
+    retrievalState,
+    // P1.8 honest session labelling: 'VERIFIED' is reserved for a live grounded
+    // answer backed by the local authoritative datasheet store. A response
+    // with no sources, an ungrounded model answer, or a failed grounded call
+    // (local fallback) is labelled INFERRED — never verified/sourced. A purely
+    // local answer backed by the local datasheet store is SOURCE_SUPPORTED,
+    // with the provider string and retrievalState making the locality visible.
+    verificationState:
+      conflicts.length > 0
+        ? 'CONFLICTING'
+        : retrievalState === 'GROUNDED_CALL_FAILED' || retrievalState === 'UNGROUNDED_MODEL' || sources.length === 0
+          ? 'INFERRED'
+          : retrievalState === 'GROUNDED_WEB'
+            ? hasAuthoritative
+              ? 'VERIFIED'
+              : 'SOURCE_SUPPORTED'
+            : hasAuthoritative
+              ? 'SOURCE_SUPPORTED'
+              : 'INFERRED'
   };
 
   return {
@@ -336,7 +360,7 @@ ${c.safetyWarnings.length > 0 ? `- **Safety Alerts:**\n  ${c.safetyWarnings.map(
 ### 9. SOURCE EVIDENCE & PROVENANCE
 - **Source Document:** ${primaryDatasheet.manufacturer} Published Datasheet (${primaryDatasheet.revision || 'Official'})
 - **Source URL:** [${primaryDatasheet.sourceURL}](${primaryDatasheet.sourceURL})
-- **Extraction Status:** VERIFIED (Exact table values and test conditions preserved)
+- **Extraction Status:** LOCAL STORE RECORD — values transcribed from the manufacturer datasheet into this app's local store (table values and test conditions preserved); not retrieved live for this query.
 
 ### 10. WARNINGS / UNCERTAINTIES
 ${conflicts.length > 0 ? conflicts.map((cf) => `⚠️ **Specification Conflict:** ${cf.difference} ${cf.verifiedConclusion}`).join('\n') : 'No conflicting manufacturer variants detected for this exact part number.'}`;
@@ -350,8 +374,10 @@ ${conflicts.length > 0 ? conflicts.map((cf) => `⚠️ **Specification Conflict:
 ### 2. CORE ENGINEERING PRINCIPLES
 Electronics engineering concepts are derived from foundational electromagnetic physical laws (Maxwell, Kirchhoff, Ohm) and quantum semiconductor physics.
 
-### 3. VERIFIED REFERENCES
-- Authoritative reference textbooks (Horowitz & Hill *The Art of Electronics*, Scherz & Monk *Practical Electronics for Inventors*).
+*Provenance: this answer was generated locally from general engineering knowledge — no datasheet or web source was retrieved for this query, so treat specific values as unverified until checked against a manufacturer document.*
+
+### 3. GENERAL REFERENCES (NOT RETRIEVED FOR THIS QUERY)
+- Reference textbooks (Horowitz & Hill *The Art of Electronics*, Scherz & Monk *Practical Electronics for Inventors*).
 - Official industry standards (JEDEC, IPC, IEEE).
 
 ### 4. RECOMMENDATIONS
