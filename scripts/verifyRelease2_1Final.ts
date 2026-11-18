@@ -72,7 +72,15 @@ async function main() {
 
   const assetsDir = path.resolve(process.cwd(), 'dist/assets');
   const assetFiles = fs.readdirSync(assetsDir);
-  const mainIndexJs = assetFiles.find((f) => /^index-.*\.js$/.test(f));
+  // The entry chunk is the index-*.js that dist/index.html actually loads.
+  // Lazy chapter chunks built from chapters/*/index.ts share the index-*.js
+  // name pattern (diodes, BJT, ...), so a bare readdir find() can pick a lazy
+  // chunk instead of the entry — select via the HTML reference (P2B.3-BJT fix;
+  // every assertion below is unchanged).
+  const htmlEntryMatch = distHtml.match(/assets\/(index-[^"']+\.js)/);
+  const mainIndexJs =
+    (htmlEntryMatch && assetFiles.includes(htmlEntryMatch[1]) ? htmlEntryMatch[1] : undefined) ||
+    assetFiles.find((f) => /^index-.*\.js$/.test(f));
   assert(mainIndexJs, 'Main index-*.js must exist in dist/assets');
 
   const mainJsContent = fs.readFileSync(path.join(assetsDir, mainIndexJs), 'utf8');
