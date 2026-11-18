@@ -227,15 +227,6 @@ export const LESSON_13_ATOMIC_PHYSICS_TO_CIRCUITS: CurriculumLesson = {
       'Details electrons reaching the semiconductor LED p-n junction, traversing the depletion field, and recombining with valence holes across the bandgap E_g to emit optical photons of energy E = h·f.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics (3rd Edition)',
-      author: 'Horowitz & Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 1,
-      sectionTitle: '1.1 Overview: Physical Principles to Circuit Laws'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਐਟਮ ਦੇ ਨਿਊਕਲੀਅਸ ਅਤੇ ਵੈਲੈਂਸ ਇਲੈਕਟ੍ਰੌਨਾਂ ਤੋਂ ਲੈ ਕੇ ਕੂਲੰਬ ਫੋਰਸ, ਇਲੈਕਟ੍ਰਿਕ ਫੀਲਡ, ਵੋਲਟੇਜ, ਡਰੂਡ ਡ੍ਰਿਫਟ, ਕੰਡਕਟਰ, ਇੰਸੂਲੇਟਰ ਅਤੇ ਸੈਮੀਕੰਡਕਟਰ ਮਿਲ ਕੇ ਪੂਰੇ ਇਲੈਕਟ੍ਰੋਨਿਕਸ ਸਰਕਟ ਦਾ ਨਿਰਮਾਣ ਕਰਦੇ ਹਨ। ਜਦੋਂ ਹਾਈ ਸਪੀਡ ਜਾਂ ਹਾਈ ਪਾਵਰ ਸਰਕਟਾਂ ਵਿੱਚ ਆਮ ਸਰਕਟ ਥਿਊਰੀ ਫੇਲ੍ਹ ਹੁੰਦੀ ਹੈ, ਤਾਂ ਇਹ ਬੁਨਿਆਦੀ ਭੌਤਿਕ ਵਿਗਿਆਨ ਹੀ ਸਮੱਸਿਆ ਨੂੰ ਹੱਲ ਕਰਨ ਵਿੱਚ ਕੰਮ ਆਉਂਦਾ ਹੈ।'
 };

@@ -18,22 +18,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '03 Circuit Analysis', '05 Operational Amplifiers'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-03-circuit-analysis', 'folder-05-operational-amplifiers'],
     relatedComponents: ['Precision Shunts (0.01Ω 0.1%)', 'Instrumentation Amp (INA128)', 'Wheatstone Strain Gauges', '10X Passive Probes'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 8: Low-Noise Techniques & Precision Instrumentation',
-        isVerified: true
-      },
-      {
-        bookId: 'learning-the-art-of-electronics',
-        title: 'Learning the Art of Electronics',
-        author: 'Thomas C. Hayes & Paul Horowitz',
-        relevanceNote: 'Class 1 & 2: Real Laboratory Instruments & Probing Caveats',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'wheatstone_bridge', name: 'Wheatstone Bridge Differential Output', equation: 'Vout = Vin * (R3/(R3+R4) - R2/(R1+R2))', description: 'Calculates small bridge offset from sensor resistance change' }
     ],
@@ -244,22 +229,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '03 Circuit Analysis', '05 Operational Amplifiers', '09 Microcontrollers & Embedded Systems'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-03-circuit-analysis', 'folder-05-operational-amplifiers', 'folder-09-microcontrollers'],
     relatedComponents: ['L298N / DRV8833 H-Bridge', 'BLDC Motor + Hall Sensors', 'Rotary Optical Encoders', 'MPU6050 Gyro/Accel', 'Op-Amp PID Networks'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 4: Feedback and Operational Amplifiers (Stability, Phase Margin, Compensation)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 15: Motors and Actuators (DC, Servos, Steppers, Brushless)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'propagation_delay', name: 'PID Loop Update Period & Latency Budget', equation: 'T_loop <= 1 / (10 * f_system_bandwidth)', description: 'Calculates maximum allowable digital control loop execution interval' }
     ],
@@ -467,15 +437,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '07 Digital Electronics', '08 Computer Hardware & Digital Systems'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-07-digital-electronics', 'folder-08-computer-hardware'],
     relatedComponents: ['Xilinx Artix-7 / Spartan-7', 'Gowin GW1N FPGA', 'Lattice iCE40UP5K', '25MHz Low-Jitter Oscillator'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 10 & 11: Programmable Logic Devices (FPGAs, CPLDs, Timing Margins, Metastability)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'propagation_delay', name: 'FPGA Setup & Hold Slack Calculation', equation: 'Slack_setup = T_clk - (T_cq + T_comb + T_setup)', description: 'Evaluates positive or negative timing slack for Static Timing Analysis' }
     ],
@@ -687,22 +649,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '05 Operational Amplifiers', '07 Digital Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-05-operational-amplifiers', 'folder-07-digital-electronics'],
     relatedComponents: ['ADS1115 16-Bit I2C ADC', 'MCP4725 12-Bit DAC', 'Precision Voltage Reference (REF5025)', 'R-2R Resistor Network'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 13: Digital Meets Analog (ADCs, DACs, Quantization, Sampling, Mixed-Signal Grounding)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 12: Digital Electronics (A/D and D/A Converters, R-2R Ladders)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'adc_snr_enob', name: 'Theoretical ADC SNR & ENOB', equation: 'SNR_dB = 6.02 * N + 1.76; ENOB = (SINAD - 1.76) / 6.02', description: 'Calculates ideal quantization noise floor and effective number of bits' }
     ],
@@ -905,22 +852,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '04 Analog Electronics', '05 Operational Amplifiers'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-04-analog-electronics', 'folder-05-operational-amplifiers'],
     relatedComponents: ['Silicon PIN Photodiode (BPW34)', 'Optocoupler (6N137 High-Speed)', 'Red Laser Diode (650nm)', 'TOSLINK Fiber Transmitter/Receiver'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 12: Photodiodes, Phototransistors & Transimpedance Amplifiers',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 5: Optoelectronics (LEDs, Photodiodes, Solar Cells, Optocouplers, Fiber Optics)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'photodiode_responsivity', name: 'Photodiode Photocurrent (Iph = R_resp * P_opt)', equation: 'Iph = R * P_opt', description: 'Calculates generated photocurrent from incident optical power' }
     ],

@@ -214,16 +214,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Concludes $V_{\\text{in}} = V_{\\text{ref}} (T_2 / T_1)$, proving accuracy depends purely on the precision voltage reference and clock timer ratio.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 7: Operational Amplifiers and Integrators',
-        pageNumber: 520,
-        sectionTitle: '7.8 Integrating ADCs and Multimeters'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਮਲਟੀਮੀਟਰ ਦੀ ਬਣਤਰ ਅਤੇ ਸੁਰੱਖਿਆ (DMM Architecture): ਮਲਟੀਮੀਟਰ ਵਿੱਚ ਵੋਲਟੇਜ ਲਈ 10 MΩ ਦਾ ਉੱਚਾ ਰਸਿਸਟੈਂਸ ਅਤੇ ਕਰੰਟ ਲਈ ਮਿਲੀ-ਓਹਮ ਸ਼ੰਟ ਹੁੰਦਾ ਹੈ। ਕਦੇ ਵੀ ਰੈੱਡ ਪ੍ਰੋਬ ਨੂੰ 10A ਜੈਕ ਵਿੱਚ ਲਗਾ ਕੇ ਵੋਲਟੇਜ ਨਾ ਮਿਣੋ, ਕਿਉਂਕਿ ਇਹ ਡੈੱਡ ਸ਼ਾਰਟ ਸਰਕਟ ਬਣਾ ਦਿੰਦਾ ਹੈ ਜਿਸ ਨਾਲ ਮੀਟਰ ਦਾ ਫਿਊਜ਼ ਉੱਡ ਜਾਂਦਾ ਹੈ ਜਾਂ ਅੱਗ ਲੱਗ ਸਕਦੀ ਹੈ।'
   },
   {
@@ -420,16 +411,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Explains that when $R_{\\text{th}}$ is comparable to $R_m$ (e.g. mega-ohm dividers), $V_{\\text{measured}}$ is significantly lower than $V_{\\text{th}}$, requiring active buffering.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 15,
-        sectionTitle: '1.4 Voltage Dividers and Meter Loading'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਵੋਲਟਮੀਟਰ ਲੋਡਿੰਗ ਅਤੇ True-RMS (Meter Loading): ਵੋਲਟਮੀਟਰ ਹਮੇਸ਼ਾ ਪੈਰਲਲ ਵਿੱਚ ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ। ਜੇਕਰ ਸਰਕਟ ਦਾ ਆਪਣਾ ਰਸਿਸਟੈਂਸ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੋਵੇ (ਜਿਵੇਂ 10 MΩ), ਤਾਂ ਮੀਟਰ ਦਾ ਅੰਦਰੂਨੀ ਰਸਿਸਟੈਂਸ ($R_m = 10\\text{ M}\\Omega$) ਸਰਕਟ ਨੂੰ ਲੋਡ ਕਰ ਦਿੰਦਾ ਹੈ ਅਤੇ ਵੋਲਟੇਜ ਘੱਟ ਦਿਖਾਉਂਦਾ ਹੈ। ਗੈਰ-ਸਾਈਨਸੌਇਡਲ (PWM/ਡਿਮਰ) ਵੇਵਫਾਰਮਾਂ ਲਈ ਹਮੇਸ਼ਾ True-RMS ਮੀਟਰ ਵਰਤਣਾ ਚਾਹੀਦਾ ਹੈ।'
   },
   {
@@ -632,16 +614,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Method 2: Using a non-contact Hall-effect current clamp probe or an active op-amp feedback virtual-ground current amplifier (transimpedance current profiler).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 17,
-        sectionTitle: '1.4.2 Ammeters and Burden Voltage'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਕਰੰਟ ਮਾਪਣ ਦੀ ਵਿਧੀ ਅਤੇ ਬਰਡਨ ਵੋਲਟੇਜ (Current & Burden Voltage): ਕਰੰਟ ਮਿਣਨ ਲਈ ਸਰਕਟ ਨੂੰ ਤੋੜ ਕੇ ਮਲਟੀਮੀਟਰ ਨੂੰ ਸੀਰੀਜ਼ (Series) ਵਿੱਚ ਜੋੜਨਾ ਪੈਂਦਾ ਹੈ। ਮੀਟਰ ਦੇ ਅੰਦਰਲੇ ਸ਼ੰਟ ਰਸਿਸਟਰ ਕਾਰਨ ਕੁਝ ਵੋਲਟੇਜ ਡਿੱਗਦੀ ਹੈ ਜਿਸ ਨੂੰ "Burden Voltage" ਕਹਿੰਦੇ ਹਨ। ਘੱਟ ਵੋਲਟੇਜ ਵਾਲੇ (ਜਿਵੇਂ 1.8V ਜਾਂ 3.3V) ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰ ਸਰਕਟਾਂ ਵਿੱਚ ਇਹ ਵੋਲਟੇਜ ਡ੍ਰੌਪ ਸਿਸਟਮ ਨੂੰ ਰੀਸੈੱਟ ਕਰ ਸਕਦਾ ਹੈ।'
   },
   {
@@ -839,16 +812,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Concludes $V_{\\text{sense}} = V_x = I_{\\text{force}} \\cdot R_x$, proving $R_x = V_{\\text{sense}} / I_{\\text{force}}$ with zero lead resistance error.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 18,
-        sectionTitle: '1.4.3 Four-Wire (Kelvin) Resistance Measurements'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: '4-ਵਾਇਰ ਕੈਲਵਿਨ ਰਸਿਸਟੈਂਸ ਮਾਪਣ ਵਿਧੀ (Kelvin Sensing): ਆਮ 2-ਵਾਇਰ ਮੀਟਰ ਨਾਲ ਛੋਟੇ ਰਸਿਸਟਰ (ਜਿਵੇਂ 0.05 Ω ਸ਼ੰਟ) ਮਿਣਨ ਵੇਲੇ ਟੈਸਟ ਲੀਡਾਂ ਦਾ ਆਪਣਾ ਰਸਿਸਟੈਂਸ (0.5 Ω) ਜੁੜ ਕੇ 1000% ਗਲਤੀ ਪੈਦਾ ਕਰਦਾ ਹੈ। 4-ਵਾਇਰ ਕੈਲਵਿਨ ਸਿਸਟਮ ਵਿੱਚ ਕਰੰਟ ਲੰਘਾਉਣ (Force) ਅਤੇ ਵੋਲਟੇਜ ਮਿਣਨ (Sense) ਲਈ ਵੱਖਰੀਆਂ ਤਾਰਾਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਜਿਸ ਨਾਲ ਲੀਡਾਂ ਦਾ ਰਸਿਸਟੈਂਸ ਬਿਲਕੁਲ ਖਤਮ ਹੋ ਜਾਂਦਾ ਹੈ।'
   },
   {
@@ -1058,16 +1022,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
         'Explains that standard glass fuses shatter and sustain plasma arcs under high energy, whereas HRC ceramic fuses contain silica sand that instantly melts into non-conductive glass, quenching 10,000A to 20,000A arcs within microseconds.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 7: Operational Amplifiers and Multimeters',
-        pageNumber: 525,
-        sectionTitle: '7.9 Multimeter Safety and CAT Ratings'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਬਿਜਲਈ ਸੁਰੱਖਿਆ ਅਤੇ CAT ਰੇਟਿੰਗ (Electrical Safety & CAT Ratings): IEC 61010 ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਮੀਟਰਾਂ ਦੀਆਂ 4 ਸ਼੍ਰੇਣੀਆਂ ਹੁੰਦੀਆਂ ਹਨ: CAT I (ਇਲੈਕਟ੍ਰਾਨਿਕਸ), CAT II (ਘਰੇਲੂ ਉਪਕਰਨ), CAT III (ਇੰਡਸਟਰੀਅਲ ਪੈਨਲ), ਅਤੇ CAT IV (ਮੇਨ ਗਰਿੱਡ/ਮੀਟਰ)। ਹਾਈ-ਵੋਲਟੇਜ ਪੈਨਲਾਂ ’ਤੇ ਸਸਤੇ ਮੀਟਰ ਵਰਤਣ ਨਾਲ ਆਰਕ ਫਲੈਸ਼ (Arc Flash) ਧਮਾਕਾ ਹੋ ਸਕਦਾ ਹੈ। ਮਲਟੀਮੀਟਰਾਂ ਵਿੱਚ ਹਮੇਸ਼ਾ ਰੇਤ ਨਾਲ ਭਰੇ HRC ਵਸਰਾਵਿਕ (Ceramic) ਫਿਊਜ਼ ਵਰਤੇ ਜਾਣੇ ਚਾਹੀਦੇ ਹਨ, ਕਦੇ ਵੀ ਕੱਚ ਦੇ ਫਿਊਜ਼ ਨਹੀਂ।'
   }
 ];

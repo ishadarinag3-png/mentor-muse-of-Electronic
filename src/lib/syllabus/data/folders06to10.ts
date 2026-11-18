@@ -18,22 +18,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '05 Operational Amplifiers'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-05-operational-amplifiers'],
     relatedComponents: ['Op-Amps (TL072, NE5532)', 'Film Capacitors', 'Precision Resistors'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 5: Active Filters & Oscillators',
-        isVerified: true
-      },
-      {
-        bookId: 'learning-the-art-of-electronics',
-        title: 'Learning the Art of Electronics',
-        author: 'Thomas C. Hayes & Paul Horowitz',
-        relevanceNote: 'Class 9: Active Filters and Frequency Response',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'rc_cutoff_freq', name: 'Filter Cutoff Frequency (fc = 1 / 2πRC)', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculate -3dB corner frequency' },
       { formulaId: 'cap_reactance', name: 'Capacitive Reactance (Xc = 1 / 2πfC)', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Determine impedance at test frequency' }
@@ -427,22 +412,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations'],
     prerequisiteFolderIds: ['folder-01-foundations'],
     relatedComponents: ['74HC00 Quad NAND', '74HC08 Quad AND', '74HC04 Hex Inverter', '74HC74 Dual D-Flip-Flop', '74HC595 Shift Register'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 10: Digital Logic & Chapter 11: Logic Interfacing',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 12: Digital Electronics (Gates, Flip-Flops, Counters, Displays)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'propagation_delay', name: 'Digital Timing Budget', equation: 'T_clock >= T_cq + T_comb + T_setup', description: 'Calculates maximum reliable clock frequency' }
     ],
@@ -823,15 +793,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     prerequisites: ['07 Digital Electronics'],
     prerequisiteFolderIds: ['folder-07-digital-electronics'],
     relatedComponents: ['74HC181 ALU', '62256 32Kx8 Static RAM', '28C64 EEPROM', 'Z80 / 6502 Microprocessors'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 11: Logic Interfacing, Buses, Memory & Microprocessor Architecture',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'propagation_delay', name: 'Bus Timing & Setup/Hold Budget', equation: 'T_clk >= T_co + T_comb + T_setup', description: 'Evaluate bus transfer timing margins' }
     ],
@@ -1208,22 +1170,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '07 Digital Electronics', '08 Computer Hardware & Digital Systems'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-07-digital-electronics', 'folder-08-computer-hardware'],
     relatedComponents: ['ATmega328P', 'STM32F401 / STM32F103 (BluePill)', 'ESP32-WROOM', 'Logic Level Shifter', '0.1µF Decoupling Caps'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 13: Microcontrollers (Atmel AVR, PIC, Arduino)',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 12: Microcontrollers and Real-Time Embedded Interfacing',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'i2c_pullup', name: 'I2C Bus Pull-Up Sizing (Rp_min & Rp_max)', equation: 'Rp_max = tr / (0.8473 * Cb)', description: 'Calculates acceptable pull-up resistor range based on bus capacitance' }
     ],
@@ -1635,22 +1582,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '04 Analog Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-04-analog-electronics'],
     relatedComponents: ['IRFZ44N / IRLZ44N MOSFET', 'IR2104 Gate Driver IC', 'Schottky Diode (SS34, 1N5822)', 'Toroidal Inductor (100µH 3A)', 'Low-ESR Electrolytic Caps'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 11: Power Electronics (Thyristors, TRIACs, Switching Regulators, Thermal Heatsinking)',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 9: Power Conversion & Switching Regulators',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'buck_duty_cycle', name: 'Buck Converter Duty Cycle (D = Vout / Vin)', equation: 'D = Vout / Vin', description: 'Calculates continuous conduction mode switching duty cycle' },
       { formulaId: 'thermal_resistance', name: 'Junction Temperature Rise (Tj = Ta + Pd × RthJA)', equation: 'Tj = Ta + (Pd * RthJA)', description: 'Evaluates silicon junction temperature and heatsink requirement' }

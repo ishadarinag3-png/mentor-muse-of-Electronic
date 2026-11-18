@@ -217,26 +217,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         'Recommended minimum wattage rating with 2x derating = 150 mW (e.g. 1/4W / 250 mW resistor)'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-inventors',
-        bookTitle: 'Practical Electronics for Inventors',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 2: Theory of Electricity',
-        pageNumber: 24,
-        sectionTitle: '2.3 Ohm’s Law and Electrical Resistance',
-        quoteSnippet: 'Ohm’s law is the fundamental governing relationship in electrical engineering: V = I × R.'
-      },
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 1,
-        sectionTitle: '1.2 Voltage, Current, and Resistance',
-        quoteSnippet: 'Voltage is the potential difference between two points; current is the rate of flow of charge.'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਓਹਮ ਦਾ ਨਿਯਮ: ਵੋਲਟੇਜ (V) = ਕਰੰਟ (I) × ਰੇਜ਼ਿਸਟੈਂਸ (R)। ਪਾਵਰ (P) = V × I = I²R। ਐਮੀਟਰ ਨੂੰ ਹਮੇਸ਼ਾ ਸੀਰੀਜ਼ ਵਿੱਚ ਲਗਾਓ ਅਤੇ ਵੋਲਟਮੀਟਰ ਨੂੰ ਪੈਰਲਲ ਵਿੱਚ।'
   },
   {
@@ -425,26 +406,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         'Calculated R2 ≈ 3.3 kΩ and R1 ≈ 20.7 kΩ'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-inventors',
-        bookTitle: 'Practical Electronics for Inventors',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 2: Theory of Electricity',
-        pageNumber: 28,
-        sectionTitle: '2.11 The Voltage Divider Rule',
-        quoteSnippet: 'A voltage divider produces a fractional output: Vout = Vin × R2 / (R1 + R2).'
-      },
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 8,
-        sectionTitle: '1.2.3 Voltage Dividers',
-        quoteSnippet: 'The voltage divider is one of the most useful subcircuits, but its Thévenin output resistance must never be neglected.'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ: Vout = Vin × R2 / (R1+R2)। ਧਿਆਨ ਰੱਖੋ ਕਿ ਕੋਈ ਵੀ ਲੋਡ ਲਗਾਉਣ ਨਾਲ ਵੋਲਟੇਜ ਡ੍ਰੌਪ ਹੋ ਜਾਂਦੀ ਹੈ (Loading Effect)।'
   },
   {
@@ -629,26 +591,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         'Recognized that 1 kΩ load severely distorts both the DC attenuation and shifts the effective cutoff frequency'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 18,
-        sectionTitle: '1.4 RC Circuits: Low-Pass and High-Pass Filters',
-        quoteSnippet: 'The 3-dB cutoff frequency occurs where Xc = R: fc = 1 / (2πRC).'
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        bookTitle: 'Practical Electronics for Inventors',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Basic Electronic Components',
-        pageNumber: 105,
-        sectionTitle: '3.4 Capacitors and RC Charging Dynamics',
-        quoteSnippet: 'In time domain, τ = R × C governs the 63.2% step charge response.'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'RC ਫਿਲਟਰ: ਕੱਟ-ਆਫ ਫ੍ਰੀਕੁਐਂਸੀ fc = 1 / (2πRC)। ਟਾਈਮ ਕਾਂਸਟੈਂਟ τ = R × C। fc ਤੇ ਆਊਟਪੁੱਟ 70.7% (-3dB) ਰਹਿ ਜਾਂਦੀ ਹੈ ਅਤੇ 45° ਫੇਜ਼ ਲੈਗ ਹੁੰਦਾ ਹੈ।'
   },
   {
@@ -847,15 +790,6 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
         pageNumber: 42,
         sectionTitle: '3.1 The Inverting and Non-Inverting Amplifier',
         quoteSnippet: 'The inverting amplifier provides stable gain Av = -Rf / Rin governed by the virtual ground rule.'
-      },
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 4: Operational Amplifiers',
-        pageNumber: 221,
-        sectionTitle: '4.1 Introduction to Op-Amps',
-        quoteSnippet: 'The two golden rules govern op-amp behavior in negative feedback circuits.'
       }
     ],
     punjabiSummary: 'ਓਪ-ਐਂਪ (Op-Amp): ਇਨਵਰਟਿੰਗ ਗੇਨ Av = -Rf / Rin। ਨਾਨ-ਇਨਵਰਟਿੰਗ ਗੇਨ Av = 1 + (Rf / Rin)। ਵਰਚੁਅਲ ਗਰਾਊਂਡ ਰੂਲ: V+ ਅਤੇ V- ਬਰਾਬਰ ਰਹਿੰਦੇ ਹਨ।'

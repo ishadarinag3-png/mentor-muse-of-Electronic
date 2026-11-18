@@ -18,22 +18,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     prerequisites: ['Basic arithmetic', 'Concept of physical matter & atoms'],
     prerequisiteFolderIds: [],
     relatedComponents: ['Copper Wire', 'Carbon Resistor', '9V Battery', 'Breadboard'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 2: Theory of Electricity, Potential Difference & Ohm’s Law',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 1: Foundations — Voltage, Current, and Resistance',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'ohms_law_v', name: "Ohm's Law (V = I × R)", equation: 'V = I * R', description: 'Calculates voltage drop across resistance' },
       { formulaId: 'ohms_law_i', name: "Ohm's Law (I = V / R)", equation: 'I = V / R', description: 'Calculates branch current from potential difference' },
@@ -587,22 +572,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations'],
     prerequisiteFolderIds: ['folder-01-foundations'],
     relatedComponents: ['Ceramic Capacitor', 'Electrolytic Capacitor', '1N4148 Diode', '1N4007 Diode', 'Inductor Choke', 'SPDT Switch'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 3: Basic Electronic Circuit Components (Resistors, Capacitors, Inductors, Diodes)',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 1: Passive Components & Diodes',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'rc_cutoff_freq', name: 'RC Cutoff Frequency (fc = 1 / (2πRC))', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculates -3dB cutoff frequency for RC filter' },
       { formulaId: 'cap_reactance', name: 'Capacitive Reactance (Xc = 1 / (2πfC))', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Calculates AC impedance of a capacitor' }
@@ -1188,22 +1158,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components'],
     relatedComponents: ['Precision Resistors', 'Trimpots', 'Linear Regulators'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 1: Thévenin Equivalent Circuits & Voltage Dividers',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 2: Circuit Analysis — KVL, KCL, Thevenin, Norton',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'voltage_divider', name: 'Voltage Divider Equation', equation: 'Vout = Vin * (R2 / (R1 + R2))', description: 'Calculates unloaded divider output voltage' },
       { formulaId: 'thevenin_r', name: 'Thévenin Equivalent Resistance', equation: 'Rth = R1 || R2', description: 'Calculates internal output impedance of a divider' }
@@ -1428,22 +1383,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '03 Circuit Analysis'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-03-circuit-analysis'],
     relatedComponents: ['2N3904 NPN BJT', '2N3906 PNP BJT', '2N7000 N-Ch MOSFET', 'IRFZ44N Power MOSFET', '1N4148 Diode'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 2: Bipolar Transistors & Chapter 3: Field-Effect Transistors (MOSFETs)',
-        isVerified: true
-      },
-      {
-        bookId: 'learning-the-art-of-electronics',
-        title: 'Learning the Art of Electronics: A Hands-On Lab Course',
-        author: 'Thomas C. Hayes & Paul Horowitz',
-        relevanceNote: 'Class 3 & 4: Transistor Switch and Linear Amplifier Labs',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'bjt_beta', name: 'BJT Collector Current (Ic = β × Ib)', equation: 'Ic = beta * Ib', description: 'Calculates transistor collector current in forward-active mode' },
       { formulaId: 'mosfet_conduction_loss', name: 'MOSFET Conduction Loss (P = Id² × Rds_on)', equation: 'P = Id^2 * Rds_on', description: 'Evaluates switch power dissipation' }
@@ -1890,22 +1830,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '03 Circuit Analysis'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-03-circuit-analysis'],
     relatedComponents: ['LM358 Dual Op-Amp', 'TL072 JFET Op-Amp', 'LM324 Quad Op-Amp', 'OP07 Precision Op-Amp', 'LM393 Comparator'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 4: Operational Amplifiers (The Golden Rules & Active Circuits)',
-        isVerified: true
-      },
-      {
-        bookId: 'learning-the-art-of-electronics',
-        title: 'Learning the Art of Electronics: A Hands-On Lab Course',
-        author: 'Thomas C. Hayes & Paul Horowitz',
-        relevanceNote: 'Class 7 & 8: Op-Amp Golden Rules, Inverting/Non-inverting Amplifiers & Integrators',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'opamp_inv_gain', name: 'Inverting Op-Amp Gain (Av = -Rf / Rin)', equation: 'Av = -Rf / Rin', description: 'Calculates closed-loop voltage gain of inverting amplifier' },
       { formulaId: 'opamp_noninv_gain', name: 'Non-Inverting Op-Amp Gain (Av = 1 + Rf / Rin)', equation: 'Av = 1 + (Rf / Rin)', description: 'Calculates closed-loop voltage gain of non-inverting amplifier' },

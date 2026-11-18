@@ -265,16 +265,6 @@ export const ch3_lesson23_bridge_circuits: CurriculumLesson = {
       'Explains that a full bridge provides 4× sensitivity, perfect linearity, and complete rejection of common-mode ambient temperature drift.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics',
-      author: 'Paul Horowitz & Winfield Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 28,
-      sectionTitle: '1.2.6 Bridge Circuits',
-      quoteSnippet: 'The Wheatstone bridge is a classic method for measuring small changes in resistance. It converts a resistance change to a voltage change that can be amplified by a differential amplifier.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਵ੍ਹੀਟਸਟੋਨ ਬ੍ਰਿਜ ਸਰਕਟ (Wheatstone Bridge Circuits):\n1. ਸੰਤੁਲਨ ਸ਼ਰਤ (Balance Condition): ਜਦੋਂ ਬ੍ਰਿਜ ਬੈਲੇਂਸ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਵਿਚਕਾਰਲੀ ਗੈਲਵੈਨੋਮੀਟਰ/ਮੀਟਰ ਵਿੱਚ ਜ਼ੀਰੋ ਕਰੰਟ ਵਗਦਾ ਹੈ: R1 · R4 = R2 · R3।\n2. ਅਣਜਾਣ ਵਿਰੋਧ ਲੱਭਣਾ: R_x = R3 · (R2 / R1)।\n3. ਸੈਂਸਰਾਂ ਵਿੱਚ ਵਰਤੋਂ: ਲੋਡ ਸੈੱਲ (Load Cells), ਭਾਰ ਤੋਲਣ ਵਾਲੇ ਕੰਡੇ, ਅਤੇ ਤਾਪਮਾਨ ਸੈਂਸਰਾਂ (RTD) ਵਿੱਚ ਸੂਖਮ ਵਿਰੋਧ ਬਦਲਾਅ (ΔR) ਨੂੰ ਵੋਲਟੇਜ ਵਿੱਚ ਬਦਲਣ ਲਈ ਬ੍ਰਿਜ ਸਭ ਤੋਂ ਵਧੀਆ ਤਰੀਕਾ ਹੈ।\n4. ਫੁੱਲ-ਬ੍ਰਿਜ (Full Bridge): ਚਾਰ ਸੈਂਸਰਾਂ ਵਾਲਾ ਫੁੱਲ-ਬ੍ਰਿਜ 4 ਗੁਣਾ ਜ਼ਿਆਦਾ ਸਿਗਨਲ ਦਿੰਦਾ ਹੈ ਅਤੇ ਤਾਪਮਾਨ ਦੇ ਅਸਰ ਨੂੰ ਆਪੇ ਖਤਮ ਕਰ ਦਿੰਦਾ ਹੈ।'
 };

@@ -205,15 +205,6 @@ export const LESSON_3_ELECTRIC_CHARGE: CurriculumLesson = {
       'Explains that in steady-state (lumped circuits), charge cannot accumulate indefinitely at a dimensionless junction (dQ/dt = 0), yielding Σ I_in = Σ I_out.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics (3rd Edition)',
-      author: 'Horowitz & Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 2,
-      sectionTitle: '1.2 Voltage and Current'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਇਲੈਕਟ੍ਰਿਕ ਚਾਰਜ (Electric Charge) ਪਦਾਰਥ ਦਾ ਮੁੱਢਲਾ ਗੁਣ ਹੈ। ਸਭ ਤੋਂ ਛੋਟਾ ਸੁਤੰਤਰ ਚਾਰਜ ਇੱਕ ਇਲੈਕਟ੍ਰੌਨ ਦਾ ਹੁੰਦਾ ਹੈ ($e = 1.602 \\times 10^{-19}\\text{ C}$)। ਚਾਰਜ ਹਮੇਸ਼ਾ ਕੁਆਂਟਾਈਜ਼ਡ ਹੁੰਦਾ ਹੈ ($Q = n \\cdot e$) ਅਤੇ ਇਸਨੂੰ ਕਦੇ ਖਤਮ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ (Conservation of Charge), ਸਿਰਫ਼ ਇੱਕ ਥਾਂ ਤੋਂ ਦੂਜੀ ਥਾਂ ਭੇਜਿਆ ਜਾ ਸਕਦਾ ਹੈ।'
 };

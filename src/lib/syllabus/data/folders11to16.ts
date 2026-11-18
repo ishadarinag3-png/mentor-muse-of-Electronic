@@ -18,22 +18,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '04 Analog Electronics', '10 Power Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-04-analog-electronics', 'folder-10-power-electronics'],
     relatedComponents: ['UC3842 / UC3843 Current-Mode PWM IC', 'TL431 Adjustable Shunt Regulator', 'PC817 Optocoupler', 'EE25 / EFD20 Ferrite Core', 'High-Voltage MOSFET (600V)'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 11: Power Supplies (Switch-Mode, Inverters, Isolation & Transformer Construction)',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 9: Voltage Regulators and Power Design (Isolated Flyback & Resonant Converters)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'thermal_resistance', name: 'Thermal Resistance & Heatsink Sizing', equation: 'Tj = Ta + Pd * RthJA', description: 'Calculate semiconductor operating junction temperature' }
     ],
@@ -254,22 +239,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '03 Circuit Analysis', '06 Analog Filters & Signal Processing'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-03-circuit-analysis', 'folder-06-filters-signals'],
     relatedComponents: ['BFR93A RF BJT', 'SMA 50Ω Connectors', 'RF Inductors (High-Q wirewound)', 'C0G/NP0 RF Capacitors', 'Mini-Circuits RF Mixers'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 13: High-Frequency and High-Speed Techniques (Transmission lines, Reflections, Termination, RF matching)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 16: Radio Frequency Electronics (Antennas, Transmission Lines, RF Amplifiers)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'rf_wavelength', name: 'RF Wavelength & Electrical Length (λ = c / f)', equation: 'lambda = c / (f * sqrt(er))', description: 'Calculates physical signal wavelength in dielectric' }
     ],
@@ -476,22 +446,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '05 Operational Amplifiers', '06 Analog Filters & Signal Processing', '12 RF & High-Frequency Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-05-operational-amplifiers', 'folder-06-filters-signals', 'folder-12-rf-high-frequency'],
     relatedComponents: ['NE602 / SA612 Double Balanced Mixer', 'CD4046 Phase-Locked Loop (PLL)', 'RTL-SDR USB Dongle', 'Varactor Diodes (BB910)', 'Crystal Oscillators'],
-    relatedBooks: [
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 16: Radio Frequency Electronics (Modulation, Receivers, Demodulation, Phase-Locked Loops)',
-        isVerified: true
-      },
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 13: High-Frequency & Modulation Techniques',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance — valid only with d in km and f in GHz (with d in km and f in MHz the constant is 32.45, not 92.45)' }
     ],
@@ -707,22 +662,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '04 Analog Electronics'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-04-analog-electronics'],
     relatedComponents: ['Silicon Wafers', 'Point-Contact Diodes', 'Varactor Diodes', 'Zener Diodes'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 2 & 3: Semiconductor Theory (Ebers-Moll equation, Shockley diode model)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 4: Semiconductors (Silicon atoms, Doping, PN Junction Physics)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'thermal_voltage', name: 'Thermal Voltage (Vt = kT / q)', equation: 'Vt = (k * T) / q', description: 'Calculates thermal voltage at operating temperature (25.85 mV at 300K)' }
     ],
@@ -942,15 +882,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '07 Digital Electronics', '14 Semiconductor Physics & Devices'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-07-digital-electronics', 'folder-14-semiconductor-physics'],
     relatedComponents: ['Open-Source SkyWater 130nm PDK', 'MOSIS IC Test Chips', 'Standard Cell Inverter Layouts'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 11 & 12: Integrated Circuit Technology & High-Speed Logic Timing',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'propagation_delay', name: 'Inverter Propagation Delay & RC Fanout', equation: 'tp = 0.69 * R_eff * C_load', description: 'Calculates digital gate switching delay' }
     ],
@@ -1162,22 +1094,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     prerequisites: ['01 Electronics Foundations', '02 Basic Components', '03 Circuit Analysis', '09 Microcontrollers & Embedded Systems'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-02-basic-components', 'folder-03-circuit-analysis', 'folder-09-microcontrollers'],
     relatedComponents: ['SMD 0805 / 0603 / 0402 Passives', 'QFN / BGA Microcontroller ICs', 'FR4 Copper Clad Laminates', 'Thermal Interface Pads'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Paul Horowitz & Winfield Hill',
-        relevanceNote: 'Chapter 13: High-Frequency & High-Speed Techniques (Ground planes, bypass capacitors, differential traces)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Paul Scherz & Simon Monk',
-        relevanceNote: 'Chapter 14: Hands-on Electronics (PCB Layout, Soldering, Grounding, Thermal Management)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'microstrip_trace_width', name: 'Microstrip Characteristic Impedance (50 Ω Width)', equation: 'w = f(h, er, t, Zo)', description: 'Calculates required trace width for target impedance' }
     ],

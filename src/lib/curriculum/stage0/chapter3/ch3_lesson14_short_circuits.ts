@@ -254,16 +254,6 @@ export const ch3_lesson14_short_circuits: CurriculumLesson = {
       'Mentions I²t let-through energy and prospective fault current.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'practical-electronics-inventors',
-      bookTitle: 'Practical Electronics for Inventors',
-      author: 'Paul Scherz & Simon Monk',
-      chapter: 'Chapter 2: Theory of Electricity',
-      pageNumber: 13,
-      sectionTitle: '2.3.2 Short Circuits and Overcurrent Protection',
-      quoteSnippet: 'A short circuit provides an unintended path of low resistance, bypassing the load and causing huge currents that can destroy power sources and ignite wiring.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਸ਼ਾਰਟ ਸਰਕਟ (Short Circuit) ਵਿੱਚ ਦੋ ਬਿੰਦੂਆਂ ਵਿਚਕਾਰ ਜ਼ੀਰੋ ਵਿਰੋਧ (R → 0) ਵਾਲਾ ਸਿੱਧਾ ਰਸਤਾ ਬਣ ਜਾਂਦਾ ਹੈ:\n1. ਵੋਲਟੇਜ ਡ੍ਰੌਪ 0V ਹੁੰਦਾ ਹੈ, ਪਰ ਕਰੰਟ ਬਹੁਤ ਤੇਜ਼ੀ ਨਾਲ ਸੈਂਕੜੇ/ਹਜ਼ਾਰਾਂ ਐਂਪੀਅਰ ਤੱਕ ਵੱਧ ਜਾਂਦਾ ਹੈ (I_sc = V/R_internal)।\n2. ਖ਼ਤਰਾ: ਭਾਰੀ ਕਰੰਟ ਕਾਰਨ ਤਾਰਾਂ ਬਹੁਤ ਜ਼ਿਆਦਾ ਗਰਮ ਹੋ ਕੇ ਅੱਗ ਫੜ ਲੈਂਦੀਆਂ ਹਨ (P = I²R) ਅਤੇ ਬੈਟਰੀਆਂ ਧਮਾਕੇ ਨਾਲ ਫਟ ਸਕਦੀਆਂ ਹਨ।\n3. ਬਚਾਅ: ਫਿਊਜ਼ (Fuse), ਸਰਕਟ ਬ੍ਰੇਕਰ (MCB), ਅਤੇ ਰੀਸੈਟੇਬਲ ਪੌਲੀਫਿਊਜ਼ (PTC) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕਰੰਟ ਨੂੰ ਮਿਲੀਸਕਿੰਟਾਂ ਵਿੱਚ ਕੱਟਿਆ ਜਾਂਦਾ ਹੈ।'
 };

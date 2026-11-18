@@ -265,16 +265,6 @@ export const ch3_lesson13_open_circuits: CurriculumLesson = {
       'Outlines the step-by-step probing method from power rail to ground where voltage abruptly steps from supply potential to 0V.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'practical-electronics-inventors',
-      bookTitle: 'Practical Electronics for Inventors',
-      author: 'Paul Scherz & Simon Monk',
-      chapter: 'Chapter 2: Theory of Electricity',
-      pageNumber: 12,
-      sectionTitle: '2.3 Open and Short Circuits',
-      quoteSnippet: 'An open circuit occurs when there is a break in the circuit path, resulting in infinite resistance. No current flows, but the full source voltage can appear across the break.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਓਪਨ ਸਰਕਟ (Open Circuit) ਵਿੱਚ ਰਸਤਾ ਟੁੱਟਿਆ ਹੁੰਦਾ ਹੈ:\n1. ਵਿਰੋਧ ਅਨੰਤ ਹੁੰਦਾ ਹੈ (R → ∞) ਅਤੇ ਕਰੰਟ ਬਿਲਕੁਲ ਜ਼ੀਰੋ ਹੁੰਦਾ ਹੈ (I = 0 A)।\n2. ਸਭ ਤੋਂ ਵੱਡਾ ਭੁਲੇਖਾ: ਲੋਕ ਸੋਚਦੇ ਹਨ ਕਿ ਓਪਨ ਸਰਕਟ ਵਿੱਚ ਵੋਲਟੇਜ 0V ਹੁੰਦੀ ਹੈ। ਅਸਲ ਵਿੱਚ ਟੁੱਟੇ ਹੋਏ ਹਿੱਸੇ ਦੇ ਦੋਵਾਂ ਸਿਰਿਆਂ ’ਤੇ ਪੂਰੀ ਸਪਲਾਈ ਵੋਲਟੇਜ (Full Source Voltage) ਮੌਜੂਦ ਹੁੰਦੀ ਹੈ!\n3. ਫਾਲਟ ਲੱਭਣ ਦਾ ਤਰੀਕਾ: ਮਲਟੀਮੀਟਰ ਨਾਲ ਲੜੀਵਾਰ ਵੋਲਟੇਜ ਚੈੱਕ ਕਰਦੇ ਜਾਓ; ਜਿਸ ਪੁਰਜ਼ੇ ਦੇ ਆਰ-ਪਾਰ ਪੂਰੀ ਵੋਲਟੇਜ (ਜਿਵੇਂ 24V) ਦਿਖਾਈ ਦੇਵੇ, ਉਹੀ ਪੁਰਜ਼ਾ ਖਰਾਬ/ਓਪਨ ਹੁੰਦਾ ਹੈ।'
 };

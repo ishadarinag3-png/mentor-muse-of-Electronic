@@ -18,22 +18,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     prerequisites: ['Folder 15: PCB Design', 'Folder 11: SMPS', 'Maxwell’s Equations basics'],
     prerequisiteFolderIds: ['folder-15-pcb-design', 'folder-11-smps'],
     relatedComponents: ['TVS Diode Array', 'Ferrite Bead', 'Common-Mode Choke', 'Gas Discharge Tube', 'Shielding Can'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Horowitz & Hill',
-        relevanceNote: 'Chapter 9: Voltage Regulation and Power Conversion (Noise & Shielding)',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Scherz & Monk',
-        relevanceNote: 'Chapter 14: Hands-on Electronics (Interference, Grounding & Shielding)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'skin_depth', name: 'Skin Depth (δ)', equation: 'δ = sqrt(ρ / (π * f * µ))', description: 'Calculates high-frequency current depth in conductors' },
       { formulaId: 'resonant_frequency', name: 'Resonant Frequency (LC)', equation: 'f0 = 1 / (2 * π * sqrt(L * C))', description: 'Calculates resonance of filtering components' }
@@ -258,22 +243,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     prerequisites: ['Folder 15: PCB Design', 'Folder 22: EMC & Reliability'],
     prerequisiteFolderIds: ['folder-15-pcb-design', 'folder-22-emc-reliability'],
     relatedComponents: ['SMD Test Point', 'Fiducial Mark', 'Breakaway Tab', 'Conformal Coating'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Horowitz & Hill',
-        relevanceNote: 'Chapter 15: Construction Techniques and Manufacturing',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Scherz & Monk',
-        relevanceNote: 'Chapter 14: Hands-on Electronics (Assembly, Prototyping & Soldering)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'joules_law', name: 'Thermal Dissipation', equation: 'P = I^2 * R', description: 'Calculates heat dissipation on PCB traces' }
     ],
@@ -497,15 +467,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     prerequisites: ['Folder 13: Semiconductor Physics', 'Folder 21: Advanced Semiconductor Devices'],
     prerequisiteFolderIds: ['folder-13-semiconductor-physics', 'folder-21-advanced-semiconductors'],
     relatedComponents: ['GaN HEMT', 'SiC MOSFET', 'Memristor Array', 'Cryogenic CMOS ASIC'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Horowitz & Hill',
-        relevanceNote: 'Chapter 3: Field-Effect Transistors (Modern Power FET advancements)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'skin_depth', name: 'Carrier Mobility & Bandgap', equation: 'Eg = hc / λ', description: 'Bandgap energy calculation' }
     ],
@@ -715,22 +677,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     prerequisites: ['All folders 01 through 23 completed or thoroughly reviewed'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-04-analog-electronics', 'folder-05-opamps', 'folder-09-microcontrollers', 'folder-15-pcb-design'],
     relatedComponents: ['ARM Cortex-M4/M7 MCU', 'Precision Instrumentation Amp', 'Isolated DC-DC Converter', '4-Layer Impedance-Controlled PCB'],
-    relatedBooks: [
-      {
-        bookId: 'the-art-of-electronics',
-        title: 'The Art of Electronics (3rd Ed.)',
-        author: 'Horowitz & Hill',
-        relevanceNote: 'Complete volume synthesis: precision design, power, mixed-signal and construction',
-        isVerified: true
-      },
-      {
-        bookId: 'learning-art-of-electronics',
-        title: 'Learning the Art of Electronics',
-        author: 'Thomas C. Hayes',
-        relevanceNote: 'Laboratory design exercises, system-level debugging and project integration',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'ohms_law_v', name: 'Power Budgeting', equation: 'P = V * I', description: 'System power consumption analysis' }
     ],
@@ -968,22 +915,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     prerequisites: ['Folder 01: Electronics Foundations', 'Folder 03: Circuit Analysis'],
     prerequisiteFolderIds: ['folder-01-foundations', 'folder-03-circuit-analysis'],
     relatedComponents: ['Breadboard', 'BNC-to-Alligator Cable', '10x Oscilloscope Passive Probe', 'SMD Hot Air Station', 'Soldering Iron'],
-    relatedBooks: [
-      {
-        bookId: 'learning-art-of-electronics',
-        title: 'Learning the Art of Electronics',
-        author: 'Thomas C. Hayes',
-        relevanceNote: 'Laboratory exercises, oscilloscope probing mastery, safety, and breadboard hygiene',
-        isVerified: true
-      },
-      {
-        bookId: 'practical-electronics-inventors',
-        title: 'Practical Electronics for Inventors (4th Ed.)',
-        author: 'Scherz & Monk',
-        relevanceNote: 'Chapter 7: Hands-on Electronics (Test Equipment, Breadboards, Tools & Soldering)',
-        isVerified: true
-      }
-    ],
+    relatedBooks: [],
     calculators: [
       { formulaId: 'probe_attenuation', name: 'Oscilloscope 10x Probe Loading', equation: 'C_total = C_probe + C_in', description: 'Calculates capacitive circuit loading from scope probes' }
     ],

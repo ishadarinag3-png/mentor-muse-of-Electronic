@@ -195,16 +195,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         'Explains why placing the voltmeter directly across the DUT eliminated ammeter burden voltage errors.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 2: Theory',
-        pageNumber: 20,
-        sectionTitle: '2.4 Laboratory Measurement Techniques'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਲੈਬ 1 (Lab 1 - Ohm’s Law Verification): ਲੈਬ ਵਿੱਚ 0V ਤੋਂ 10V ਤੱਕ ਵੋਲਟੇਜ ਬਦਲ ਕੇ ਕਰੰਟ ਮਿਣਿਆ ਜਾਂਦਾ ਹੈ। V-I ਡਾਟੇ ਦਾ ਲੀਨੀਅਰ ਰਿਗ੍ਰੈਸ਼ਨ (Linear Regression) ਕਰਕੇ ਰਸਿਸਟਰ ਦੀ ਅਸਲ ਵੈਲਯੂ ਕੱਢੀ ਜਾਂਦੀ ਹੈ। ਵੋਲਟਮੀਟਰ ਸਿੱਧਾ ਰਸਿਸਟਰ ਦੇ ਸਿਰਿਆਂ ’ਤੇ ਲਗਾਉਣ ਨਾਲ ਐਮੀਟਰ ਦੇ ਬਰਡਨ ਵੋਲਟੇਜ ਦੀ ਗਲਤੀ ਖਤਮ ਹੋ ਜਾਂਦੀ ਹੈ।'
   },
   {
@@ -405,16 +396,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         'Recommends linear regulators (LDOs) or buck switching converters for efficient voltage regulation.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 16,
-        sectionTitle: '1.4.1 Loaded Voltage Dividers and Thévenin Models'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਲੈਬ 2 (Lab 2 - Loaded Voltage Divider): ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਦੇ ਆਊਟਪੁੱਟ ’ਤੇ ਜਦੋਂ ਕੋਈ ਲੋਡ ਰਸਿਸਟਰ ($R_L$) ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਵੋਲਟੇਜ ਡਿੱਗ ਜਾਂਦੀ ਹੈ (Voltage Sag)। ਜੇਕਰ ਲੋਡ ਰਸਿਸਟੈਂਸ ਥੈਵੇਨਿਨ ਰਸਿਸਟੈਂਸ ਦੇ ਬਰਾਬਰ ਹੋਵੇ ($R_L = R_{\\text{th}}$), ਤਾਂ ਵੋਲਟੇਜ ਅੱਧੀ ਰਹਿ ਜਾਂਦੀ ਹੈ। ਇਸ ਲਈ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਨੂੰ ਕਦੇ ਵੀ ਮੋਟਰਾਂ ਜਾਂ ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰਾਂ ਨੂੰ ਪਾਵਰ ਦੇਣ ਲਈ ਪਾਵਰ ਸਪਲਾਈ ਵਜੋਂ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ।'
   },
   {
@@ -611,16 +593,7 @@ export const CHAPTER_7_LESSONS: CurriculumLesson[] = [
         'Concludes with diagnostic measurement verification (measuring voltage between sensor ground and ECU ground under load).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 8: Low-Noise Techniques and Grounding',
-        pageNumber: 512,
-        sectionTitle: '8.4 Ground Loops and Common-Impedance Coupling'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਕੇਸ ਸਟੱਡੀ: ਗਰਾਊਂਡ ਲੂਪ ਸਮੱਸਿਆ (Ground Loop Case Study): ਜਦੋਂ ਕੋਈ ਵੱਡਾ ਲੋਡ (ਜਿਵੇਂ 20A ਫੈਨ ਮੋਟਰ) ਅਤੇ ਇੱਕ ਸੰਵੇਦਨਸ਼ੀਲ ਸੈਂਸਰ ਇੱਕੋ ਸਾਂਝੀ ਗਰਾਊਂਡ ਤਾਰ ਵਰਤਦੇ ਹਨ, ਤਾਂ ਤਾਰ ਦੇ ਰਸਿਸਟੈਂਸ ਕਾਰਨ ਵੋਲਟੇਜ ਡ੍ਰੌਪ ($V = I \\cdot R = 500\\text{ mV}$) ਪੈਦਾ ਹੁੰਦਾ ਹੈ। ਇਹ ਸੈਂਸਰ ਦੇ ਸਿਗਨਲ ਨੂੰ ਗਲਤ ਕਰ ਦਿੰਦਾ ਹੈ ਜਿਸ ਨਾਲ ਕਾਰ ਵਿੱਚ ਫਾਲਟ ਆ ਜਾਂਦਾ ਹੈ। ਇਸਦਾ ਹੱਲ ਸਟਾਰ ਗਰਾਊਂਡਿੰਗ (Star Grounding) ਹੈ, ਜਿਸ ਵਿੱਚ ਸੈਂਸਰ ਲਈ ਵੱਖਰੀ ਸਾਫ਼ ਗਰਾਊਂਡ ਤਾਰ ਲਗਾਈ ਜਾਂਦੀ ਹੈ।'
   }
 ];
