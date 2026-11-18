@@ -136,7 +136,7 @@ export const CircuitAnatomyDiagram: React.FC = () => (
       y={412}
       header="FORMULA — THE LOOP, BY OHM'S LAW (WORKED EXAMPLE)"
       lines={[
-        { t: 'I = V_s ÷ (R_load + R_wire + R_int) = 12.0 ÷ (2.40 + 0.15 + 0.05)', b: true },
+        { t: 'I = V_s ÷ (R_load + R_wire,total + R_int) = 12.0 ÷ (2.40 + 0.15 + 0.05)', b: true },
         { t: 'I = 12.0 ÷ 2.60 = 4.62 A · V_lamp = 4.62 × 2.40 = 11.08 V', c: DIM },
         { t: 'P_lamp = 51.1 W delivered · 4.26 W wasted in wires + battery' },
       ]}
@@ -216,7 +216,7 @@ export const NodesBranchesDiagram: React.FC = () => (
     <text x="240" y="282" textAnchor="middle" fontSize="16" fontWeight="700" fill={SKY}>LOOP 1</text>
     <text x="480" y="282" textAnchor="middle" fontSize="16" fontWeight="700" fill={VIOLET}>LOOP 2</text>
     <text x="360" y="366" textAnchor="middle" fontSize="16" fill={GREEN}>NODE D — the whole bottom rail is ONE node (0 V), however many parts land on it</text>
-    <text x="360" y="404" textAnchor="middle" fontSize="18" fontWeight="700" fill={INK}>4 essential nodes · 5 branches · 3 loops (2 windows + the outer loop)</text>
+    <text x="360" y="404" textAnchor="middle" fontSize="18" fontWeight="700" fill={INK}>4 essential nodes · 5 branches · 2 meshes + the outer loop</text>
     <FormulaPanel
       y={424}
       header="FORMULA — COUNTING EQUATIONS FROM THE COUNTS"
@@ -272,7 +272,7 @@ export const CountingMethodDiagram: React.FC = () => (
     <text x="587" y="360" textAnchor="middle" fontSize="16" fill={DIM}>its start: each window,</text>
     <text x="587" y="384" textAnchor="middle" fontSize="16" fill={DIM}>plus the outer loop.</text>
     <rect x="24" y="424" width="672" height="56" rx="10" fill={PANEL2} stroke={EDGE} strokeWidth="2" />
-    <text x="360" y="458" textAnchor="middle" fontSize="16" fill={INK}>This lesson's network: 4 essential nodes · 5 branches · 3 loops — count first, equations second.</text>
+    <text x="360" y="458" textAnchor="middle" fontSize="16" fill={INK}>This lesson's network: 4 essential nodes · 5 branches · 2 meshes + 1 outer loop — count first, equations second.</text>
     <text x="24" y="504" fontSize="15" fill={DIM}>Essential node = a junction of 3 or more branches (plus the reference rail).</text>
   </Svg>
 );
@@ -355,7 +355,7 @@ export const SymbolGalleryDiagram: React.FC = () => (
     </Cell>
     <rect x="24" y="614" width="672" height="58" rx="10" fill={PANEL2} stroke={COPPER2} strokeWidth="2" />
     <text x="44" y="640" fontSize="16" fontWeight="700" fill={COPPER}>THE LESSON CIRCUIT, IN SYMBOLS</text>
-    <text x="44" y="664" fontSize="16" fill={INK}>BT1 9 V → SW1 switch → R1 330 Ω → D1 LED (V_f ≈ 2.0 V, I_f ≈ 20 mA) → GND 0 V</text>
+    <text x="44" y="664" fontSize="16" fill={INK}>BT1 9 V → SW1 switch → R1 330 Ω → D1 LED (V_f ≈ 2.0 V typ., I_f ≈ 20 mA) → GND 0 V</text>
   </Svg>
 );
 

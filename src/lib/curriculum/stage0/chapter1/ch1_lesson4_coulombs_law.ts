@@ -53,7 +53,7 @@ export const LESSON_4_COULOMBS_LAW: CurriculumLesson = {
     'Electrostatic conditions (stationary charges; zero magnetic induction forces).'
   ],
   workedExample: {
-    problemStatement: 'In a vacuum, two tiny conductive spheres carrying charges q₁ = +4.0 μC and q₂ = -6.0 μC are separated by a distance of 5.0 cm (0.050 m). (a) Calculate the magnitude and nature (attractive/repulsive) of the electrostatic force between them. (b) If the spheres are immersed in transformer insulating oil with relative permittivity ε_r = 2.2, calculate the new electrostatic force.',
+    problemStatement: 'In a vacuum, two tiny conductive spheres carrying charges q₁ = +4.0 µC and q₂ = -6.0 µC are separated by a distance of 5.0 cm (0.050 m). (a) Calculate the magnitude and nature (attractive/repulsive) of the electrostatic force between them. (b) If the spheres are immersed in transformer insulating oil with relative permittivity ε_r = 2.2, calculate the new electrostatic force.',
     givenValues: {
       'Charge q1': '+4.0 x 10^-6 C',
       'Charge q2': '-6.0 x 10^-6 C',
@@ -70,6 +70,26 @@ export const LESSON_4_COULOMBS_LAW: CurriculumLesson = {
     ],
     finalAnswer: 'Vacuum Force = 86.3 N (Attractive); Oil Force = 39.2 N (Attractive)'
   },
+  workedExamples: [
+    {
+      problemStatement: 'Superposition with three charges (vector addition). Two identical positive charges Q = +2.0 µC are fixed at coordinates (0, +3.0 cm) and (0, -3.0 cm). A third test charge q = +1.0 µC is placed on the x-axis at (4.0 cm, 0). Calculate the net electrostatic force on q — magnitude and direction — by resolving each Coulomb force into x and y components.',
+      givenValues: {
+        'Charge Q (each, at (0, ±3.0 cm))': '+2.0 x 10^-6 C',
+        'Test Charge q (at (4.0 cm, 0))': '+1.0 x 10^-6 C',
+        'Horizontal distance (x)': '0.040 m (4.0 cm)',
+        'Vertical distance (d)': '0.030 m (3.0 cm)',
+        'Coulomb Constant (k_e)': '8.988 x 10^9 N·m^2/C^2'
+      },
+      stepByStepSolution: [
+        'Step 1: Distance from each Q to q: r = sqrt(x² + d²) = sqrt(0.040² + 0.030²) = sqrt(0.0025) = 0.050 m (a 3-4-5 triangle). Both charges are the same distance away, so both forces have the same magnitude.',
+        'Step 2: Magnitude of each force: F = k_e * Q * q / r² = (8.988 x 10^9) * (2.0 x 10^-6) * (1.0 x 10^-6) / (0.050)² = (8.988 x 10^9) * (2.0 x 10^-12) / 0.0025 = 7.19 N. Because Q and q are both positive, each force is repulsive — it pushes q directly away from that Q.',
+        'Step 3: Resolve each force into components. The line from each Q to q makes an angle with the x-axis where cos = x / r = 4.0 / 5.0 = 0.80 and sin = d / r = 3.0 / 5.0 = 0.60. So each force has F_x = 7.19 * 0.80 = 5.75 N and F_y = 7.19 * 0.60 = 4.31 N.',
+        'Step 4: Add the y-components: the upper charge pushes q downward (F_y = -4.31 N) and the lower charge pushes q upward (F_y = +4.31 N). By symmetry they cancel exactly: F_y,net = 0 N.',
+        'Step 5: Add the x-components: both push q in the +x direction, so F_x,net = 5.75 + 5.75 = 11.50 N. Check with the general formula F_x,net = 2 * k_e * Q * q * x / (x² + d²)^(3/2) = 2 * (8.988 x 10^9) * (2.0 x 10^-6) * (1.0 x 10^-6) * 0.040 / (0.0025)^(3/2) = 11.50 N — the two methods agree.'
+      ],
+      finalAnswer: 'Net Force = 11.5 N in the +x direction (directly away from the pair of charges, along the x-axis); F_y,net = 0 by symmetry'
+    }
+  ],
   circuitDiagram: {
     title: 'Coulomb Forces on Point Charges and Vector Superposition',
     circuitId: 'ch1-coulomb-vectors',

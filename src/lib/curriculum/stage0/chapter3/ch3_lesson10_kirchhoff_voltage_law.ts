@@ -17,7 +17,7 @@ export const ch3_lesson10_kirchhoff_voltage_law: CurriculumLesson = {
     'Formulate mesh equations for planar networks and handle shared branches containing current sources via supermesh analysis.',
     'Identify the physical boundary conditions where KVL fails (presence of significant time-varying magnetic flux dΦ/dt through the loop).'
   ],
-  prerequisites: ['ch2_l5_electric_potential', 'ch2_l6_voltage_energy_per_charge', 'ch3_l2_nodes_branches_loops', 'ch3_l4_series_circuits'],
+  prerequisites: ['ch2-electric-potential', 'ch2-voltage-energy-per-charge', 'ch3_l2_nodes_branches_loops', 'ch3_l4_series_circuits'],
   whyItMatters: 'KVL guarantees that energy is strictly conserved as charge moves around any circuit pathway. Along with KCL, KVL enables complete mathematical solutions for currents and voltages in any electrical network, from microchips to power grids.',
   intuitionAnalogy: 'Think of hiking on a circular mountain trail that returns to your starting campsite: you may hike up steep hills (+elevation gains) and hike down valleys (-elevation losses), but when you arrive back at your starting tent, your net change in elevation is identically ZERO. Similarly, around any closed circuit loop, total voltage rises must equal total voltage drops.',
   microscopicPhysics: 'In electrostatics and quasi-static circuit theory, the electric field is conservative, meaning it can be represented as the gradient of a scalar potential: E = -∇V. The line integral of a conservative vector field around any closed contour C is identically zero: ∮_C E · dl = 0. Therefore, when a unit charge (+1 Coulomb) travels around a closed circuit loop, the net work done on it by the electrostatic field is zero: W = q ∮ E · dl = 0 Joules.',
@@ -220,7 +220,7 @@ export const ch3_lesson10_kirchhoff_voltage_law: CurriculumLesson = {
         '1.0 V'
       ],
       correctOptionIndex: 0,
-      explanation: 'By KVL: V_source - V_R1 - V_R2 - V_diode = 0 => 15V - 6V - 9V - V_diode = 0 => 0 - V_diode = 0 => V_diode = 0.0 V.',
+      explanation: 'By KVL: V_source - V_R1 - V_R2 - V_diode = 0 => 15V - 6V - 9V - V_diode = 0 => 0 - V_diode = 0 => V_diode = 0.0 V. Note: this is a KVL bookkeeping exercise with idealised givens — a real diode carrying the loop current that produces the 6 V and 9 V resistor drops would itself drop about 0.7 V, so with a real diode the resistor drops could not be exactly 6 V + 9 V.',
       hint: 'Apply KVL: sum of voltage drops must equal source voltage.'
     },
     {

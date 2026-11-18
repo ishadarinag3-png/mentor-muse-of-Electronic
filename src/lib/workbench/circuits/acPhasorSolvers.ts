@@ -1,5 +1,5 @@
 // src/lib/workbench/circuits/acPhasorSolvers.ts
-import { WorkbenchAnalysisResult, SafetyNotice, TelemetryMetric } from '../types';
+import { WorkbenchAnalysisResult, SafetyNotice, TelemetryMetric, ElementPhasor } from '../types';
 import { Complex } from '../math/complex';
 import { formatEngineeringSI } from '../units/unitEngine';
 
@@ -59,6 +59,70 @@ export function solveACImpedance(params: {
   const apparentPowerS = sComplex.magnitude; // VA
   const powerFactor = Math.cos(zTotal.phaseRad);
 
+  // I-CALC-001 (C3): per-element phasors — the phasor division that
+  // is the teaching point of this solver. Series: every element
+  // carries the common series current, so V_element = I · Z_element.
+  // Parallel: every branch sits across the source voltage, so
+  // I_branch = V / Z_branch. Only elements actually present
+  // (R > 0, L > 0, C > 0) are reported.
+  const elementDefs: { element: 'R' | 'L' | 'C'; z: Complex; present: boolean }[] = [
+    { element: 'R', z: zR, present: r > 0 },
+    { element: 'L', z: zL, present: l > 0 },
+    { element: 'C', z: zC, present: c > 0 }
+  ];
+  const elementPhasors: ElementPhasor[] = [];
+  for (const def of elementDefs) {
+    if (!def.present) continue;
+    let vElem: Complex;
+    let iElem: Complex;
+    if (topology === 'SERIES') {
+      iElem = iPhasor;
+      vElem = iPhasor.mul(def.z);
+    } else {
+      vElem = vPhasor;
+      iElem = vPhasor.div(def.z);
+    }
+    elementPhasors.push({
+      element: def.element,
+      voltageMagnitude: vElem.magnitude,
+      voltagePhaseDeg: vElem.phaseDeg,
+      voltageReal: vElem.real,
+      voltageImag: vElem.imag,
+      currentMagnitude: iElem.magnitude,
+      currentPhaseDeg: iElem.phaseDeg,
+      currentReal: iElem.real,
+      currentImag: iElem.imag
+    });
+  }
+
+  // C3-31(b) (D-CALC-005): validation is a COMPUTED residual, not the
+  // former literals (powerError = 0 / powerBalanced = true asserted
+  // while Gen showed apparent S against Diss real P). Real power
+  // delivered by the source (Re{S = V·I*}) is checked against the
+  // real power dissipated in the resistive element, recomputed
+  // independently from the element solution: series P = |I|²·R,
+  // parallel P = |V|²/R.
+  const pDissipatedCalc = topology === 'SERIES'
+    ? Math.pow(iRms, 2) * r
+    : (r > 0 ? Math.pow(vRms, 2) / r : 0);
+  const powerErrorAC = Math.abs(realPowerP - pDissipatedCalc);
+  const powerBalancedAC = powerErrorAC <= 1e-6 * Math.max(1, Math.abs(realPowerP), Math.abs(pDissipatedCalc));
+
+  // C3-31(g) (M-CALC-001 / I-CALC-003): the >50 V RMS safety notice
+  // pattern the Ohm's-law solver already uses (solveOhmsLaw), applied
+  // to this solver's RMS source voltage. The Workbench renders
+  // result.safetyNotices generically, so the notice displays on the
+  // AC surface with no UI change.
+  const safetyNotices: SafetyNotice[] = [];
+  if (Math.abs(vRms) > 50) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'HIGH_VOLTAGE_HAZARD',
+      message: `Operating voltage (${vRms} V RMS) exceeds safe extra-low voltage (<50 V).`,
+      recommendation: 'Use insulated probe leads and ensure supply is turned off before touching terminals.'
+    });
+  }
+
   const metrics: TelemetryMetric[] = [
     { id: 'ztotal', label: 'Impedance Magnitude |Z|', value: magnitudeZ, unit: 'Ω', formatted: formatEngineeringSI(magnitudeZ, 'Ω'), category: 'IMPEDANCE' },
     { id: 'zphase', label: 'Impedance Phase ∠θ', value: phaseDegZ, unit: 'deg', formatted: `${phaseDegZ.toFixed(1)}°`, category: 'ANGLE' },
@@ -68,6 +132,14 @@ export function solveACImpedance(params: {
     { id: 'q', label: 'Reactive Power (Q)', value: reactivePowerQ, unit: 'VAR', formatted: formatEngineeringSI(reactivePowerQ, 'VAR'), category: 'POWER' },
     { id: 's', label: 'Apparent Power (S)', value: apparentPowerS, unit: 'VA', formatted: formatEngineeringSI(apparentPowerS, 'VA'), category: 'POWER' }
   ];
+
+  // I-CALC-001: surface the per-element phasors as telemetry too.
+  for (const ep of elementPhasors) {
+    metrics.push(
+      { id: `phasor_v_${ep.element.toLowerCase()}`, label: `Element Voltage Phasor (V_${ep.element})`, value: ep.voltageMagnitude, unit: 'V', formatted: `${formatEngineeringSI(ep.voltageMagnitude, 'V')} ∠ ${ep.voltagePhaseDeg.toFixed(1)}°`, category: 'VOLTAGE' },
+      { id: `phasor_i_${ep.element.toLowerCase()}`, label: `Element Current Phasor (I_${ep.element})`, value: ep.currentMagnitude, unit: 'A', formatted: `${formatEngineeringSI(ep.currentMagnitude, 'A')} ∠ ${ep.currentPhaseDeg.toFixed(1)}°`, category: 'CURRENT' }
+    );
+  }
 
   return {
     mode: 'AC',
@@ -86,14 +158,15 @@ export function solveACImpedance(params: {
       `Power Triangle: Real P = ${formatEngineeringSI(realPowerP, 'W')}, Reactive Q = ${formatEngineeringSI(reactivePowerQ, 'VAR')}, Apparent S = ${formatEngineeringSI(apparentPowerS, 'VA')}`,
       `Power Factor = ${powerFactor.toFixed(3)} (${phaseDegZ >= 0 ? 'Inductive Lag' : 'Capacitive Lead'})`
     ],
-    safetyNotices: [],
+    safetyNotices,
+    elementPhasors,
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
-      powerGenerated: apparentPowerS,
-      powerDissipated: realPowerP,
-      powerError: 0
+      powerBalanced: powerBalancedAC,
+      powerGenerated: realPowerP,
+      powerDissipated: pDissipatedCalc,
+      powerError: powerErrorAC
     },
     engineeringInterpretation: `At ${formatEngineeringSI(frequency, 'Hz')}, the ${topology.toLowerCase()} network presents an effective impedance of ${formatEngineeringSI(magnitudeZ, 'Ω')} at an angle of ${phaseDegZ.toFixed(1)}°, yielding a power factor of ${powerFactor.toFixed(3)}.`
   };

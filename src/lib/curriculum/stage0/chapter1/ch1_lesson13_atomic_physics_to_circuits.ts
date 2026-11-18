@@ -213,7 +213,7 @@ export const LESSON_13_ATOMIC_PHYSICS_TO_CIRCUITS: CurriculumLesson = {
         'Only the electrons on the outside of the wire move fast.'
       ],
       correctOptionIndex: 1,
-      explanation: 'Signal transmission and energy transfer occur via electromagnetic wave propagation in the dielectric medium at velocity v = c / sqrt(ε_r · μ_r) (approx 1.5 x 10⁸ m/s in FR-4). Individual electrons in the metal merely drift slowly in response to the electric field established by the wave.',
+      explanation: 'Signal transmission and energy transfer occur via electromagnetic wave propagation in the dielectric medium at velocity v = c / sqrt(ε_r · µ_r) (approx 1.5 x 10⁸ m/s in FR-4). Individual electrons in the metal merely drift slowly in response to the electric field established by the wave.',
       hint: 'Recall that energy is transported by the electromagnetic field in the surrounding dielectric, not by physical electron conveyor belts.',
       punjabiExplanation: 'ਸਿਗਨਲ ਅਤੇ ਊਰਜਾ ਤਾਰ ਦੇ ਆਲੇ-ਦੁਆਲੇ ਦੀ ਡਾਈਇਲੈਕਟ੍ਰਿਕ (FR-4) ਸਪੇਸ ਵਿੱਚ ਇਲੈਕਟ੍ਰੋਮੈਗਨੈਟਿਕ ਵੇਵ (ਤਰੰਗ) ਵਜੋਂ ਲਗਭਗ $150,000\\text{ km/s}$ ਦੀ ਰਫ਼ਤਾਰ ਨਾਲ ਦੌੜਦੀ ਹੈ। ਇਲੈਕਟ੍ਰੌਨ ਖੁਦ ਤਾਰ ਵਿੱਚ ਬਹੁਤ ਹੌਲੀ ($<1\\text{ mm/s}$) ਖਿਸਕਦੇ ਹਨ।'
     }

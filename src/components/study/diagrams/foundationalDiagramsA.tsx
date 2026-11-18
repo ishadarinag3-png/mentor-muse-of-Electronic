@@ -198,7 +198,7 @@ export const FndDividerCircuitDiagram: React.FC = () => (
     <text x="563" y="318" textAnchor="middle" fontSize="16" fontWeight="700" fill={SKY}>WHAT THE LOAD SEES</text>
     <text x="563" y="348" textAnchor="middle" fontSize="16" fill={INK}>R_th = R1 ∥ R2 = 2.39 kΩ</text>
     <text x="563" y="376" textAnchor="middle" fontSize="16" fill={DIM}>stiffness of this output</text>
-    <text x="360" y="448" textAnchor="middle" fontSize="16" fill={INK}>Standard pick (worked example): R1 = 8.66 kΩ, 1% E96.</text>
+    <text x="360" y="448" textAnchor="middle" fontSize="16" fill={INK}>Drawn at R1 = 8.7 kΩ → 3.30 V. (8.66 kΩ E96 pick → 3.31 V.)</text>
     <FormulaPanel
       y={470}
       header="FORMULA — V_out = V_in × R2 / (R1 + R2) (WORKED EXAMPLE)"

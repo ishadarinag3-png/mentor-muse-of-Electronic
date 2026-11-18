@@ -47,7 +47,7 @@ export const LESSON_5_ELECTRIC_FIELD: CurriculumLesson = {
         { symbol: 'V', meaning: 'Potential Difference Across Plates', unit: 'Volts (V)' },
         { symbol: 'd', meaning: 'Separation Distance Between Plates', unit: 'Meters (m)' }
       ],
-      workedSubstitution: 'V = 3.3 V, d = 2.0 nm (2.0 x 10^-9 m gate oxide) => E = 3.3 / 2.0e-9 = 1.65 x 10^9 V/m (1.65 GV/m)',
+      workedSubstitution: 'V = 3.3 V, d = 2.0 nm (2.0 x 10^-9 m gate oxide) => E = 3.3 / 2.0e-9 = 1.65 x 10^9 V/m (1.65 GV/m). Note: This field exceeds the breakdown field of SiO₂ (≈1.0×10⁹ V/m) — a real oxide this thin at this voltage would break down; real gate stacks are designed to stay well below it.',
       result: '1.65 x 10^9 V/m'
     }
   ],

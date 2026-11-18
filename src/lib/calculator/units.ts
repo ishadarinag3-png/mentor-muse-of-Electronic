@@ -145,6 +145,14 @@ export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): str
     return `${rounded} ${baseUnit}`;
   }
 
+  // C4-08 (D-CALC-014b): dimensionless results never take an SI
+  // prefix — a gain of 1500 rendered as "1.5 kratio". Print the
+  // plain number with the unit as given.
+  if (baseUnit === 'ratio' || baseUnit === 'DIMENSIONLESS') {
+    const rounded = Number(val.toPrecision(sigFigs));
+    return `${rounded} ${baseUnit}`;
+  }
+
   const absVal = Math.abs(val);
   const sign = val < 0 ? '-' : '';
 
@@ -159,11 +167,19 @@ export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): str
     [1e-12, 'p']
   ];
 
-  for (const [mult, pfx] of prefixes) {
+  for (let idx = 0; idx < prefixes.length; idx++) {
+    const [mult, pfx] = prefixes[idx];
     // FA-061: no 0.999 fudge — 999 V stays "999 V", 1000 V becomes "1 kV".
     if (absVal >= mult) {
       const scaled = absVal / mult;
       const rounded = Number(scaled.toPrecision(sigFigs));
+      // C4-08 (D-CALC-014a): rounding can overflow the decade
+      // (e.g. 999950 V at 4 s.f. → "1000 kV" instead of "1 MV").
+      // Bump to the next prefix up when one exists.
+      if (rounded >= 1000 && idx > 0) {
+        const [upMult, upPfx] = prefixes[idx - 1];
+        return `${sign}${Number((absVal / upMult).toPrecision(sigFigs))} ${upPfx}${unitRoot}`;
+      }
       return `${sign}${rounded} ${pfx}${unitRoot}`;
     }
   }

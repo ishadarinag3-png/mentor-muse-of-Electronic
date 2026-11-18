@@ -107,8 +107,8 @@ export const INDUCTOR_LESSONS_PART_2: ComponentLesson[] = [
             label: 'Calculate Zobel impedance-flattening network (R_z, C_z)',
             formulaLatex: 'R_z = R_{\\text{spk}}, \\qquad C_z = \\frac{L_{\\text{vc}}}{R_{\\text{spk}}^2}',
             substitutionLatex: 'R_z = 8.0\\text{ }\\Omega\\text{ (10 W non-inductive)}, \\qquad C_z = \\frac{0.80\\times 10^{-3}\\text{ H}}{(8.0\\text{ }\\Omega)^2} = 12.5\\text{ }\\mu\\text{F}',
-            result: 'R_z = 8.0 Ω (or 8.2 Ω), C_z = 12.5 µF polypropylene film',
-            explanation: 'The Zobel network cancels the rising inductive reactance of the woofer voice coil around 2.5 kHz.',
+            result: 'R_z = 8.0 Ω exact (nearest E24 fitted value 8.2 Ω), C_z = 12.5 µF polypropylene film',
+            explanation: 'The Zobel network cancels the rising inductive reactance of the woofer voice coil around 2.5 kHz. Note the substitution: the computed value is exactly 8.0 Ω; the 8.2 Ω quoted in the final answer is the nearest E24 stock value actually fitted — the +2.5% shift is inaudible here, but the fitted-vs-computed distinction is stated, not silent.',
           },
           {
             stepNumber: 2,
@@ -119,7 +119,7 @@ export const INDUCTOR_LESSONS_PART_2: ComponentLesson[] = [
             explanation: 'An air-core 0.72 mH inductor guarantees zero magnetic saturation at 200 W peak bass transients.',
           },
         ],
-        finalAnswer: 'Zobel: R_z = 8.2 Ω, C_z = 12.5 µF | Crossover: L_w = 0.72 mH air-core (DCR ≤ 0.4 Ω), C_w = 11.2 µF',
+        finalAnswer: 'Zobel: R_z = 8.2 Ω (E24 fitted value; exact computed value 8.0 Ω), C_z = 12.5 µF | Crossover: L_w = 0.72 mH air-core (DCR ≤ 0.4 Ω), C_w = 11.2 µF',
         engineeringConclusion:
           'Always compensate voice-coil inductance with a Zobel RC cell before applying textbook passive LC crossover formulas.',
       },
@@ -1011,7 +1011,7 @@ export const INDUCTOR_LESSONS_PART_2: ComponentLesson[] = [
         id: 'ind-l16-sec-01',
         heading: '1. Connection to All 12 Existing Academy Hardware Projects (Verified vs. Typical Specs)',
         bodyParagraphs: [
-          '1. XL4016 DC-DC Buck Converter Module: [Verified IC Spec]: XLSEMI XL4016 switches at a fixed f_s = 180 kHz (±20%) with up to 8 A peak switch capability. [Typical Module Implementation]: Commercial XL4016 boards use a toroidal Sendust (Fe-Si-Al, black or blue/green coating, µ_r ≈ 60) or Iron-Powder (yellow/white core, #26 material) inductor of L ≈ 47 µH to 68 µH wound with dual parallel AWG 18/19 magnet wires. Engineering lesson: Cheap clone modules using yellow-white #26 powdered-iron cores suffer high 180 kHz core loss and can enter thermal aging above 5 A; upgrading to a Sendust (Kool Mµ) toroid drops core temperature by 25°C!',
+          '1. XL4016 DC-DC Buck Converter Module: [Verified IC Spec]: XLSEMI XL4016 switches at a fixed f_s = 180 kHz (±20%, 144–216 kHz) and is rated in the XLSEMI XL4016 datasheet for a 12 A load current with a 14 A switch current limit. [Typical Module Implementation]: Commercial XL4016 modules are commonly run at up to about 8 A — that 8 A figure is a module-level thermal derating, NOT the IC rating. Commercial boards use a toroidal Sendust (Fe-Si-Al, black or blue/green coating, µ_r ≈ 60) or Iron-Powder (yellow/white core, #26 material) inductor of L ≈ 47 µH to 68 µH wound with dual parallel AWG 18/19 magnet wires. Engineering lesson: Cheap clone modules using yellow-white #26 powdered-iron cores suffer high 180 kHz core loss and can enter thermal aging above 5 A; upgrading to a Sendust (Kool Mµ) toroid drops core temperature by 25°C!',
           '2. Desktop PC ATX SMPS: [Typical Architecture]: Contains five distinct magnetic stages: (a) Input EMI Common-Mode Chokes (two high-µ toroids) + X/Y caps; (b) Active PFC Boost Inductor (Sendust or gapped ferrite core operating at 65–100 kHz, 390 VDC bus); (c) Main Isolation Transformer (ER35/ETD39 MnZn ferrite operating in Two-Switch Forward or Half-Bridge LLC Resonant topology); (d) Standby 5 V_SB Flyback Transformer (EE16/EE19 gapped ferrite); and (e) Secondary coupled output storage inductor (in group-regulated forward supplies) or DC-DC buck inductors on the +3.3 V / +5 V rails.',
           '3. Laptop AC-DC Chargers (65 W–100 W): [Typical Architecture]: Use a compact Planar or RM/PQ gapped ferrite Active-Clamp Flyback or Quasi-Resonant Flyback transformer with Triple-Insulated Wire (TIW) secondary and copper foil Faraday shield, preceded by a compact nanocrystalline common-mode choke.',
           '4. Linear Bench Power Supply: [Typical Architecture]: Uses a 50/60 Hz laminated EI or Toroidal step-down isolation transformer (often with multi-tap secondary windings switched by relays to reduce linear pass-transistor dissipation at low output voltages).',

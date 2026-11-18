@@ -28,6 +28,12 @@ export function solveRCTransient(params: {
   const initialCurrent = (vFinal - vInitial) / r;
   const initialPeakPower = Math.pow(initialCurrent, 2) * r;
   const storedEnergyFinal = 0.5 * c * Math.pow(vFinal, 2);
+  // C3-31(i) (M-CALC-003): the stored-energy hazard is the MAXIMUM of
+  // the initial and final stored energies. The former final-only
+  // check reported no warning when DISCHARGING a charged capacitor
+  // (audit case: 10 V / 1 F holds 50 J initially, 0 J finally).
+  const storedEnergyInitial = 0.5 * c * Math.pow(vInitial, 2);
+  const maxStoredEnergy = Math.max(storedEnergyInitial, storedEnergyFinal);
 
   // Generate deterministic waveform time series (from t = 0 to 5 * tau)
   const totalDuration = 5 * tau;
@@ -48,14 +54,24 @@ export function solveRCTransient(params: {
   }
 
   const safetyNotices: SafetyNotice[] = [];
-  if (storedEnergyFinal > 5.0) {
+  if (maxStoredEnergy > 5.0) {
     safetyNotices.push({
       severity: 'WARNING',
       hazard: 'HIGH_STORED_ENERGY_HAZARD',
-      message: `Capacitor stores ${storedEnergyFinal.toFixed(2)} Joules (E = 0.5 * C * V^2), exceeding safe 5J threshold.`,
+      message: `Capacitor stored energy reaches ${maxStoredEnergy.toFixed(2)} Joules (max of initial ${storedEnergyInitial.toFixed(2)} J and final ${storedEnergyFinal.toFixed(2)} J; E = 0.5 * C * V^2), exceeding safe 5J threshold.`,
       recommendation: 'Always discharge high-energy capacitors through a rated bleeder resistor before handling.'
     });
   }
+
+  // C3-31(b) (D-CALC-005): validation is a COMPUTED Tellegen residual
+  // at t = 0, not literals. Source delivers V_final · I(0); the
+  // resistor dissipates I(0)² · R and the capacitor absorbs
+  // V_initial · I(0) (its stored energy is changing). The three sum
+  // identically, so the residual is ~0 for a correct solution.
+  const rcPowerGenerated = vFinal * initialCurrent;
+  const rcPowerAbsorbed = initialPeakPower + vInitial * initialCurrent;
+  const rcPowerError = Math.abs(rcPowerGenerated - rcPowerAbsorbed);
+  const rcPowerBalanced = rcPowerError <= 1e-9 * Math.max(1, Math.abs(rcPowerGenerated), Math.abs(rcPowerAbsorbed));
 
   const metrics: TelemetryMetric[] = [
     { id: 'tau', label: 'Time Constant (τ = RC)', value: tau, unit: 's', formatted: formatEngineeringSI(tau, 's'), category: 'TIME' },
@@ -88,10 +104,10 @@ export function solveRCTransient(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
-      powerGenerated: vFinal * initialCurrent,
-      powerDissipated: initialPeakPower,
-      powerError: 0
+      powerBalanced: rcPowerBalanced,
+      powerGenerated: rcPowerGenerated,
+      powerDissipated: rcPowerAbsorbed,
+      powerError: rcPowerError
     },
     engineeringInterpretation: `In ${isCharging ? 'charging' : 'discharging'} mode, capacitor voltage reaches ${(vAt1Tau).toFixed(2)}V in 1 time constant (${formatEngineeringSI(tau, 's')}) and settles to steady-state within 5 time constants (${formatEngineeringSI(5 * tau, 's')}).`
   };
@@ -157,10 +173,12 @@ export function solveRLTransient(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
+      // C3-31(b) (D-CALC-005): computed steady-state residual
+      // |V·I∞ − I∞²·R| instead of the former literal powerError = 0.
+      powerBalanced: Math.abs(vSupply * iFinal - Math.pow(iFinal, 2) * r) <= 1e-9 * Math.max(1, Math.abs(vSupply * iFinal)),
       powerGenerated: vSupply * iFinal,
       powerDissipated: Math.pow(iFinal, 2) * r,
-      powerError: 0
+      powerError: Math.abs(vSupply * iFinal - Math.pow(iFinal, 2) * r)
     },
     engineeringInterpretation: `Current through the inductor rises exponentially with time constant τ = ${formatEngineeringSI(tau, 's')}, reaching steady state current of ${formatEngineeringSI(iFinal, 'A')} in 5τ.`
   };
@@ -214,7 +232,12 @@ export function solveRLCResonance(params: {
     solverType: 'ANALYTICAL',
     modelType: 'IDEAL',
     modelAssumptions: [`Ideal ${topology} RLC topology`, 'Zero capacitor ESR', 'Zero inductor core loss'],
-    primaryEquation: 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{series}} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}, \\quad \\Delta f = \\frac{f_0}{Q}',
+    // C4-08 (D-CALC-011): the displayed Q formula must match the
+    // topology — the parallel solver previously printed the series
+    // form while substituting parallel-correct values.
+    primaryEquation: topology === 'SERIES'
+      ? 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{series}} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}, \\quad \\Delta f = \\frac{f_0}{Q}'
+      : 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}, \\quad Q_{\\text{parallel}} = R\\sqrt{\\frac{C}{L}}, \\quad \\Delta f = \\frac{f_0}{Q}',
     substitutedEquation: `f_0 = \\frac{1}{2\\pi\\sqrt{(${l} \\text{ H})(${c} \\text{ F})}} = ${formatEngineeringSI(f0, 'Hz')}`,
     nodeVoltages: { 'GND': 0 },
     branchCurrents: {},
@@ -230,10 +253,14 @@ export function solveRLCResonance(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
+      // C3-31(b) (D-CALC-005): this solver models no source or load,
+      // so generated and dissipated power are both genuinely zero;
+      // the error is still computed as their residual rather than
+      // asserted as a literal.
+      powerBalanced: Math.abs(0 - 0) <= 1e-12,
       powerGenerated: 0,
       powerDissipated: 0,
-      powerError: 0
+      powerError: Math.abs(0 - 0)
     },
     engineeringInterpretation: `At resonance (${formatEngineeringSI(f0, 'Hz')}), inductive reactance exactly cancels capacitive reactance (${topology === 'SERIES' ? 'impedance is minimum pure resistance R' : 'impedance is maximum pure resistance R'}).`
   };

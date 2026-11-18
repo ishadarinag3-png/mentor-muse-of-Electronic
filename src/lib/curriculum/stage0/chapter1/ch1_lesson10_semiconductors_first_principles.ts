@@ -20,8 +20,8 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
   whyItMatters: 'Semiconductors are the absolute foundation of all microelectronics, computers, lasers, and solar cells. Unlike metals (which always conduct) or insulators (which never conduct), semiconductors have a conductivity that can be precisely modulated over 8 orders of magnitude through voltage, light, temperature, and atomic doping.',
   intuitionAnalogy: 'Think of a semiconductor at absolute zero (0 Kelvin) like a packed, perfectly parked multi-story parking garage where every parking space on the ground floor (Valence Band) is completely full, and the second floor (Conduction Band) is completely empty. No car can move anywhere because there is zero open space. But at room temperature (300K), thermal energy kicks a few cars up to the empty second floor. Now two things can move: (1) The elevated cars on the second floor can drive around freely (conduction electrons), and (2) The empty parking spot left behind on the ground floor allows neighboring cars to slide over one by one, making the empty spot appear to move across the floor in the opposite direction (a positive "Hole").',
   microscopicPhysics: 'Silicon (Group IV, atomic number Z=14) has 4 valence electrons in its outer 3s² 3p² subshells. In a solid crystal, each silicon atom shares its 4 valence electrons with 4 neighboring silicon atoms in a tetrahedral diamond-cubic lattice through strong covalent bonds. According to the Pauli Exclusion Principle, bringing N isolated silicon atoms together into a crystal causes their discrete atomic orbitals to split into two continuous energy bands containing 4N states: a lower completely filled Valence Band (E_V) and an upper empty Conduction Band (E_C), separated by a forbidden energy gap E_g (E_g = 1.12 eV for Silicon at 300K; E_g = 0.66 eV for Germanium; E_g = 1.42 eV for GaAs). At 0 Kelvin, all valence electrons are locked in covalent bonds, making pure silicon an ideal insulator. At room temperature (T = 300K, thermal energy kT ≈ 25.9 meV), thermal lattice vibrations spontaneously rupture a small fraction of covalent bonds, exciting electrons across the bandgap into the conduction band (n electrons/m³) and leaving behind vacant localized electronic states in the valence band called "Holes" (p holes/m³).',
-  formalDefinition: 'An intrinsic semiconductor is a pure crystalline solid with an electrical conductivity intermediate between that of a conductor and an insulator, characterized by a moderate forbidden energy bandgap E_g (~0.5 to 2.5 eV), where electrical conduction occurs simultaneously via negatively charged free electrons in the conduction band and positively charged holes in the valence band.',
-  coreTheory: 'Key Semiconductor Physics Principles:\n1. Intrinsic Carrier Concentration n_i:\n   In a pure (intrinsic) semiconductor, thermal excitation creates equal numbers of electrons (n) and holes (p):\n   n = p = n_i(T) = B \\cdot T^{3/2} \\cdot \\exp\\left(-\\frac{E_g}{2 k_B T}\\right)\n   At 300K in Silicon: n_i \\approx 1.5 \\times 10^{10} \\text{ cm}^{-3} (or 1.5 \\times 10^{16} \\text{ m}^{-3}). Compared to ~5 \\times 10^{22} Si atoms/cm³, only about 1 in every 3 trillion atoms is ionized at room temperature!\n2. Total Intrinsic Electrical Conductivity \\sigma:\n   Both electrons and holes contribute additively to total current:\n   \\sigma = q (n \\mu_n + p \\mu_p) = q n_i (\\mu_n + \\mu_p)\n   where \\mu_n is electron mobility (~1400 cm²/(V·s) in Si) and \\mu_p is hole mobility (~450 cm²/(V·s) in Si). Electrons move roughly 3x faster than holes because moving through empty conduction states encounters less scattering than hopping between bound covalent vacancies.\n3. Negative Temperature Coefficient of Resistance (-NTC):\n   Unlike metals (whose resistance increases with T), semiconductor intrinsic resistance DECREASES exponentially as temperature rises because thermal carrier generation (n_i) skyrockets exponentially with T.',
+  formalDefinition: 'An intrinsic semiconductor is a pure crystalline solid with an electrical conductivity intermediate between that of a conductor and an insulator, characterized by a moderate forbidden energy bandgap E_g (~0.5 to 2.5 eV for conventional semiconductors; wide-bandgap semiconductors such as SiC at 3.26 eV and GaN at 3.40 eV lie above this conventional range), where electrical conduction occurs simultaneously via negatively charged free electrons in the conduction band and positively charged holes in the valence band.',
+  coreTheory: 'Key Semiconductor Physics Principles:\n1. Intrinsic Carrier Concentration n_i:\n   In a pure (intrinsic) semiconductor, thermal excitation creates equal numbers of electrons (n) and holes (p):\n   n = p = n_i(T) = B \\cdot T^{3/2} \\cdot \\exp\\left(-\\frac{E_g}{2 k_B T}\\right)\n   At 300K in Silicon: n_i \\approx 1.5 \\times 10^{10} \\text{ cm}^{-3} (or 1.5 \\times 10^{16} \\text{ m}^{-3}) — the conventional textbook value, approximate and used consistently throughout this chapter (modern reassessed measurements give \\approx 1.0 \\times 10^{10} \\text{ cm}^{-3}). Compared to ~5 \\times 10^{22} Si atoms/cm³, only about 1 in every 3 trillion atoms is ionized at room temperature!\n2. Total Intrinsic Electrical Conductivity \\sigma:\n   Both electrons and holes contribute additively to total current:\n   \\sigma = q (n \\mu_n + p \\mu_p) = q n_i (\\mu_n + \\mu_p)\n   where \\mu_n is electron mobility (~1350 cm²/(V·s) in Si) and \\mu_p is hole mobility (~480 cm²/(V·s) in Si). Electrons move roughly 3x faster than holes because moving through empty conduction states encounters less scattering than hopping between bound covalent vacancies.\n3. Negative Temperature Coefficient of Resistance (-NTC):\n   Unlike metals (whose resistance increases with T), semiconductor intrinsic resistance DECREASES exponentially as temperature rises because thermal carrier generation (n_i) skyrockets exponentially with T.',
   mathematicalModel: [
     {
       id: 'eq-intrinsic-conductivity',
@@ -32,8 +32,8 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
         { symbol: '\\sigma', meaning: 'Electrical Conductivity', unit: 'Siemens/meter (S/m) or (\\Omega\\cdot cm)^-1' },
         { symbol: 'q', meaning: 'Elementary Charge (1.602 x 10^-19)', unit: 'Coulombs (C)' },
         { symbol: 'n_i', meaning: 'Intrinsic Carrier Density', unit: 'cm^-3 or m^-3' },
-        { symbol: '\\mu_n', meaning: 'Electron Mobility (~1400 cm^2/V·s in Si)', unit: 'cm^2/(V·s)' },
-        { symbol: '\\mu_p', meaning: 'Hole Mobility (~450 cm^2/V·s in Si)', unit: 'cm^2/(V·s)' }
+        { symbol: '\\mu_n', meaning: 'Electron Mobility (~1350 cm^2/V·s in Si)', unit: 'cm^2/(V·s)' },
+        { symbol: '\\mu_p', meaning: 'Hole Mobility (~480 cm^2/V·s in Si)', unit: 'cm^2/(V·s)' }
       ],
       workedSubstitution: 'q = 1.602e-19 C, n_i = 1.5e10 cm^-3, mu_n = 1350, mu_p = 480 => sigma = (1.602e-19) * (1.5e10) * (1350 + 480) = 4.395 x 10^-6 (Ohm·cm)^-1',
       result: '4.40 x 10^-6 (\\Omega\\cdot cm)^-1',
@@ -65,17 +65,17 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
     'Thermal equilibrium under uniform temperature.'
   ],
   workedExample: {
-    problemStatement: 'Pure intrinsic silicon at T = 300 K has an intrinsic carrier concentration of n_i = 1.50 × 10¹⁰ cm⁻³. The electron mobility is μ_n = 1350 cm²/(V·s) and hole mobility is μ_p = 480 cm²/(V·s).\n(a) Calculate the intrinsic electrical conductivity σ_i in (Ω·cm)⁻¹.\n(b) Calculate the intrinsic electrical resistivity ρ_i in Ω·cm.\n(c) Calculate the resistance of an intrinsic silicon bar with length L = 1.0 cm and cross-sectional area A = 0.050 cm².',
+    problemStatement: 'Pure intrinsic silicon at T = 300 K has an intrinsic carrier concentration of n_i = 1.50 × 10¹⁰ cm⁻³. The electron mobility is µ_n = 1350 cm²/(V·s) and hole mobility is µ_p = 480 cm²/(V·s).\n(a) Calculate the intrinsic electrical conductivity σ_i in (Ω·cm)⁻¹.\n(b) Calculate the intrinsic electrical resistivity ρ_i in Ω·cm.\n(c) Calculate the resistance of an intrinsic silicon bar with length L = 1.0 cm and cross-sectional area A = 0.050 cm².',
     givenValues: {
       'Intrinsic Carrier Density (n_i)': '1.50 x 10^10 cm^-3',
-      'Electron Mobility (μ_n)': '1350 cm²/(V·s)',
-      'Hole Mobility (μ_p)': '480 cm²/(V·s)',
+      'Electron Mobility (µ_n)': '1350 cm²/(V·s)',
+      'Hole Mobility (µ_p)': '480 cm²/(V·s)',
       'Elementary Charge (q)': '1.602 x 10^-19 C',
       'Bar Length (L)': '1.0 cm',
       'Bar Area (A)': '0.050 cm²'
     },
     stepByStepSolution: [
-      'Step 1: Calculate intrinsic conductivity σ_i = q * n_i * (μ_n + μ_p): σ_i = (1.602 x 10^-19 C) * (1.50 x 10^10 cm^-3) * (1350 + 480 cm²/V·s).',
+      'Step 1: Calculate intrinsic conductivity σ_i = q * n_i * (µ_n + µ_p): σ_i = (1.602 x 10^-19 C) * (1.50 x 10^10 cm^-3) * (1350 + 480 cm²/V·s).',
       'Step 2: σ_i = (2.403 x 10^-9) * (1830) = 4.3975 x 10^-6 (Ω·cm)⁻¹.',
       'Step 3: Calculate intrinsic resistivity ρ_i = 1 / σ_i = 1 / (4.3975 x 10^-6) = 227,402 Ω·cm (2.27 x 10⁵ Ω·cm).',
       'Step 4: Calculate bar resistance: R = ρ_i * (L / A) = (227,402 Ω·cm * 1.0 cm) / (0.050 cm²) = 4,548,040 Ohms = 4.55 MΩ.'
@@ -198,7 +198,7 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
   practiceQuestions: [
     {
       id: 'q-ch1-10',
-      question: 'Why is electron mobility (μ_n) in Silicon approximately three times higher than hole mobility (μ_p)?',
+      question: 'Why is electron mobility (µ_n) in Silicon approximately three times higher than hole mobility (µ_p)?',
       options: [
         'Electrons have less mass than protons.',
         'Electrons move in the relatively empty conduction band with fewer scattering constraints, whereas holes move via bound valence electrons hopping between localized covalent vacancies.',

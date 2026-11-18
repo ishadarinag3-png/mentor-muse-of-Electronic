@@ -17,7 +17,7 @@ export const ch3_lesson9_kirchhoff_current_law: CurriculumLesson = {
     'Determine the exact number of linearly independent KCL equations (N - 1) for an N-node network.',
     'Formulate nodal equations in terms of node voltages to solve for unknown branch currents.'
   ],
-  prerequisites: ['ch2_l1_charge_circuit_quantity', 'ch3_l2_nodes_branches_loops', 'ch3_l5_parallel_circuits'],
+  prerequisites: ['ch2-charge-circuit-quantity', 'ch3_l2_nodes_branches_loops', 'ch3_l5_parallel_circuits'],
   whyItMatters: 'KCL is one of the two foundational pillars of electrical network theory. It forms the algorithmic mathematical engine behind every SPICE circuit simulator (through Modified Nodal Analysis) and guarantees that charge cannot mysteriously vanish or accumulate on circuit traces.',
   intuitionAnalogy: 'Think of a 4-way plumbing pipe junction: water is an incompressible fluid. If 5 liters per second enter from Pipe A and 3 liters per second enter from Pipe B, exactly 8 liters per second MUST exit through Pipes C and D combined. The junction cannot store or create water.',
   microscopicPhysics: 'In electromagnetic theory, the charge continuity equation is ∇ · J = -∂ρ/∂t. Under the lumped circuit discipline (low frequency, quasi-static fields), the net charge density accumulation at any metallic conductor junction is identically zero (∂ρ/∂t = 0). Integrating over a closed surface enclosing the node yields ∯ J · dA = dq/dt = 0, proving that the net algebraic flux of electric current entering any closed boundary is zero.',
@@ -39,8 +39,8 @@ export const ch3_lesson9_kirchhoff_current_law: CurriculumLesson = {
     {
       id: 'eq-ch3-9-nodal-branch',
       name: 'Nodal Branch Current Formulation',
-      latex: 'I_{jk} = \\frac{V_j - V_k}{R_{jk}} + I_{\\text{source}}',
-      plain: 'I_jk = (V_j - V_k)/R_jk + I_source',
+      latex: 'I_{jk} = \\frac{V_j - V_k}{R_{jk}}',
+      plain: 'I_jk = (V_j - V_k)/R_jk',
       variables: [
         { symbol: 'I_jk', meaning: 'Current leaving Node j toward Node k', unit: 'Amperes (A)' },
         { symbol: 'V_j', meaning: 'Electric Potential at Node j', unit: 'Volts (V)' },

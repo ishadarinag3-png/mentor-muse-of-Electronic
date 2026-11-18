@@ -41,9 +41,29 @@ export function solveRCFilter(params: {
   const gainDb = 20 * Math.log10(Math.max(1e-12, gainLinear));
   const voutPeak = vinAmplitude * gainLinear;
 
+  // C3-31(b) (D-CALC-005): validation is a COMPUTED residual, not the
+  // former literals (powerGenerated = 0 / powerError = 0 /
+  // powerBalanced = true). Average power delivered by the source is
+  // computed from the input admittance, P_gen = V_rms² · R / |Z|²
+  // with Z = R − j/(ωC) the series input impedance (both topologies
+  // present this same series path at the input); power dissipated in
+  // the resistor is computed independently as I_rms² · R from the
+  // input current. The residual is their difference.
+  const xcFilter = 1 / (omega * c);
+  const zMagSqFilter = Math.pow(r, 2) + Math.pow(xcFilter, 2);
+  const vRmsFilter = vinAmplitude / Math.SQRT2;
+  const iRmsFilter = vRmsFilter / Math.sqrt(zMagSqFilter);
+  const filterPowerGenerated = Math.pow(vRmsFilter, 2) * (r / zMagSqFilter);
+  const filterPowerDissipated = Math.pow(iRmsFilter, 2) * r;
+  const filterPowerError = Math.abs(filterPowerGenerated - filterPowerDissipated);
+  const filterPowerBalanced = filterPowerError <= 1e-9 * Math.max(1, Math.abs(filterPowerGenerated), Math.abs(filterPowerDissipated));
+
   // Generate deterministic Bode Plot points (spanning 4 decades: 0.01 fc to 100 fc)
+  // C4-08 (D-CALC-016 / F-CALC-001): the span genuinely starts at
+  // 0.01·fc — the former max(1, fc/100) clamp truncated the plot at
+  // 1 Hz whenever fc < 100 Hz, contradicting the stated span.
   const bodeData: BodePoint[] = [];
-  const minExp = Math.log10(Math.max(1, fc / 100));
+  const minExp = Math.log10(fc / 100);
   const maxExp = Math.log10(fc * 100);
   const totalBodePts = 60;
 
@@ -96,7 +116,10 @@ export function solveRCFilter(params: {
     mode: 'FREQUENCY_RESPONSE',
     solverType: 'ANALYTICAL',
     modelType: 'IDEAL',
-    modelAssumptions: ['First-order passive RC network', 'Zero source impedance', 'Infinite load impedance'],
+    // C4-08 (D-CALC-016 / F-CALC-002): the time-domain waveform is
+    // the steady-state sinusoid only — it is labelled as such here
+    // and in the status notes (no start-up transient is modelled).
+    modelAssumptions: ['First-order passive RC network', 'Zero source impedance', 'Infinite load impedance', 'Time-domain waveform is the steady-state sinusoidal response (no start-up transient)'],
     primaryEquation: filterType === 'LOW_PASS' 
       ? 'f_c = \\frac{1}{2\\pi RC}, \\quad |H(j\\omega)| = \\frac{1}{\\sqrt{1 + (\\omega RC)^2}}, \\quad \\angle H = -\\arctan(\\omega RC)'
       : 'f_c = \\frac{1}{2\\pi RC}, \\quad |H(j\\omega)| = \\frac{\\omega RC}{\\sqrt{1 + (\\omega RC)^2}}, \\quad \\angle H = 90^\\circ - \\arctan(\\omega RC)',
@@ -108,7 +131,8 @@ export function solveRCFilter(params: {
     statusNotes: [
       `Corner Cutoff Frequency fc = ${formatEngineeringSI(fc, 'Hz')}`,
       `At test signal frequency ${formatEngineeringSI(f, 'Hz')}: Gain = ${gainDb.toFixed(2)} dB (${(gainLinear * 100).toFixed(1)}%), Phase = ${phaseDeg.toFixed(1)}°`,
-      `Passband Roll-off: -20 dB/decade (-6 dB/octave)`
+      `Passband Roll-off: -20 dB/decade (-6 dB/octave)`,
+      'Time-domain waveform: steady-state sinusoidal response only (no start-up transient is modelled)'
     ],
     safetyNotices: [],
     waveformData,
@@ -116,10 +140,10 @@ export function solveRCFilter(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
-      powerGenerated: 0,
-      powerDissipated: 0,
-      powerError: 0
+      powerBalanced: filterPowerBalanced,
+      powerGenerated: filterPowerGenerated,
+      powerDissipated: filterPowerDissipated,
+      powerError: filterPowerError
     },
     engineeringInterpretation: `First-order ${filterType.replace('_', ' ').toLowerCase()} attenuates signals beyond ${formatEngineeringSI(fc, 'Hz')} with a -20 dB/decade roll-off.`
   };

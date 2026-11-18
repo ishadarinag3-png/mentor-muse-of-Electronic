@@ -79,7 +79,7 @@ export const ch3_lesson2_nodes_branches_loops: CurriculumLesson = {
       'Step 5: Calculate independent KCL equations: Using all nodes: N - 1 = 5 - 1 = 4. Using essential nodes: N_e - 1 = 3 - 1 = 2 equations (Node 2 and Node 4).',
       'Step 6: Calculate independent KVL mesh equations: M = B - N + 1 = 7 - 5 + 1 = 3 meshes. Check using essential variables: M = B_e - N_e + 1 = 5 - 3 + 1 = 3 meshes. Both methods yield 3 independent meshes.'
     ],
-    finalAnswer: 'Total Nodes N = 5 (Essential N_e = 3); Total Branches B = 7 (Essential B_e = 5); Independent KCL = 2 (essential); Independent KVL Meshes M = 3'
+    finalAnswer: 'Total Nodes N = 5 (Essential N_e = 3); Total Branches B = 7 (Essential B_e = 5); Independent KCL = 4 in total (N − 1 = 5 − 1), of which 2 sit at essential nodes (N_e − 1 = 3 − 1); Independent KVL Meshes M = 3'
   },
   circuitDiagram: {
     title: 'Topological Analysis of a Multi-Mesh Resistive Network',

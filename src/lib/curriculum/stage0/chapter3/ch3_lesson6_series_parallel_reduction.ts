@@ -27,13 +27,13 @@ export const ch3_lesson6_series_parallel_reduction: CurriculumLesson = {
     {
       id: 'eq-ch3-6-ladder-req',
       name: 'R-2R Ladder Input Resistance',
-      latex: 'R_{\\text{in}} = R \\quad \\text{for an infinite or terminated } R\\text{-}2R \\text{ ladder network}',
-      plain: 'R_in = R for terminated R-2R ladder',
+      latex: 'R_{\\text{in}} = R \\quad \\text{for an infinite } R\\text{-}2R \\text{ ladder, or one terminated so the final node presents } 2R \\parallel 2R = R',
+      plain: 'R_in = R for an infinite R-2R ladder, or one terminated so the final node presents 2R || 2R = R',
       variables: [
         { symbol: 'R_in', meaning: 'Input Equivalent Resistance', unit: 'Ohms (Ω)' },
         { symbol: 'R', meaning: 'Series Element Resistance', unit: 'Ohms (Ω)' }
       ],
-      workedSubstitution: 'With R = 10 kΩ and 2R = 20 kΩ: R_in = 10 kΩ exactly',
+      workedSubstitution: 'With R = 10 kΩ and 2R = 20 kΩ: R_in = 10 kΩ exactly — exact only under that end condition; with a single plain 2R end load instead, the halving is no longer exact',
       result: '10.0 kΩ'
     },
     {
@@ -243,8 +243,8 @@ export const ch3_lesson6_series_parallel_reduction: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A 4-stage infinite resistive ladder network has series resistors of R = 10 kΩ and shunt resistors of 2R = 20 kΩ, terminated in a final 2R = 20 kΩ shunt. (a) Prove by step-by-step reduction that the input resistance R_in looking into the ladder is exactly R = 10 kΩ. (b) If a 10.0 V reference is applied to the input, calculate the voltage at each of the 4 successive ladder nodes.',
-    solutionHint: 'Start at the rightmost termination: 2R || 2R = R. In series with R gives 2R. Repeating gives R_in = R. Each stage divides voltage by exactly 2.',
+    statement: 'A 4-stage resistive ladder network has series resistors of R = 10 kΩ and shunt resistors of 2R = 20 kΩ. The ladder is terminated so that the final node presents 2R || 2R = R — that is, a terminating 2R load sits in parallel with the final 2R shunt (the end condition the solution hint assumes). (a) Prove by step-by-step reduction that the input resistance R_in looking into the ladder is exactly R = 10 kΩ. (b) If a 10.0 V reference is applied to the input, calculate the voltage at each of the 4 successive ladder nodes.',
+    solutionHint: 'Start at the rightmost termination: 2R || 2R = R (the final shunt in parallel with the terminating load). In series with R gives 2R. Repeating gives R_in = R. Each stage divides voltage by exactly 2.',
     numericalAnswer: '(a) R_in = 10.0 kΩ; (b) Node 1 = 5.00 V, Node 2 = 2.50 V, Node 3 = 1.25 V, Node 4 = 0.625 V (Binary weighted division).'
   },
   masteryCheck: {

@@ -35,6 +35,12 @@ export function solveOhmsLaw(params: {
   if (V !== undefined && I !== undefined && R === undefined) {
     if (I === 0) throw new Error('CURRENT_CANNOT_BE_ZERO_FOR_RESISTANCE');
     R = V / I;
+    // C4-08 (D-CALC-007): the V&I branch previously checked only
+    // I ≠ 0, so opposite-sign V and I (e.g. V = −12 V, I = 3 A)
+    // returned a negative resistance (−4 Ω) as the result. A passive
+    // resistance cannot be negative — reject it like the sibling
+    // branches reject R ≤ 0 / R < 0.
+    if (R < 0) throw new Error('RESISTANCE_CANNOT_BE_NEGATIVE: V and I have opposite signs, which would give a negative resistance');
   } else if (V !== undefined && R !== undefined && I === undefined) {
     if (R <= 0) throw new Error('RESISTANCE_MUST_BE_GREATER_THAN_ZERO');
     I = V / R;
@@ -161,7 +167,11 @@ export function solveVoltageDivider(params: {
   if (rLoad !== undefined) {
     rEquivalentLower = (r2 * rLoad) / (r2 + rLoad);
     loadedVout = vin * (rEquivalentLower / (r1 + rEquivalentLower));
-    loadingSagPercent = unloadedVout > 0 ? ((unloadedVout - loadedVout) / unloadedVout) * 100 : 0;
+    // C4-08 (D-CALC-006): sag is a ratio and is sign-independent —
+    // the former `unloadedVout > 0` guard reported 0 % for every
+    // negative-Vin divider. Guard on non-zero only (FA-034's Vin = 0
+    // case still yields 0 %, not NaN).
+    loadingSagPercent = unloadedVout !== 0 ? ((unloadedVout - loadedVout) / unloadedVout) * 100 : 0;
     iLoad = loadedVout / rLoad;
     pLoad = Math.pow(loadedVout, 2) / rLoad;
   }
@@ -273,10 +283,13 @@ export function solveTheveninNorton(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
+      // C3-31(b) (D-CALC-005): computed residual |Vth·IL − (P_Rth +
+      // P_Load)| instead of the former literal powerError = 0 (the
+      // literal happened to be true here; it is now proven per-run).
+      powerBalanced: Math.abs(vTh * iLoad - (pInternal + pLoad)) <= 1e-9 * Math.max(1, Math.abs(vTh * iLoad), Math.abs(pInternal + pLoad)),
       powerGenerated: vTh * iLoad,
       powerDissipated: pInternal + pLoad,
-      powerError: 0
+      powerError: Math.abs(vTh * iLoad - (pInternal + pLoad))
     },
     engineeringInterpretation: `Any linear resistive circuit can be simplified into a Thévenin equivalent (Vth=${formatEngineeringSI(vTh, 'V')}, Rth=${formatEngineeringSI(rTh, 'Ω')}) or dual Norton source (In=${formatEngineeringSI(iNorton, 'A')}).`
   };

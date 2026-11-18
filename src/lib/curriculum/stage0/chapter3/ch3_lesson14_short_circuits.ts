@@ -241,9 +241,9 @@ export const ch3_lesson14_short_circuits: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A 120 V AC utility line has a source impedance of Z_source = 0.25 Ω (including transformer and service drop wire). A dead short occurs at a wall outlet. (a) Calculate the instantaneous peak short-circuit current. (b) If a Type B 15 A magnetic circuit breaker trips in exactly 10.0 milliseconds, calculate the total let-through energy (I²t) in A²s. (c) Calculate the peak instantaneous power dissipated in the utility wiring during the fault.',
+    statement: 'A 120 V AC utility line has a source impedance of Z_source = 0.25 Ω (including transformer and service drop wire). A dead short occurs at a wall outlet. (a) Calculate the instantaneous peak short-circuit current. (b) If a Type B 15 A magnetic circuit breaker trips in about 10 milliseconds (an idealised clearing time assumed for this exercise — IEC 60898-1 guarantees the Type B instantaneous trip range of 3–5 × I_n, here 45–75 A, not an exact trip time; at 480 A, about 32 × I_n, the breaker is deep in its instantaneous zone), calculate the total let-through energy (I²t) in A²s. (c) Calculate the peak instantaneous power dissipated in the utility wiring during the fault.',
     solutionHint: 'I_rms = 120 / 0.25 = 480 A. I_peak = 480 · √2 = 678.8 A. I²t = (480)² · 0.010 s.',
-    numericalAnswer: '(a) I_peak = 678.8 A (I_rms = 480 A); (b) I²t = (480)² · 0.010 = 2,304 A²s; (c) P_peak = (480)² · 0.25 = 57.6 kW.'
+    numericalAnswer: '(a) I_peak = 678.8 A (symmetrical peak, neglecting DC offset; I_rms = 480 A); (b) I²t = (480)² · 0.010 = 2,304 A²s; (c) The cycle-average power is (480)² · 0.25 = 57.6 kW; the peak instantaneous power is P_peak = I_peak² · 0.25 = (678.8)² · 0.25 = 115.2 kW.'
   },
   masteryCheck: {
     prompt: 'Define a short circuit mathematically and physically. Explain how a short circuit causes voltage collapse across parallel loads, and describe three distinct hardware protection mechanisms used to prevent electrical fires.',

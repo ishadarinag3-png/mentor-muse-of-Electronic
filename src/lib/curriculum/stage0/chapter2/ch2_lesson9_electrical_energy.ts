@@ -49,7 +49,7 @@ export const LESSON_9_ELECTRICAL_ENERGY: CurriculumLesson = {
         { symbol: 'C', meaning: 'Capacitance', unit: 'Farads (F)' },
         { symbol: 'V', meaning: 'Voltage across Capacitor Plates', unit: 'Volts (V)' }
       ],
-      workedSubstitution: 'C = 470.0 μF (4.70 x 10^-4 F), V = 400.0 V => W_C = 0.5 * (4.70e-4) * (400)^2 = 0.5 * 4.70e-4 * 160000 = 37.6 Joules',
+      workedSubstitution: 'C = 470.0 µF (4.70 x 10^-4 F), V = 400.0 V => W_C = 0.5 * (4.70e-4) * (400)^2 = 0.5 * 4.70e-4 * 160000 = 37.6 Joules',
       result: '37.6 J'
     }
   ],
@@ -64,9 +64,9 @@ export const LESSON_9_ELECTRICAL_ENERGY: CurriculumLesson = {
     'Zero initial stored energy at t = 0.'
   ],
   workedExample: {
-    problemStatement: 'An emergency automated external defibrillator (AED) uses a high-voltage pulse capacitor bank with capacitance C = 150.0 μF charged to a potential difference of V = 2000.0 V.\n(a) Calculate the total electrostatic energy W_C stored in the capacitor bank in Joules (J).\n(b) If the defibrillator discharges 80% of this stored energy into a patient’s cardiac muscle (modeled as a 50.0 Ω resistive load) in a rapid pulse lasting t = 4.00 milliseconds (ms), calculate the average electrical power delivered during the shock.\n(c) Calculate the remaining voltage V_final on the capacitor after discharging 80% of its initial energy.',
+    problemStatement: 'An emergency automated external defibrillator (AED) uses a high-voltage pulse capacitor bank with capacitance C = 150.0 µF charged to a potential difference of V = 2000.0 V.\n(a) Calculate the total electrostatic energy W_C stored in the capacitor bank in Joules (J).\n(b) If the defibrillator discharges 80% of this stored energy into a patient’s cardiac muscle (modeled as a 50.0 Ω resistive load) in a rapid pulse lasting t = 4.00 milliseconds (ms), calculate the average electrical power delivered during the shock.\n(c) Calculate the remaining voltage V_final on the capacitor after discharging 80% of its initial energy.',
     givenValues: {
-      'Capacitance (C)': '150.0 μF (1.50 x 10^-4 F)',
+      'Capacitance (C)': '150.0 µF (1.50 x 10^-4 F)',
       'Initial Voltage (V_init)': '2000.0 V',
       'Energy Delivery Fraction': '80% (0.80)',
       'Pulse Duration (t)': '4.00 ms (0.0040 s)'
@@ -92,7 +92,7 @@ export const LESSON_9_ELECTRICAL_ENERGY: CurriculumLesson = {
          |                                    |                                              |      (50 Ω)
      +-------+                                |                                              |   W = 240 Joules
      |   +   |                             +------+                                          |   t = 4.0 ms
-     |   C   | (150 μF)                    |      |                                          |
+     |   C   | (150 µF)                    |      |                                          |
      |   -   | Energy = 1/2 C V^2 = 300 J  | DMM  | (Measures High Voltage)                  |
      +-------+                             |      |                                          |
          |                                 +------+                                          |
@@ -206,7 +206,7 @@ export const LESSON_9_ELECTRICAL_ENERGY: CurriculumLesson = {
     }
   ],
   masteryCheck: {
-    prompt: 'Explain the difference between electrical power and electrical energy, define the SI and commercial units for each, and calculate the total energy in Joules stored in a 1000 μF capacitor charged to 50 V.',
+    prompt: 'Explain the difference between electrical power and electrical energy, define the SI and commercial units for each, and calculate the total energy in Joules stored in a 1000 µF capacitor charged to 50 V.',
     rubricCriteria: [
       'States that energy is total capacity to do work (measured in Joules or kWh), while power is the instantaneous time rate of energy transfer (measured in Watts = Joules/second).',
       'Notes that 1 kWh = 3.6 × 10⁶ Joules.',

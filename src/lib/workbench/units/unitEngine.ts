@@ -2,6 +2,9 @@
 import { UnitDimension, EngineeringPrefix, TypedQuantity } from '../types';
 
 export const PREFIX_MULTIPLIERS: Record<string, number> = {
+  // C3-31(c) (D-CALC-009): femto. Lowercase 'f' only — uppercase 'F'
+  // remains the farad base unit and is never treated as a prefix.
+  'f': 1e-15,
   'p': 1e-12,
   'n': 1e-9,
   'u': 1e-6,
@@ -64,7 +67,12 @@ export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Rec
       'uF': 1e-6,
       'µF': 1e-6,
       'nF': 1e-9,
-      'pF': 1e-12
+      'pF': 1e-12,
+      // C3-31(c) (D-CALC-009): '100fF' previously fell through every
+      // branch and returned 100 — a 10^15 silent error. The formatter
+      // (formatEngineeringSI) could already EMIT femto; the parser
+      // now accepts it too.
+      'fF': 1e-15
     }
   },
   INDUCTANCE: {
@@ -290,11 +298,20 @@ export function formatEngineeringSI(
     { prefix: 'f', factor: 1e-15 }
   ];
 
-  for (const { prefix, factor } of prefixes) {
+  for (let idx = 0; idx < prefixes.length; idx++) {
+    const { prefix, factor } = prefixes[idx];
     // FA-061: no 0.999 fudge — 999 V stays "999 V", 1000 V becomes "1 kV".
     if (abs >= factor) {
       const scaled = abs / factor;
-      return `${sign}${Number(scaled.toPrecision(sigFigs))} ${prefix}${baseUnit}`;
+      const rounded = Number(scaled.toPrecision(sigFigs));
+      // C4-08 (D-CALC-014a): rounding can overflow the decade —
+      // 999.9 at 3 s.f. rounds to 1000, which displayed as
+      // "1000 V" instead of "1 kV". Bump to the next prefix up.
+      if (rounded >= 1000 && idx > 0) {
+        const up = prefixes[idx - 1];
+        return `${sign}${Number((abs / up.factor).toPrecision(sigFigs))} ${up.prefix}${baseUnit}`;
+      }
+      return `${sign}${rounded} ${prefix}${baseUnit}`;
     }
   }
 

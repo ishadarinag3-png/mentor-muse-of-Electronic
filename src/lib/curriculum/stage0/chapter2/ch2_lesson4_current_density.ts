@@ -8,13 +8,12 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
   depthClassification: 'CORE',
   moduleTitle: 'Chapter 2: Fundamental Electrical Quantities',
   title: 'Current Density: Vector J, Conductor Ampacity, and PCB Trace Sizing',
-  shortDescription: 'Master current density J = I/A, microscopic vector fields J = σ·E, conductor thermal limits, AWG wire sizing, and IPC-2152 PCB trace width design.',
+  shortDescription: 'Master current density J = I/A, microscopic vector fields J = σ·E, conductor thermal limits, AWG wire sizing, and IPC-2221 PCB trace width design.',
   estimatedMinutes: 28,
   learningObjectives: [
     'Define current density as vector quantity \\vec{J} with magnitude J = I/A measured in A/m² or A/mm².',
     'Formulate point-form Ohm’s Law: \\vec{J} = \\sigma \\vec{E} = \\vec{E} / \\rho.',
     'Apply conductor ampacity rules and AWG wire tables to prevent dangerous thermal overheating.',
-    'Calculate minimum PCB trace widths for power rails according to IPC-2152 temperature rise standards.',
     'Explain current crowding at sharp PCB corners, vias, and semiconductor contact interfaces.'
   ],
   prerequisites: ['ch2-electric-current', 'ch2-drift-and-signal-propagation'],
@@ -22,7 +21,7 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
   intuitionAnalogy: 'Imagine highway traffic: total current I is the number of cars passing per hour, while current density J is how packed the cars are per traffic lane. If 1,000 cars per hour travel on a 10-lane superhighway, traffic density is low and smooth. If that same 1,000 cars/hour is squeezed into a narrow single-lane alleyway, the density becomes extreme, causing severe friction, heat, and gridlock. Similarly, pushing 10 Amperes through a thick 4 mm² battery cable produces negligible heat, but pushing 10 A through a hairline 0.1 mm PCB trace will vaporize the copper instantly.',
   microscopicPhysics: 'Current density \\vec{J} is the macroscopic manifestation of charge carrier transport at a specific spatial coordinate: \\vec{J} = \\sum n_i q_i \\vec{v}_{d,i}. In an isotropic metallic conductor, the electron drift velocity is \\vec{v}_d = -\\mu_e \\vec{E}. Substituting this into the density definition gives the microscopic point-form Ohm’s Law: \\vec{J} = n e \\mu_e \\vec{E} = \\sigma \\vec{E}, where σ is electrical conductivity (S/m). When current encounters a geometric bottleneck (such as a 90° PCB corner or via neck), field lines compress, causing localized spikes in current density (current crowding) that create thermal hot spots.',
   formalDefinition: 'Current density (symbol \\vec{J}) is a vector field whose magnitude represents electric current per unit cross-sectional area perpendicular to flow: J = \\lim_{\\Delta A \\to 0} \\frac{\\Delta I}{\\Delta A_{\\perp}} = \\frac{dI}{dA}. Its SI unit is Amperes per square meter (A/m²); in practical engineering, A/mm² or A/mil² are commonly used.',
-  coreTheory: 'Key Engineering Principles:\n1. Macroscopic Relation:\n   I = \\int_{A} \\vec{J} \\cdot d\\vec{A} \\quad \\xrightarrow{\\text{uniform } J} \\quad J = \\frac{I}{A}\n2. Microscopic Point-Form Ohm’s Law:\n   \\vec{J} = \\sigma \\vec{E} = \\frac{\\vec{E}}{\\rho}\n   where σ is conductivity (S/m) and ρ is resistivity (Ω·m).\n3. Practical Current Density Limits:\n   - Transformer / Inductor Windings: J_max ≈ 3.0 to 5.0 A/mm² (continuous duty to limit internal winding hot spots).\n   - Power Distribution House Wiring: J_max ≈ 5.0 to 10.0 A/mm² (copper in conduit).\n   - Heavy Automotive Starter Cables: J_max ≈ 25 to 50 A/mm² (intermittent short bursts < 10 s).\n   - Integrated Circuit (IC) Aluminum/Copper Interconnects: J_max ≈ 10⁵ to 10⁶ A/cm² (strict upper bound to prevent electromigration void formation).\n4. PCB Trace Sizing (IPC-2152 Standard Formula):\n   For standard 1 oz/ft² copper (thickness t = 35 μm = 1.37 mils):\n   I = k \\cdot \\Delta T^{0.44} \\cdot A_{\\text{mils}}^{0.725}\n   where k = 0.048 for external traces and k = 0.024 for internal plane traces, and ΔT is allowable temperature rise (°C).',
+  coreTheory: 'Key Engineering Principles:\n1. Macroscopic Relation:\n   I = \\int_{A} \\vec{J} \\cdot d\\vec{A} \\quad \\xrightarrow{\\text{uniform } J} \\quad J = \\frac{I}{A}\n2. Microscopic Point-Form Ohm’s Law:\n   \\vec{J} = \\sigma \\vec{E} = \\frac{\\vec{E}}{\\rho}\n   where σ is conductivity (S/m) and ρ is resistivity (Ω·m).\n3. Practical Current Density Limits:\n   - Transformer / Inductor Windings: J_max ≈ 3.0 to 5.0 A/mm² (continuous duty to limit internal winding hot spots).\n   - Power Distribution House Wiring: J_max ≈ 5.0 to 10.0 A/mm² (copper in conduit).\n   - Heavy Automotive Starter Cables: J_max ≈ 25 to 50 A/mm² (intermittent short bursts < 10 s).\n   - Integrated Circuit (IC) Aluminum/Copper Interconnects: J_max ≈ 10⁵ to 10⁶ A/cm² (strict upper bound to prevent electromigration void formation).\n4. PCB Trace Sizing (IPC-2221 Standard Formula):\n   For standard 1 oz/ft² copper (thickness t = 35 µm = 1.37 mils):\n   I = k \\cdot \\Delta T^{0.44} \\cdot A_{\\text{mils}}^{0.725}\n   where k = 0.048 for external traces and k = 0.024 for internal plane traces, and ΔT is allowable temperature rise (°C).',
   mathematicalModel: [
     {
       id: 'eq-current-density',
@@ -45,12 +44,12 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
       plain: 'J = sigma * E = E / rho',
       variables: [
         { symbol: 'J', meaning: 'Current Density Magnitude', unit: 'A/m²' },
-        { symbol: '\\sigma', meaning: 'Material Electrical Conductivity (Copper: 5.96 × 10⁷)', unit: 'Siemens/meter (S/m)' },
+        { symbol: '\\sigma', meaning: 'Material Electrical Conductivity (Copper: 5.80 × 10⁷ — annealed copper, ρ = 1.724 × 10⁻⁸ Ω·m, the chapter standard)', unit: 'Siemens/meter (S/m)' },
         { symbol: 'E', meaning: 'Electric Field Strength', unit: 'Volts/meter (V/m)' },
         { symbol: '\\rho', meaning: 'Resistivity (1 / \\sigma)', unit: 'Ohm-meters (Ω·m)' }
       ],
-      workedSubstitution: 'E = 0.05 V/m, sigma = 5.96 x 10^7 S/m => J = (5.96 x 10^7) * (0.05) = 2.98 x 10^6 A/m^2 (2.98 A/mm^2)',
-      result: '2.98 A/mm²'
+      workedSubstitution: 'E = 0.05 V/m, sigma = 5.80 x 10^7 S/m => J = (5.80 x 10^7) * (0.05) = 2.90 x 10^6 A/m^2 (2.90 A/mm^2)',
+      result: '2.90 A/mm²'
     }
   ],
   derivationSteps: [
@@ -64,11 +63,11 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
     'Conductor material is homogeneous and isotropic.'
   ],
   workedExample: {
-    problemStatement: 'A power rail on a 4-layer PCB delivers I = 6.00 A DC to a high-performance FPGA core. The PCB uses standard 1-oz copper (thickness = 35.0 μm = 0.035 mm). An engineer needs to design an external trace.\n(a) If engineering guidelines set the maximum allowable current density to J_max = 30.0 A/mm² for external PCB traces, calculate the minimum required trace width W in mm and mils (1 mm = 39.37 mils).\n(b) If the trace narrows to W_neck = 0.50 mm near a connector pin, calculate the localized current density J_neck at the constriction.\n(c) Calculate the electric field E inside the copper at the constriction (ρ_cu = 1.72 × 10⁻⁸ Ω·m).',
+    problemStatement: 'A power rail on a 4-layer PCB delivers I = 6.00 A DC to a high-performance FPGA core. The PCB uses standard 1-oz copper (thickness = 35.0 µm = 0.035 mm). An engineer needs to design an external trace.\n(a) If engineering guidelines set the maximum allowable current density to J_max = 30.0 A/mm² for external PCB traces, calculate the minimum required trace width W in mm and mils (1 mm = 39.37 mils).\n(b) If the trace narrows to W_neck = 0.50 mm near a connector pin, calculate the localized current density J_neck at the constriction.\n(c) Calculate the electric field E inside the copper at the constriction (ρ_cu = 1.72 × 10⁻⁸ Ω·m).',
     givenValues: {
       'Current (I)': '6.00 A',
       'Max Current Density (J_max)': '30.0 A/mm²',
-      'Copper Thickness (t)': '0.035 mm (35 μm)',
+      'Copper Thickness (t)': '0.035 mm (35 µm)',
       'Constriction Width (W_neck)': '0.50 mm',
       'Copper Resistivity (ρ)': '1.72 x 10^-8 Ω·m'
     },
@@ -179,7 +178,7 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
       symptom: 'PCB trace delaminates and blisters off the fiberglass substrate under heavy DC motor load',
       probableCause: 'Excessive current density (J > 80 A/mm²) caused by undersized trace width, causing trace temperature to exceed 140°C',
       diagnosticCheck: 'Measure trace width with digital caliper / PCB CAD; calculate J = I / (W · t); inspect with thermal imaging camera',
-      remedy: 'Increase trace width to calculate IPC-2152 compliance, increase copper weight to 2 oz (70 μm), or solder an auxiliary bare copper bus wire over the trace'
+      remedy: 'Increase trace width to calculate IPC-2221 compliance, increase copper weight to 2 oz (70 µm), or solder an auxiliary bare copper bus wire over the trace'
     }
   ],
   hardwareApplication: 'High-current DC-DC converter PCB layout, battery pack busbar design, motor drive H-bridges, and IC interconnect reliability.',
@@ -204,7 +203,7 @@ export const LESSON_4_CURRENT_DENSITY: CurriculumLesson = {
     rubricCriteria: [
       'States that heat generation per unit volume is proportional to J² (p = J² · ρ), meaning localized current crowding produces quadratic increases in heating.',
       'Explains that while total current I is constant throughout a series path, narrowing the conductor area increases J dramatically.',
-      'References IPC-2152 design rules or via arrays as engineering solutions for managing current density in power electronics.'
+      'References IPC-2221 design rules or via arrays as engineering solutions for managing current density in power electronics.'
     ]
   },
   bookReferences: [

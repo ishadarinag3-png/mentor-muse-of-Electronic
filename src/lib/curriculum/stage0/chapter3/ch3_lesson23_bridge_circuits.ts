@@ -248,7 +248,7 @@ export const ch3_lesson23_bridge_circuits: CurriculumLesson = {
         'Because the amplifier gain is automatically 4×'
       ],
       correctOptionIndex: 1,
-      explanation: 'In a full bridge, two tension gauges (+ΔR) pull Node C up and Node B down, while two compression gauges (-ΔR) pull Node B up and Node C down, quadrupling differential sensitivity to V_out = V_in · (ΔR/R).',
+      explanation: 'In a full bridge, two tension gauges (+ΔR) pull Node C up and Node B down, while two compression gauges (-ΔR) also pull Node B down and Node C up, so all four arm changes add constructively, quadrupling differential sensitivity to V_out = V_in · (ΔR/R).',
       hint: 'Think about push-pull constructive interference across both bridge legs.'
     }
   ],

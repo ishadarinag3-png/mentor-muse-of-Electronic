@@ -174,7 +174,7 @@ export const AtomShellsDiagram: React.FC = () => (
     <text x="180" y="398" textAnchor="middle" fontSize="17" fill={INK}>Z = 29 · shells 2 · 8 · 18 · 1</text>
     <text x="180" y="424" textAnchor="middle" fontSize="16" fill={COPPER}>1 valence electron, far from nucleus</text>
     <text x="180" y="448" textAnchor="middle" fontSize="16" fill={DIM}>loosely held → escapes easily → current</text>
-    <text x="180" y="472" textAnchor="middle" fontSize="16" fill={DIM}>σ = 5.96 × 10⁷ S/m (lesson table)</text>
+    <text x="180" y="472" textAnchor="middle" fontSize="16" fill={DIM}>σ = 5.96 × 10⁷ S/m (pure annealed Cu)</text>
     <text x="545" y="86" textAnchor="middle" fontSize="20" fontWeight="700" fill={SKY}>SILICON — semiconductor</text>
     <ShellAtom cx={545} cy={228} z="+14" shells={[2, 8, 4]} radii={[52, 92, 132]} color={SKY} />
     <text x="545" y="398" textAnchor="middle" fontSize="17" fill={INK}>Z = 14 · shells 2 · 8 · 4</text>
@@ -186,7 +186,7 @@ export const AtomShellsDiagram: React.FC = () => (
       header="FORMULA — SHELL CAPACITY"
       lines={[
         { t: 'N_max = 2n²  —  a shell holds at most 2n² electrons', b: true },
-        { t: 'M shell (n = 3):  N_max = 2 × 3² = 18 — copper\u2019s M shell is full at 18', c: DIM },
+        { t: 'M shell (n = 3):  N_max = 2 × 3² = 18 — full in copper; Si (period 3) fills 4', c: DIM },
       ]}
     />
     <text x="24" y="606" fontSize="15" fill={DIM}>Bohr shell picture — a simplified model of the real quantum atom.</text>
@@ -250,7 +250,7 @@ export const ChargeQuantizationDiagram: React.FC = () => (
       </g>
     ))}
     <path d="M36 384 H360" stroke={LINE} strokeWidth="2.5" />
-    <text x="44" y="416" fontSize="16" fill={DIM}>Every charge is a whole number × e — never a fraction.</text>
+    <text x="44" y="416" fontSize="16" fill={DIM}>Every free charge is a whole number × e — never a fraction.</text>
     <text x="404" y="92" fontSize="19" fontWeight="700" fill={INK}>How big is one coulomb?</text>
     <rect x="404" y="108" width="292" height="176" rx="12" fill={PANEL} stroke={COPPER2} strokeWidth="2" />
     {Array.from({ length: 48 }).map((_, i) => (
@@ -259,7 +259,7 @@ export const ChargeQuantizationDiagram: React.FC = () => (
     <text x="550" y="316" textAnchor="middle" fontSize="17" fill={INK}>1 C = charge of 6.24 × 10¹⁸ electrons</text>
     <text x="404" y="348" fontSize="16" fill={DIM}>e = 1.602 × 10⁻¹⁹ C — one electron (−e)</text>
     <text x="404" y="372" fontSize="16" fill={DIM}>or one proton (+e).</text>
-    <text x="404" y="396" fontSize="16" fill={DIM}>No smaller free charge exists.</text>
+    <text x="404" y="396" fontSize="16" fill={DIM}>No smaller free charge is observed.</text>
     <FormulaPanel
       y={428}
       header="FORMULA — CHARGE QUANTIZATION"

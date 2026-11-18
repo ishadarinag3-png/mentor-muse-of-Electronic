@@ -17,7 +17,7 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
     'Distinguish between closed, open, and short circuit states and their physical voltage/current consequences.',
     'Contrast the idealized lumped circuit abstraction with real physical distributed systems.'
   ],
-  prerequisites: ['ch2_l1_charge_circuit_quantity', 'ch2_l2_electric_current', 'ch2_l6_voltage_energy_per_charge'],
+  prerequisites: ['ch2-charge-circuit-quantity', 'ch2-electric-current', 'ch2-voltage-energy-per-charge'],
   whyItMatters: 'Every electronic device—from a flashlight to a multi-core smartphone processor—relies entirely on complete, unbroken closed paths for electric charge. Understanding the closed-loop requirement is the bedrock of all circuit analysis and hardware troubleshooting.',
   intuitionAnalogy: 'Think of a bicycle chain: the chain does not create energy; it is a closed mechanical loop that transmits energy from the pedals (source) to the rear wheel (load). If you cut the chain anywhere, no power can be delivered to the wheel. Similarly, moving electrons form a continuous chain transferring chemical energy from the battery into light and heat in the load.',
   microscopicPhysics: 'In a complete circuit, an active source (such as a battery) uses non-electrostatic forces to pump electrons against internal electric fields from the positive terminal to the negative terminal. Once outside the source, the established electric field inside the conductors drives mobile valence electrons through the load back to the positive terminal. Because electrons are incompressible charged particles in metallic conductors (bulk neutrality: ρ_charge ≈ 0), charge cannot accumulate indefinitely at any point; for every electron exiting one terminal, exactly one electron must enter the opposing terminal simultaneously.',
@@ -33,7 +33,7 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
         { symbol: 'I', meaning: 'Loop Current', unit: 'Amperes (A)' },
         { symbol: 'V_s', meaning: 'Source Electromotive Force / Voltage', unit: 'Volts (V)' },
         { symbol: 'R_load', meaning: 'Load Resistance', unit: 'Ohms (Ω)' },
-        { symbol: 'R_wire', meaning: 'Conductor & Contact Resistance', unit: 'Ohms (Ω)' },
+        { symbol: 'R_wire', meaning: 'Total Conductor & Contact Resistance (forward + return wires together)', unit: 'Ohms (Ω)' },
         { symbol: 'R_source', meaning: 'Internal Source Resistance', unit: 'Ohms (Ω)' }
       ],
       workedSubstitution: 'I = 9.0V / (100Ω + 0.2Ω + 0.8Ω) = 9.0V / 101Ω = 89.1 mA',
@@ -55,8 +55,8 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
   derivationSteps: [
     'Assume an ideal DC voltage source V_s connected to a load resistor R via conductive wires.',
     'Under steady-state conditions, electrostatic potential is conservative around the closed loop: ∮ E · dl = 0.',
-    'The potential gained across the source (+V_s) must equal the sum of potential drops across conductors and load: V_s - I·R_wire1 - I·R_load - I·R_wire2 = 0.',
-    'Factoring current I gives: V_s = I · (R_load + 2·R_wire).',
+    'The potential gained across the source (+V_s) must equal the sum of potential drops across conductors, load and the source internal resistance: V_s - I·R_wire1 - I·R_load - I·R_wire2 - I·R_source = 0 (R_wire1 and R_wire2 are the forward and return wire resistances).',
+    'Factoring current I gives: V_s = I · (R_load + R_wire1 + R_wire2 + R_source) = I · (R_load + R_wire,total + R_source), where R_wire,total = R_wire1 + R_wire2 is the single R_wire term of the model above (for two equal wires, R_wire,total = 2·R_wire per wire).',
     'Solving for current yields I = V_s / R_total. If the circuit is broken (R_break → ∞), I = V_s / ∞ = 0 A.'
   ],
   assumptions: [

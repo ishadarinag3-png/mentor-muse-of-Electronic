@@ -8,6 +8,17 @@ import { solveDiodeCircuit, solveBJTDCEmitter, solveMOSFETSwitch } from './circu
 import { solveInvertingOpAmp, solveNonInvertingOpAmp } from './circuits/opampSolvers';
 import { solveCircuitMNA } from './solvers/mnaEngine';
 
+// C3-31(f) (E-CALC-001/002/003): solver parameters that are not
+// circuit elements — source frequency, BJT β, MOSFET Vth/Vgs — are
+// carried as type 'PARAMETER' records, NOT as VOLTAGE_SOURCE
+// components. As VOLTAGE_SOURCEs they formed invalid netlists
+// (parallel conflicting sources on the same node pair, a 100-unit
+// "source" for β, a 60 Hz "source" across the AC input). As
+// PARAMETER records they still feed the same solver-parameter map
+// (keyed by component id, so sliders and solver results are
+// unchanged), but the remaining component list reads as a valid
+// netlist of actual circuit elements.
+
 export const CIRCUIT_PRESETS: CircuitPreset[] = [
   {
     id: 'basic-dc-divider',
@@ -74,19 +85,25 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     name: 'RC Step Response (Charging & Discharging)',
     category: 'Transient Analysis',
     subcategory: 'First-Order Circuits',
-    description: 'Simulate deterministic capacitor voltage rise and decay curves across time constant multiples (1τ, 3τ, 5τ).',
+    description: 'Simulate deterministic capacitor voltage rise and decay curves across time constant multiples (1τ, 3τ, 5τ). Set the initial capacitor voltage above the step voltage (or the step to 0 V) to see discharging.',
     modelType: 'IDEAL',
     modelAssumptions: ['Ideal dielectric capacitor', 'Neglected leakage current', 'Zero series ESR'],
     components: [
-      { id: 'v_step', name: 'Step Voltage (Vstep)', type: 'VOLTAGE_SOURCE', value: 5.0, unit: 'V', nodeA: 'N_SUPPLY', nodeB: 'GND', min: 1, max: 24, step: 0.5 },
+      { id: 'v_step', name: 'Step Voltage (Vstep)', type: 'VOLTAGE_SOURCE', value: 5.0, unit: 'V', nodeA: 'N_SUPPLY', nodeB: 'GND', min: 0, max: 24, step: 0.5 },
+      // C4-08 (E-CALC-006): the preset formerly hard-coded
+      // vInitial = 0 with no control, so only charging was
+      // reachable despite the "Charging & Discharging" name. The
+      // initial voltage is now a solver PARAMETER the learner sets.
+      { id: 'v_init', name: 'Initial Capacitor Voltage (V0)', type: 'PARAMETER', value: 0.0, unit: 'V', nodeA: 'N_CAP', nodeB: 'GND', min: 0, max: 24, step: 0.5 },
       { id: 'r', name: 'Charging Resistor (R)', type: 'RESISTOR', value: 10000, unit: 'Ω', nodeA: 'N_SUPPLY', nodeB: 'N_CAP', min: 100, max: 1000000, step: 1000 },
       { id: 'c', name: 'Capacitance (C)', type: 'CAPACITOR', value: 0.0001, unit: 'F', nodeA: 'N_CAP', nodeB: 'GND', min: 0.000001, max: 0.001, step: 0.00001 }
     ],
     solveCircuit: (params) => {
       const vFinal = params['v_step'] ?? 5.0;
+      const vInitial = params['v_init'] ?? 0;
       const r = params['r'] ?? 10000;
       const c = params['c'] ?? 100e-6;
-      return solveRCTransient({ r, c, vFinal, vInitial: 0 });
+      return solveRCTransient({ r, c, vFinal, vInitial });
     }
   },
   {
@@ -139,7 +156,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     modelAssumptions: ['Sinusoidal steady-state', 'RMS voltage convention', 'Linear components'],
     components: [
       { id: 'v_rms', name: 'AC Source (Vrms)', type: 'AC_VOLTAGE_SOURCE', value: 120.0, unit: 'V', nodeA: 'N_AC_IN', nodeB: 'GND', min: 1, max: 240, step: 1 },
-      { id: 'freq', name: 'Source Frequency (f)', type: 'VOLTAGE_SOURCE', value: 60.0, unit: 'Hz', nodeA: 'N_AC_IN', nodeB: 'GND', min: 10, max: 1000, step: 5 },
+      { id: 'freq', name: 'Source Frequency (f)', type: 'PARAMETER', value: 60.0, unit: 'Hz', nodeA: 'N_AC_IN', nodeB: 'GND', min: 10, max: 1000, step: 5 },
       { id: 'r', name: 'Resistance (R)', type: 'RESISTOR', value: 50, unit: 'Ω', nodeA: 'N_AC_IN', nodeB: 'N_L', min: 1, max: 1000, step: 5 },
       { id: 'l', name: 'Inductance (L)', type: 'INDUCTOR', value: 0.1, unit: 'H', nodeA: 'N_L', nodeB: 'N_C', min: 0.001, max: 1.0, step: 0.01 },
       { id: 'c', name: 'Capacitance (C)', type: 'CAPACITOR', value: 0.00002, unit: 'F', nodeA: 'N_C', nodeB: 'GND', min: 1e-6, max: 1e-3, step: 5e-6 }
@@ -164,7 +181,11 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     components: [
       { id: 'r', name: 'Filter Resistor (R)', type: 'RESISTOR', value: 1590, unit: 'Ω', nodeA: 'N_IN', nodeB: 'N_OUT', min: 100, max: 100000, step: 100 },
       { id: 'c', name: 'Filter Capacitance (C)', type: 'CAPACITOR', value: 0.0000001, unit: 'F', nodeA: 'N_OUT', nodeB: 'GND', min: 1e-9, max: 1e-6, step: 5e-9 },
-      { id: 'freq', name: 'Test Signal Frequency (f)', type: 'VOLTAGE_SOURCE', value: 1000, unit: 'Hz', nodeA: 'N_IN', nodeB: 'GND', min: 10, max: 20000, step: 50 }
+      // C4-08 (E-CALC-004): test frequency is a solver PARAMETER,
+      // not a VOLTAGE_SOURCE (as a component record it read as a
+      // 1000-unit "voltage source" on the input node). Same
+      // treatment as C3-31(f); slider and solver results unchanged.
+      { id: 'freq', name: 'Test Signal Frequency (f)', type: 'PARAMETER', value: 1000, unit: 'Hz', nodeA: 'N_IN', nodeB: 'GND', min: 10, max: 20000, step: 50 }
     ],
     solveCircuit: (params) => {
       const r = params['r'] ?? 1590;
@@ -184,7 +205,9 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     components: [
       { id: 'c', name: 'Coupling Capacitor (C)', type: 'CAPACITOR', value: 0.0000001, unit: 'F', nodeA: 'N_IN', nodeB: 'N_OUT', min: 1e-9, max: 1e-6, step: 5e-9 },
       { id: 'r', name: 'Load Resistor (R)', type: 'RESISTOR', value: 1590, unit: 'Ω', nodeA: 'N_OUT', nodeB: 'GND', min: 100, max: 100000, step: 100 },
-      { id: 'freq', name: 'Test Signal Frequency (f)', type: 'VOLTAGE_SOURCE', value: 1000, unit: 'Hz', nodeA: 'N_IN', nodeB: 'GND', min: 10, max: 20000, step: 50 }
+      // C4-08 (E-CALC-004): PARAMETER, not VOLTAGE_SOURCE — see the
+      // low-pass preset above.
+      { id: 'freq', name: 'Test Signal Frequency (f)', type: 'PARAMETER', value: 1000, unit: 'Hz', nodeA: 'N_IN', nodeB: 'GND', min: 10, max: 20000, step: 50 }
     ],
     solveCircuit: (params) => {
       const r = params['r'] ?? 1590;
@@ -200,11 +223,15 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     subcategory: 'Diodes',
     description: 'Calculate diode forward voltage, current limiting, junction power dissipation, and dynamic resistance (Constant-Vf vs Shockley).',
     modelType: 'TYPICAL',
-    modelAssumptions: ['Semiconductor junction diode', 'Vf = 2.0V for standard LED', 'Neglected temperature coefficient'],
+    // C4-08 (E-CALC-005): the LED itself is not a listed component —
+    // it is represented by the Vf solver PARAMETER below under the
+    // constant-Vf model, and that mapping is disclosed here instead
+    // of a 'vf' VOLTAGE_SOURCE standing in for the diode.
+    modelAssumptions: ['Semiconductor junction diode', 'Vf = 2.0V for standard LED', 'Neglected temperature coefficient', 'The LED is modelled by its forward-voltage parameter (Vf, constant-Vf model) — it is not a separate component in this preset\'s list'],
     components: [
       { id: 'vs', name: 'Supply Voltage (Vs)', type: 'VOLTAGE_SOURCE', value: 5.0, unit: 'V', nodeA: 'N_IN', nodeB: 'GND', min: 1, max: 24, step: 0.5 },
       { id: 'r_limit', name: 'Current Limiting Resistor (R)', type: 'RESISTOR', value: 220, unit: 'Ω', nodeA: 'N_IN', nodeB: 'N_ANODE', min: 10, max: 5000, step: 10 },
-      { id: 'vf', name: 'Assumed Forward Drop (Vf)', type: 'VOLTAGE_SOURCE', value: 2.0, unit: 'V', nodeA: 'N_ANODE', nodeB: 'GND', min: 0.6, max: 3.6, step: 0.1 }
+      { id: 'vf', name: 'LED Forward Drop (Vf) — models the LED', type: 'PARAMETER', value: 2.0, unit: 'V', nodeA: 'N_ANODE', nodeB: 'GND', min: 0.6, max: 3.6, step: 0.1 }
     ],
     solveCircuit: (params) => {
       const vSupply = params['vs'] ?? 5.0;
@@ -226,7 +253,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
       { id: 'vin', name: 'Base Drive Voltage (Vin)', type: 'VOLTAGE_SOURCE', value: 3.3, unit: 'V', nodeA: 'V_IN', nodeB: 'GND', min: 0, max: 5, step: 0.1 },
       { id: 'rb', name: 'Base Resistor (Rb)', type: 'RESISTOR', value: 10000, unit: 'Ω', nodeA: 'V_IN', nodeB: 'V_BASE', min: 100, max: 100000, step: 500 },
       { id: 'rc', name: 'Collector Resistor (Rc)', type: 'RESISTOR', value: 1000, unit: 'Ω', nodeA: 'V_CC', nodeB: 'V_COLLECTOR', min: 100, max: 50000, step: 100 },
-      { id: 'beta', name: 'DC Current Gain (β / hFE)', type: 'VOLTAGE_SOURCE', value: 100, unit: '', nodeA: 'V_BASE', nodeB: 'GND', min: 20, max: 400, step: 10 }
+      { id: 'beta', name: 'DC Current Gain (β / hFE)', type: 'PARAMETER', value: 100, unit: '', nodeA: 'V_BASE', nodeB: 'GND', min: 20, max: 400, step: 10 }
     ],
     solveCircuit: (params) => {
       const vcc = params['vcc'] ?? 12.0;
@@ -247,9 +274,9 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     modelAssumptions: ['N-Channel Enhancement MOSFET', 'Vth = 2.5V', 'Rds(on) = 0.05 Ω'],
     components: [
       { id: 'vdd', name: 'Drain Supply Voltage (Vdd)', type: 'VOLTAGE_SOURCE', value: 12.0, unit: 'V', nodeA: 'V_DD', nodeB: 'GND', min: 3, max: 48, step: 1 },
-      { id: 'vgs', name: 'Gate Drive Voltage (Vgs)', type: 'VOLTAGE_SOURCE', value: 5.0, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 0, max: 15, step: 0.2 },
+      { id: 'vgs', name: 'Gate Drive Voltage (Vgs)', type: 'PARAMETER', value: 5.0, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 0, max: 15, step: 0.2 },
       { id: 'rload', name: 'Load Resistor (Rload)', type: 'RESISTOR', value: 10, unit: 'Ω', nodeA: 'V_DD', nodeB: 'V_DRAIN', min: 1, max: 100, step: 1 },
-      { id: 'vth', name: 'Gate Threshold (Vth)', type: 'VOLTAGE_SOURCE', value: 2.5, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 1.0, max: 4.5, step: 0.1 },
+      { id: 'vth', name: 'Gate Threshold (Vth)', type: 'PARAMETER', value: 2.5, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 1.0, max: 4.5, step: 0.1 },
       { id: 'rdson', name: 'On-State Resistance (Rds_on)', type: 'RESISTOR', value: 0.05, unit: 'Ω', nodeA: 'V_DRAIN', nodeB: 'GND', min: 0.005, max: 1.0, step: 0.01 }
     ],
     solveCircuit: (params) => {

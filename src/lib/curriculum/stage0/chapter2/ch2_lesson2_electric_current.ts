@@ -189,13 +189,13 @@ export const LESSON_2_ELECTRIC_CURRENT: CurriculumLesson = {
       id: 'q-ch2-2',
       question: 'A digital clock signal switches charge into a parasitic trace capacitance according to Q(t) = (2.5 × 10⁻¹²) · sin(2π · 10⁶ · t) Coulombs. What is the peak instantaneous current i_peak flowing into the trace?',
       options: [
-        'i_peak = 2.5 μA',
-        'i_peak = 15.7 μA (1.57 × 10⁻⁵ A)',
+        'i_peak = 2.5 µA',
+        'i_peak = 15.7 µA (1.57 × 10⁻⁵ A)',
         'i_peak = 2.5 mA',
         'i_peak = 0.0 A'
       ],
       correctOptionIndex: 1,
-      explanation: 'Differentiating Q(t): i(t) = dQ/dt = (2.5 × 10⁻¹²) · (2π × 10⁶) · cos(2π · 10⁶ · t) = 1.5708 × 10⁻⁵ · cos(ωt) Amperes. Peak current is 15.71 μA.',
+      explanation: 'Differentiating Q(t): i(t) = dQ/dt = (2.5 × 10⁻¹²) · (2π × 10⁶) · cos(2π · 10⁶ · t) = 1.5708 × 10⁻⁵ · cos(ωt) Amperes. Peak current is 15.71 µA.',
       hint: 'Apply the derivative chain rule: d/dt [sin(ωt)] = ω · cos(ωt).',
       punjabiExplanation: 'ਕਰੰਟ $i(t) = dQ/dt$ ਹੁੰਦਾ ਹੈ। ਡੈਰੀਵੇਟਿਵ ਲੈਣ \'ਤੇ: $i(t) = 2.5 \\times 10^{-12} \\times (2\\pi \\times 10^6) \\cdot \\cos(\\omega t) = 15.7\\,\\mu\\text{A}$ ਪੀਕ ਕਰੰਟ ਬਣਦਾ ਹੈ।'
     }

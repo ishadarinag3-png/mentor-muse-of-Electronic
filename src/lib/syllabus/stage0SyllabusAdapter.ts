@@ -196,7 +196,7 @@ function buildTopicFromLessons(
 
 /**
  * Generates additional multi-lesson Modules for Folder 01 (Electronics Foundations)
- * from Stage 0 Chapter 1 (13 lessons), Chapter 2 (24 lessons), and Chapter 5 (6 lessons).
+ * from Stage 0 Chapter 1 (13 lessons), Chapter 2 (24 lessons), and Chapter 5 (4 lessons).
  */
 export function getFolder01Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-01-foundations';
@@ -341,7 +341,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
     ]
   };
 
-  // Module 6: Deep Ohm's Law & Non-Linear V-I Characteristics (6 lessons from Chapter 5)
+  // Module 6: Deep Ohm's Law & Non-Linear V-I Characteristics (4 lessons from Chapter 5)
   const mod6Id = 'mod-01-06-ohms-law-vi-curves';
   const ch6_1Id = 'ch-01-06-01-ohmic-nonohmic-analysis';
   const mod6: SyllabusModule = {
@@ -357,7 +357,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
         folderId,
         chapterNumber: 1,
         title: 'Ohmic Linearity, Dynamic Resistance & Power Hyperbolas',
-        description: 'Complete 6-lesson analytical treatment of Ohm’s Law and V-I plane trajectories.',
+        description: 'Complete 4-lesson analytical treatment of Ohm’s Law and V-I plane trajectories.',
         topics: [
           buildTopicFromLessons(
             folderId,
@@ -379,7 +379,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 02 (Basic Components)
- * from Stage 0 Chapter 4 (11 lessons on Resistor construction, SMD codes, tolerances, networks).
+ * from Stage 0 Chapter 4 (8 lessons on Resistor construction, SMD codes, tolerances, networks).
  */
 export function getFolder02Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-02-basic-components';
@@ -393,7 +393,7 @@ export function getFolder02Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 4,
       title: 'Resistor Construction, EIA Codes, Thermal Derating & Parasitics',
-      description: 'Complete 11-lesson module covering carbon/metal/wirewound construction, color bands, SMD markings, E-series tolerances, power derating curves, and high-frequency parasitics.',
+      description: 'Complete 8-lesson module covering carbon/metal/wirewound construction, color bands, SMD markings, E-series tolerances, power derating curves, and high-frequency parasitics.',
       chapters: [
         {
           id: ch4_1Id,
@@ -431,7 +431,7 @@ export function getFolder02Stage0Modules(): SyllabusModule[] {
               1,
               'Series/Parallel Networks, Potentiometers, Rheostats & Parasitic Inductance',
               'Equivalent resistance proofs, current sharing, and high-frequency resistor models.',
-              CHAPTER_4_LESSONS.slice(5, 11)
+              CHAPTER_4_LESSONS.slice(5, 8)
             )
           ]
         }
@@ -526,7 +526,7 @@ export function getFolder03Stage0Modules(): SyllabusModule[] {
               'top-03-03-01-01-thevenin-norton-superposition',
               1,
               'Source Transformation, Superposition, Thévenin & Norton Theorems',
-              'Step-by-step source deactivation and open-circuit/short-circuit impedance extraction.',
+              'Step-by-step independent-source deactivation, the test-source method for circuits with dependent sources, and open-circuit/short-circuit impedance extraction.',
               CHAPTER_3_LESSONS.slice(16, 20)
             )
           ]
@@ -558,7 +558,7 @@ export function getFolder03Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 17 (Instrumentation & Measurement)
- * from Stage 0 Chapter 6 (7 lessons on DMM internal architecture, burden voltage, 4-wire Kelvin, scope triggering).
+ * from Stage 0 Chapter 6 (5 lessons on DMM internal architecture, burden voltage, 4-wire Kelvin, scope triggering).
  */
 export function getFolder17Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-17-instrumentation-measurement';
@@ -571,7 +571,7 @@ export function getFolder17Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 2,
       title: 'DMM Internal Architecture, Burden Voltage, Loading Errors & Metrology',
-      description: 'Complete 7-lesson instrumentation sequence covering dual-slope ADCs, voltmeter loading, ammeter burden voltage, in-circuit resistance traps, and uncertainty budgets.',
+      description: 'Complete 5-lesson instrumentation sequence covering dual-slope ADCs, voltmeter loading, ammeter burden voltage, in-circuit resistance traps, and uncertainty budgets.',
       chapters: [
         {
           id: ch2_1Id,
@@ -600,7 +600,7 @@ export function getFolder17Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 26 (Laboratory Manuals & Workbenches)
- * from Stage 0 Chapter 7 (4 comprehensive empirical laboratory manuals with regression & fault trees).
+ * from Stage 0 Chapter 7 (3 comprehensive empirical laboratory manuals with regression & fault trees).
  */
 export function getFolder26Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-26-lab-manuals-workbenches';
@@ -613,7 +613,7 @@ export function getFolder26Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 2,
       title: 'Empirical Bench Protocols: Regression, KCL/KVL Verification & Fault Isolation',
-      description: 'Complete 4-lesson laboratory manual sequence with least-squares V-I regression, multi-node KCL/KVL error budgets, and live fault troubleshooting.',
+      description: 'Complete 3-lesson laboratory manual sequence with least-squares V-I regression, multi-node KCL/KVL error budgets, and live fault troubleshooting.',
       chapters: [
         {
           id: ch2_1Id,

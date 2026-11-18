@@ -17,12 +17,12 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
     'Analyze common-impedance coupling (ground bounce) caused by shared return trace resistance.',
     'Implement engineering mitigations: 4-wire Kelvin sensing, star grounding topologies, remote sense lines, and adequate wire sizing.'
   ],
-  prerequisites: ['ch2_l3_resistance_resistivity', 'ch3_l4_series_circuits', 'ch3_l10_kirchhoff_voltage_law'],
+  prerequisites: ['ch2-resistivity', 'ch3_l4_series_circuits', 'ch3_l10_kirchhoff_voltage_law'],
   whyItMatters: 'Schematic diagrams treat wires as ideal zero-ohm equipotential lines, but in real hardware, real wires drop voltage, generate heat, and inject digital ground bounce noise into sensitive analog sensors. Sizing conductors properly is fundamental to reliable electrical engineering.',
   intuitionAnalogy: 'Think of water flowing through a 100-meter garden hose: even if your municipal supply delivers 60 PSI at the spigot, friction against the rubber walls causes pressure to drop continuously along the hose length, so only 45 PSI emerges at the nozzle. Real copper wires have electrical friction (resistivity) that siphons off electrical potential.',
   microscopicPhysics: 'Copper valence electrons continuously collide with thermally vibrating copper lattice ions (phonon scattering) and structural grain boundaries. These microscopic collisions create a macroscopic bulk resistivity ρ = m_e / (n · e² · τ) ≈ 1.68 × 10⁻⁸ Ω·m at 20°C. When high current flows, electron momentum transfer dissipates energy as Joule heat (P = I²R) and establishes a continuous longitudinal electric field E = J·ρ along the wire length, creating a physical voltage drop.',
   formalDefinition: 'Parasitic resistance is the unintentional, distributed electrical resistance inherent in real physical conductors, connectors, solder joints, and PCB traces that causes voltage drops, signal attenuation, and common-mode noise coupling.',
-  coreTheory: 'Key governing laws of Real Conductor Parasitics:\n1. Cable Resistance Formula: R = ρ · (L / A), where ρ_copper = 1.68 × 10⁻⁸ Ω·m at 20°C.\n2. American Wire Gauge (AWG) Rule of Thumb:\n   - Decreasing gauge by 3 steps (e.g. 24 AWG to 21 AWG) DOUBLES cross-sectional area and HALVES resistance.\n   - Standard reference: 24 AWG ≈ 84 mΩ/m; 18 AWG ≈ 21 mΩ/m; 12 AWG ≈ 5.2 mΩ/m; 10 AWG ≈ 3.3 mΩ/m.\n3. Loop Voltage Drop in DC Power Lines: Because current must flow out along the positive wire and return along the ground wire, total wire resistance is 2 × R_{one-way}. Total drop is V_{\\text{drop}} = 2 · I · R_{wire}.\n4. PCB Trace Sheet Resistance: A standard "1 oz copper" PCB layer has a thickness of 35 μm (1.37 mils), yielding a sheet resistance of R_{\\square} ≈ 0.49 mΩ/square (independent of absolute square size! A 1mm×1mm square and a 10cm×10cm square both have 0.49 mΩ).\n5. Common-Impedance Ground Bounce: When two circuits share a single ground return trace of resistance R_gnd, switching current I_noisy from circuit A generates a fluctuating voltage V_gnd = I_noisy · R_gnd that adds directly to the ground reference of sensitive circuit B.',
+  coreTheory: 'Key governing laws of Real Conductor Parasitics:\n1. Cable Resistance Formula: R = ρ · (L / A), where ρ_copper = 1.68 × 10⁻⁸ Ω·m at 20°C.\n2. American Wire Gauge (AWG) Rule of Thumb:\n   - Decreasing gauge by 3 steps (e.g. 24 AWG to 21 AWG) DOUBLES cross-sectional area and HALVES resistance.\n   - Standard reference: 24 AWG ≈ 84 mΩ/m; 18 AWG ≈ 21 mΩ/m; 12 AWG ≈ 5.2 mΩ/m; 10 AWG ≈ 3.3 mΩ/m.\n3. Loop Voltage Drop in DC Power Lines: Because current must flow out along the positive wire and return along the ground wire, total wire resistance is 2 × R_{one-way}. Total drop is V_{\\text{drop}} = 2 · I · R_{wire}.\n4. PCB Trace Sheet Resistance: A standard "1 oz copper" PCB layer has a thickness of 35 µm (1.37 mils), yielding a sheet resistance of R_{\\square} ≈ 0.49 mΩ/square (independent of absolute square size! A 1mm×1mm square and a 10cm×10cm square both have 0.49 mΩ).\n5. Common-Impedance Ground Bounce: When two circuits share a single ground return trace of resistance R_gnd, switching current I_noisy from circuit A generates a fluctuating voltage V_gnd = I_noisy · R_gnd that adds directly to the ground reference of sensitive circuit B.',
   mathematicalModel: [
     {
       id: 'eq-ch3-15-cable-drop',
@@ -75,7 +75,7 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       'Step 1: Calculate total round-trip wire length: L_total = 2 · 50.0 m = 100.0 meters.',
       'Step 2: Calculate total cable resistance: R_cable = 100.0 m · 0.0842 Ω/m = 8.42 Ω.',
       'Step 3: Calculate total cable voltage drop: V_drop = I · R_cable = 1.50 A · 8.42 Ω = 12.63 V!',
-      'Step 4: Calculate voltage at camera: V_camera = 12.0 V - 12.63 V = -0.63 V (The voltage collapses completely; the circuit cannot even provide 1.5A!).',
+      'Step 4: Interpret the result: V_camera = 12.0 V - 12.63 V = -0.63 V is not a real terminal voltage — it is a diagnostic that the assumption behind Step 3 has failed. A passive camera cannot sit at -0.63 V, and it cannot draw 1.50 A through 8.42 Ω of cable at all: the negative sign means the assumed current is impossible, not that the polarity actually reverses. Modelled as the 8 Ω load its rating implies (12.0 V / 1.50 A), the camera would actually draw I = 12.0 V / (8.42 Ω + 8 Ω) = 0.73 A and sit at V_camera = 0.73 A · 8 Ω ≈ 5.85 V — still far below its 10.5 V minimum.',
       'Step 5: The camera will NOT operate at all; it drops far below the 10.5 V threshold.',
       'Step 6: Size proper wire for maximum ΔV = 0.50 V: Maximum allowable round-trip resistance R_max = V_drop_max / I = 0.50 V / 1.50 A = 0.333 Ω.',
       'Step 7: Maximum allowable resistance per meter = 0.333 Ω / 100.0 m = 0.00333 Ω/m = 3.33 mΩ/m.',
@@ -105,7 +105,7 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       'Node 4 (Remote Load -): +0.246 V (Ground shifted above source ground!)'
     ],
     diagramExplanation: {
-      whatItRepresents: 'A complete DC circuit loop incorporating parasitic forward and return wire resistances, illustrating ground level shift at the remote load.',
+      whatItRepresents: 'A complete DC circuit loop incorporating parasitic forward and return wire resistances, illustrating ground level shift at the remote load. This depicts the corrected 10 AWG installation of Step 8 (0.164 Ω per wire), not the failed 24 AWG case; the camera is modelled as drawing a fixed 1.50 A, so at the delivered 11.51 V its effective load resistance is 11.51 V / 1.50 A ≈ 7.67 Ω.',
       keyParts: ['12V Power Source', 'Forward Wire Resistance R_fwd', 'Return Wire Resistance R_ret', 'Remote Load (Camera)', 'Ground Reference'],
       signalRelationships: 'The return wire drops 0.246V, which shifts the negative terminal of the load up to +0.246V relative to power supply ground.',
       whatToNotice: 'The voltage delivered across the load is V_load = (12.0 - 0.246) - (0.246) = 11.508 V.',
@@ -134,7 +134,7 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       kind: "DIAGRAM",
       placement: "THEORY",
       title: "The 12 V camera run, honestly drawn",
-      caption: "Fifty metres of light cable adds 0.164 Ω in each direction; at 1.50 A the pair steals 0.49 V, so the camera sees 11.51 V instead of 12 V. The fix is geometry, not electronics: shorter runs, or thicker copper with less resistance per metre.",
+      caption: "This is the corrected 10 AWG installation of Step 8, not the failed 24 AWG case: fifty metres of 10 AWG adds 0.164 Ω in each direction; at a fixed 1.50 A the pair steals 0.49 V, so the camera sees 11.51 V instead of 12 V — at that voltage the camera's effective load resistance is 11.51 V / 1.50 A ≈ 7.67 Ω. The fix is geometry, not electronics: shorter runs, or thicker copper with less resistance per metre.",
       primary: true,
       diagramId: "ch3-d-wire-resistance",
     },

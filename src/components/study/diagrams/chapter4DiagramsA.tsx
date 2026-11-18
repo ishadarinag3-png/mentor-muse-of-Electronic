@@ -159,7 +159,7 @@ export const TwoRolesDiagram: React.FC = () => (
       header="FORMULA — CURRENT LIMITING: R = (V_SUPPLY − V_F) ÷ I_F"
       lines={[
         { t: 'Worked example: (3.30 − 3.00) ÷ 0.0020 = 0.30 ÷ 0.0020 = 150 Ω (E24)', b: true },
-        { t: 'Model line: green LED at 5.0 V, V_F 2.1 V, 15 mA → 193.3 Ω → 196 Ω (E96)', c: DIM },
+        { t: 'Model line: green LED at 5.0 V, V_F 2.1 V, 15 mA → 193.3 Ω → 191 Ω (nearest E96)', c: DIM },
         { t: 'Pull-up trade-off: 1.0 kΩ burns V²/R = 10.9 mW held LOW; 100 kΩ is slow.' },
       ]}
     />
@@ -224,7 +224,7 @@ export const MetalFilmCutawayDiagram: React.FC = () => (
     <text x="508" y="366" textAnchor="middle" fontSize="15" fill={DIM}>insulator + heat spreader</text>
     <rect x="24" y="392" width="672" height="58" rx="10" fill={PANEL2} stroke={EDGE} strokeWidth="2" />
     <text x="360" y="418" textAnchor="middle" fontSize="16" fill={INK}>Metal film from the lesson: ±0.1 % to ±1 % tolerance · TCR ±25 to ±50 ppm/°C</text>
-    <text x="360" y="442" textAnchor="middle" fontSize="15" fill={DIM}>Compare: carbon composition ±10 %, TCR ≈ +1000 ppm/°C — rugged, but drifty and noisy.</text>
+    <text x="360" y="442" textAnchor="middle" fontSize="15" fill={DIM}>Compare: carbon composition ±10 %, TCR ≈ ±1000 ppm/°C (sign varies) — rugged, but drifty and noisy.</text>
     <FormulaPanel
       y={470}
       header="FORMULA — TCR DRIFT: ΔR = R₀ × (TCR ÷ 10⁶) × ΔT"

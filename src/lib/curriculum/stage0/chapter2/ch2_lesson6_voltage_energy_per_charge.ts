@@ -55,9 +55,9 @@ export const LESSON_6_VOLTAGE_ENERGY_PER_CHARGE: CurriculumLesson = {
   derivationSteps: [
     'By definition of mechanical work, dW = F · dl.',
     'In an electric field E, electrostatic force on charge q is F = q·E.',
-    'Substitute force into work integral: dW = q (E · dl).',
-    'Integrate along path between points A and B: W = q ∫_{A}^{B} E · dl.',
-    'Dividing total work W by charge q yields potential difference: V = W / q = ∫_{A}^{B} E · dl (in J/C or Volts).'
+    'Substitute force into work integral: dW_field = q (E · dl) — this is the work done BY the field on the charge.',
+    'Integrate along path between points A and B: W_field = q ∫_{A}^{B} E · dl.',
+    'Potential difference is defined by the work an external agent must do AGAINST the field: ΔV = V_B − V_A = −∫_{A}^{B} E · dl, so W_ext = +q · ΔV while W_field = −q · ΔV (the convention Lesson 5 uses). The energy transferred per unit charge has magnitude |W| / q = |ΔV| (in J/C or Volts) — the sign records who does the work, not a different voltage.'
   ],
   assumptions: [
     'No non-conservative time-varying magnetic induction along the integration path.',

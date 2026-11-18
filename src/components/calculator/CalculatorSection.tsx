@@ -496,7 +496,8 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Exact Deterministic Output
+                    {/* D-CALC-013: the badge keys off the trace record's status — idealised-model results (COMPUTED_APPROX, e.g. LED constant-Vf, battery runtime, BJT IC = β·IB) must not be badged as exact. */}
+                    {calcResult.record.status === 'COMPUTED_APPROX' ? 'Computed — idealised model' : 'Exact Deterministic Output'}
                   </span>
 
                   <button

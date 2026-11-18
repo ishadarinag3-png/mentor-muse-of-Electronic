@@ -19,9 +19,9 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
   prerequisites: ['ch1-electric-field'],
   whyItMatters: 'Batteries, capacitors, and power supplies do not "create" energy—they store and transform electric potential energy. Understanding potential energy is essential to calculating battery runtimes, sizing decoupling capacitors, and determining transient energy ratings for surge protectors (TVS diodes / MOVs).',
   intuitionAnalogy: 'Think of electric potential energy like compressing a mechanical steel spring or lifting a heavy boulder up a steep hill against gravity. When you lift the boulder to height h, you perform mechanical work W = mgh, which is stored as gravitational potential energy. When you release it, that stored energy transforms into kinetic energy (speed) or smashing power. Similarly, forcing like charges close together compresses an "electrostatic spring" that stores electric potential energy U.',
-  microscopicPhysics: 'Because the electrostatic Coulomb force is a central force proportional to 1/r², its line integral around any closed loop is zero (curl of E = 0 in electrostatics), proving it is mathematically conservative. Moving a charge q against an electric field \\vec{E} requires an external force \\vec{F}_{\\text{ext}} = -q\\vec{E}. The work performed by the external agent increases the system’s electrostatic potential energy: \\Delta U = U_B - U_A = -\\int_A^B q \\vec{E} \\cdot d\\vec{\\ell}. In a uniform field of magnitude E over distance d along the field lines, this simplifies to \\Delta U = q E d. When the charge is released, the electrostatic field accelerates it, converting potential energy into kinetic energy (½ m v²) or into thermal lattice vibrations via collisions inside a resistive material.',
+  microscopicPhysics: 'Because the electrostatic Coulomb force is a central force proportional to 1/r², its line integral around any closed loop is zero (curl of E = 0 in electrostatics), proving it is mathematically conservative. Moving a charge q against an electric field \\vec{E} requires an external force \\vec{F}_{\\text{ext}} = -q\\vec{E}. The work performed by the external agent increases the system’s electrostatic potential energy: \\Delta U = U_B - U_A = -\\int_A^B q \\vec{E} \\cdot d\\vec{\\ell}. In a uniform field of magnitude E, this simplifies to \\Delta U = q E d when the displacement of distance d is AGAINST the field (opposite to \\vec{E}); if the charge instead moves WITH the field over distance d, the sign reverses: \\Delta U = -q E d. The formula \\Delta U = q E d must never be stated without this direction condition. When the charge is released, the electrostatic field accelerates it, converting potential energy into kinetic energy (½ m v²) or into thermal lattice vibrations via collisions inside a resistive material.',
   formalDefinition: 'The electric potential energy U of a system of charges is the total work required by an external agent to bring those charges from an infinite separation (reference U = 0 at infinity) to their given spatial configuration without any acceleration.',
-  coreTheory: 'Fundamental Energy Relationships:\n1. Uniform Electric Field: Potential energy change when moving charge q across distance d: \\Delta U = q \\cdot E \\cdot d.\n2. Two Point Charges: Energy of interaction separated by distance r in dielectric medium: U = \\frac{1}{4 \\pi \\varepsilon_0 \\varepsilon_r} \\frac{q_1 q_2}{r}.\n   - Like charges (q1 q2 > 0): U > 0 (repulsive system, work must be added to hold them together).\n   - Unlike charges (q1 q2 < 0): U < 0 (bound attractive system, energy is released upon assembly).\n3. Capacitive Energy Storage: Integrating work done to charge a capacitor of capacitance C to voltage V:\n   U = \\int_0^Q v(q) \\, dq = \\int_0^Q \\frac{q}{C} \\, dq = \\frac{1}{2} \\frac{Q^2}{C} = \\frac{1}{2} C V^2 = \\frac{1}{2} Q V.',
+  coreTheory: 'Fundamental Energy Relationships:\n1. Uniform Electric Field: Potential energy change when moving charge q across distance d AGAINST the field: \\Delta U = q \\cdot E \\cdot d. (Moving WITH the field gives \\Delta U = -q \\cdot E \\cdot d.)\n2. Two Point Charges: Energy of interaction separated by distance r in dielectric medium: U = \\frac{1}{4 \\pi \\varepsilon_0 \\varepsilon_r} \\frac{q_1 q_2}{r}.\n   - Like charges (q1 q2 > 0): U > 0 (repulsive system, work must be added to hold them together).\n   - Unlike charges (q1 q2 < 0): U < 0 (bound attractive system, energy is released upon assembly).\n3. Capacitive Energy Storage: Integrating work done to charge a capacitor of capacitance C to voltage V:\n   U = \\int_0^Q v(q) \\, dq = \\int_0^Q \\frac{q}{C} \\, dq = \\frac{1}{2} \\frac{Q^2}{C} = \\frac{1}{2} C V^2 = \\frac{1}{2} Q V.',
   mathematicalModel: [
     {
       id: 'eq-potential-energy-uniform',
@@ -32,9 +32,9 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
         { symbol: '\\Delta U', meaning: 'Change in Electric Potential Energy', unit: 'Joules (J)' },
         { symbol: 'q', meaning: 'Magnitude and Polarity of Charge', unit: 'Coulombs (C)' },
         { symbol: 'E', meaning: 'Uniform Electric Field Strength', unit: 'V/m or N/C' },
-        { symbol: 'd', meaning: 'Displacement Distance Parallel to Field', unit: 'Meters (m)' }
+        { symbol: 'd', meaning: 'Displacement Distance Against the Field (for \\Delta U = +qEd; displacement with the field gives \\Delta U = -qEd)', unit: 'Meters (m)' }
       ],
-      workedSubstitution: 'q = 2.0 uC, E = 5000 V/m, d = 0.04 m => Delta_U = (2e-6) * 5000 * 0.04 = 4.0 x 10^-4 J (0.40 mJ)',
+      workedSubstitution: 'q = 2.0 uC, E = 5000 V/m, d = 0.04 m moved against the field => Delta_U = (2e-6) * 5000 * 0.04 = 4.0 x 10^-4 J (0.40 mJ)',
       result: '0.40 mJ'
     },
     {
@@ -48,7 +48,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
         { symbol: 'V', meaning: 'Voltage Across Capacitor', unit: 'Volts (V)' },
         { symbol: 'Q', meaning: 'Accumulated Charge on Plates', unit: 'Coulombs (C)' }
       ],
-      workedSubstitution: 'C = 470 uF (470 x 10^-6 F), V = 25.0 V => U_C = 0.5 * (470e-6) * (25.0)^2 = 0.5 * 470e-6 * 625 = 0.146875 J',
+      workedSubstitution: 'C = 470 µF (470 x 10^-6 F), V = 25.0 V => U_C = 0.5 * (470e-6) * (25.0)^2 = 0.5 * 470e-6 * 625 = 0.146875 J',
       result: '0.147 J (146.9 mJ)',
       calculatorFormulaId: 'energy_stored_capacitor'
     }
@@ -65,9 +65,9 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
     'Linear dielectric material with constant permittivity (no voltage saturation).'
   ],
   workedExample: {
-    problemStatement: 'In an automated external defibrillator (AED) medical device, a high-voltage capacitor bank with total capacitance C = 32.0 μF is charged to a potential difference of V = 2500 V. (a) Calculate the total electric potential energy U stored in the capacitor bank in Joules. (b) If this energy is discharged into a patient’s chest tissue (equivalent resistance R = 50.0 Ω) in a pulse lasting t = 4.0 ms, calculate the average electrical power delivered during the pulse.',
+    problemStatement: 'In an automated external defibrillator (AED) medical device, a high-voltage capacitor bank with total capacitance C = 32.0 µF is charged to a potential difference of V = 2500 V. (a) Calculate the total electric potential energy U stored in the capacitor bank in Joules. (b) If this energy is discharged into a patient’s chest tissue (equivalent resistance R = 50.0 Ω) in a pulse lasting t = 4.0 ms, calculate the average electrical power delivered during the pulse.',
     givenValues: {
-      'Capacitance (C)': '32.0 x 10^-6 F (32.0 μF)',
+      'Capacitance (C)': '32.0 x 10^-6 F (32.0 µF)',
       'Voltage (V)': '2500 V (2.5 kV)',
       'Discharge Pulse Duration (t)': '4.0 x 10^-3 s (4.0 ms)'
     },
@@ -169,8 +169,8 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
       'Measure or look up the nominal capacitance C.',
       'Calculate stored Joules using U = ½ C V².'
     ],
-    expectedReading: 'For a 400V 470μF electrolytic capacitor in a PFC boost converter, U = 0.5 * 470e-6 * 160000 = 37.6 Joules (lethal energy level).',
-    safetyPrecautions: ['Any capacitor storing > 10 Joules can deliver a lethal electric shock; always verify 0.00V with a DMM before servicing.']
+    expectedReading: 'For a 400V 470µF electrolytic capacitor in a PFC boost converter, U = 0.5 * 470e-6 * 160000 = 37.6 Joules (at 400 V this capacitor is genuinely dangerous — see the safety precaution below).',
+    safetyPrecautions: ['A charged capacitor can deliver a lethal electric shock: how dangerous it is depends on the voltage across your body, the discharge current it drives, the path that current takes through the body and how long it lasts — not on the stored energy alone. A high-voltage capacitor such as the 400 V PFC example above is genuinely dangerous; always verify 0.00 V with a DMM before servicing.']
   },
   commonMisconceptions: [
     {
@@ -190,7 +190,7 @@ export const LESSON_6_ELECTRIC_POTENTIAL_ENERGY: CurriculumLesson = {
   practiceQuestions: [
     {
       id: 'q-ch1-6',
-      question: 'If the voltage across a 100 μF capacitor is doubled from 10.0 V to 20.0 V, how much does the stored electric potential energy increase?',
+      question: 'If the voltage across a 100 µF capacitor is doubled from 10.0 V to 20.0 V, how much does the stored electric potential energy increase?',
       options: [
         'Doubles (2x)',
         'Increases by 3x (from 5 mJ to 15 mJ)',

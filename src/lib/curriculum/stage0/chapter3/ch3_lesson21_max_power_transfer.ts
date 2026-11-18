@@ -17,7 +17,7 @@ export const ch3_lesson21_max_power_transfer: CurriculumLesson = {
     'Differentiate between communication/RF systems (where power matching is mandatory) and utility power distribution (where high efficiency R_L >> R_s is mandatory).',
     'Graph and analyze the power transfer curve as a function of the resistance ratio R_L / R_th.'
   ],
-  prerequisites: ['ch2_l10_power', 'ch3_l19_thevenin_theorem'],
+  prerequisites: ['ch2-power', 'ch3_l19_thevenin_theorem'],
   whyItMatters: 'Impedance matching is essential in RF communications (50 Ω antennas), audio systems, and weak sensor interfaces to extract the maximum possible signal power from a source. Understanding the 50% efficiency trade-off prevents costly engineering misapplications in power electronics.',
   intuitionAnalogy: 'Think of pedaling a multi-gear bicycle up a steep hill: if you choose a gear that is too high (massive load resistance R_L >> R_s), you can barely push the pedals and do zero work. If you choose a gear that is too low (tiny load resistance R_L << R_s), your legs spin frantically with zero mechanical resistance and do zero work. Maximum mechanical power transfers to the wheels only when the pedal resistance matches your biological leg muscle impedance (R_L = R_s).',
   microscopicPhysics: 'As load resistance R_L increases, the drift current I decreases according to I = V_th / (R_th + R_L), while the voltage across the load V_L increases according to V_L = V_th · [R_L / (R_th + R_L)]. Because power is the product of current and voltage (P = V_L · I), the power function forms a parabolic curve that reaches its global mathematical peak exactly where the rate of current decrease balances the rate of voltage increase, occurring at R_L = R_th.',
@@ -245,7 +245,7 @@ export const ch3_lesson21_max_power_transfer: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A solar photovoltaic panel has an open-circuit voltage of V_oc = 21.6 V and an internal Thévenin resistance of R_th = 3.6 Ω. (a) What load resistance R_L must an MPPT buck converter present to extract maximum solar power? (b) Calculate the maximum extractable power P_max. (c) If a 12.0 V lead-acid battery is directly connected across the solar panel without an MPPT controller, calculate the actual power delivered to the battery and the power wasted inside the solar panel.',
+    statement: 'A solar photovoltaic panel has an open-circuit voltage of V_oc = 21.6 V and an internal Thévenin resistance of R_th = 3.6 Ω. (a) What load resistance R_L must an MPPT buck converter present to extract maximum solar power? (b) Calculate the maximum extractable power P_max. (c) If a 12.0 V lead-acid battery is directly connected across the solar panel without an MPPT controller, calculate the actual power delivered to the battery and the power wasted inside the solar panel. Note: for this exercise the panel is linearised around its maximum-power point; a real panel\'s I–V curve is nonlinear, and an MPPT controller tracks that moving maximum-power point — it does not present R_L = R_th to a fixed internal resistor inside the panel.',
     solutionHint: 'For (a) R_L = 3.6 Ω. (b) P_max = (21.6)² / (4 · 3.6) = 32.4 W. (c) Direct connection: I = (21.6 - 12.0) / 3.6 = 2.667 A. P_batt = 12.0 · 2.667 = 32.0 W, P_internal = (2.667)² · 3.6 = 25.6 W.',
     numericalAnswer: '(a) R_L = 3.60 Ω; (b) P_max = 32.40 W; (c) Direct battery power = 32.0 W, Internal wasted heat = 25.6 W (Total generated = 57.6 W, Efficiency = 55.6%).'
   },

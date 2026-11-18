@@ -256,7 +256,7 @@ export const ch3_lesson4_series_circuits: CurriculumLesson = {
     }
   ],
   challengeProblem: {
-    statement: 'A string of fifty 2.4V miniature incandescent bulbs are wired in series across a 120V AC mains line. (a) What is the nominal voltage across each bulb? (b) If each bulb draws 150 mA, what is the hot resistance of each bulb and the total power consumed by the string? (c) If one bulb develops an internal short circuit (0 Ω), what happens to the voltage and current in the remaining 49 bulbs?',
+    statement: 'A string of fifty 2.4V miniature incandescent bulbs are wired in series across a 120V AC mains line. (a) What is the nominal voltage across each bulb? (b) If each bulb draws 150 mA, what is the hot resistance of each bulb and the total power consumed by the string? (c) If one bulb develops an internal short circuit (0 Ω), what happens to the voltage and current in the remaining 49 bulbs?\nMains caution: this is a paper calculation only. The string sits across 120 V AC mains — mains voltage can kill. Do not build, open or probe a mains-connected string as a beginner bench experiment; study mains circuits on paper and in simulation.',
     solutionHint: 'For (c), new total resistance is 49 × R_bulb. Current increases, which increases voltage and power in remaining bulbs, accelerating failure.',
     numericalAnswer: '(a) 2.4 V/bulb; (b) R_bulb = 16.0 Ω, P_total = 18.0 W; (c) Remaining bulbs receive 2.45 V each (I rises to 153 mA), increasing thermal stress.'
   },

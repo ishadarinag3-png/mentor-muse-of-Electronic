@@ -21,6 +21,15 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
     throw new Error('EMPTY_CIRCUIT: No enabled components in circuit.');
   }
 
+  // C3-31(e) (D-CALC-015): component types the stamper does not
+  // support must be REPORTED, never silently ignored. Only RESISTOR,
+  // VOLTAGE_SOURCE, AC_VOLTAGE_SOURCE and CURRENT_SOURCE are stamped
+  // below; anything else (CAPACITOR, INDUCTOR, DIODE, OPAMP, …) is
+  // collected here and surfaced in the result's warnings.
+  const MNA_SUPPORTED_TYPES = new Set(['RESISTOR', 'VOLTAGE_SOURCE', 'AC_VOLTAGE_SOURCE', 'CURRENT_SOURCE']);
+  const unsupportedComponents = components.filter(c => !MNA_SUPPORTED_TYPES.has(c.type));
+  const hasACSource = components.some(c => c.type === 'AC_VOLTAGE_SOURCE');
+
   // Step 1: Discover all unique nodes and validate component terminals
   const nodeSet = new Set<string>();
   const adjacency = new Map<string, Set<string>>();
@@ -376,6 +385,15 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
   });
 
   const safetyNotices: SafetyNotice[] = [];
+  if (unsupportedComponents.length > 0) {
+    const listing = unsupportedComponents.map(c => `${c.name} (${c.type})`).join(', ');
+    safetyNotices.push({
+      severity: 'CAUTION',
+      hazard: 'UNSUPPORTED_COMPONENT_TYPE',
+      message: `Unsupported component type(s) not stamped by the DC MNA solver and excluded from the solution: ${listing}.`,
+      recommendation: 'Replace unsupported components with supported DC elements (resistor, voltage source, current source) or use the dedicated analytical solver for that device; do not read this solution as including them.'
+    });
+  }
   for (const comp of components) {
     if (comp.type === 'RESISTOR') {
       const p = powerDissipation[comp.name] ?? 0;
@@ -397,6 +415,14 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
     `KVL Loop Consistency: ${kvlValid ? 'VERIFIED' : 'FAILED'} (max branch residual = ${maxKvlResidual.toExponential(2)} V)`,
     `Power Balance: Supplied ${formatEngineeringSI(totalPowerGenerated, 'W')} vs Absorbed ${formatEngineeringSI(totalPowerDissipated, 'W')} (ΔP = ${powerError.toExponential(2)} W)`
   ];
+  if (unsupportedComponents.length > 0) {
+    statusNotes.push(
+      `Unsupported Components: ${unsupportedComponents.map(c => `${c.name} (${c.type})`).join(', ')} — not stamped, excluded from the solution (see warnings).`
+    );
+  }
+  if (hasACSource) {
+    statusNotes.push('AC voltage source(s) are stamped at their stated value and analysed as DC sources in this DC MNA solve.');
+  }
   if (solveRes.isIllConditioned) {
     statusNotes.push(
       `Conditioning Notice: Equilibrated system is ill-conditioned (estimated infinity-norm condition number ≈ ${(solveRes.conditionEstimate ?? Infinity).toExponential(2)}). Iterative residual refinement applied.`
