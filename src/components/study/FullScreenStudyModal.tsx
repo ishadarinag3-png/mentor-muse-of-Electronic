@@ -321,6 +321,11 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
 
   const isContentEmpty = !activeLesson.coreTheory || activeLesson.coreTheory.trim().length < 50;
 
+  // iPhone standalone PWA: same safe-area compensation as the app header
+  // (see Header.tsx). This reader is fixed inset-0, so without
+  // pt-[env(safe-area-inset-top)] its top bar — including the Back/close
+  // control — renders inside the 47px system status band, where iOS
+  // paints the clock/island over it and claims touches that start there.
   return (
     <div
       ref={dialogRef}
@@ -329,7 +334,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
       aria-modal="true"
       aria-label={`Lesson: ${activeLesson.title}`}
       id="full-screen-study-container"
-      className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] max-h-[100dvh] overflow-hidden select-text"
+      className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col h-screen h-[100dvh] max-h-[100dvh] overflow-hidden select-text pt-[env(safe-area-inset-top,0px)]"
     >
       {/* 1. TOP COMPACT HEADER */}
       <header className="lesson-header shrink-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 max-sm:flex-wrap">
@@ -337,7 +342,7 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
           <button
             id="back-to-curriculum-btn"
             onClick={onClose}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/40 text-slate-200 hover:text-white text-xs sm:text-sm font-bold transition-colors shrink-0 shadow-sm"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/40 text-slate-200 hover:text-white text-xs sm:text-sm font-bold transition-colors shrink-0 shadow-sm"
             title="Back to Lessons"
           >
             <ArrowLeft className="w-4 h-4 text-amber-400" />

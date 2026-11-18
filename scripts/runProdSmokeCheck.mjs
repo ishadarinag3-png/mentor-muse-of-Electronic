@@ -19,7 +19,10 @@
  *      itself out of the system status band, no header control may sit
  *      inside the band or overlap another, all first-row targets are
  *      >= 40px, and the hamburger still opens the drawer (whose close
- *      button must also clear the band).
+ *      button must also clear the band). The full-screen course reader
+ *      (fixed inset-0) must apply the same compensation: its root pads
+ *      by the inset and its Back/close control clears the band at
+ *      >= 40px.
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -659,6 +662,66 @@ async function main() {
         );
         if (screenshotDir) {
           await page.screenshot({ path: join(screenshotDir, 'smoke-iphone-safe-area-panel.png') });
+        }
+
+        // Reader follow-on (Knight approved extending the same fix to
+        // the two lesson readers): the full-screen course reader is
+        // fixed inset-0 and had the same missing compensation, so its
+        // root must pad by the inset and its Back/close control must
+        // clear the band at >= 40px. The syllabus lesson modal received
+        // the identical fix on its panel; its open path runs through
+        // content-level navigation (folder card -> module pill ->
+        // lesson row) rather than chrome, so it is asserted by the
+        // phase's geometry driver, not this harness (see
+        // IPHONE-HEADER-PANEL-FIX-REPORT.md, readers addendum).
+        await page.tap('#side-panel-close-btn');
+        await page.waitForFunction(() => !document.getElementById('side-panel-drawer'), {
+          timeout: 10000,
+        });
+        await page.tap('#mobile-nav-btn-curriculum');
+        await page.waitForFunction(
+          () => document.querySelectorAll('[id^="start-lesson-"]').length > 0,
+          { timeout: 30000 }
+        );
+        await page.evaluate(() => {
+          const btns = Array.from(document.querySelectorAll('[id^="start-lesson-"]'));
+          const btn = btns.find((b) => b.getBoundingClientRect().width > 0) || btns[0];
+          if (btn) btn.click();
+        });
+        await page.waitForFunction(() => !!document.getElementById('full-screen-study-container'), {
+          timeout: 30000,
+        });
+        await new Promise((r) => setTimeout(r, 1200));
+        const reader = await page.evaluate(() => {
+          const container = document.getElementById('full-screen-study-container');
+          const header = container ? container.querySelector('.lesson-header') : null;
+          const back = document.getElementById('back-to-curriculum-btn');
+          const hr = header ? header.getBoundingClientRect() : null;
+          const br = back ? back.getBoundingClientRect() : null;
+          return {
+            padTop: container ? getComputedStyle(container).paddingTop : null,
+            headerY: hr ? hr.y : null,
+            backY: br ? br.y : null,
+            backH: br ? br.height : null,
+          };
+        });
+        const readerErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'iphone safe-area: course reader pads 47px; Back/close below the band, >=40px',
+          reader.padTop === '47px' &&
+            reader.headerY !== null &&
+            reader.headerY >= 47 &&
+            reader.backY !== null &&
+            reader.backY >= 47 &&
+            reader.backH !== null &&
+            reader.backH >= 40 &&
+            readerErrs.length === 0,
+          readerErrs.length > 0
+            ? `page error: ${readerErrs[0].slice(0, 180)}`
+            : `padTop=${reader.padTop}, headerY=${reader.headerY !== null ? Math.round(reader.headerY) : 'n/a'}, backY=${reader.backY !== null ? Math.round(reader.backY) : 'n/a'}, backH=${reader.backH !== null ? Math.round(reader.backH) : 'n/a'}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-iphone-safe-area-reader.png') });
         }
       } catch (err) {
         record('iphone safe-area: completed without harness error', false, String(err).slice(0, 180));
