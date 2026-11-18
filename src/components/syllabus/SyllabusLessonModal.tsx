@@ -1230,7 +1230,10 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                 </div>
               )}
 
-              {/* Folder Reference Books */}
+              {/* Folder Reference Books — rendered only when the folder has any
+                  (textbook entry cards removed by Knight's order, 2026-11-18;
+                  an empty list must not leave the header standing alone) */}
+              {folder.relatedBooks.length > 0 && (
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-400 block">Course Reference Textbooks & Specifications</span>
                 <div className="space-y-3">
@@ -1268,6 +1271,7 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                   ))}
                 </div>
               </div>
+              )}
             </div>
           )}
 

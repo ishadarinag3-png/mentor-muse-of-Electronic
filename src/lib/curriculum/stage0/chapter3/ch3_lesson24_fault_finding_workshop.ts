@@ -254,16 +254,6 @@ export const ch3_lesson24_fault_finding_workshop: CurriculumLesson = {
       'Explains why in-circuit resistance measurements read low due to parallel sneak paths and why power must be disconnected before Ohm measurements.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics',
-      author: 'Paul Horowitz & Winfield Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 42,
-      sectionTitle: '1.4 Circuit Troubleshooting Principles',
-      quoteSnippet: 'When troubleshooting, think like a detective: use voltage measurements relative to ground to trace where current is flowing or blocked. An open component drops all the voltage; a shorted component drops none.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਸਰਕਟ ਫਾਲਟ ਫਾਈਂਡਿੰਗ ਅਤੇ ਰਿਪੇਅਰ ਵਰਕਸ਼ਾਪ (Fault Finding Workshop):\n1. ਹਾਫ-ਸਪਲਿਟ ਤਰੀਕਾ (Half-Split Method): ਵੱਡੇ ਸਰਕਟ ਦੇ ਅੱਧ ਵਿਚਕਾਰ ਵੋਲਟੇਜ ਮਾਪੋ; ਇਸ ਨਾਲ ਇੱਕੋ ਮਿਣਤੀ ਵਿੱਚ ਅੱਧੀ ਸਮੱਸਿਆ ਛਾਂਟੀ ਜਾਂਦੀ ਹੈ।\n2. ਓਪਨ ਸਰਕਟ ਦੀ ਪਛਾਣ (Open Circuit Signature):\n   - ਖਰਾਬ ਓਪਨ ਰਜਿਸਟਰ/ਤਾਰ ਦੇ ਦੋਵਾਂ ਸਿਰਿਆਂ ਵਿਚਕਾਰ ਪੂਰੀ ਦੀ ਪੂਰੀ ਸਪਲਾਈ ਵੋਲਟੇਜ (100% Drop) ਦਿਖਾਈ ਦਿੰਦੀ ਹੈ, ਅਤੇ ਅਗਲੇ ਸਾਰੇ ਨੋਡ 0V ਹੋ ਜਾਂਦੇ ਹਨ।\n3. ਸ਼ਾਰਟ ਸਰਕਟ ਦੀ ਪਛਾਣ (Short Circuit Signature):\n   - ਸ਼ਾਰਟ ਹੋਏ ਕੰਪੋਨੈਂਟ ਦੇ ਆਰ-ਪਾਰ 0V ਡ੍ਰੌਪ ਹੁੰਦਾ ਹੈ ਅਤੇ ਬਿਜਲੀ ਸਪਲਾਈ ਬਹੁਤ ਜ਼ਿਆਦਾ ਕਰੰਟ ਖਿੱਚਦੀ ਹੈ।\n4. ਸੁਨਹਿਰੀ ਨਿਯਮ: ਚੱਲਦੇ ਸਰਕਟ ਵਿੱਚ ਕਦੇ ਵੀ ਓਹਮ (ਰਜਿਸਟੈਂਸ) ਨਾ ਮਾਪੋ; ਹਮੇਸ਼ਾ ਗਰਾਊਂਡ ਦੇ ਮੁਕਾਬਲੇ ਡੀਸੀ ਵੋਲਟੇਜ ਮਾਪ ਕੇ ਫਾਲਟ ਫੜੋ।'
 };

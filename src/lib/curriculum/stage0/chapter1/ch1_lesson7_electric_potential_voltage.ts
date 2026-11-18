@@ -219,15 +219,6 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
       'Explains the purpose of defining a reference Ground (0V datum) in circuit engineering.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics (3rd Edition)',
-      author: 'Horowitz & Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 2,
-      sectionTitle: '1.2.1 Voltage and Ground'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਇਲੈਕਟ੍ਰਿਕ ਪੋਟੈਂਸ਼ੀਅਲ (Electric Potential) ਅਤੇ ਵੋਲਟੇਜ (Voltage) ਪ੍ਰਤੀ ਯੂਨਿਟ ਚਾਰਜ ਦੁਆਰਾ ਕੀਤੀ ਗਈ ਊਰਜਾ ਜਾਂ ਕੰਮ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ ($1\\text{ Volt} = 1\\text{ Joule per Coulomb}$)। ਵੋਲਟੇਜ ਹਮੇਸ਼ਾ ਦੋ ਬਿੰਦੂਆਂ ਵਿਚਕਾਰਲਾ ਸੰਭਾਵੀ ਫਰਕ (Potential Difference) ਹੁੰਦਾ ਹੈ। ਬਿਨਾਂ ਗਰਾਊਂਡ (0V) ਰੈਫਰੈਂਸ ਦੇ ਕਿਸੇ ਇੱਕ ਬਿੰਦੂ ਦੀ ਵੋਲਟੇਜ ਦਾ ਕੋਈ ਭੌਤਿਕ ਅਰਥ ਨਹੀਂ ਹੁੰਦਾ।'
 };

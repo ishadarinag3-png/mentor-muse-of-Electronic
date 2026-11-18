@@ -263,16 +263,6 @@ export const ch3_lesson16_loaded_voltage_dividers: CurriculumLesson = {
       'Explains that an op-amp follower offers >10¹² Ω input impedance (drawing zero divider current) while supplying required load current from its DC power rails.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics',
-      author: 'Paul Horowitz & Winfield Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 9,
-      sectionTitle: '1.2.4 Loading and Thevenin’s Theorem',
-      quoteSnippet: 'A voltage divider is not a stiff voltage source: its output voltage drops when current is drawn by a load. This is the classic loading effect.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਲੋਡਿਡ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਅਤੇ ਲੋਡਿੰਗ ਪ੍ਰਭਾਵ (Loading Effect):\n1. ਜਦੋਂ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ ਦੇ ਆਊਟਪੁੱਟ ਨਾਲ ਕੋਈ ਲੋਡ (RL) ਜੋੜਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਉਹ ਰਜਿਸਟਰ R2 ਦੇ ਪੈਰਲਲ ਵਿੱਚ ਆ ਜਾਂਦਾ ਹੈ (R2 || RL)।\n2. ਇਸ ਨਾਲ ਹੇਠਲਾ ਵਿਰੋਧ ਘਟ ਜਾਂਦਾ ਹੈ ਅਤੇ ਆਊਟਪੁੱਟ ਵੋਲਟੇਜ ਡਿੱਗ (Collapse ਹੋ) ਜਾਂਦੀ ਹੈ!\n3. 10× ਨਿਯਮ (10× Rule): ਲੋਡਿੰਗ ਗਲਤੀ ਨੂੰ ਘਟਾਉਣ ਲਈ ਲੋਡ ਦਾ ਵਿਰੋਧ R2 ਨਾਲੋਂ ਘੱਟੋ-ਘੱਟ 10 ਗੁਣਾ ਵੱਡਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (RL ≥ 10·R2)।\n4. ਪੱਕਾ ਹੱਲ: ਆਪ-ਐਂਪ (Op-Amp) ਵੋਲਟੇਜ ਫਾਲੋਅਰ ਬਫਰ ਲਗਾਓ; ਇਹ ਡਿਵਾਈਡਰ ਵਿੱਚੋਂ ਬਿਲਕੁਲ ਕਰੰਟ ਨਹੀਂ ਖਿੱਚਦਾ ਅਤੇ ਲੋਡ ਨੂੰ ਪੂਰੀ ਸਹੀ ਵੋਲਟੇਜ ਦਿੰਦਾ ਹੈ।'
 };

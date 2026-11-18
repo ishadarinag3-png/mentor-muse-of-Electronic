@@ -193,16 +193,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Analyzes speed vs power: 1.0 kΩ charges bus capacitance C_bus rapidly (fast rise time, high baud rate) but draws high static current when line is held low; 100 kΩ minimizes power dissipation but creates large RC rise time, severely limiting maximum communication speed.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Resistors',
-        pageNumber: 235,
-        sectionTitle: '3.1 Resistor Basics and Limiting'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਰਸਿਸਟਰ ਦੇ ਮੁੱਖ ਕੰਮ (Resistor Roles): ਰਸਿਸਟਰ ਸਰਕਟ ਵਿੱਚ ਕਰੰਟ ਨੂੰ ਸੀਮਤ (Current Limiting), ਵੋਲਟੇਜ ਵੰਡਣ (Voltage Division), ਅਤੇ ਡਿਜੀਟਲ ਪਿੰਨਾਂ ਨੂੰ ਫਲੋਟ ਹੋਣ ਤੋਂ ਰੋਕਣ ਲਈ ਪੁੱਲ-ਅੱਪ/ਪੁੱਲ-ਡਾਊਨ (Pull-up/Pull-down) ਵਜੋਂ ਵਰਤੇ ਜਾਂਦੇ ਹਨ। LED ਲਈ ਸੀਮਤ ਰਸਿਸਟੈਂਸ R = (V_supply - V_F) / I_F ਫਾਰਮੂਲੇ ਨਾਲ ਕੱਢਿਆ ਜਾਂਦਾ ਹੈ।'
   },
   {
@@ -392,16 +383,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Concludes with an application mapping (e.g. Wirewound for power supplies/heaters, Thin Film for precision RF/ADCs, Metal Film for low-noise audio).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 7,
-        sectionTitle: '1.2.3 Real Resistors and Technologies'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਰਸਿਸਟਰ ਬਣਾਉਣ ਦੀਆਂ ਤਕਨੀਕਾਂ (Resistor Technologies): ਮੈਟਲ ਫਿਲਮ (Metal Film) ਰਸਿਸਟਰ ਬਹੁਤ ਘੱਟ ਸ਼ੋਰ ਅਤੇ ਉੱਚ ਸਥਿਰਤਾ (Low Noise, High Precision) ਦਿੰਦੇ ਹਨ। ਵਾਇਰ-ਵਾਊਂਡ (Wirewound) ਰਸਿਸਟਰ ਵੱਡੀ ਪਾਵਰ ਸੰਭਾਲ ਸਕਦੇ ਹਨ ਪਰ ਉਹਨਾਂ ਵਿੱਚ ਇੰਡਕਟੈਂਸ ਹੁੰਦੀ ਹੈ। SMD ਚਿੱਪ ਰਸਿਸਟਰਾਂ ਵਿੱਚ ਥਿਨ-ਫਿਲਮ (Thin-Film) ਸਭ ਤੋਂ ਵਧੀਆ ਥਰਮਲ ਸਥਿਰਤਾ (TCR) ਪ੍ਰਦਾਨ ਕਰਦੀ ਹੈ।'
   },
   {
@@ -600,16 +582,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Demonstrates that this 10% spacing allows ±5% tolerance bands to seamlessly touch without wasteful overlapping or un-covered gaps.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Resistors',
-        pageNumber: 238,
-        sectionTitle: '3.2 Resistor Color Code and Standard Values'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਕਲਰ ਕੋਡ ਅਤੇ ਸਟੈਂਡਰਡ ਵੈਲਯੂਜ਼ (Color Codes & E-Series): ਰਸਿਸਟਰਾਂ ਦੇ ਰੰਗ (BBROYGBVGW) ਉਹਨਾਂ ਦੇ ਮੁੱਲ ਅਤੇ ਟਾਲਰੈਂਸ (Tolerance - ਗੋਲਡ = 5%, ਬ੍ਰਾਊਨ = 1%) ਦਰਸਾਉਂਦੇ ਹਨ। ਉਦਯੋਗ ਵਿੱਚ ਰਸਿਸਟਰ ਲੀਨੀਅਰ ਦੀ ਬਜਾਏ ਲਾਗਰਿਥਮਿਕ E-ਸੀਰੀਜ਼ (E12, E24, E96) ਵਿੱਚ ਬਣਾਏ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਕੋਈ ਵੀ ਮੁੱਲ ਬਿਨਾਂ ਵਾਧੂ ਖਰਚੇ ਦੇ ਕਵਰ ਹੋ ਸਕੇ।'
   },
   {
@@ -807,16 +780,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Concludes that EIA-96 compresses a full 3-significant-digit 1% precision value into exactly 3 characters, enabling high-speed optical inspection.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Resistors',
-        pageNumber: 241,
-        sectionTitle: '3.3 Surface-Mount Resistors'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'SMD ਰਸਿਸਟਰ ਕੋਡ (SMD Markings): 3-ਡਿਜਿਟ ਕੋਡ (ਜਿਵੇਂ 103 = 10 kΩ), 4-ਡਿਜਿਟ ਕੋਡ (1002 = 10.0 kΩ 1%), ਅਤੇ EIA-96 ਕੋਡ (01C = 10.0 kΩ) SMD ਚਿੱਪਾਂ ਉੱਤੇ ਛਾਪੇ ਜਾਂਦੇ ਹਨ। "R" ਅੱਖਰ ਡੈਸੀਮਲ ਪੁਆਇੰਟ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ (ਜਿਵੇਂ 4R7 = 4.7 Ω, R050 = 50 mΩ ਸ਼ੰਟ)।'
   },
   {
@@ -1016,16 +980,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Technique 3: Orienting the resistor parallel to forced airflow paths and keeping distance from other hot components (inductors, MOSFETs).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 8,
-        sectionTitle: '1.2.4 Power Ratings and Thermal Derating'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਪਾਵਰ ਰੇਟਿੰਗ ਅਤੇ ਥਰਮਲ ਡੀਰੇਟਿੰਗ (Power Derating): ਰਸਿਸਟਰਾਂ ਵਿੱਚ ਪੈਦਾ ਹੋਈ ਗਰਮੀ ($P = I^2 R$) ਬਾਹਰੀ ਹਵਾ ਵਿੱਚ ਫੈਲਦੀ ਹੈ। ਜਦੋਂ ਵਾਤਾਵਰਣ ਦਾ ਤਾਪਮਾਨ $70^\\circ\\text{C}$ ਤੋਂ ਉੱਪਰ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਰਸਿਸਟਰ ਦੀ ਪਾਵਰ ਸੰਭਾਲਣ ਦੀ ਸਮਰੱਥਾ ਘੱਟ ਜਾਂਦੀ ਹੈ (Derating Curve)। ਭਰੋਸੇਯੋਗ ਡਿਜ਼ਾਈਨ ਲਈ ਰਸਿਸਟਰ ਨੂੰ ਉਸਦੀ ਪੂਰੀ ਸਮਰੱਥਾ ਦੇ 50% ਤੋਂ ਘੱਟ ਪਾਵਰ ’ਤੇ ਚਲਾਉਣਾ ਚਾਹੀਦਾ ਹੈ।'
   },
   {
@@ -1214,16 +1169,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Explains that at self-resonance $f_0 = 1 / [2\\pi \\sqrt{L_s C_p}]$, the behaviour of $|Z|$ depends on $R_0$ — a pronounced peak occurs only in the low-$R_0$ (shunt) case, while the film part shown in this chapter stays roughly flat and then dips past $f_0$ — and above $f_0$ parallel capacitance $C_p$ shunts the component, causing $|Z|$ to drop toward zero ($|Z| \\approx 1 / \\omega C_p$).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 9,
-        sectionTitle: '1.2.5 High-Frequency Resistor Behavior'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਹਾਈ-ਫ੍ਰੀਕੁਐਂਸੀ ਪੈਰਾਸਿਟਿਕਸ (High-Frequency Parasitics): ਅਸਲ ਰਸਿਸਟਰਾਂ ਵਿੱਚ ਛੋਟੀ ਸੀਰੀਜ਼ ਇੰਡਕਟੈਂਸ ($L_s$) ਅਤੇ ਪੈਰਲਲ ਕਪੈਸਿਟੈਂਸ ($C_p$) ਹੁੰਦੀ ਹੈ। ਵਾਇਰ-ਵਾਊਂਡ ਰਸਿਸਟਰਾਂ ਵਿੱਚ ਇੰਡਕਟੈਂਸ ਜ਼ਿਆਦਾ ਹੋਣ ਕਾਰਨ ਉਹ ਹਾਈ-ਸਪੀਡ ਸਵਿਚਿੰਗ ਸਰਕਟਾਂ ਵਿੱਚ ਗਲਤ ਵੋਲਟੇਜ ਸਪਾਈਕਸ ($V = L \\cdot di/dt$) ਪੈਦਾ ਕਰਦੇ ਹਨ, ਇਸ ਲਈ RF ਅਤੇ ਸਵਿਚਿੰਗ ਵਿੱਚ ਨਾਨ-ਇੰਡਕਟਿਵ ਥਿਨ-ਫਿਲਮ SMD ਰਸਿਸਟਰ ਵਰਤੇ ਜਾਂਦੇ ਹਨ।'
   },
   {
@@ -1417,16 +1363,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Explains that reducing resistor value $R$ reduces available noise voltage by $\\sqrt{R}$, improving receiver signal-to-noise ratio (SNR).'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 8: Low-Noise Techniques',
-        pageNumber: 498,
-        sectionTitle: '8.1 Johnson Noise (Thermal Noise)'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਰਸਿਸਟਰ ਫੇਲ ਹੋਣ ਦੇ ਕਾਰਨ ਅਤੇ ਸ਼ੋਰ (Failure Modes & Noise): ਰਸਿਸਟਰ ਜ਼ਿਆਦਾਤਰ ਓਪਨ-ਸਰਕਟ (Open Circuit - ਅਨੰਤ ਰਸਿਸਟੈਂਸ) ਹੋ ਕੇ ਸੜਦੇ ਹਨ, ਕਦੇ ਸ਼ਾਰਟ ਨਹੀਂ ਹੁੰਦੇ। ਉਦਯੋਗਿਕ ਖੇਤਰਾਂ ਵਿੱਚ ਗੰਧਕ (Sulfur) ਕਾਰਨ ਚਾਂਦੀ ਖਰਾਬ ਹੋ ਜਾਂਦੀ ਹੈ, ਜਿਸ ਲਈ ਐਂਟੀ-ਸਲਫਰ ਰਸਿਸਟਰ ਚਾਹੀਦੇ ਹਨ। ਹਰ ਰਸਿਸਟਰ ਵਿੱਚ ਥਰਮਲ ਗਤੀਵਿਧੀ ਕਾਰਨ ਜੌਨਸਨ ਨੌਇਜ਼ ($V_n = \\sqrt{4 k_B T R \\Delta f}$) ਪੈਦਾ ਹੁੰਦੀ ਹੈ।'
   },
   {
@@ -1619,16 +1556,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
         'Explains that above $R_{\\text{critical}}$, the resistor is voltage-limited ($V$ cannot exceed $V_{\\text{max}}$), meaning the resistor can never dissipate its full rated catalog wattage without dielectric breakdown arcing.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Resistors',
-        pageNumber: 245,
-        sectionTitle: '3.4 Resistor Selection and Applications'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਰਸਿਸਟਰ ਚੋਣ ਮੈਟ੍ਰਿਕਸ (Resistor Selection): ਰਸਿਸਟਰ ਚੁਣਦੇ ਸਮੇਂ ਸਿਰਫ਼ ਰਸਿਸਟੈਂਸ ਹੀ ਨਹੀਂ, ਸਗੋਂ ਪਾਵਰ ਰੇਟਿੰਗ (50% ਮਾਰਜਿਨ), ਅਧਿਕਤਮ ਵਰਕਿੰਗ ਵੋਲਟੇਜ ($V_{\\text{max}}$), ਟਾਲਰੈਂਸ (1% ਜਾਂ 0.1%), ਅਤੇ ਤਾਪਮਾਨ ਗੁਣਾਂਕ (TCR) ਦਾ ਧਿਆਨ ਰੱਖਣਾ ਲਾਜ਼ਮੀ ਹੈ। ਹਾਈ ਵੋਲਟੇਜ (ਜਿਵੇਂ 400V) ਲਈ ਇੱਕ ਰਸਿਸਟਰ ਦੀ ਬਜਾਏ ਕਈ ਰਸਿਸਟਰ ਸੀਰੀਜ਼ ਵਿੱਚ ਲਗਾਉਣੇ ਚਾਹੀਦੇ ਹਨ ਤਾਂ ਜੋ ਵੋਲਟੇਜ ਆਰਕਿੰਗ ਨਾ ਹੋਵੇ।'
   }
 ];

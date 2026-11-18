@@ -251,16 +251,6 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       'Describes Solid Continuous Ground Planes and 4-wire Kelvin / Remote Sensing.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics',
-      author: 'Paul Horowitz & Winfield Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 31,
-      sectionTitle: '1.4.1 Real Wires and Parasitic Resistance',
-      quoteSnippet: 'Wires are not zero-ohm conductors. At high currents or high frequencies, wire resistance and inductance become dominant circuit elements.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਅਸਲ ਤਾਰਾਂ ਅਤੇ ਪਰਜੀਵੀ ਵਿਰੋਧ (Real Wires & Parasitic Resistance):\n1. ਕਿਤਾਬਾਂ ਵਿੱਚ ਤਾਰ ਨੂੰ 0Ω ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸਲ ਵਿੱਚ ਤਾਂਬੇ ਦੀ ਤਾਰ ਦਾ ਆਪਣਾ ਵਿਰੋਧ ਹੁੰਦਾ ਹੈ (R = ρ·L/A)।\n2. ਦੋ-ਪਾਸੜ ਵੋਲਟੇਜ ਡ੍ਰੌਪ (Two-Way Drop): DC ਸਰਕਟ ਵਿੱਚ ਕਰੰਟ ਅੱਗੇ ਜਾ ਕੇ ਵਾਪਸ ਵੀ ਆਉਂਦਾ ਹੈ, ਇਸ ਲਈ ਕੁੱਲ ਡ੍ਰੌਪ V_drop = 2 · I · R_wire ਹੁੰਦਾ ਹੈ।\n3. ਲੰਬੀਆਂ ਕੇਬਲਾਂ ਵਿੱਚ ਵੋਲਟੇਜ ਘਟਣ ਕਾਰਨ ਦੂਰ ਲੱਗੇ ਉਪਕਰਨ (ਜਿਵੇਂ CCTV ਕੈਮਰੇ) ਬੰਦ ਹੋ ਸਕਦੇ ਹਨ।\n4. ਗਰਾਊਂਡ ਬਾਊਂਸ (Ground Bounce): ਜਦੋਂ ਦੋ ਸਰਕਟ ਇੱਕੋ ਗਰਾਊਂਡ ਤਾਰ ਸਾਂਝੀ ਕਰਦੇ ਹਨ, ਤਾਂ ਇੱਕ ਦਾ ਕਰੰਟ ਦੂਜੇ ਵਿੱਚ ਸ਼ੋਰ (Noise) ਪੈਦਾ ਕਰਦਾ ਹੈ।\nਹੱਲ: ਮੋਟੀ ਤਾਰ (ਘੱਟ AWG), ਸਟਾਰ ਗਰਾਊਂਡਿੰਗ, ਅਤੇ 4-ਵਾਇਰ ਕੈਲਵਿਨ ਸੈਂਸਿੰਗ ਵਰਤੋ।'
 };

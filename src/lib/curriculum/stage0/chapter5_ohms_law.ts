@@ -405,16 +405,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Concludes that static resistance governs DC bias power while dynamic resistance dictates AC signal attenuation and amplification.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'art-of-electronics',
-        bookTitle: 'The Art of Electronics (3rd Edition)',
-        author: 'Horowitz & Hill',
-        chapter: 'Chapter 1: Foundations',
-        pageNumber: 12,
-        sectionTitle: '1.3 Dynamic Resistance and Small Signals'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'V-I ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਅਤੇ ਡਾਇਨਾਮਿਕ ਰਸਿਸਟੈਂਸ (V-I Characteristics): ਇੱਕ ਲੀਨੀਅਰ ਰਸਿਸਟਰ ਦਾ V-I ਗ੍ਰਾਫ ਸਿੱਧੀ ਰੇਖਾ ਹੁੰਦਾ ਹੈ ਜਿਸਦੀ ਸਲੋਪ ਕੰਡਕਟੈਂਸ ($1/R$) ਹੁੰਦੀ ਹੈ। ਡਾਇਓਡ ਵਰਗੇ ਗੈਰ-ਲੀਨੀਅਰ ਯੰਤਰਾਂ ਵਿੱਚ ਸਥਿਰ ਰਸਿਸਟੈਂਸ ($R_{\\text{DC}} = V/I$) ਅਤੇ ਡਾਇਨਾਮਿਕ ਰਸਿਸਟੈਂਸ ($r_d = dv/di$) ਬਹੁਤ ਵੱਖਰੇ ਹੁੰਦੇ ਹਨ। ਛੋਟੇ AC ਸਿਗਨਲਾਂ ਲਈ ਹਮੇਸ਼ਾ ਡਾਇਨਾਮਿਕ ਰਸਿਸਟੈਂਸ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।'
   },
   {
@@ -613,16 +604,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Explains that this massive inrush current surge creates severe thermal gradient stress and Lorentz magnetic forces on thin, oxidized crystalline boundaries of the filament, causing mechanical rupture and burnout at switch-on.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 3: Resistors',
-        pageNumber: 250,
-        sectionTitle: '3.5 Non-Linear and Variable Resistors'
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਗੈਰ-ਓਹਮਿਕ ਯੰਤਰ (Non-Ohmic Devices): ਉਹ ਯੰਤਰ ਜਿਨ੍ਹਾਂ ਦਾ ਰਸਿਸਟੈਂਸ ਵੋਲਟੇਜ ਜਾਂ ਤਾਪਮਾਨ ਨਾਲ ਬਦਲਦਾ ਰਹਿੰਦਾ ਹੈ, ਗੈਰ-ਓਹਮਿਕ ਕਹਾਉਂਦੇ ਹਨ (ਜਿਵੇਂ ਡਾਇਓਡ, ਬੱਲਬ ਦਾ ਫਿਲਾਮੈਂਟ, ਥਰਮਿਸਟਰ, ਅਤੇ ਵੈਰੀਸਟਰ MOV)। ਬੱਲਬ ਦਾ ਠੰਡਾ ਰਸਿਸਟੈਂਸ ਬਹੁਤ ਘੱਟ ਹੁੰਦਾ ਹੈ, ਜਿਸ ਕਾਰਨ ਸਵਿੱਚ ਆਨ ਕਰਦੇ ਹੀ 10 ਗੁਣਾ ਵੱਧ ਕਰੰਟ (Inrush Current) ਲੰਘਦਾ ਹੈ ਅਤੇ ਬੱਲਬ ਜ਼ਿਆਦਾਤਰ ਆਨ ਕਰਨ ਵੇਲੇ ਹੀ ਫਿਊਜ਼ ਹੁੰਦੇ ਹਨ।'
   },
   {
@@ -823,16 +805,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Identifies self-heating non-linearity: if power dissipation is excessive, the V-I curve bends upward at high current due to positive TCR, requiring power to be limited to < 50 mW.'
       ]
     },
-    bookReferences: [
-      {
-        bookId: 'practical-electronics-for-inventors',
-        bookTitle: 'Practical Electronics for Inventors (4th Edition)',
-        author: 'Scherz & Monk',
-        chapter: 'Chapter 2: Theory',
-        pageNumber: 18,
-        sectionTitle: "2.3 Experimental Verification of Ohm's Law"
-      }
-    ],
+    bookReferences: [],
     punjabiSummary: 'ਓਹਮ ਦੇ ਨਿਯਮ ਦੀ ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਵਿੱਚ ਪੁਸ਼ਟੀ (Experimental Verification): ਲੈਬ ਵਿੱਚ ਵੋਲਟੇਜ ਨੂੰ 1V, 2V, 3V ਕਰਕੇ ਵਧਾਇਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਹਰ ਸਟੈਪ ’ਤੇ ਕਰੰਟ ਮਿਣਿਆ ਜਾਂਦਾ ਹੈ। ਜਦੋਂ $V$ ਅਤੇ $I$ ਦਾ ਗ੍ਰਾਫ ਬਣਾਇਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਸਿੱਧੀ ਰੇਖਾ ਦੀ ਸਲੋਪ ($R = \\Delta V / \\Delta I$) ਅਸਲ ਰਸਿਸਟੈਂਸ ਦਿੰਦੀ ਹੈ। ਮੀਟਰ ਦੇ ਅੰਦਰੂਨੀ ਰਸਿਸਟੈਂਸ (Burden Voltage) ਦੀ ਗਲਤੀ ਤੋਂ ਬਚਣ ਲਈ ਵੋਲਟਮੀਟਰ ਸਿੱਧਾ ਰਸਿਸਟਰ ਦੇ ਸਿਰਿਆਂ ’ਤੇ ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ।'
   }
 ];

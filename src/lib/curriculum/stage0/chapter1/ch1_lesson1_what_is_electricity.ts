@@ -203,15 +203,6 @@ export const LESSON_1_WHAT_IS_ELECTRICITY: CurriculumLesson = {
       'Uses an appropriate physical analogy (such as a rigid rod or hydraulic line).'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics (3rd Edition)',
-      author: 'Horowitz & Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 1,
-      sectionTitle: '1.1 Introduction: Voltage, Current, and Resistance'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਬਿਜਲੀ (Electricity) ਸਿਰਫ਼ ਇੱਕ ਚੀਜ਼ ਨਹੀਂ ਹੈ, ਸਗੋਂ ਇਹ ਚਾਰਜ, ਇਲੈਕਟ੍ਰਿਕ ਫੀਲਡ, ਫੋਰਸ ਅਤੇ ਊਰਜਾ ਦੇ ਬਦਲਾਅ ਦਾ ਭੌਤਿਕ ਵਰਤਾਰਾ ਹੈ। ਸਰਕਟ ਵਿੱਚ ਇਲੈਕਟ੍ਰੌਨ ਖੁਦ ਬਹੁਤ ਹੌਲੀ ਚੱਲਦੇ ਹਨ (Drude drift), ਪਰ ਇਲੈਕਟ੍ਰੋਮੈਗਨੈਟਿਕ ਫੀਲਡ ਰੋਸ਼ਨੀ ਦੀ ਰਫ਼ਤਾਰ ਦੇ ਨੇੜੇ (~0.7c) ਊਰਜਾ ਨੂੰ ਇੱਕ ਥਾਂ ਤੋਂ ਦੂਜੀ ਥਾਂ ਪਹੁੰਚਾਉਂਦਾ ਹੈ।'
 };

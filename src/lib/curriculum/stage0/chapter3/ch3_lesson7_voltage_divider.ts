@@ -260,16 +260,6 @@ export const ch3_lesson7_voltage_divider: CurriculumLesson = {
       'Recommends an optimal middle ground (e.g. 10 kΩ to 100 kΩ) or buffering with an op-amp.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics',
-      author: 'Paul Horowitz & Winfield Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 8,
-      sectionTitle: '1.2.3 Voltage Dividers',
-      quoteSnippet: 'The voltage divider is one of the most useful subcircuits you will encounter. It produces an output voltage that is a fraction of its input voltage.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਇੱਕ ਵੋਲਟੇਜ ਡਿਵਾਈਡਰ (Voltage Divider) ਦੋ ਜਾਂ ਦੋ ਤੋਂ ਵੱਧ ਸੀਰੀਜ਼ ਰਜਿਸਟਰਾਂ ਦਾ ਸਰਕਟ ਹੁੰਦਾ ਹੈ ਜੋ ਵੱਡੀ ਵੋਲਟੇਜ ਨੂੰ ਛੋਟੀ ਵੋਲਟੇਜ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।\nਫਾਰਮੂਲਾ: V_out = V_in · [R2 / (R1 + R2)]\nਵਰਤੋਂ:\n1. ਪੋਟੈਂਸ਼ੀਓਮੀਟਰ (Potentiometer) ਨਾਲ ਵਾਲੀਅਮ ਘਟਾਉਣਾ ਜਾਂ ਵਧਾਉਣਾ।\n2. ਸੈਂਸਰਾਂ (ਜਿਵੇਂ LDR ਲਾਈਟ ਸੈਂਸਰ ਜਾਂ Thermistor ਤਾਪਮਾਨ ਸੈਂਸਰ) ਦੇ ਸਿਗਨਲ ਪੜ੍ਹਨਾ।\n3. ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰ ADC ਲਈ ਵੱਡੀ ਵੋਲਟੇਜ (12V) ਨੂੰ ਸੁਰੱਖਿਅਤ 3.3V ਵਿੱਚ ਬਦਲਣਾ।\nਨੋਟ: ਇਹ ਸਿਰਫ਼ ਸਿਗਨਲ ਲਈ ਹੁੰਦਾ ਹੈ, ਮੋਟਰ ਜਾਂ ਵੱਡੇ ਲੋਡ ਚਲਾਉਣ ਲਈ ਨਹੀਂ!'
 };

@@ -256,16 +256,6 @@ export const ch3_lesson6_series_parallel_reduction: CurriculumLesson = {
       'Highlights that back-substitution recovers the localized voltages and currents lost during equivalent collapsing.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'practical-electronics-inventors',
-      bookTitle: 'Practical Electronics for Inventors',
-      author: 'Paul Scherz & Simon Monk',
-      chapter: 'Chapter 2: Theory of Electricity',
-      pageNumber: 24,
-      sectionTitle: '2.8 Combinations of Resistors (Series-Parallel Reduction)',
-      quoteSnippet: 'To simplify a complex circuit, identify groups of resistors that are in series or parallel, calculate their equivalent resistance, replace them with a single resistor, and repeat until one resistor remains.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਸੀਰੀਜ਼-ਪੈਰਲਲ ਰਿਡਕਸ਼ਨ (Series-Parallel Reduction) ਗੁੰਝਲਦਾਰ ਸਰਕਟਾਂ ਨੂੰ ਹੱਲ ਕਰਨ ਦਾ ਕਦਮ-ਦਰ-ਕਦਮ ਤਰੀਕਾ ਹੈ:\n1. ਸਭ ਤੋਂ ਅੰਦਰੂਨੀ ਸੀਰੀਜ਼ ਜਾਂ ਪੈਰਲਲ ਜੋੜਿਆਂ ਨੂੰ ਪਛਾਣੋ।\n2. ਉਹਨਾਂ ਨੂੰ ਇੱਕ ਸਿੰਗਲ ਸਮਾਨ ਰਜਿਸਟਰ (Equivalent Resistor) ਵਿੱਚ ਬਦਲੋ ਅਤੇ ਨਵਾਂ ਸਰਕਟ ਬਣਾਓ।\n3. ਇਹ ਪ੍ਰਕਿਰਿਆ ਉਦੋਂ ਤੱਕ ਦੁਹਰਾਓ ਜਦੋਂ ਤੱਕ ਪੂਰੇ ਸਰਕਟ ਦਾ ਇੱਕੋ R_eq ਨਾ ਬਣ ਜਾਵੇ।\n4. ਬੈਕ-ਸਬਸਟੀਚਿਊਸ਼ਨ (Back-substitution): ਕੁੱਲ ਕਰੰਟ (I = V/R_eq) ਕੱਢ ਕੇ ਪਿੱਛੇ ਵੱਲ ਵਧੋ ਅਤੇ ਹਰੇਕ ਰਜਿਸਟਰ ਦੀ ਵੋਲਟੇਜ ਅਤੇ ਕਰੰਟ ਪਤਾ ਕਰੋ।'
 };

@@ -249,16 +249,6 @@ export const ch3_lesson3_circuit_diagrams_schematics: CurriculumLesson = {
       'Identifies how consistent schematic flow reduces wiring errors during PCB layout and troubleshooting.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'practical-electronics-inventors',
-      bookTitle: 'Practical Electronics for Inventors',
-      author: 'Paul Scherz & Simon Monk',
-      chapter: 'Chapter 7: Hands-on Electronics',
-      pageNumber: 521,
-      sectionTitle: '7.2 Reading and Drawing Schematics',
-      quoteSnippet: 'A schematic is an electrical map. It shows all the components and how they are wired together using standard symbols.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਇੱਕ ਸਕੀਮੈਟਿਕ ਡਾਇਗਰਾਮ (Schematic Diagram) ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਰਕਟ ਦਾ ਨਕਸ਼ਾ ਹੁੰਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਹਰ ਪੁਰਜ਼ੇ ਲਈ ਅੰਤਰਰਾਸ਼ਟਰੀ ਚਿੰਨ੍ਹ (Symbols) ਵਰਤੇ ਜਾਂਦੇ ਹਨ (ਜਿਵੇਂ ਰਜਿਸਟਰ ਲਈ R, ਕਪੈਸਿਟਰ ਲਈ C, ਟਰਾਂਜਿਸਟਰ ਲਈ Q)।\nਨਿਯਮ:\n1. ਸਿਗਨਲ ਖੱਬੇ ਤੋਂ ਸੱਜੇ (Left to Right) ਅਤੇ ਪਾਵਰ ਉੱਪਰ ਤੋਂ ਹੇਠਾਂ (Top to Bottom) ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ।\n2. ਜਿੱਥੇ ਦੋ ਤਾਰਾਂ ਆਪਸ ਵਿੱਚ ਜੁੜਦੀਆਂ ਹਨ, ਉੱਥੇ ਇੱਕ ਗੂੜ੍ਹਾ ਬਿੰਦੂ (Junction Dot) ਲਗਾਇਆ ਜਾਂਦਾ ਹੈ। ਬਿਨਾਂ ਬਿੰਦੂ ਤੋਂ ਲੰਘਦੀਆਂ ਤਾਰਾਂ ਆਪਸ ਵਿੱਚ ਨਹੀਂ ਜੁੜੀਆਂ ਹੁੰਦੀਆਂ।'
 };

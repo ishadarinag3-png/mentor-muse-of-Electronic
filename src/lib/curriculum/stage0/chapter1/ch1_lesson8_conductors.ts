@@ -216,15 +216,6 @@ export const LESSON_8_CONDUCTORS: CurriculumLesson = {
       'Rearranges to solve for V/I = R = (1/σ) · (L / A) = ρ · (L / A).'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'art-of-electronics',
-      bookTitle: 'The Art of Electronics (3rd Edition)',
-      author: 'Horowitz & Hill',
-      chapter: 'Chapter 1: Foundations',
-      pageNumber: 3,
-      sectionTitle: '1.2.2 Current and Resistance'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਕੰਡਕਟਰ (ਜਿਵੇਂ ਤਾਂਬਾ/ਕਾਪਰ) ਵਿੱਚ ਬਹੁਤ ਸਾਰੇ ਮੁਕਤ ਇਲੈਕਟ੍ਰੌਨ ($n \\approx 8.5 \\times 10^{28}\\text{ m}^{-3}$) ਹੁੰਦੇ ਹਨ ਜੋ ਇੱਕ ਸਮੁੰਦਰ ਵਾਂਗ ਘੁੰਮਦੇ ਹਨ। ਡਰੂਡ ਮਾਡਲ (Drude Model) ਮੁਤਾਬਕ ਵੋਲਟੇਜ ਲਗਾਉਣ \'ਤੇ ਇਲੈਕਟ੍ਰੌਨ ਬਹੁਤ ਹੌਲੀ ($v_d \\approx 0.1\\text{ mm/s}$) ਡ੍ਰਿਫਟ ਕਰਦੇ ਹਨ ਅਤੇ ਰਸਿਸਟੈਂਸ ਦਾ ਫਾਰਮੂਲਾ $R = \\rho \\frac{L}{A}$ ਹੁੰਦਾ ਹੈ। ਤਾਪਮਾਨ ਵਧਣ ਨਾਲ ਕੰਡਕਟਰ ਦੀ ਰਸਿਸਟੈਂਸ ਵੱਧਦੀ ਹੈ।'
 };

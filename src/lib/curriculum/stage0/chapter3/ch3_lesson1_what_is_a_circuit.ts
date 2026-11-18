@@ -244,16 +244,6 @@ export const ch3_lesson1_what_is_a_circuit: CurriculumLesson = {
       'Connects the open circuit behavior to electrostatic surface charge accumulation blocking current flow.'
     ]
   },
-  bookReferences: [
-    {
-      bookId: 'practical-electronics-inventors',
-      bookTitle: 'Practical Electronics for Inventors',
-      author: 'Paul Scherz & Simon Monk',
-      chapter: 'Chapter 2: Theory of Electricity',
-      pageNumber: 7,
-      sectionTitle: '2.1 Basic Circuit Concepts and Closed Loops',
-      quoteSnippet: 'An electric circuit is any continuous path along which charge can flow. If the path is broken at any point, charge stops moving everywhere in the circuit.'
-    }
-  ],
+  bookReferences: [],
   punjabiSummary: 'ਇੱਕ ਇਲੈਕਟ੍ਰੀਕਲ ਸਰਕਟ (Electrical Circuit) ਬਿਜਲਈ ਚਾਰਜ ਦੇ ਲਗਾਤਾਰ ਘੁੰਮਣ ਲਈ ਇੱਕ ਬੰਦ ਰਸਤਾ (Closed Loop) ਹੁੰਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਚਾਰ ਮੁੱਖ ਚੀਜ਼ਾਂ ਹੁੰਦੀਆਂ ਹਨ: ਊਰਜਾ ਸਰੋਤ (Energy Source ਜਿਵੇਂ ਬੈਟਰੀ), ਲੋਡ (Load ਜਿਵੇਂ ਬਲਬ ਜਾਂ ਮੋਟਰ), ਅੱਗੇ ਜਾਣ ਵਾਲੀ ਤਾਰ (Forward Conductor), ਅਤੇ ਵਾਪਸ ਮੁੜਨ ਵਾਲਾ ਰਸਤਾ (Return Path)। ਜੇਕਰ ਸਰਕਟ ਕਿਤੋਂ ਵੀ ਟੁੱਟ ਜਾਵੇ (Open Circuit), ਤਾਂ ਪੂਰੇ ਲੂਪ ਵਿੱਚੋਂ ਕਰੰਟ ਤੁਰੰਤ ਜ਼ੀਰੋ ਹੋ ਜਾਂਦਾ ਹੈ ਕਿਉਂਕਿ ਇਲੈਕਟ੍ਰੌਨਾਂ ਦਾ ਘੁੰਮਣਾ ਰੁਕ ਜਾਂਦਾ ਹੈ।'
 };
