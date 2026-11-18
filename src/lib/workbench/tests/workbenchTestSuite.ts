@@ -9,7 +9,8 @@ import { solveCircuitMNA } from '../solvers/mnaEngine';
 import { Complex } from '../math/complex';
 import { Matrix, solveLinearSystem } from '../math/matrixSolver';
 import { toSIValue, fromSIValue, formatEngineeringSI, parseQuantityString } from '../units/unitEngine';
-import { calcADCResolutionLSB, calcBatteryEnergy } from '../../calculator/engine';
+import { calcADCResolutionLSB, calcBatteryEnergy, calcOpAmpInverting } from '../../calculator/engine';
+import { CIRCUIT_PRESETS } from '../circuitsData';
 import { formatEngineering, normalize } from '../../calculator/units';
 import { FORMULA_REGISTRY } from '../../calculator/formulaRegistry';
 import { calculateSeriesCapacitors, calculateParallelCapacitors } from '../../componentLibrary/calculators/capacitorCalculatorEngine';
@@ -714,24 +715,39 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
     };
   });
 
-  test('fa035-opamp-saturation-consistency', 'FA-035: Inverting op-amp saturation telemetry is self-consistent', 'Fix Group 7', () => {
+  test('fa035-opamp-saturation-consistency', 'FA-035 / C3-31(a) / K-CALC-002: Inverting op-amp saturation telemetry is the EXACT KCL solution (V- = 0.5636 V)', 'Fix Group 7', () => {
+    // K-CALC-002 CORRECTION (C3, 2026-11-18), recorded openly: this
+    // test previously enshrined the solver's APPROXIMATE saturation
+    // model — it asserted V- = 0.62 V, I_Feedback = -1.38 mA and
+    // powerBalanced = false, locking in values ~10% / ~4% off the
+    // exact KCL solution (D-CALC-004). Exact KCL at the inverting
+    // node for this case (Vin = 2 V, Rin = 1 kΩ, Rf = 10 kΩ,
+    // Vout clipped at -13.8 V): V- = (Vin/Rin + Vout/Rf) /
+    // (1/Rin + 1/Rf) = 6.2/11 = 0.5636 V; I_Rin = (2 - 0.5636)/1k =
+    // 1.4364 mA; I_Feedback = -1.4364 mA. With exact telemetry the
+    // Rf-power residual is ~0, so powerBalanced is now true.
     const sat = solveInvertingOpAmp({ vin: 2, rIn: 1000, rFeedback: 10000, vSupplyPos: 15, vSupplyNeg: -15 });
     const iFb = sat.branchCurrents['I_Feedback'];
+    const iIn = sat.branchCurrents['I_In'];
     const pRf = sat.powerDissipation['P_Rf'];
     const vInv = sat.nodeVoltages['V_INV_INPUT'];
+    const expectedVInv = 6.2 / 11; // 0.563636... V
+    const expectedI = (2 - expectedVInv) / 1000; // 1.436363... mA in A
     const lin = solveInvertingOpAmp({ vin: 1, rIn: 10000, rFeedback: 50000, vSupplyPos: 15, vSupplyNeg: -15 });
     const passed =
-      Math.abs(iFb - (-13.8 / 10000)) < 1e-12 &&
+      Math.abs(iFb - (-expectedI)) < 1e-12 &&
+      Math.abs(iIn - expectedI) < 1e-12 &&
       Math.abs(pRf - iFb * iFb * 10000) < 1e-12 &&
-      Math.abs(vInv - 0.62) < 1e-9 &&
-      sat.validation.powerBalanced === false && sat.validation.powerError > 0 &&
+      Math.abs(vInv - expectedVInv) < 1e-9 &&
+      Math.abs(vInv - 0.5636) < 5e-5 &&
+      sat.validation.powerBalanced === true && sat.validation.powerError <= 1e-12 &&
       lin.nodeVoltages['V_OUT'] === -5 && lin.nodeVoltages['V_INV_INPUT'] === 0 &&
       lin.validation.powerBalanced === true && lin.validation.powerError === 0;
     return {
       passed,
-      message: `Sat: I_Fb=${(iFb * 1000).toFixed(3)} mA, P_Rf=${(pRf * 1000).toFixed(2)} mW, V-=${vInv.toFixed(3)} V, balanced=${sat.validation.powerBalanced}; Linear unchanged Vout=${lin.nodeVoltages['V_OUT']} V`,
-      expected: 'I_Fb=-1.38 mA, P_Rf=I²Rf=19.04 mW, V-=0.62 V, balanced=false; linear -5 V balanced',
-      actual: `I_Fb=${iFb}, P_Rf=${pRf}, V-=${vInv}, balanced=${sat.validation.powerBalanced}`
+      message: `Sat (exact KCL): I_Fb=${(iFb * 1000).toFixed(4)} mA, I_In=${(iIn * 1000).toFixed(4)} mA, P_Rf=${(pRf * 1000).toFixed(2)} mW, V-=${vInv.toFixed(4)} V, balanced=${sat.validation.powerBalanced}; Linear unchanged Vout=${lin.nodeVoltages['V_OUT']} V`,
+      expected: 'I_Fb=-1.4364 mA, I_In=+1.4364 mA, V-=0.5636 V, balanced=true (exact KCL; K-CALC-002 correction of the former 0.62 V / -1.38 mA / balanced=false expectations)',
+      actual: `I_Fb=${iFb}, I_In=${iIn}, P_Rf=${pRf}, V-=${vInv}, balanced=${sat.validation.powerBalanced}`
     };
   });
 
@@ -922,6 +938,206 @@ export function runFullWorkbenchTestSuite(): FullTestReport {
       message: `'12V + 20mA' valid=${bad.isValid} (${bad.errorMessage || ''}); '(12V - 2V) / 20mA' = ${divR.outputs['Result']}; '12V / 1k' = ${divI.outputs['Result']}; '5V * 20mA' = ${mulP.outputs['Result']}`,
       expected: 'dimension-mismatch error; 500 Ω; 12 mA; 100 mW preserved',
       actual: `${bad.isValid} (${bad.errorMessage}); ${divR.outputs['Result']}; ${divI.outputs['Result']}; ${mulP.outputs['Result']}`
+    };
+  });
+
+  // ----------------------------------------------------
+  // 26. CORRECTION C3-31 REGRESSIONS (Workbench/Calculator MEDIUM code group)
+  // ----------------------------------------------------
+  test('c331b-computed-power-residuals', 'C3-31(b) / D-CALC-005: Power validation is a computed residual in AC / non-inverting / transient / filter / Thévenin solvers', 'Correction C3-31', () => {
+    // AC: source real power (172.8 W for the phasor-triangle case)
+    // must be reported as generated — the former literal reported
+    // apparent S (288 VA) as "generated" with error 0.
+    const l = 40 / (2 * Math.PI * 60);
+    const ac = solveACImpedance({ frequency: 60, vRms: 120, r: 30, l, topology: 'SERIES' });
+    const ni = solveNonInvertingOpAmp({ vin: 1, rGround: 10000, rFeedback: 40000, vSupplyPos: 12, vSupplyNeg: -12 });
+    const rc = solveRCTransient({ r: 1000, c: 100e-6, vInitial: 2, vFinal: 10 });
+    const filt = solveRCFilter({ r: 1591.55, c: 100e-9, filterType: 'LOW_PASS', signalFrequency: 1000, vinAmplitude: 1.0 });
+    const th = solveTheveninNorton({ vTh: 12, rTh: 4, rLoad: 4 });
+    const passed =
+      Math.abs(ac.validation.powerGenerated - 172.8) < 0.5 && ac.validation.powerError < 1e-6 && ac.validation.powerBalanced === true &&
+      ni.validation.powerGenerated > 0 && Math.abs(ni.validation.powerGenerated - 0.0005) < 1e-12 && ni.validation.powerError <= 1e-9 && ni.validation.powerBalanced === true &&
+      rc.validation.powerBalanced === true && rc.validation.powerError <= 1e-9 &&
+      filt.validation.powerGenerated > 0 && filt.validation.powerError <= 1e-9 && filt.validation.powerBalanced === true &&
+      th.validation.powerError <= 1e-9 && th.validation.powerBalanced === true;
+    return {
+      passed,
+      message: `AC gen=${ac.validation.powerGenerated.toFixed(2)} W err=${ac.validation.powerError.toExponential(2)}; NI gen=${ni.validation.powerGenerated} err=${ni.validation.powerError.toExponential(2)}; RC err=${rc.validation.powerError.toExponential(2)}; Filter gen=${filt.validation.powerGenerated.toExponential(3)} err=${filt.validation.powerError.toExponential(2)}; Thévenin err=${th.validation.powerError.toExponential(2)}`,
+      expected: 'AC generated = 172.8 W (real, not 288 VA) with computed ~0 error; all solvers balanced from computed residuals',
+      actual: `AC gen=${ac.validation.powerGenerated}, err=${ac.validation.powerError}; NI gen=${ni.validation.powerGenerated}; Filter gen=${filt.validation.powerGenerated}`
+    };
+  });
+
+  test('c331c-unit-parser-femto', "C3-31(c) / D-CALC-009: Unit parser accepts femto ('100fF' = 1e-13 F) while 'F' remains farad", 'Correction C3-31', () => {
+    const femto = parseQuantityString('100fF');
+    const femtoEng = parseEngineeringValue('100fF', 'CAPACITANCE');
+    const farad = parseQuantityString('100F');
+    const pico = parseQuantityString('100pF');
+    const passed =
+      Math.abs(femto.valueSI - 1e-13) < 1e-25 && femto.dimension === 'CAPACITANCE' &&
+      Math.abs(femtoEng.valueSI - 1e-13) < 1e-25 &&
+      farad.valueSI === 100 && farad.dimension === 'CAPACITANCE' &&
+      Math.abs(pico.valueSI - 1e-10) < 1e-22;
+    return {
+      passed,
+      message: `'100fF' = ${femto.valueSI} F (${femto.dimension}); via parseEngineeringValue = ${femtoEng.valueSI} F; '100F' = ${farad.valueSI} F; '100pF' = ${pico.valueSI} F`,
+      expected: '1e-13 F CAPACITANCE; 1e-13 F; 100 F; 1e-10 F',
+      actual: `${femto.valueSI} ${femto.dimension}; ${femtoEng.valueSI}; ${farad.valueSI}; ${pico.valueSI}`
+    };
+  });
+
+  test('c331d-calculator-opamp-saturation', 'C3-31(d) / D-CALC-012: Calculator inverting op-amp saturates at the rails with a warning (never −500 V exact)', 'Correction C3-31', () => {
+    // Audit case: Vin = 5 V, Rin = 1 kΩ, Rf = 100 kΩ → ideal −500 V.
+    // Default rails ±15 V (Workbench-aligned) → saturated at −13.8 V.
+    const satDefault = calcOpAmpInverting({ name: 'Vin', value: 5, unit: 'V' }, { name: 'Rin', value: 1, unit: 'kOhm' }, { name: 'Rf', value: 100, unit: 'kOhm' });
+    const satExplicit = calcOpAmpInverting(
+      { name: 'Vin', value: 1, unit: 'V' }, { name: 'Rin', value: 1, unit: 'kOhm' }, { name: 'Rf', value: 10, unit: 'kOhm' }, 4,
+      { vSupplyPos: { name: 'VsupPos', value: 5, unit: 'V' }, vSupplyNeg: { name: 'VsupNeg', value: 5, unit: 'V' } }
+    );
+    const lin = calcOpAmpInverting({ name: 'Vin', value: 0.5, unit: 'V' }, { name: 'Rin', value: 1, unit: 'kOhm' }, { name: 'Rf', value: 10, unit: 'kOhm' });
+    const passed =
+      satDefault.success === true && Math.abs((satDefault.record?.result || 0) - (-13.8)) < 1e-9 &&
+      satDefault.record?.status !== 'COMPUTED_EXACT' &&
+      (satDefault.record?.limitations || []).some(s => s.includes('SATURATED')) &&
+      satExplicit.success === true && Math.abs((satExplicit.record?.result || 0) - (-3.8)) < 1e-9 &&
+      (satExplicit.record?.limitations || []).some(s => s.includes('SATURATED')) &&
+      lin.success === true && lin.record?.result === -5 && lin.record?.status === 'COMPUTED_EXACT';
+    return {
+      passed,
+      message: `Default rails: result=${satDefault.record?.result} V status=${satDefault.record?.status}; Explicit ±5 V rails: result=${satExplicit.record?.result} V; Linear: result=${lin.record?.result} V status=${lin.record?.status}`,
+      expected: '−13.8 V saturated (not −500 V exact); −3.8 V saturated at ±5 V rails; −5 V exact in linear region',
+      actual: `${satDefault.record?.result} ${satDefault.record?.status}; ${satExplicit.record?.result}; ${lin.record?.result} ${lin.record?.status}`
+    };
+  });
+
+  test('c331e-mna-unsupported-warning', 'C3-31(e) / D-CALC-015: MNA reports unsupported component types in a warning instead of silently ignoring them', 'Correction C3-31', () => {
+    const res = solveCircuitMNA({
+      groundNode: 'GND',
+      components: [
+        { id: 'vs', name: 'Vs', type: 'VOLTAGE_SOURCE' as const, value: 10, unit: 'V', nodeA: 'TOP', nodeB: 'GND' },
+        { id: 'r1', name: 'R1', type: 'RESISTOR' as const, value: 1000, unit: 'Ω', nodeA: 'TOP', nodeB: 'GND' },
+        { id: 'c1', name: 'C1', type: 'CAPACITOR' as const, value: 1e-6, unit: 'F', nodeA: 'TOP', nodeB: 'GND' }
+      ]
+    });
+    const passed =
+      res.nodeVoltages['TOP'] === 10 &&
+      res.safetyNotices.some(n => n.hazard === 'UNSUPPORTED_COMPONENT_TYPE' && n.message.includes('C1') && n.message.includes('CAPACITOR')) &&
+      res.statusNotes.some(n => n.includes('Unsupported Components'));
+    return {
+      passed,
+      message: `V_TOP = ${res.nodeVoltages['TOP']} V; warnings: ${res.safetyNotices.map(n => n.hazard).join(', ') || 'none'}`,
+      expected: 'Solution unchanged (10 V) with UNSUPPORTED_COMPONENT_TYPE warning listing C1 (CAPACITOR)',
+      actual: `${res.nodeVoltages['TOP']} V; ${res.safetyNotices.map(n => n.hazard).join(', ')}`
+    };
+  });
+
+  test('c331f-preset-netlists-valid', 'C3-31(f) / E-CALC-001/002/003: Preset parameters are PARAMETER records, netlists valid, solver results unchanged', 'Correction C3-31', () => {
+    const acPreset = CIRCUIT_PRESETS.find(p => p.id === 'ac-impedance-phasor')!;
+    const bjtPreset = CIRCUIT_PRESETS.find(p => p.id === 'bjt-transistor-switch')!;
+    const mosPreset = CIRCUIT_PRESETS.find(p => p.id === 'mosfet-dc-switch')!;
+    const noParallelSources = (preset: typeof acPreset) => {
+      const srcs = preset.components.filter(c => c.type === 'VOLTAGE_SOURCE' || c.type === 'AC_VOLTAGE_SOURCE');
+      for (let i = 0; i < srcs.length; i++) for (let j = i + 1; j < srcs.length; j++) {
+        const a = srcs[i], b = srcs[j];
+        if ((a.nodeA === b.nodeA && a.nodeB === b.nodeB) || (a.nodeA === b.nodeB && a.nodeB === b.nodeA)) return false;
+      }
+      return true;
+    };
+    const acFreq = acPreset.components.find(c => c.id === 'freq');
+    const beta = bjtPreset.components.find(c => c.id === 'beta');
+    const vgs = mosPreset.components.find(c => c.id === 'vgs');
+    const vth = mosPreset.components.find(c => c.id === 'vth');
+    // Solver results at defaults unchanged (audit Section H values).
+    const acRes = acPreset.solveCircuit(Object.fromEntries(acPreset.components.map(c => [c.id, c.value])));
+    const acZ = acRes.metrics?.find((m: any) => m.id === 'ztotal')?.value || 0;
+    const mosRes = mosPreset.solveCircuit(Object.fromEntries(mosPreset.components.map(c => [c.id, c.value])));
+    const mosId = mosRes.branchCurrents['I_Drain'];
+    const passed =
+      acFreq?.type === 'PARAMETER' && beta?.type === 'PARAMETER' && vgs?.type === 'PARAMETER' && vth?.type === 'PARAMETER' &&
+      noParallelSources(acPreset) && noParallelSources(bjtPreset) && noParallelSources(mosPreset) &&
+      Math.abs(acZ - 107.29) < 0.5 && Math.abs(mosId - 12 / 10.05) < 1e-9;
+    return {
+      passed,
+      message: `freq type=${acFreq?.type}, β type=${beta?.type}, Vgs type=${vgs?.type}, Vth type=${vth?.type}; AC |Z| = ${acZ.toFixed(2)} Ω; MOSFET ID = ${mosId.toFixed(4)} A`,
+      expected: 'All PARAMETER; no parallel voltage sources; |Z| ≈ 107.29 Ω and ID ≈ 1.194 A unchanged',
+      actual: `${acFreq?.type}/${beta?.type}/${vgs?.type}/${vth?.type}; |Z|=${acZ}; ID=${mosId}`
+    };
+  });
+
+  test('c331g-ac-high-voltage-notice', 'C3-31(g) / M-CALC-001: AC solver raises the >50 V RMS safety notice (Ohm\'s-law pattern)', 'Correction C3-31', () => {
+    const hv = solveACImpedance({ frequency: 60, vRms: 120, r: 50, l: 0.1, c: 20e-6, topology: 'SERIES' });
+    const lv = solveACImpedance({ frequency: 60, vRms: 12, r: 50, l: 0.1, c: 20e-6, topology: 'SERIES' });
+    const passed =
+      hv.safetyNotices.some(n => n.hazard === 'HIGH_VOLTAGE_HAZARD') &&
+      !lv.safetyNotices.some(n => n.hazard === 'HIGH_VOLTAGE_HAZARD');
+    return {
+      passed,
+      message: `120 V RMS notices: ${hv.safetyNotices.map(n => n.hazard).join(', ') || 'none'}; 12 V RMS notices: ${lv.safetyNotices.length}`,
+      expected: 'HIGH_VOLTAGE_HAZARD at 120 V RMS; none at 12 V RMS',
+      actual: `${hv.safetyNotices.map(n => n.hazard).join(', ')}; ${lv.safetyNotices.length}`
+    };
+  });
+
+  test('c331h-diode-dissipation-warning', 'C3-31(h) / M-CALC-002: Diode solver warns on destructive dissipation (≈2.4 kW regression case)', 'Correction C3-31', () => {
+    const extreme = solveDiodeCircuit({ vSupply: 50, rLimit: 1, modelType: 'SHOCKLEY', isSaturationCurrent: 1e-14, idealityFactor: 1.0, temperatureC: 27 });
+    const led = solveDiodeCircuit({ vSupply: 5.0, rLimit: 220, modelType: 'CONSTANT_VF', vfAssumed: 2.0 });
+    const passed =
+      extreme.safetyNotices.some(n => n.hazard === 'EXCESSIVE_DIODE_POWER_DISSIPATION') &&
+      extreme.safetyNotices.some(n => n.hazard === 'EXCESSIVE_RESISTOR_POWER_DISSIPATION') &&
+      !led.safetyNotices.some(n => n.hazard.includes('POWER_DISSIPATION'));
+    return {
+      passed,
+      message: `50 V/1 Ω notices: ${extreme.safetyNotices.map(n => n.hazard).join(', ') || 'none'} (P_R = ${(extreme.powerDissipation['P_Resistor'] / 1000).toFixed(2)} kW, P_D = ${extreme.powerDissipation['P_Diode'].toFixed(1)} W); LED preset notices: ${led.safetyNotices.length}`,
+      expected: 'Both dissipation warnings fire on the ≈2.4 kW case; none on the LED preset',
+      actual: `${extreme.safetyNotices.map(n => n.hazard).join(', ')}; LED=${led.safetyNotices.length}`
+    };
+  });
+
+  test('c331i-rc-discharge-energy-warning', 'C3-31(i) / M-CALC-003: RC stored-energy warning uses max(initial, final) — the 50 J discharge case warns', 'Correction C3-31', () => {
+    const discharge = solveRCTransient({ r: 10, c: 1, vInitial: 10, vFinal: 0 });
+    const small = solveRCTransient({ r: 10000, c: 100e-6, vFinal: 5 });
+    const passed =
+      discharge.safetyNotices.some(n => n.hazard === 'HIGH_STORED_ENERGY_HAZARD' && n.message.includes('50.00')) &&
+      !small.safetyNotices.some(n => n.hazard === 'HIGH_STORED_ENERGY_HAZARD');
+    return {
+      passed,
+      message: `Discharge 10 V/1 F notices: ${discharge.safetyNotices.map(n => n.hazard).join(', ') || 'none'}; small preset notices: ${small.safetyNotices.length}`,
+      expected: 'HIGH_STORED_ENERGY_HAZARD (50 J initial) on discharge; none on the 1.25 mJ preset',
+      actual: `${discharge.safetyNotices.map(n => n.hazard).join(', ')}; ${small.safetyNotices.length}`
+    };
+  });
+
+  test('c331-ac-element-phasors', 'I-CALC-001: AC solver returns per-element phasors (series voltages / parallel branch currents)', 'Correction C3-31', () => {
+    // Series known circuit: 120 V RMS, R = 30 Ω, XL = 40 Ω at 60 Hz.
+    // I = 2.4 ∠-53.13° A; V_R = 72 ∠-53.13° V; V_L = 96 ∠+36.87° V;
+    // V_R + V_L = 120 ∠0° V (KVL in phasor form).
+    const l = 40 / (2 * Math.PI * 60);
+    const series = solveACImpedance({ frequency: 60, vRms: 120, r: 30, l, topology: 'SERIES' });
+    const sR = series.elementPhasors?.find(e => e.element === 'R');
+    const sL = series.elementPhasors?.find(e => e.element === 'L');
+    const kvlReal = (sR?.voltageReal || 0) + (sL?.voltageReal || 0);
+    const kvlImag = (sR?.voltageImag || 0) + (sL?.voltageImag || 0);
+    // Parallel known circuit: 100 V RMS across R = 100 Ω and
+    // XC = 100 Ω (C = 1/(2π·60·100) F): I_R = 1 ∠0° A, I_C = 1 ∠+90° A.
+    const cPar = 1 / (2 * Math.PI * 60 * 100);
+    const parallel = solveACImpedance({ frequency: 60, vRms: 100, r: 100, c: cPar, topology: 'PARALLEL' });
+    const pR = parallel.elementPhasors?.find(e => e.element === 'R');
+    const pC = parallel.elementPhasors?.find(e => e.element === 'C');
+    const passed =
+      !!sR && !!sL &&
+      Math.abs(sR.voltageMagnitude - 72) < 0.01 && Math.abs(sR.voltagePhaseDeg - (-53.13)) < 0.01 &&
+      Math.abs(sL.voltageMagnitude - 96) < 0.01 && Math.abs(sL.voltagePhaseDeg - 36.87) < 0.01 &&
+      Math.abs(sR.currentMagnitude - 2.4) < 0.001 && Math.abs(sL.currentMagnitude - 2.4) < 0.001 &&
+      Math.abs(kvlReal - 120) < 0.01 && Math.abs(kvlImag) < 0.01 &&
+      !!pR && !!pC &&
+      Math.abs(pR.currentMagnitude - 1) < 0.001 && Math.abs(pR.currentPhaseDeg) < 0.01 &&
+      Math.abs(pC.currentMagnitude - 1) < 0.001 && Math.abs(pC.currentPhaseDeg - 90) < 0.01 &&
+      Math.abs(pC.voltageMagnitude - 100) < 0.01;
+    return {
+      passed,
+      message: `Series: V_R = ${sR?.voltageMagnitude.toFixed(2)} ∠${sR?.voltagePhaseDeg.toFixed(2)}°, V_L = ${sL?.voltageMagnitude.toFixed(2)} ∠${sL?.voltagePhaseDeg.toFixed(2)}°, KVL sum = ${kvlReal.toFixed(2)} + j${kvlImag.toFixed(2)}; Parallel: I_R = ${pR?.currentMagnitude.toFixed(3)} ∠${pR?.currentPhaseDeg.toFixed(2)}°, I_C = ${pC?.currentMagnitude.toFixed(3)} ∠${pC?.currentPhaseDeg.toFixed(2)}°`,
+      expected: 'V_R = 72 ∠-53.13°, V_L = 96 ∠36.87°, sum = 120 V; I_R = 1 ∠0°, I_C = 1 ∠+90°',
+      actual: `V_R=${sR?.voltageMagnitude}∠${sR?.voltagePhaseDeg}; V_L=${sL?.voltageMagnitude}∠${sL?.voltagePhaseDeg}; I_R=${pR?.currentMagnitude}∠${pR?.currentPhaseDeg}; I_C=${pC?.currentMagnitude}∠${pC?.currentPhaseDeg}`
     };
   });
 

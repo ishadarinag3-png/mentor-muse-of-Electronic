@@ -196,7 +196,7 @@ function buildTopicFromLessons(
 
 /**
  * Generates additional multi-lesson Modules for Folder 01 (Electronics Foundations)
- * from Stage 0 Chapter 1 (13 lessons), Chapter 2 (24 lessons), and Chapter 5 (6 lessons).
+ * from Stage 0 Chapter 1 (13 lessons), Chapter 2 (24 lessons), and Chapter 5 (4 lessons).
  */
 export function getFolder01Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-01-foundations';
@@ -341,7 +341,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
     ]
   };
 
-  // Module 6: Deep Ohm's Law & Non-Linear V-I Characteristics (6 lessons from Chapter 5)
+  // Module 6: Deep Ohm's Law & Non-Linear V-I Characteristics (4 lessons from Chapter 5)
   const mod6Id = 'mod-01-06-ohms-law-vi-curves';
   const ch6_1Id = 'ch-01-06-01-ohmic-nonohmic-analysis';
   const mod6: SyllabusModule = {
@@ -357,7 +357,7 @@ export function getFolder01Stage0Modules(): SyllabusModule[] {
         folderId,
         chapterNumber: 1,
         title: 'Ohmic Linearity, Dynamic Resistance & Power Hyperbolas',
-        description: 'Complete 6-lesson analytical treatment of Ohm’s Law and V-I plane trajectories.',
+        description: 'Complete 4-lesson analytical treatment of Ohm’s Law and V-I plane trajectories.',
         topics: [
           buildTopicFromLessons(
             folderId,
@@ -558,7 +558,7 @@ export function getFolder03Stage0Modules(): SyllabusModule[] {
 
 /**
  * Generates additional multi-lesson Modules for Folder 17 (Instrumentation & Measurement)
- * from Stage 0 Chapter 6 (7 lessons on DMM internal architecture, burden voltage, 4-wire Kelvin, scope triggering).
+ * from Stage 0 Chapter 6 (5 lessons on DMM internal architecture, burden voltage, 4-wire Kelvin, scope triggering).
  */
 export function getFolder17Stage0Modules(): SyllabusModule[] {
   const folderId = 'folder-17-instrumentation-measurement';
@@ -571,7 +571,7 @@ export function getFolder17Stage0Modules(): SyllabusModule[] {
       folderId,
       moduleNumber: 2,
       title: 'DMM Internal Architecture, Burden Voltage, Loading Errors & Metrology',
-      description: 'Complete 7-lesson instrumentation sequence covering dual-slope ADCs, voltmeter loading, ammeter burden voltage, in-circuit resistance traps, and uncertainty budgets.',
+      description: 'Complete 5-lesson instrumentation sequence covering dual-slope ADCs, voltmeter loading, ammeter burden voltage, in-circuit resistance traps, and uncertainty budgets.',
       chapters: [
         {
           id: ch2_1Id,

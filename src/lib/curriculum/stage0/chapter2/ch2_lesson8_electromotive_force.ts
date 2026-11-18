@@ -22,7 +22,7 @@ export const LESSON_8_ELECTROMOTIVE_FORCE: CurriculumLesson = {
   intuitionAnalogy: 'Imagine a water pump with internal friction. When all outlet valves are closed (open circuit), the pump builds its maximum static pressure (EMF, ℰ). As soon as you open the valves wide to allow maximum water flow (current I), internal pipe friction and impeller turbulence (internal resistance R_int) rob some of that pressure. The actual pressure delivered at the faucet nozzle (terminal voltage V_T) sags to a lower value. The harder the pump works, the more pressure is lost inside the pump itself.',
   microscopicPhysics: 'Inside a chemical battery, electrochemical redox reactions at the anode and cathode create a non-electrostatic chemical driving force (the chemical potential gradient). This chemical force transports electrons from the positive cathode to the negative anode against the opposing internal electrostatic electric field \\vec{E}. The work done per unit charge by these non-electrostatic chemical forces defines the EMF: \\mathcal{E} = \\oint \\vec{f}_{\\text{non-elec}} \\cdot d\\vec{\\ell}. As current flows through the electrolyte and electrode interfaces, ion transport encounters finite ionic conductivity and charge transfer resistance, creating an internal ohmic voltage drop: \\Delta V_{\\text{int}} = I \\cdot R_{\\text{int}}.',
   formalDefinition: 'Electromotive Force (EMF, symbol \\mathcal{E}) is the energy per unit charge converted from non-electrical forms (chemical, mechanical, optical, or thermal) into electrical energy within a source: \\mathcal{E} = \\frac{dW_{\\text{non-elec}}}{dq}. The terminal voltage V_T delivered to an external load is V_T = \\mathcal{E} - I \\cdot R_{\\text{int}}.',
-  coreTheory: 'Key Mathematical & Physical Relationships:\n1. Real Voltage Source Model:\n   V_T = \\mathcal{E} - I \\cdot R_{\\text{int}}\n   where:\n   - V_T = Terminal voltage available to load (V)\n   - \\mathcal{E} = Open-circuit EMF (V)\n   - I = Output load current (A)\n   - R_{\\text{int}} = Internal source resistance (Ω)\n2. Open-Circuit Condition (I = 0):\n   V_{\\text{oc}} = \\mathcal{E} - (0) \\cdot R_{\\text{int}} = \\mathcal{E}\n   A high-impedance DMM (10 MΩ input) draws nearly zero current (I ≈ 0.1 μA), measuring the true open-circuit EMF \\mathcal{E}.\n3. Loaded Condition (Load Resistor R_L connected):\n   I = \\frac{\\mathcal{E}}{R_{\\text{int}} + R_L}\n   V_T = I \\cdot R_L = \\mathcal{E} \\cdot \\left(\\frac{R_L}{R_{\\text{int}} + R_L}\\right)\n4. Short-Circuit Condition (R_L = 0):\n   I_{\\text{sc}} = \\frac{\\mathcal{E}}{R_{\\text{int}}}\n   All EMF energy is dissipated internally as destructive Joule heat inside the battery: P_{\\text{internal}} = I_{\\text{sc}}^2 \\cdot R_{\\text{int}}.\n5. Measuring Internal Resistance:\n   R_{\\text{int}} = \\frac{V_{\\text{oc}} - V_{\\text{loaded}}}{I_{\\text{load}}} = \\frac{\\Delta V}{\\Delta I}.',
+  coreTheory: 'Key Mathematical & Physical Relationships:\n1. Real Voltage Source Model:\n   V_T = \\mathcal{E} - I \\cdot R_{\\text{int}}\n   where:\n   - V_T = Terminal voltage available to load (V)\n   - \\mathcal{E} = Open-circuit EMF (V)\n   - I = Output load current (A)\n   - R_{\\text{int}} = Internal source resistance (Ω)\n2. Open-Circuit Condition (I = 0):\n   V_{\\text{oc}} = \\mathcal{E} - (0) \\cdot R_{\\text{int}} = \\mathcal{E}\n   A high-impedance DMM (10 MΩ input) draws nearly zero current (I ≈ 0.1 μA), measuring the true open-circuit EMF \\mathcal{E}.\n3. Loaded Condition (Load Resistor R_L connected):\n   I = \\frac{\\mathcal{E}}{R_{\\text{int}} + R_L}\n   V_T = I \\cdot R_L = \\mathcal{E} \\cdot \\left(\\frac{R_L}{R_{\\text{int}} + R_L}\\right)\n4. Short-Circuit Condition (R_L = 0):\n   I_{\\text{sc}} = \\frac{\\mathcal{E}}{R_{\\text{int}}}\n   All EMF energy is dissipated internally as destructive Joule heat inside the battery: P_{\\text{internal}} = I_{\\text{sc}}^2 \\cdot R_{\\text{int}}.\n5. Measuring Internal Resistance:\n   R_{\\text{int}} = \\frac{V_{\\text{oc}} - V_{\\text{loaded}}}{I_{\\text{load}}} = \\frac{\\Delta V}{\\Delta I}.\n6. Charging Condition (Current Forced INTO the Source):\n   When a charger drives current into the source instead of drawing it out, the internal drop changes sign — the charger must overcome both the EMF and the internal drop:\n   V_T = \\mathcal{E} + I \\cdot R_{\\text{int}}\n   Example: charging a 12.6 V battery (R_int = 0.05 Ω) at I = 10.0 A requires a terminal voltage of V_T = 12.6 + (10.0 \\cdot 0.05) = 12.6 + 0.50 = 13.1 V. This is why a charger always applies MORE than the battery EMF (compare the charging photo in this lesson: \"it applies more than 12 V\"). The same R_int that subtracts voltage on discharge adds to the voltage a charger must supply.',
   mathematicalModel: [
     {
       id: 'eq-terminal-voltage',
@@ -38,6 +38,20 @@ export const LESSON_8_ELECTROMOTIVE_FORCE: CurriculumLesson = {
       workedSubstitution: 'EMF = 12.6 V, I = 40.0 A, R_int = 0.05 Ω => V_T = 12.6 - (40.0 * 0.05) = 12.6 - 2.0 = 10.6 V',
       result: '10.6 V',
       calculatorFormulaId: 'terminal_voltage_emf'
+    },
+    {
+      id: 'eq-terminal-voltage-charging',
+      name: 'Terminal Voltage While Charging',
+      latex: 'V_T = \\mathcal{E} + I \\cdot R_{\\text{int}}',
+      plain: 'V_T = EMF + I * R_int (charging)',
+      variables: [
+        { symbol: 'V_T', meaning: 'Terminal Voltage the charger must apply', unit: 'Volts (V)' },
+        { symbol: '\\mathcal{E}', meaning: 'Electromotive Force (Open-Circuit Voltage)', unit: 'Volts (V)' },
+        { symbol: 'I', meaning: 'Charging Current forced into the source', unit: 'Amperes (A)' },
+        { symbol: 'R_{\\text{int}}', meaning: 'Internal Source Resistance', unit: 'Ohms (Ω)' }
+      ],
+      workedSubstitution: 'EMF = 12.6 V, I_charge = 10.0 A, R_int = 0.05 Ω => V_T = 12.6 + (10.0 * 0.05) = 12.6 + 0.50 = 13.1 V',
+      result: '13.1 V'
     },
     {
       id: 'eq-internal-resistance',

@@ -238,7 +238,7 @@ export const ch3_lesson11_solving_unknown_circuits: CurriculumLesson = {
   challengeProblem: {
     statement: 'A 3-node circuit has the following conductance matrix and source vector: [ 0.80, -0.30 ; -0.30, 0.70 ] · [V1 ; V2] = [ 4.0 ; 1.0 ]. (a) Calculate the determinant det(G). (b) Use Cramer’s Rule or matrix inversion to solve for exact node voltages V1 and V2. (c) If a 2.0 Ω resistor is connected between Node 1 and Node 2, calculate the current flowing through it.',
     solutionHint: 'det(G) = (0.8)(0.7) - (-0.3)(-0.3) = 0.56 - 0.09 = 0.47 S². Use V1 = det(G1)/0.47 and V2 = det(G2)/0.47.',
-    numericalAnswer: '(a) det(G) = 0.47 S²; (b) V1 = 6.60 V, V2 = 4.21 V; (c) I_12 = (6.60 - 4.21) / 2.0 = 1.195 A.'
+    numericalAnswer: '(a) det(G) = 0.47 S²; (b) V1 = 6.60 V, V2 = 4.255 V; (c) I_12 = (6.596 - 4.255) / 2.0 = 1.170 A.'
   },
   masteryCheck: {
     prompt: 'Summarize the 6-step algorithm for Nodal Analysis. Formulate the inspection rules for constructing [G][V] = [I] directly from a schematic.',

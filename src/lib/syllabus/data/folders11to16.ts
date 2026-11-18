@@ -69,7 +69,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         specifications: ['Simulation input: 85V - 265V AC 50/60Hz', 'Simulated output: 12.0V DC ± 2% at 1.25A', 'Isolation rating (design target in simulation): 3000V AC dielectric withstand', 'Efficiency (design target in simulation): > 82%'],
         schematicConcept: 'AC bridge rectifier -> Bulk cap -> UC3842 controller -> 650V MOSFET -> Gapped Flyback transformer -> Secondary Schottky -> TL431/Opto feedback. (Simulation schematic only — not a bench build.)',
         billOfMaterials: ['Simulation only — no bill of materials: do not purchase or build mains hardware for this project.'],
-        status: 'PLANNED',
+        status: 'SIMULATION_ONLY',
         estimatedHours: 12
       }
     ],
@@ -202,7 +202,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       level1Simple: 'When a switch turns off high-speed electricity, the magnetic coils produce a giant electrical spark. A snubber circuit acts like a sponge to soak up that spark safely.',
                       level2Engineering: 'Leakage energy E_leak = 0.5 * L_leak * I_peak². This energy must be dissipated every switching cycle. Total snubber power dissipation P_snub = 0.5 * L_leak * I_peak² * f_sw * [ V_snub / (V_snub - V_reflected) ], where V_reflected = (Np/Ns) * (Vout + V_diode).',
                       level3Physics: 'Because magnetic lines of force in the uncoupled leakage volume cannot transfer to the secondary windings, Faraday’s law induces an instantaneous counter-EMF V = -L_leak * (di/dt). The high di/dt of nanosecond MOSFET turn-off creates hundred-volt potentials across microscopic distances.',
-                      level4Math: 'Resistor selection: R_snub = [ 2 * V_snub * (V_snub - V_reflected) ] / [ L_leak * I_peak² * f_sw ]. Capacitor selection: C_snub = V_snub / (ΔV_ripple * R_snub * f_sw), ensuring snubber voltage ripple stays under 10%.',
+                      level4Math: 'Resistor selection: R_snub = [ 2 * V_snub * (V_snub - V_reflected) ] / [ L_leak * I_peak² * f_sw ]. Capacitor selection: C_snub = V_snub / (ΔV_ripple * R_snub * f_sw), ensuring snubber voltage ripple stays under 10%. Worked design (recompute each step from the formulas above): take Lp = 500 µH with 2% leakage, so L_leak = 10 µH; I_peak = 1.0 A; f_sw = 65 kHz; V_reflected = 100 V; choose V_snub = 150 V. Step 1 — leakage energy per cycle: E_leak = ½·L_leak·I_peak² = ½ × 10 µH × (1.0 A)² = 5.0 µJ. Step 2 — snubber power: P_snub = E_leak·f_sw·[V_snub/(V_snub − V_reflected)] = 5.0 µJ × 65 kHz × [150/(150 − 100)] = 0.98 W, so fit a 2 W resistor (about 2× derating). Step 3 — resistor: R_snub = 2·V_snub·(V_snub − V_reflected)/(L_leak·I_peak²·f_sw) = 2 × 150 × 50/(10 µH × 1.0² × 65 kHz) ≈ 23 kΩ (check: V_snub²/R_snub = 150²/23 kΩ ≈ 0.98 W ✓). Step 4 — capacitor for ΔV_ripple = 10% of V_snub = 15 V: C_snub = V_snub/(ΔV_ripple·R_snub·f_sw) = 150/(15 × 23 kΩ × 65 kHz) ≈ 6.7 nF, so fit the standard 6.8 nF (ripple then ≈14.7 V, ≈9.8% ✓). Step 5 — check the drain: peak ≈ 320 V + 150 V = 470 V, which is 78% of the 600 V MOSFET\'s V_DS(max) — inside Measure It\'s 80% rule ✓. (A design example for these stated values, not the demonstrator\'s BOM: the 24 V SELV build above fits 68 kΩ / 2.2 nF for its own transformer.)',
                       level5Research: 'Modern active clamp flyback (ACF) converters replace the passive dissipative RCD snubber with an auxiliary high-side GaN transistor and clamp capacitor, recovering 85% to 95% of the leakage energy back into the load and achieving zero-voltage switching (ZVS) at 500 kHz in ultra-compact 65W USB-C GaN chargers (small residual losses occur due to device R_DS(on) conduction, gate charge, and core eddy currents).'
                     },
                     punjabiGuide: {
@@ -246,7 +246,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     folderNumber: 12,
     folderCode: '12',
     title: 'RF & High-Frequency Electronics',
-    description: 'Transmission lines, characteristic impedance (Z0 = 50 Ω), reflections and VSWR, the Smith Chart, S-parameters (S11, S21), RF impedance matching networks (L, Pi, T), low-noise amplifiers (LNAs), and microstrip design.',
+    description: 'Transmission lines, characteristic impedance (Z0 = 50 Ω), reflections and VSWR, the Smith Chart, S-parameters (S11, S21), reflection coefficient, VSWR and TDR measurements, low-noise amplifiers (LNAs), and microstrip design.',
     level: 'LEVEL 4 — ADVANCED',
     levelNumber: 4,
     iconName: 'Radio',
@@ -846,7 +846,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Forward bias flattens the hill — then current explodes',
-                        caption: 'Apply + to P and − to N and the barrier falls to q·(V0 − Vd) while the depletion width narrows by W = √([2ε_si/q]·[1/Na + 1/Nd]·(V0 − V_bias)): current floods across. From there the Shockley law I = Is·(e^(Vd/(n·Vt)) − 1), Is ≈ 10⁻¹⁴ A, rules — every extra 60 mV multiplies current tenfold. The DMM table is the same wall at bench scale: silicon 0.62–0.68 V, Schottky 0.28–0.34 V, germanium ≈ 0.25 V at ~1 mA; a 1.1 V reading at high current is bulk resistance (Vf = V_junction + I·R_bulk), not a taller wall.',
+                        caption: 'Apply + to P and − to N and the barrier falls to q·(V0 − Vd) while the depletion width narrows by W = √([2ε_si/q]·[1/Na + 1/Nd]·(V0 − V_bias)): current floods across. From there the Shockley law I = Is·(e^(Vd/(n·Vt)) − 1), Is ≈ 10⁻¹⁴ A, rules — every extra 60 mV multiplies current tenfold. The DMM table is the same wall at bench scale: silicon 0.62–0.68 V, Schottky 0.25–0.35 V, germanium ≈ 0.25 V at ~1 mA — typical bench readings at the DMM\'s diode-test current, not datasheet guarantees (manufacturer sheets guarantee only maxima at higher currents: 1N4148 V_F ≤ 1.0 V at 10 mA; 1N5819 V_F ≤ 0.6 V at 1 A; the 1N34A is specified only as V_F ≤ 1.0 V at 5 mA, so ≈0.25 V is a typical observation for a healthy part, not a guaranteed limit); a 1.1 V reading at high current is bulk resistance (Vf = V_junction + I·R_bulk), not a taller wall.',
                         diagramId: 'syl-f14-p-pn-barrier-bias'
                       }
                     ],
@@ -874,10 +874,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       mode: 'Diode Mode & DC Volts',
                       testPoints: [
                         { point: '1N4148 Silicon Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.62 V to 0.68 V' },
-                        { point: '1N5819 Schottky Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.28 V to 0.34 V' },
+                        { point: '1N5819 Schottky Forward Drop at 1mA', probeConnection: 'Red on Anode, Black on Cathode', expectedValue: '0.25 V to 0.35 V' },
                         { point: 'Reverse Bias (any diode)', probeConnection: 'Red on Cathode, Black on Anode', expectedValue: 'OL (Open Loop / Infinite)' }
                       ],
-                      abnormalReadingNotes: 'If a diode reads 0.00V in both directions, it has suffered dielectric breakdown and is shorted internally. If it reads OL in both directions, the bonding wire has burned open.'
+                      abnormalReadingNotes: 'If a diode reads 0.00V in both directions, it has suffered dielectric breakdown and is shorted internally. If it reads OL in both directions, the bonding wire has burned open. All three forward-drop ranges in this lesson are typical bench expectations at the DMM\'s ~1 mA diode-test current, not datasheet limits.'
                     },
                     troubleshootIt: {
                       symptom: 'Diode forward voltage is measured at 1.1V instead of 0.7V in a high-current circuit',
@@ -1191,10 +1191,10 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
         title: 'Lab 16.1: Demonstrating Ground Bounce and the Return Current Path',
         objective: 'Observe ground bounce and inductive V = L di/dt spikes on an oscilloscope when high-speed digital outputs switch simultaneously with and without a solid ground plane.',
         equipment: ['Fast Oscilloscope (100MHz+)', 'Breadboard vs PCB test coupon', 'Fast logic buffer (74AC244 or 74HC574)'],
-        components: ['74AC244 Octal Buffer', '8x 50 Ω load resistors', '100 nF ceramic capacitor', 'Jumper wires'],
+        components: ['74AC244 Octal Buffer', '8x 220 Ω load resistors', '100 nF ceramic capacitor', 'Jumper wires'],
         safetyWarnings: ['Ensure scope ground spring clip is used instead of the 6-inch alligator ground lead to avoid pick-up loops.'],
         procedureSteps: [
-          '1. Connect all 8 outputs of a 74AC244 buffer driving 50 Ω loads simultaneously.',
+          '1. Connect all 8 outputs of a 74AC244 buffer driving 220 Ω loads simultaneously. (Loads are 220 Ω, not 50 Ω, on purpose: at a 5 V rail each output then delivers ≈23 mA, inside the 74AC244 datasheet\'s 24 mA rated output current (Fairchild/onsemi 74AC244) — 50 Ω loads would demand ≈100 mA per output, beyond both the 24 mA rating and the ±50 mA absolute maximum.)',
           '2. Power the IC through long thin jumper wires with no ground plane.',
           '3. Probe an unswitched quiet LOW output: observe a massive 1.2V ground bounce spike on the quiet line!',
           '4. Place a 100 nF ceramic capacitor directly across pins 10 and 20 and ground through a solid copper plane.',
@@ -1288,8 +1288,8 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                         id: 'syl-f16-v-return-density',
                         kind: 'PROCESS',
                         placement: 'THEORY',
-                        title: 'Where the return flows: 80% within a 3h strip',
-                        caption: 'The return is not spread over the plane: its density follows J(x) = (I_total/π)·[h/(h² + x²)], so roughly 80% of it flows within a strip of width 3h centred under the trace — the distribution that minimises stored magnetic energy. Folder Lab 16.1 measures the same physics as ground bounce: eight 74AC244 outputs switching together through long wires bounce a quiet line by 1.2 V (V = L·di/dt in the shared return); a solid plane plus a 100 nF capacitor across the supply pins drops it below 100 mV. Measure It’s emissions agree: under −60 dBm over solid plane, +25 dB over a split.',
+                        title: 'Where the return flows: ≈63% within 3h; ≈80% needs ±3h (6h)',
+                        caption: 'The return is not spread over the plane: its density follows J(x) = (I_total/π)·[h/(h² + x²)], so ≈63% of the return current flows within a total width of 3h (±1.5h either side); ≈80% needs ±3h — a 6h total width — the distribution that minimises stored magnetic energy. Folder Lab 16.1 measures the same physics as ground bounce: eight 74AC244 outputs switching together through long wires bounce a quiet line by 1.2 V (V = L·di/dt in the shared return); a solid plane plus a 100 nF capacitor across the supply pins drops it below 100 mV. Measure It’s emissions agree: under −60 dBm over solid plane, +25 dB over a split.',
                         diagramId: 'syl-f16-p-return-density'
                       }
                     ],
@@ -1333,7 +1333,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                       level1Simple: 'Electricity always travels in a loop. For every wire sending a signal forward, electricity must return backward on the copper sheet underneath. If you cut that sheet, the electricity gets lost and radiates noise like an antenna.',
                       level2Engineering: 'At low frequencies (DC to ~1 kHz), return current spreads throughout the ground plane following the path of minimum resistance (shortest geometric distance). At high frequencies (> 100 kHz), inductive reactance dominates resistance (ωL >> R), and return current constricts directly beneath the signal trace to minimize mutual loop inductance L_loop.',
                       level3Physics: 'Faraday’s law of induction (EMF = -dΦ/dt) and Lenz’s law dictate that current distribution self-organizes to minimize total stored magnetic energy W_m = 0.5 * ∫ B·H dV. The image current in the ground plane mirrors the trace current, canceling the magnetic field in the far field.',
-                      level4Math: 'Return current density J(x) = (I_total / π) * [ h / (h² + x²) ], where h is the dielectric height between trace and plane and x is the lateral distance from the center of the trace. Approximately 80% of the return current is concentrated within a narrow strip of width 3*h directly beneath the trace.',
+                      level4Math: 'Return current density J(x) = (I_total / π) * [ h / (h² + x²) ], where h is the dielectric height between trace and plane and x is the lateral distance from the center of the trace. ≈63% of the return current flows within a total width of 3h (±1.5h either side); ≈80% needs ±3h — a 6h total width. (Integrating J(x): the fraction within ±a is (2/π)·arctan(a/h) — (2/π)·arctan(1.5) ≈ 62.6% and (2/π)·arctan(3) ≈ 79.5%.)',
                       level5Research: 'In 112 Gbps PAM4 SerDes channels on multi-layer megtron-7 server motherboards, microstrip surface roughness (characterized by Cannon-Huray snowball models) causes severe conductor skin-effect losses, requiring ultra-low-profile (VLP/HVLP) rolled copper foils and backdrilled vias to eliminate parasitic capacitive stubs.'
                     },
                     punjabiGuide: {

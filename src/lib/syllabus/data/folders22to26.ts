@@ -167,7 +167,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Three voltages decide every TVS choice',
-                        caption: 'The selection thresholds from Go Deeper on one axis: below Vrwm (which must exceed the maximum working voltage) the TVS is off with leakage < 1 µA; at Vbr — specified at 1 mA, across a field of ≈ 300 kV/cm — avalanche starts; at the peak pulse current Ipp the device clamps at Vc — for the bench part V_CL is 8 V max at 1 A, rising to 26 V max at 18 A, so the clamp level rises with pulse current toward the 10–20 V region where CMOS gate oxides rupture. The second trap is capacitance: 50 pF of Cj on 480 Mbps USB 2.0 causes the packet loss in Troubleshoot It, fixed by an ultra-low-capacitance array < 0.5 pF; a 1N4007 is no substitute (µs-slow, Cj ≈ 15 pF).',
+                        caption: 'The selection thresholds from Go Deeper on one axis: below Vrwm (which must exceed the maximum working voltage) the TVS is off with leakage < 1 µA; at Vbr — specified at 1 mA, across a field of ≈ 300 kV/cm — avalanche starts; at the peak pulse current Ipp the device clamps at Vc — for the bench part V_CL is 8 V max at 1 A, rising to 26 V max at 18 A, so the clamp level rises with pulse current toward the 10–20 V region where CMOS gate oxides rupture. The second trap is capacitance: 50 pF of Cj on 480 Mbps USB 2.0 causes the packet loss in Troubleshoot It, fixed by a genuinely low-capacitance array — note the USBLC6-2SC6 often named here is 2.5 pF typ / 3.5 pF max (ST datasheet DS4260), low enough for USB 2.0 but not a sub-0.5 pF part; a 1N4007 is no substitute (µs-slow, Cj ≈ 15 pF).',
                         diagramId: 'syl-f22-p-tvs-thresholds'
                       }
                     ],
@@ -177,7 +177,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         { name: 'TVS Diode', value: 'PESD3V3L1BA (3.3V bidirectional)' },
                         { name: 'Series current limiting resistor', value: '100 Ω' }
                       ],
-                      schematicAscii: 'Pin In -> [100 Ohm] -> Node X -> MCU Pin; Node X -> [TVS to GND].',
+                      schematicAscii: 'Pin In (connector) -> Node X -> [100 Ohm] -> MCU Pin; Node X -> [TVS to GND] (TVS at the connector node, BEFORE the 100 Ohm resistor).',
                       wiringSteps: [
                         '1. Place the TVS diode physically directly adjacent to the external connector pin.',
                         '2. Connect one pin of the bidirectional TVS (K1 or K2 — it fits either way round) to the signal line before any series resistor.',
@@ -198,7 +198,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     troubleshootIt: {
                       symptom: 'USB communication fails or experiences packet loss when TVS diode is soldered on D+/D- lines',
                       steps: [
-                        { stepNumber: 1, checkDescription: 'Is the TVS junction capacitance (Cj) too high for the signaling baud rate (e.g. 50 pF on 480 Mbps USB 2.0)?', yesNext: 'Replace with an ultra-low capacitance TVS array (< 0.5 pF, e.g. USBLC6-2SC6)', noNext: 'Check differential impedance match' },
+                        { stepNumber: 1, checkDescription: 'Is the TVS junction capacitance (Cj) too high for the signaling baud rate (e.g. 50 pF on 480 Mbps USB 2.0)?', yesNext: 'Replace with a low-capacitance TVS array such as the USBLC6-2SC6 (2.5 pF typ / 3.5 pF max per ST DS4260 — not < 0.5 pF; if your interface truly needs < 0.5 pF, select a part whose datasheet actually specifies it)', noNext: 'Check differential impedance match' },
                         { stepNumber: 2, checkDescription: 'Is the TVS rated working voltage (Vrwm) lower than the 3.3V signal peak?', yesNext: 'Select Vrwm >= 3.6V', noNext: 'Inspect soldering for bridging' }
                       ]
                     },
@@ -356,8 +356,8 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     estimatedMinutes: 25,
                     prerequisites: ['Capacitance fundamentals', 'Dielectric types (C0G/NP0 vs X7R/X5R)'],
                     keyComponents: ['X7R MLCC', 'C0G MLCC', 'Tantalum Polymer Capacitor'],
-                    whatIsIt: 'Class II and III multi-layer ceramic capacitors (MLCCs) using barium titanate dielectrics (such as X5R, X7R, Y5V) lose significant capacitance when a DC voltage is applied across their terminals—often losing up to 80% of their labeled capacitance at rated voltage.',
-                    whyDoWeNeedIt: 'If your buck converter output requires a minimum of 22 µF for loop stability, and you place a 22 µF 16V 0603 X5R capacitor on a 12V output rail, the actual capacitance at 12V drops to only 4.5 µF, causing your regulator to oscillate, generate excessive ripple, or destroy downstream chips.',
+                    whatIsIt: 'Class II and III multi-layer ceramic capacitors (MLCCs) using barium titanate dielectrics (such as X5R, X7R, Y5V) lose significant capacitance when a DC voltage is applied across their terminals—often losing up to 80% of their labeled capacitance at rated voltage. The percentages and capacitance figures in this lesson are an explicitly illustrative range for this class of parts: no part from any single manufacturer is specified, the exact loss varies strongly by manufacturer, case size and dielectric thickness, and the only figure that governs a real design is the manufacturer DC-bias curve of the specific part used.',
+                    whyDoWeNeedIt: 'If your buck converter output requires a minimum of 22 µF for loop stability, and you place a 22 µF 16V 0603 X5R capacitor on a 12V output rail, in the illustrative case used throughout this lesson the actual capacitance at 12V drops to only ≈4.5 µF, causing your regulator to oscillate, generate excessive ripple, or destroy downstream chips.',
                     physicalIntuition: 'Barium titanate crystal domains are ferroelectric dipoles. At zero volts, the electric domains can rotate freely to store charge. As you apply a strong DC electric field across the tiny dielectric layers (e.g. 12V across a 1-micron layer = 120,000 V/cm), the dipoles are permanently locked in alignment, leaving virtually no free dipoles to respond to small AC voltage changes.',
                     realWorldAnalogy: 'A sponge soaked with heavy oil: when completely saturated and compressed, it can absorb almost no water during a splash.',
                     realWorldApplication: 'Every switching regulator output filter, decoupling network on FPGAs, and analog sensor filter design.',
@@ -398,7 +398,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Capacitance vs DC bias: the label is true only at 0 V',
-                        caption: 'The lesson\'s curve drawn with its own measured points. C0G/NP0 stays flat at 100% at every voltage. X7R falls steeply: the Build It 10 µF 16 V 0805 measures 9.8–10.2 µF at 0 V but only 2.8–3.5 µF under 12 V bias (Measure It) — over 65% gone. X5R/Y5V fall further, which is how a 22 µF 16 V 0603 X5R on a 12 V rail delivers only ≈ 4.5 µF and starves a regulator. The worked panel does the design maths the lesson demands: needing 22 µF at 12 V means C_nominal ≥ 22 µF / 0.35 ≈ 63 µF — three 22 µF parts in parallel — or a bigger case (1206/1210) or a higher voltage rating.',
+                        caption: 'The lesson\'s curve drawn with its own measured points. C0G/NP0 stays flat at 100% at every voltage. X7R falls steeply: the Build It 10 µF 16 V 0805 measures 9.8–10.2 µF at 0 V but only 2.8–3.5 µF under 12 V bias (Measure It) — over 65% gone. X5R/Y5V fall further, which is how a 22 µF 16 V 0603 X5R on a 12 V rail delivers only ≈ 4.5 µF and starves a regulator. The worked panel does the design maths the lesson demands: needing 22 µF at 12 V means C_nominal ≥ 22 µF / 0.35 ≈ 63 µF — three 22 µF parts in parallel — or a bigger case (1206/1210) or a higher voltage rating. All derating figures in this lesson are illustrative for the class of parts (no specific manufacturer part is named); the loss of a real part is read from the DC-bias curve published by its manufacturer.',
                         primary: true,
                         diagramId: 'syl-f23-d-mlcc-bias'
                       },
@@ -431,7 +431,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       mode: 'Capacitance (Cs-Rs mode at 10 kHz)',
                       testPoints: [
                         { point: '10 µF 16V 0805 X7R at 0V DC', probeConnection: 'LCR Kelvin clips', expectedValue: '9.8 µF to 10.2 µF' },
-                        { point: 'Same cap at 12V DC bias', probeConnection: 'LCR with bias fixture', expectedValue: '2.8 µF to 3.5 µF (over 65% drop)' }
+                        { point: 'Same cap at 12V DC bias', probeConnection: 'LCR with bias fixture', expectedValue: '2.8 µF to 3.5 µF (illustrative for a 10 µF 16 V 0805 X7R — over 65% drop; your part\'s own DC-bias curve governs)' }
                       ],
                       abnormalReadingNotes: 'If no drop occurs, verify whether the capacitor is actually an ultra-stable C0G/NP0 type.'
                     },
@@ -445,7 +445,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       level1Simple: 'Small ceramic capacitors lose most of their storage capacity when high voltage is connected to them. A capacitor labeled 10 µF might only give you 3 µF in real life unless you check its rating curve.',
                       level2Engineering: 'DC bias degradation is heavily dependent on case size: smaller packages (0402, 0603) have thinner dielectric layers for a given capacitance rating, resulting in much higher electric fields (V/µm) and steeper capacitance drops. Choosing a larger 1206 or 1210 package or a higher voltage rating (e.g. 50V rated for a 12V line) recovers most of the lost capacitance.',
                       level3Physics: 'In ferroelectric perovskite crystals (BaTiO3), the central titanium ion shifts off-center below the Curie temperature (~125°C), creating spontaneous polarization. An external DC field forces all domains into alignment with the field; the differential permittivity ε_r = (1/ε0) * (dD/dE) decreases sharply as polarization reaches saturation.',
-                      level4Math: 'For critical filtering, effective capacitance is C_eff(V_dc) = C_0 * (1 / (1 + (V_dc / V_half)^n)). If designing for 22 µF minimum at 12V, engineer C_nominal >= C_eff_min / Derating_Factor = 22 µF / 0.35 ≈ 63 µF nominal, requiring three parallel 22 µF capacitors.',
+                      level4Math: 'For critical filtering, effective capacitance is C_eff(V_dc) = C_0 * (1 / (1 + (V_dc / V_half)^n)). If designing for 22 µF minimum at 12V, engineer C_nominal >= C_eff_min / Derating_Factor = 22 µF / 0.35 ≈ 63 µF nominal (using this lesson\'s illustrative 0.35 remaining-capacitance factor for the class), requiring three parallel 22 µF capacitors.',
                       level5Research: 'Recent advancements in lead-free bismuth ferrite and anti-ferroelectric ceramics (such as AgNbO3) exhibit electric-field-induced phase transitions that actually INCREASE dielectric permittivity under high electric fields, promising future bias-immune high-density energy storage.'
                     },
                     punjabiGuide: {
@@ -466,7 +466,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                           '16V capacitors cannot be soldered with lead-free solder.'
                         ],
                         correctIndex: 1,
-                        explanation: 'Class II MLCCs experience extreme DC bias degradation in small packages. At 75% of rated voltage, actual capacitance drops to 20-35% of nominal value, violating design requirements.',
+                        explanation: 'Class II MLCCs experience extreme DC bias degradation in small packages. At 75% of rated voltage, actual capacitance in illustrative cases like this lesson\'s drops to roughly 20-35% of nominal value, violating design requirements — check the specific part\'s manufacturer DC-bias curve for its real figure.',
                         difficulty: 'MEDIUM'
                       }
                     ],
@@ -625,7 +625,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'The triangular well: Ec dips below Ef at the interface',
-                        caption: 'The band view of the same device — the lesson\'s own visualDiagram, drawn properly. In the AlGaN the conduction band Ec sits above the Fermi level Ef, but the fixed positive polarisation sheet charge (+σ) at the heterointerface pulls Ec below Ef, forming the triangular quantum well where the 2DEG electrons collect. No donor doping creates them: spontaneous plus piezoelectric polarisation (the 2.4% lattice-mismatch strain) does, giving n_s ≈ 1×10¹³ /cm² for Al0.25Ga0.75N. On the bench this is the 1.5 ns switch-node rise with < 5% ringing that Measure It looks for.',
+                        caption: 'The band view of the same device — the lesson\'s own visualDiagram, drawn properly. In the AlGaN the conduction band Ec sits above the Fermi level Ef, but the fixed positive polarisation sheet charge (+σ) at the heterointerface pulls Ec below Ef, forming the triangular quantum well where the 2DEG electrons collect. No donor doping creates them: spontaneous plus piezoelectric polarisation (the ≈0.6% lattice-mismatch strain for this Al0.25Ga0.75N/GaN pair — 2.4% is the AlN/GaN endpoint value) does, giving n_s ≈ 1×10¹³ /cm² for Al0.25Ga0.75N. On the bench this is the 1.5 ns switch-node rise with < 5% ringing that Measure It looks for.',
                         diagramId: 'syl-f24-p-gan-band'
                       }
                     ],
@@ -662,7 +662,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     goDeeper: {
                       level1Simple: 'GaN is a futuristic crystal material that lets electricity flow hundreds of times faster than traditional silicon, letting us build cell phone chargers the size of an ice cube.',
                       level2Engineering: 'Because GaN lacks a body diode (conduction in the third quadrant occurs via reverse channel turn-on), it has zero reverse recovery charge (Qrr = 0). This eliminates the massive turn-on switching loss peak typical of silicon superjunction MOSFETs in hard-switched half-bridge bridges.',
-                      level3Physics: 'The wurtzite GaN crystal lacks inversion symmetry along the c-axis [0001], giving rise to strong spontaneous polarization (P_sp). In addition, the 2.4% lattice mismatch between AlGaN and GaN introduces mechanical strain that induces a huge piezoelectric polarization (P_pz). The divergence of total polarization ∇·P generates a fixed positive sheet charge (+σ) at the heterointerface, pulling down the conduction band to form the triangular 2DEG well.',
+                      level3Physics: 'The wurtzite GaN crystal lacks inversion symmetry along the c-axis [0001], giving rise to strong spontaneous polarization (P_sp). In addition, the ≈0.6% lattice mismatch between this lesson\'s Al0.25Ga0.75N barrier and GaN (by Vegard\'s law: a ≈ 0.25 × 3.112 Å + 0.75 × 3.189 Å ≈ 3.170 Å against GaN\'s 3.189 Å; the often-quoted 2.4% is the AlN/GaN endpoint mismatch) introduces mechanical strain that induces a huge piezoelectric polarization (P_pz). The divergence of total polarization ∇·P generates a fixed positive sheet charge (+σ) at the heterointerface, pulling down the conduction band to form the triangular 2DEG well.',
                       level4Math: 'The 2DEG sheet electron concentration is n_s ≈ +σ / q - (ε_AlGaN / (q * d_AlGaN)) * (e*φ_b + E_F - ΔE_c). For Al0.25Ga0.75N, n_s reaches ~1 × 10^13 electrons/cm² with room-temperature electron mobility exceeding 2,000 cm²/(V·s).',
                       level5Research: 'Cutting-edge researchers are developing vertical GaN transistors on bulk native GaN substrates (avalanche-rugged up to 10 kV) and exploring Ultra-Wide-Bandgap Gallium Oxide (β-Ga2O3, Eg = 4.8 eV) with theoretical Baliga Figure of Merit (BFOM) over 3,000 times that of silicon.'
                     },
@@ -837,7 +837,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                     prerequisites: ['Folder 10: Power Electronics', 'Folder 11: SMPS'],
                     keyComponents: ['Synchronous Buck Converter', 'Low-Dropout Regulator (LDO)', 'Power Sequencing Supervisor'],
                     whatIsIt: 'A System Power Tree is the architectural blueprint illustrating how raw input power (e.g. 12V or 24V) is progressively stepped down, filtered, and distributed into multiple distinct voltage rails (e.g. 5V, 3.3V digital, 3.3V analog, 1.8V I/O, 1.0V core) across an entire product.',
-                    whyDoWeNeedIt: 'Modern mixed-signal systems require multiple distinct voltages with conflicting requirements: digital processor cores need high-current fast-transient power (e.g. 1.0V, 5A) where conversion efficiency is paramount, while precision analog circuits require low ripple and high power supply rejection ratio (PSRR), traditionally achieved using clean LDOs or well-filtered low-noise buck stages with LC ferrite filters. Building without a power tree leads to thermal overstress, corrupted ADC readings, and voltage brownouts.',
+                    whyDoWeNeedIt: 'Modern mixed-signal systems require multiple distinct voltages with conflicting requirements: digital processor cores need high-current fast-transient power (e.g. 1.0V, 4A — the core-rail current used throughout this lesson) where conversion efficiency is paramount, while precision analog circuits require low ripple and high power supply rejection ratio (PSRR), traditionally achieved using clean LDOs or well-filtered low-noise buck stages with LC ferrite filters. Building without a power tree leads to thermal overstress, corrupted ADC readings, and voltage brownouts.',
                     physicalIntuition: 'Think of a municipal water distribution system: a huge main aqueduct (12V bus) splits into city pipes (high-efficiency switching regulators), which then branch into drinking fountains with ultra-fine charcoal filters (low-noise LDOs) for sensitive consumers.',
                     realWorldAnalogy: 'The electrical panel in a modern hospital dividing high-power HVAC supplies from isolated, filtered operating room monitors.',
                     realWorldApplication: 'Every smartphone, medical ultrasound machine, automotive telematics box, and drone flight controller.',
@@ -846,15 +846,19 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       title: 'Hierarchical System Power Tree',
                       description: 'Raw input feeds efficient buck regulators, followed by low-noise LDOs for precision analog rails.',
                       asciiArt: `
-  [12V Battery / DC In]
+  [12V DC In — 3A bench supply (36 W max); full design load draws ≈28.4 W ≈ 2.37 A]
          |
-         +--> [Buck 5V @ 3A (92% eff)] ----> USB Ports, Relays
+         +--> [Buck 5V @ 3A, η = 90%] ----> USB Ports, Relays (2.8A direct) + LDO feed (0.2A)
          |          |
-         |          +--> [LDO 3.3V Ultra-Low Noise] -> Precision 24-bit ADC
+         |          +--> [LDO 3.3V @ 0.2A, η = 66%] -> Precision 24-bit ADC (branch η = 59.4% from 12V)
          |
-         +--> [Buck 3.3V @ 2A] ------------> MCU I/O, Flash Memory, LEDs
-                    |
-                    +--> [Buck 1.0V Core @ 4A] ---> FPGA / Microprocessor Core
+         +--> [Buck 3.3V @ 2A, η = 90%] ------------> MCU I/O, Flash Memory, LEDs
+         |
+         +--> [Buck 1.0V Core @ 4A, η = 90%, direct from 12V] ---> FPGA / Microprocessor Core
+
+  One load table for the whole lesson: 5V rail 15.0W out / 16.7W in; ADC 0.66W out (drawn from
+  inside the 5V rail\'s 15.0W, not additional); 3.3V digital 6.6W out / 7.3W in; 1.0V core 4.0W
+  out / 4.4W in. Totals: ≈28.4W in, ≈25.3W useful out, η_total ≈ 88.8%, losses ≈3.2W.
                       `
                     },
                     curriculumVisuals: [
@@ -863,7 +867,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'The power tree: one 12 V input, four jobs, no shared noise',
-                        caption: 'The lesson\'s tree drawn as an architecture: the 12 V input feeds a 5 V buck (3 A, 92% efficient) for USB ports and relays, whose rail cascades through an ultra-low-noise LDO to the precision 24-bit ADC; a 3.3 V buck (2 A, TPS563200 on the bench) serves MCU I/O, flash and LEDs; and a 1.0 V core buck (4 A) feeds the FPGA/processor core. A TPS3808 supervisor watches the sequencing — V_IO (3.3 V) and V_CORE (1.0 V) must ramp within Δt < 10 ms — and the LDO heat rule rides along: P_loss = (Vin − Vout) × I_load. Note the bench cascade in Build It runs 3.3 V digital → TPS7A4700 → 3.0 V analog; the tree and the bench are the same pattern at different rails.',
+                        caption: 'The lesson\'s tree drawn as an architecture: the 12 V input feeds a 5 V buck (3 A, 90% efficient) for USB ports and relays, whose rail cascades through an ultra-low-noise LDO (3.3 V at 0.2 A) to the precision 24-bit ADC; a 3.3 V buck (2 A design load; the bench part, TPS563200, is its 3 A variant) serves MCU I/O, flash and LEDs; and a 1.0 V core buck (4 A, direct from 12 V) feeds the FPGA/processor core. One load table governs the whole lesson: 5 V rail 15.0 W out / 16.7 W in, ADC 0.66 W out drawn from inside that 15.0 W, 3.3 V digital 6.6 W out / 7.3 W in, 1.0 V core 4.0 W out / 4.4 W in — ≈28.4 W drawn from the 12 V, 3 A (36 W) supply, ≈25.3 W useful out, η_total ≈ 88.8%. A TPS3808 supervisor (TI: a single-rail microprocessor supervisor that monitors one rail, 0.4 V to 5 V thresholds, and holds RESET for a programmable 1.25 ms to 10 s delay — fit one per rail you supervise) watches the sequencing — V_IO (3.3 V) and V_CORE (1.0 V) must ramp within Δt < 10 ms — and the LDO heat rule rides along: P_loss = (Vin − Vout) × I_load. Note the bench cascade in Build It runs 3.3 V digital → TPS7A4700 → 3.0 V analog; the tree and the bench are the same pattern at different rails.',
                         primary: true,
                         diagramId: 'syl-f25-d-power-tree'
                       },
@@ -872,15 +876,15 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'Cascade or direct? The efficiency maths decides',
-                        caption: 'Go Deeper\'s worked comparison, drawn to scale. Cascading 12 V → 5 V buck (η1 = 90%) → 3.3 V LDO (η2 = Vout/Vin = 66%) multiplies out to η_branch = 59.4% — an LDO\'s efficiency is only its voltage ratio, the drop is burned as heat. A dedicated synchronous buck straight from 12 V to 3.3 V achieves η ≈ 89–92% and cuts the wasted heat by over 50%. Yet the ADC still gets its LDO, for the reason in Measure It: the buck rail carries 15–30 mV of ripple at 500 kHz, while the LDO analog rail sits below a 0.5 mV noise floor.',
+                        caption: 'Go Deeper\'s worked comparison, drawn to scale. Cascading 12 V → 5 V buck (η1 = 90%) → 3.3 V LDO (η2 = Vout/Vin = 66%) multiplies out to η_branch = 59.4% — an LDO\'s efficiency is only its voltage ratio, the drop is burned as heat. A dedicated synchronous buck straight from 12 V to 3.3 V achieves η ≈ 90% (the single buck efficiency used throughout this lesson) and cuts the wasted heat by over 50%. Yet the ADC still gets its LDO, for the reason in Measure It: the buck rail carries 15–30 mV of ripple at 500 kHz, while the LDO analog rail sits below a 0.5 mV noise floor.',
                         diagramId: 'syl-f25-p-power-efficiency'
                       }
                     ],
                     buildIt: {
                       components: [
-                        { name: 'Main Buck Converter', value: 'TPS563200 (12V to 3.3V 3A)' },
+                        { name: 'Main Buck Converter', value: 'TPS563200 (12V to 3.3V, 3A part; 2A design load in the tree)' },
                         { name: 'Ultra-Low Noise LDO', value: 'TPS7A4700 (3.3V to 3.0V analog)' },
-                        { name: 'Sequencing Supervisor', value: 'TPS3808' }
+                        { name: 'Sequencing Supervisor', value: 'TPS3808 (single-rail supervisor — one per monitored rail)' }
                       ],
                       schematicAscii: '12V In -> [Buck TPS563200] -> 3.3V Digital; 3.3V Digital -> [LDO TPS7A4700] -> 3.0V Clean Analog.',
                       wiringSteps: [
@@ -888,7 +892,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                         '2. Route 3.3V through an LC ferrite bead filter to the input of the analog LDO.',
                         '3. Keep analog and digital ground planes separated or connected at a single star point under the ADC.'
                       ],
-                      powerSupply: '12V DC 2A bench supply',
+                      powerSupply: '12V DC 3A bench supply (36 W — the full design load draws ≈28.4 W)',
                       safetyNotes: ['Verify thermal dissipation of linear LDOs: P = (Vin - Vout) * Iload.']
                     },
                     measureIt: {
@@ -896,7 +900,8 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       mode: 'AC coupling, 20 MHz bandwidth limit, 5 mV/div',
                       testPoints: [
                         { point: 'Buck 3.3V Rail', probeConnection: 'AC probe on output cap', expectedValue: '15 mV to 30 mV switching ripple at 500 kHz' },
-                        { point: 'LDO 3.0V Analog Rail', probeConnection: 'AC probe on LDO cap', expectedValue: '< 0.5 mV flat noise floor' }
+                        { point: 'LDO 3.0V Analog Rail', probeConnection: 'AC probe on LDO cap', expectedValue: '< 0.5 mV flat noise floor' },
+                        { point: 'Total input draw at full design load', probeConnection: 'Bench supply current meter on the 12V input', expectedValue: '≈2.37 A (≈28.4 W in for ≈25.3 W useful out, η_total ≈ 88.8%)' }
                       ],
                       abnormalReadingNotes: 'If LDO output has high ripple, switching noise is bypassing the LDO through parasitic capacitive coupling or ground bounce.'
                     },
@@ -910,7 +915,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
                       level1Simple: 'Different chips inside a device need different voltages and amounts of power. A power tree is the map that shows how to turn one battery into all the clean voltages needed without wasting battery life as heat.',
                       level2Engineering: 'Power trees must account for startup sequencing: many FPGAs and complex SoCs specify that V_IO (3.3V) must ramp up after or before V_CORE (1.0V) within a strictly bounded window (e.g. Δt < 10 ms); violation causes latch-up, high shoot-through current, or permanent silicon damage.',
                       level3Physics: 'Linear regulators drop voltage through continuous conduction across a pass transistor operating in the active region (P_loss = (Vin - Vout) * I), converting excess electrical potential energy directly into phonon vibrations (heat). Buck converters store energy intermittently in magnetic fields (inductor core) and electric fields (dielectric), theoretically dissipating zero energy aside from parasitic copper and switching losses.',
-                      level4Math: 'Total system power efficiency is strictly the ratio of total useful output power to total input power across system boundaries: η_total = (∑ P_out,i) / P_in = (P_core + P_io + P_analog + ...) / P_in. For a cascading serial branch (e.g. 12V -> 5V buck at η1 = 90% -> 3.3V LDO at η2 = V_out/V_in = 66%), branch efficiency is the product: η_branch = η1 * η2 = 0.90 * (3.3 / 5.0) = 59.4%. In contrast, feeding a dedicated synchronous buck directly from 12V to 3.3V achieves η ≈ 89-92%, cutting wasted heat by over 50%.',
+                      level4Math: 'Total system power efficiency is strictly the ratio of total useful output power to total input power across system boundaries: η_total = (∑ P_out,i) / P_in = (P_core + P_io + P_analog + ...) / P_in. For a cascading serial branch (e.g. 12V -> 5V buck at η1 = 90% -> 3.3V LDO at η2 = V_out/V_in = 66%), branch efficiency is the product: η_branch = η1 * η2 = 0.90 * (3.3 / 5.0) = 59.4%. In contrast, feeding a dedicated synchronous buck directly from 12V to 3.3V achieves η ≈ 90%, cutting wasted heat by over 50%. Applied to this lesson\'s one load table, the same arithmetic gives the whole tree: inputs 15.0/0.90 + 6.6/0.90 + 4.0/0.90 ≈ 16.7 + 7.3 + 4.4 ≈ 28.4 W (≈2.37 A from the 12 V rail); useful outputs 14.0 W direct at 5 V + 0.66 W at the ADC + 6.6 W digital + 4.0 W core ≈ 25.3 W; η_total ≈ 25.3/28.4 ≈ 88.8%, with ≈3.2 W lost as heat (bucks ≈2.84 W + LDO (5 − 3.3) V × 0.2 A ≈ 0.34 W). The ADC\'s 0.66 W is drawn from inside the 5 V rail\'s 15.0 W — it is not an additional load on the supply.',
                       level5Research: 'Modern high-performance server architectures are transitioning from 12V distribution to 48V bus architectures using Gallium Nitride switched-capacitor hybrid multi-phase converters, reducing I²R distribution copper losses by a factor of 16 (P_loss = (P / 48)² * R = (1/16) * P_12V_loss).'
                     },
                     punjabiGuide: {

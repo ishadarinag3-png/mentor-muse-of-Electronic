@@ -2,6 +2,9 @@
 import { UnitDimension, EngineeringPrefix, TypedQuantity } from '../types';
 
 export const PREFIX_MULTIPLIERS: Record<string, number> = {
+  // C3-31(c) (D-CALC-009): femto. Lowercase 'f' only — uppercase 'F'
+  // remains the farad base unit and is never treated as a prefix.
+  'f': 1e-15,
   'p': 1e-12,
   'n': 1e-9,
   'u': 1e-6,
@@ -64,7 +67,12 @@ export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Rec
       'uF': 1e-6,
       'µF': 1e-6,
       'nF': 1e-9,
-      'pF': 1e-12
+      'pF': 1e-12,
+      // C3-31(c) (D-CALC-009): '100fF' previously fell through every
+      // branch and returned 100 — a 10^15 silent error. The formatter
+      // (formatEngineeringSI) could already EMIT femto; the parser
+      // now accepts it too.
+      'fF': 1e-15
     }
   },
   INDUCTANCE: {

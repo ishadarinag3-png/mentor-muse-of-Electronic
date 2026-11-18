@@ -23,7 +23,8 @@ export type ProjectStatus =
   | 'PLANNED'
   | 'AVAILABLE'
   | 'IN_PROGRESS'
-  | 'COMPLETED';
+  | 'COMPLETED'
+  | 'SIMULATION_ONLY';
 
 export type LabStatus = 
   | 'PLANNED'

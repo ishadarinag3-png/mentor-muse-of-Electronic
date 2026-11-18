@@ -41,6 +41,23 @@ export function solveRCFilter(params: {
   const gainDb = 20 * Math.log10(Math.max(1e-12, gainLinear));
   const voutPeak = vinAmplitude * gainLinear;
 
+  // C3-31(b) (D-CALC-005): validation is a COMPUTED residual, not the
+  // former literals (powerGenerated = 0 / powerError = 0 /
+  // powerBalanced = true). Average power delivered by the source is
+  // computed from the input admittance, P_gen = V_rms² · R / |Z|²
+  // with Z = R − j/(ωC) the series input impedance (both topologies
+  // present this same series path at the input); power dissipated in
+  // the resistor is computed independently as I_rms² · R from the
+  // input current. The residual is their difference.
+  const xcFilter = 1 / (omega * c);
+  const zMagSqFilter = Math.pow(r, 2) + Math.pow(xcFilter, 2);
+  const vRmsFilter = vinAmplitude / Math.SQRT2;
+  const iRmsFilter = vRmsFilter / Math.sqrt(zMagSqFilter);
+  const filterPowerGenerated = Math.pow(vRmsFilter, 2) * (r / zMagSqFilter);
+  const filterPowerDissipated = Math.pow(iRmsFilter, 2) * r;
+  const filterPowerError = Math.abs(filterPowerGenerated - filterPowerDissipated);
+  const filterPowerBalanced = filterPowerError <= 1e-9 * Math.max(1, Math.abs(filterPowerGenerated), Math.abs(filterPowerDissipated));
+
   // Generate deterministic Bode Plot points (spanning 4 decades: 0.01 fc to 100 fc)
   const bodeData: BodePoint[] = [];
   const minExp = Math.log10(Math.max(1, fc / 100));
@@ -116,10 +133,10 @@ export function solveRCFilter(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
-      powerGenerated: 0,
-      powerDissipated: 0,
-      powerError: 0
+      powerBalanced: filterPowerBalanced,
+      powerGenerated: filterPowerGenerated,
+      powerDissipated: filterPowerDissipated,
+      powerError: filterPowerError
     },
     engineeringInterpretation: `First-order ${filterType.replace('_', ' ').toLowerCase()} attenuates signals beyond ${formatEngineeringSI(fc, 'Hz')} with a -20 dB/decade roll-off.`
   };

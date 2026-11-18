@@ -39,17 +39,21 @@ export function solveInvertingOpAmp(params: {
     statusNotes.push(`Linear Closed-Loop Operation: Vout = ${actualVout.toFixed(3)} V, Virtual Ground at Inverting Input (V- = 0.000 V).`);
   }
 
-  // FA-035: telemetry must stay self-consistent in saturation.
-  // Linear region: virtual ground (V- = 0) — unchanged from before.
-  // Saturation: virtual ground is lost, so the feedback current is
-  // recomputed from the CLIPPED output, I_Feedback = Vout / Rf (the
-  // same expression that reduces to the linear value when V- = 0);
-  // KCL at the inverting node (op-amp input draws no current) then
-  // gives I_In = -I_Feedback, and V- follows from the node equation
-  // across Rin: V- = Vin - I_In · Rin (previously fabricated as
-  // vin × 0.5). P_Rf = I_Feedback² · Rf (= Vout²/Rf) and
-  // P_Rin = I_In² · Rin (= (Vin - V-)²/Rin) match the displayed
-  // currents exactly in both regions.
+  // FA-035 / C3-31(a) (D-CALC-004): telemetry must be the EXACT KCL
+  // solution at the inverting node, in saturation as in the linear
+  // region. Linear region: virtual ground (V- = 0) — unchanged.
+  // Saturation: virtual ground is lost and V- is set by KCL at the
+  // node (op-amp input draws no current):
+  //   (Vin - V-) / Rin = (V- - Vout) / Rf
+  //   =>  V- = (Vin/Rin + Vout/Rf) / (1/Rin + 1/Rf),
+  // using the CLIPPED output. The earlier FA-035 model instead assumed
+  // I_Feedback = Vout / Rf (i.e. V- = 0 across Rf while reporting
+  // V- != 0), which overstates V- by ~10%: audit case Vin = 2 V,
+  // Rin = 1 kΩ, Rf = 10 kΩ, Vout = -13.8 V gives the exact
+  // V- = 0.5636 V and I_Rin = 1.4364 mA (previously reported
+  // 0.62 V / 1.38 mA). Branch currents follow from the exact node
+  // voltage, so I_In = (Vin - V-)/Rin and I_Feedback = (Vout - V-)/Rf
+  // satisfy KCL identically (I_In = -I_Feedback).
   let iInput: number;
   let iFeedback: number;
   let vInv: number;
@@ -62,17 +66,18 @@ export function solveInvertingOpAmp(params: {
     pRf = Math.pow(actualVout, 2) / rFeedback;
     pRin = Math.pow(vin, 2) / rIn;
   } else {
-    iFeedback = actualVout / rFeedback;
-    iInput = -iFeedback;
-    vInv = vin - iInput * rIn;
+    vInv = (vin / rIn + actualVout / rFeedback) / (1 / rIn + 1 / rFeedback);
+    iInput = (vin - vInv) / rIn;
+    iFeedback = (actualVout - vInv) / rFeedback;
     pRf = Math.pow(iFeedback, 2) * rFeedback;
     pRin = Math.pow(iInput, 2) * rIn;
   }
-  // FA-035: validation from the actual residual, not hard-coded.
+  // Validation from the actual residual, not hard-coded.
   // Residual = Rf dissipation implied by the actual node voltages,
-  // (Vout - V-)²/Rf, minus the clipped-output model value P_Rf.
-  // Zero in the linear region; non-zero (and powerBalanced:false)
-  // in saturation, where the two models genuinely disagree.
+  // (Vout - V-)²/Rf, minus the reported P_Rf. With the exact-KCL
+  // telemetry above the two agree to floating-point precision in
+  // BOTH regions, so a correct run reports powerBalanced = true with
+  // a ~0 residual; any future telemetry drift re-opens the gap.
   const powerError = Math.abs(Math.pow(actualVout - vInv, 2) / rFeedback - pRf);
   const powerBalanced = powerError <= 1e-12;
 
@@ -156,6 +161,16 @@ export function solveNonInvertingOpAmp(params: {
   }
 
   const iFeedback = actualVout / (rGround + rFeedback);
+  // C3-31(b) (D-CALC-005): validation is a COMPUTED residual, not the
+  // former literals (powerGenerated = 0 / powerError = 0 /
+  // powerBalanced = true asserted simultaneously). The op-amp output
+  // delivers P_gen = Vout · I_Feedback into the feedback divider;
+  // the divider dissipates I_Feedback² · (Rg + Rf). The residual is
+  // their difference, recomputed from this solver's own solution.
+  const pFeedbackDiss = Math.pow(iFeedback, 2) * (rGround + rFeedback);
+  const powerGeneratedNI = actualVout * iFeedback;
+  const powerErrorNI = Math.abs(powerGeneratedNI - pFeedbackDiss);
+  const powerBalancedNI = powerErrorNI <= 1e-9 * Math.max(1, Math.abs(powerGeneratedNI), Math.abs(pFeedbackDiss));
   const metrics: TelemetryMetric[] = [
     { id: 'gain', label: 'Non-Inverting Gain (Av = 1 + Rf/Rg)', value: idealGain, unit: 'V/V', formatted: `${idealGain.toFixed(3)} V/V (${(20 * Math.log10(idealGain)).toFixed(2)} dB)`, category: 'RATIO' },
     { id: 'vout', label: 'Output Voltage (Vout)', value: actualVout, unit: 'V', formatted: `${actualVout.toFixed(3)} V`, category: 'VOLTAGE' },
@@ -172,17 +187,17 @@ export function solveNonInvertingOpAmp(params: {
     substitutedEquation: `V_{out} = \\left(1 + \\frac{${rFeedback}}{${rGround}}\\right) (${vin} \\text{ V}) = ${theoreticalVout.toFixed(3)} \\text{ V}`,
     nodeVoltages: { 'V_IN': vin, 'V_INV_INPUT': vInv, 'V_OUT': actualVout, 'GND': 0 },
     branchCurrents: { 'I_Feedback': iFeedback },
-    powerDissipation: { 'P_Feedback': Math.pow(iFeedback, 2) * (rGround + rFeedback) },
+    powerDissipation: { 'P_Feedback': pFeedbackDiss },
     metrics,
     statusNotes,
     safetyNotices: [],
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
-      powerGenerated: 0,
-      powerDissipated: Math.pow(iFeedback, 2) * (rGround + rFeedback),
-      powerError: 0
+      powerBalanced: powerBalancedNI,
+      powerGenerated: powerGeneratedNI,
+      powerDissipated: pFeedbackDiss,
+      powerError: powerErrorNI
     },
     engineeringInterpretation: `Non-inverting configuration offers near-infinite input impedance (zero signal source loading) and provides a clean non-inverting gain of ${idealGain.toFixed(2)} V/V.`
   };

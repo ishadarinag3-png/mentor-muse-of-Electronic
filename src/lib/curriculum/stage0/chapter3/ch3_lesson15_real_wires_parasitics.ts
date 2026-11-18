@@ -17,7 +17,7 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
     'Analyze common-impedance coupling (ground bounce) caused by shared return trace resistance.',
     'Implement engineering mitigations: 4-wire Kelvin sensing, star grounding topologies, remote sense lines, and adequate wire sizing.'
   ],
-  prerequisites: ['ch2_l3_resistance_resistivity', 'ch3_l4_series_circuits', 'ch3_l10_kirchhoff_voltage_law'],
+  prerequisites: ['ch2-resistivity', 'ch3_l4_series_circuits', 'ch3_l10_kirchhoff_voltage_law'],
   whyItMatters: 'Schematic diagrams treat wires as ideal zero-ohm equipotential lines, but in real hardware, real wires drop voltage, generate heat, and inject digital ground bounce noise into sensitive analog sensors. Sizing conductors properly is fundamental to reliable electrical engineering.',
   intuitionAnalogy: 'Think of water flowing through a 100-meter garden hose: even if your municipal supply delivers 60 PSI at the spigot, friction against the rubber walls causes pressure to drop continuously along the hose length, so only 45 PSI emerges at the nozzle. Real copper wires have electrical friction (resistivity) that siphons off electrical potential.',
   microscopicPhysics: 'Copper valence electrons continuously collide with thermally vibrating copper lattice ions (phonon scattering) and structural grain boundaries. These microscopic collisions create a macroscopic bulk resistivity ρ = m_e / (n · e² · τ) ≈ 1.68 × 10⁻⁸ Ω·m at 20°C. When high current flows, electron momentum transfer dissipates energy as Joule heat (P = I²R) and establishes a continuous longitudinal electric field E = J·ρ along the wire length, creating a physical voltage drop.',
@@ -75,7 +75,7 @@ export const ch3_lesson15_real_wires_parasitics: CurriculumLesson = {
       'Step 1: Calculate total round-trip wire length: L_total = 2 · 50.0 m = 100.0 meters.',
       'Step 2: Calculate total cable resistance: R_cable = 100.0 m · 0.0842 Ω/m = 8.42 Ω.',
       'Step 3: Calculate total cable voltage drop: V_drop = I · R_cable = 1.50 A · 8.42 Ω = 12.63 V!',
-      'Step 4: Calculate voltage at camera: V_camera = 12.0 V - 12.63 V = -0.63 V (The voltage collapses completely; the circuit cannot even provide 1.5A!).',
+      'Step 4: Interpret the result: V_camera = 12.0 V - 12.63 V = -0.63 V is not a real terminal voltage — it is a diagnostic that the assumption behind Step 3 has failed. A passive camera cannot sit at -0.63 V, and it cannot draw 1.50 A through 8.42 Ω of cable at all: the negative sign means the assumed current is impossible, not that the polarity actually reverses. Modelled as the 8 Ω load its rating implies (12.0 V / 1.50 A), the camera would actually draw I = 12.0 V / (8.42 Ω + 8 Ω) = 0.73 A and sit at V_camera = 0.73 A · 8 Ω ≈ 5.85 V — still far below its 10.5 V minimum.',
       'Step 5: The camera will NOT operate at all; it drops far below the 10.5 V threshold.',
       'Step 6: Size proper wire for maximum ΔV = 0.50 V: Maximum allowable round-trip resistance R_max = V_drop_max / I = 0.50 V / 1.50 A = 0.333 Ω.',
       'Step 7: Maximum allowable resistance per meter = 0.333 Ω / 100.0 m = 0.00333 Ω/m = 3.33 mΩ/m.',

@@ -18,7 +18,7 @@ export type UnitDimension =
   | 'ANGLE'
   | 'DECIBEL';
 
-export type EngineeringPrefix = 'p' | 'n' | 'u' | 'µ' | 'm' | '' | 'k' | 'M' | 'G' | 'T';
+export type EngineeringPrefix = 'f' | 'p' | 'n' | 'u' | 'µ' | 'm' | '' | 'k' | 'M' | 'G' | 'T';
 
 export interface TypedQuantity {
   value: number;
@@ -44,8 +44,14 @@ export type CircuitComponentType =
   | 'BJT_PNP'
   | 'MOSFET_NMOS' 
   | 'MOSFET_PMOS'
-  | 'OPAMP' 
-  | 'GROUND';
+  | 'OPAMP'
+  | 'GROUND'
+  // C3-31(f) (E-CALC-001/002/003): a solver PARAMETER record (e.g.
+  // frequency, β, Vth, Vgs). It carries a value for the analytical
+  // solver's parameter map; it is NOT a circuit element and must
+  // never be read as a netlist component (in particular it is not a
+  // voltage source, however its value is dimensioned).
+  | 'PARAMETER';
 
 export interface WorkbenchComponent {
   id: string;
@@ -113,6 +119,25 @@ export interface SafetyNotice {
   recommendation: string;
 }
 
+/**
+ * I-CALC-001 (C3): per-element phasors from the AC phasor solver.
+ * Series topology: each element's voltage phasor (the common series
+ * current flows through every element). Parallel topology: each
+ * element's branch-current phasor (the common source voltage sits
+ * across every branch). Rectangular and polar forms are both given.
+ */
+export interface ElementPhasor {
+  element: 'R' | 'L' | 'C';
+  voltageMagnitude: number;
+  voltagePhaseDeg: number;
+  voltageReal: number;
+  voltageImag: number;
+  currentMagnitude: number;
+  currentPhaseDeg: number;
+  currentReal: number;
+  currentImag: number;
+}
+
 export interface WorkbenchAnalysisResult {
   mode: 'DC' | 'AC' | 'TRANSIENT' | 'FREQUENCY_RESPONSE' | 'PARAMETRIC';
   solverType: 'ANALYTICAL' | 'NUMERICAL_MNA' | 'COMPLEX_PHASOR';
@@ -128,6 +153,7 @@ export interface WorkbenchAnalysisResult {
   safetyNotices: SafetyNotice[];
   waveformData?: WaveformPoint[];
   bodeData?: BodePoint[];
+  elementPhasors?: ElementPhasor[];
   validation: {
     kclValid: boolean;
     kvlValid: boolean;

@@ -734,7 +734,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Charging, drawn three ways: circuit, plates, curve',
-                        caption: 'The lesson\u2019s own build \u2014 5 V, pushbutton, 100 \u00b5F with a 1 k\u03a9 + LED branch in parallel \u2014 then a zoom between the plates, where the energy actually lives as an electric field in the dielectric, and finally the charging curve: \u03c4 = RC = 0.1 s, 3.16 V at one time constant, full by about 5\u03c4 \u2248 0.5 s, exactly the rise your Measure It step predicts.',
+                        caption: 'The lesson\u2019s own build \u2014 5 V, pushbutton, 100 \u00b5F with a 1 k\u03a9 charged through a series 1 kΩ (the LED branch is fitted only for the discharge phase) \u2014 then a zoom between the plates, where the energy actually lives as an electric field in the dielectric, and finally the charging curve: \u03c4 = RC = 0.1 s, 3.16 V at one time constant, full by about 5\u03c4 \u2248 0.5 s, exactly the rise your Measure It step predicts.',
                         primary: true,
                         diagramId: 'syl-f02-d-capacitor-charge'
                       }
@@ -746,16 +746,18 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         { name: 'Red 5mm LED', value: 'Vf = 2.0V' },
                         { name: 'Pushbutton Switch', value: 'Momentary NO' }
                       ],
-                      schematicAscii: `  (+5V) ---[ Pushbutton ]---+---[ 1 kΩ ]--->|--- (GND)
-                            |               (LED)
-                         [100μF Cap]
-                            |
-                          (GND)`,
+                      schematicAscii: `  CHARGING PATH: (+5V) ---[ Pushbutton ]---[ 1 kΩ ]---+ (Capacitor +)
+                                                        |
+                                                     [100μF Cap]
+                                                        |
+                                                      (GND)
+  DISCHARGE PATH (supply disconnected): (Capacitor +) ---[ 1 kΩ ]--->|--- (GND)
+                                                               (LED, in series with the 1 kΩ)`,
                       wiringSteps: [
-                        'Place 100 μF capacitor across power rails (observe (-) stripe to GND).',
-                        'Connect a 1 kΩ resistor and LED in parallel with the capacitor.',
-                        'Connect pushbutton between +5V supply and capacitor positive leg.',
-                        'Press the button for 1 second to charge the capacitor, then release.'
+                        'CHARGING PATH: place the 100 μF capacitor across the power rails (observe (-) stripe to GND) and wire the 1 kΩ resistor in SERIES in the charging path: +5V → pushbutton → 1 kΩ → capacitor positive leg. Leave the LED out for this phase.',
+                        'Press and hold the button for about 1 second: charging runs THROUGH the 1 kΩ, so τ_charge = R × C = 1 kΩ × 100 μF = 0.10 s — expect ≈3.16 V (63.2% of 5 V) at t = τ and ≈5.0 V after ~5τ ≈ 0.5 s.',
+                        'DISCHARGE PATH: release the button and disconnect the +5V lead, then connect the LED in series with the same 1 kΩ resistor directly across the capacitor (LED anode to capacitor +, cathode toward GND).',
+                        'Watch the LED fade: discharge runs through the LED branch (1 kΩ + LED) — initial current ≈ (5.0 − 2.0) V / 1 kΩ ≈ 3 mA, nominal τ_discharge = 1 kΩ × 100 μF = 0.10 s, with the capacitor voltage falling toward the LED forward voltage (≈2.0 V) as the LED fades out.'
                       ],
                       powerSupply: '5V DC Supply or USB Breakout',
                       safetyNotes: ['Never reverse polarity on an electrolytic capacitor. Overvoltage will boil the electrolyte and vent violently.']
@@ -936,7 +938,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Observe that when the transistor turns off, the spike is clamped to 12.7V.'
                       ],
                       powerSupply: '12V DC Bench Supply',
-                      safetyNotes: ['Without the diode, probe voltages can exceed 150V and damage low-voltage oscilloscope inputs.']
+                      safetyNotes: ['Without the diode, probe voltages can exceed 150V and damage low-voltage oscilloscope inputs.', 'Pinout warning: "2N2222" pinout depends on manufacturer and prefix — onsemi P2N2222A in TO-92 is C-B-E, not the E-B-C shown here for the 2N3904 / typical 2N2222A. Check the datasheet of the exact part in your hand before substituting.']
                     },
                     measureIt: {
                       tool: 'Oscilloscope',
@@ -976,7 +978,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         difficulty: 'MEDIUM'
                       }
                     ],
-                    oneLineRevisionNote: 'Always install a reverse-biased flyback diode across any inductive load (relay, motor, solenoid) to clamp destructive back-EMF.'
+                    oneLineRevisionNote: 'Always install a reverse-biased flyback diode across any inductive load (relay, motor, solenoid) to clamp destructive back-EMF. Sign bridge: this lesson uses the EMF form V = −L·di/dt (the induced voltage opposing the change); the Inductors chapter writes the same law as the passive-sign voltage drop V_L = L·di/dt — same physics, opposite sign convention.'
                   }
                 ]
               }
@@ -1016,7 +1018,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     folderId: 'folder-02-basic-components',
                     lessonNumber: 1,
                     title: 'Diodes in Practice: Forward Drop, Threshold & Full-Wave Bridges',
-                    shortDescription: 'Discover why standard silicon diodes drop ~0.7V, how Schottky diodes drop only ~0.3V, and how 4 diodes convert AC into DC.',
+                    shortDescription: 'Discover why standard silicon diodes drop ~0.7V, how a Schottky diode drops less (1N5819: ≈0.45 V typical, 0.60 V max at 1 A), and how 4 diodes convert AC into DC.',
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['01 Electronics Foundations'],
@@ -1029,7 +1031,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     deepPunjabi: {
                       technicalTerm: 'Diode Rectification & Forward Drop (Vf)',
                       simpleEnglish: 'A diode only allows electric current to flow in one direction and takes a small 0.7V toll fee to open.',
-                      punjabiExplanation: 'ਡਾਇਓਡ ਇਲੈਕਟ੍ਰਾਨਿਕਸ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਵਾਲਵ (check valve) ਹੈ ਜੋ ਕਰੰਟ ਨੂੰ ਸਿਰਫ ਐਨੋਡ ਤੋਂ ਕੈਥੋਡ ਵੱਲ ਜਾਣ ਦਿੰਦਾ ਹੈ ਅਤੇ ਉਲਟਾ ਕਰੰਟ ਰੋਕਦਾ ਹੈ। ਸਿਲੀਕਾਨ ਡਾਇਓਡ (ਜਿਵੇਂ 1N4007) ਕਰੰਟ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਲਗਭਗ 0.7 ਵੋਲਟ (Vf) ਦਾ ਡ੍ਰੌਪ ਲੈਂਦਾ ਹੈ, ਜਦਕਿ ਸ਼ੌਟਕੀ ਡਾਇਓਡ (1N5819) ਸਿਰਫ 0.3 ਵੋਲਟ ਲੈਂਦਾ ਹੈ। 4 ਡਾਇਓਡ ਮਿਲ ਕੇ AC ਨੂੰ DC ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਬ੍ਰਿਜ ਰੈਕਟੀਫਾਇਰ ਬਣਾਉਂਦੇ ਹਨ।',
+                      punjabiExplanation: 'ਡਾਇਓਡ ਇਲੈਕਟ੍ਰਾਨਿਕਸ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਵਾਲਵ (check valve) ਹੈ ਜੋ ਕਰੰਟ ਨੂੰ ਸਿਰਫ ਐਨੋਡ ਤੋਂ ਕੈਥੋਡ ਵੱਲ ਜਾਣ ਦਿੰਦਾ ਹੈ ਅਤੇ ਉਲਟਾ ਕਰੰਟ ਰੋਕਦਾ ਹੈ। ਸਿਲੀਕਾਨ ਡਾਇਓਡ (ਜਿਵੇਂ 1N4007) ਕਰੰਟ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਲਗਭਗ 0.7 ਵੋਲਟ (Vf) ਦਾ ਡ੍ਰੌਪ ਲੈਂਦਾ ਹੈ, ਜਦਕਿ ਸ਼ੌਟਕੀ ਡਾਇਓਡ (1N5819) 1 A ਤੇ ਲਗਭਗ 0.45 ਵੋਲਟ (Vf typ; ਵੱਧ ਤੋਂ ਵੱਧ 0.60 V) ਲੈਂਦਾ ਹੈ — 0.3 ਵੋਲਟ ਵਾਲਾ ਅੰਕੜਾ ਸਿਰਫ ~0.1 A ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ। 4 ਡਾਇਓਡ ਮਿਲ ਕੇ AC ਨੂੰ DC ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਬ੍ਰਿਜ ਰੈਕਟੀਫਾਇਰ ਬਣਾਉਂਦੇ ਹਨ।',
                       practicalMetaphor: 'ਜਿਵੇਂ ਸੜਕ ਦਾ ਇੱਕ-ਤਰਫ਼ਾ ਟੋਲ ਪਲਾਜ਼ਾ: ਗੱਡੀਆਂ ਸਿਰਫ ਇੱਕੋ ਦਿਸ਼ਾ ਵਿੱਚ ਜਾ ਸਕਦੀਆਂ ਹਨ ਅਤੇ ਲੰਘਣ ਲਈ ਨਿਸ਼ਚਿਤ ਟੋਲ (0.7V) ਦੇਣਾ ਪੈਂਦਾ ਹੈ।'
                     },
                     calculatorRef: {
@@ -1159,7 +1161,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         difficulty: 'EASY'
                       }
                     ],
-                    oneLineRevisionNote: 'Silicon diodes require ~0.7V forward bias to conduct; Schottky diodes drop only ~0.3V; reverse bias blocks current completely.'
+                    oneLineRevisionNote: 'Silicon diodes require ~0.7V forward bias to conduct; a Schottky 1N5819 drops ≈0.45 V typical (0.60 V max) at 1 A — its ~0.3 V figure (0.34 V max) applies only at ≈0.1 A; reverse bias blocks current completely.'
                   }
                 ]
               }
@@ -1582,7 +1584,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'DIAGRAM',
                         placement: 'MECHANISM',
                         title: 'Low-side switch: load, flyback diode, gate network',
-                        caption: 'The lesson\u2019s build, drawn properly: the IRLZ44N sits between the 12 V load and ground \u2014 Drain to the load, Source to GND \u2014 with the 1N4007 across the load (stripe to +12 V) to catch the inductive kick at switch-off. The gate is driven through 100 \u03a9 and held down by 10 k\u03a9 so it can never float. Fully on, V_DS is under 0.05 V; the formula panel shows why a barely-on gate (3.3 V on a part specified at 10 V) turns 1.8 W of loss into 30 W.',
+                        caption: 'The lesson\u2019s build, drawn properly: the IRLZ44N sits between the 12 V load and ground \u2014 Drain to the load, Source to GND \u2014 with the 1N4007 across the load (stripe to +12 V) to catch the inductive kick at switch-off. The gate is driven through 100 \u03a9 and held down by 10 k\u03a9 so it can never float. Fully on at 5 V, V_DS = I_D × 25 mΩ max (under 0.05 V only below ≈2 A); the formula panel shows why a barely-on gate (3.3 V, where no R_DS(on) is guaranteed) turns 2.2 W of loss into 30 W.',
                         primary: true,
                         diagramId: 'syl-f04-d-mosfet-switch'
                       },
@@ -1597,7 +1599,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     ],
                     buildIt: {
                       components: [
-                        { name: 'N-Channel Logic-Level MOSFET', value: 'IRLZ44N or 2N7000' },
+                        { name: 'N-Channel Logic-Level MOSFET', value: 'IRLZ44N' },
                         { name: 'Gate Damping Resistor', value: '100 Ω 1/4W' },
                         { name: 'Gate Pull-Down Resistor', value: '10 kΩ 1/4W' },
                         { name: '12V Motor or 12V Lamp', value: 'Load' },
@@ -1617,7 +1619,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Connect 100 Ω resistor from Gate to MCU output pin.'
                       ],
                       powerSupply: '12V 2A DC Supply for Load; 3.3V/5V for Gate logic',
-                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.', 'Pinout warning for the alternative part: an IRLZ44N (TO-220) is Gate-Drain-Source from the front, while a 2N7000 (TO-92) is Source-Gate-Drain — a different package and a different leg order. Wire whichever part you fit by pin NAME (Source to GND, Drain to the load, Gate through the 100 Ω resistor), never by leg position, and check the datasheet of the exact part in your hand.']
+                      safetyNotes: ['Never omit the 10 kΩ pull-down resistor! A floating gate will pick up ambient electric field noise and turn partially on, overheating the MOSFET.', 'Do NOT substitute a 2N7000 for the IRLZ44N in this 12 V lamp/motor build: the 2N7000 is a small-signal part with I_D max 200 mA (onsemi datasheet) and cannot carry this load. Wire the IRLZ44N by pin NAME (Source to GND, Drain to the load, Gate through the 100 Ω resistor), never by leg position, and check the datasheet of the exact part in your hand.']
                     },
                     measureIt: {
                       tool: 'DMM',
@@ -1788,7 +1790,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         kind: 'PROCESS',
                         placement: 'THEORY',
                         title: 'What the oscilloscope shows: bigger, inverted, centred',
-                        caption: 'The Build It test drawn out: 100 mV peak-to-peak at 1 kHz into the base comes out of the collector at about 470 mV peak-to-peak \u2014 and upside-down, because Av \u2248 \u22124.7 and the minus sign is a 180\u00b0 inversion. Under both waves sits the reason it works: with no signal, the collector rests at Vc \u2248 5.2\u20136.5 V, near Vcc/2, so the wave has equal room to swing up and down before it clips.',
+                        caption: 'The Build It test drawn out: 100 mV peak-to-peak at 1 kHz into the base comes out of the collector at about 470 mV peak-to-peak \u2014 and upside-down, because Av \u2248 \u22124.7 and the minus sign is a 180\u00b0 inversion. Under both waves sits the reason it works: with no signal, the collector rests at Vc \u2248 5.2\u20135.5 V, just under Vcc/2, so the wave has room to swing up and down before it clips.',
                         diagramId: 'syl-f04-p-ce-waveform'
                       }
                     ],
@@ -1808,7 +1810,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                         'Construct the base divider: 47 kΩ from +12V to Base, 10 kΩ from Base to GND.',
                         'Connect 1 kΩ from Emitter to GND.',
                         'Connect 4.7 kΩ from +12V to Collector.',
-                        'Measure DC voltages: V_base ≈ 2.1V, V_emitter ≈ 1.45V, V_collector ≈ 5.2V to 6.5V (ideal midpoint!).',
+                        'Measure DC voltages: V_base ≈ 2.1V, V_emitter ≈ 1.45V, V_collector ≈ 5.2V to 5.5V (ideal midpoint!).',
                         'Inject a 100 mV peak-to-peak 1 kHz sine wave at Base through 10 μF capacitor: observe ~470 mV inverted output at Collector.'
                       ],
                       powerSupply: '12V DC regulated',
@@ -1820,7 +1822,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       testPoints: [
                         { point: 'V_Base (DC)', probeConnection: 'Red on Base, Black on GND', expectedValue: '2.10 V DC' },
                         { point: 'V_Emitter (DC)', probeConnection: 'Red on Emitter, Black on GND', expectedValue: '1.45 V DC (Vb - 0.65V)' },
-                        { point: 'V_Collector (DC)', probeConnection: 'Red on Collector, Black on GND', expectedValue: '5.5 V to 6.5 V DC (Midpoint Q-Point)' },
+                        { point: 'V_Collector (DC)', probeConnection: 'Red on Collector, Black on GND', expectedValue: '5.2 V to 5.5 V DC (Midpoint Q-Point)' },
                         { point: 'AC Voltage Gain (Av)', probeConnection: 'CH1 on Base, CH2 on Collector', expectedValue: '-4.7x (Inverted 180°)' }
                       ],
                       abnormalReadingNotes: 'If V_Collector is stuck at +12V, transistor is in cutoff (check base divider). If V_Collector is near 1.5V, transistor is in saturation.'
@@ -2201,7 +2203,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                    +-------------------->( - )|
                    |                          | \\
              [ R_ref2 = 10k ]                 |  >---+----[ Output Vout ]
-             (V_ref = 6.0V)                   | /    |    (0V or +12V)
+             (V_ref = 6.0V)                   | /    |    (0V or ≈ +11V)
                                        +>( + )|      |
                                        |      |      |
    Vin (Sensor) ---[ Rin = 10 kΩ ]-----+      |      |

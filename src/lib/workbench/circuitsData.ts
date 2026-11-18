@@ -8,6 +8,17 @@ import { solveDiodeCircuit, solveBJTDCEmitter, solveMOSFETSwitch } from './circu
 import { solveInvertingOpAmp, solveNonInvertingOpAmp } from './circuits/opampSolvers';
 import { solveCircuitMNA } from './solvers/mnaEngine';
 
+// C3-31(f) (E-CALC-001/002/003): solver parameters that are not
+// circuit elements — source frequency, BJT β, MOSFET Vth/Vgs — are
+// carried as type 'PARAMETER' records, NOT as VOLTAGE_SOURCE
+// components. As VOLTAGE_SOURCEs they formed invalid netlists
+// (parallel conflicting sources on the same node pair, a 100-unit
+// "source" for β, a 60 Hz "source" across the AC input). As
+// PARAMETER records they still feed the same solver-parameter map
+// (keyed by component id, so sliders and solver results are
+// unchanged), but the remaining component list reads as a valid
+// netlist of actual circuit elements.
+
 export const CIRCUIT_PRESETS: CircuitPreset[] = [
   {
     id: 'basic-dc-divider',
@@ -139,7 +150,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     modelAssumptions: ['Sinusoidal steady-state', 'RMS voltage convention', 'Linear components'],
     components: [
       { id: 'v_rms', name: 'AC Source (Vrms)', type: 'AC_VOLTAGE_SOURCE', value: 120.0, unit: 'V', nodeA: 'N_AC_IN', nodeB: 'GND', min: 1, max: 240, step: 1 },
-      { id: 'freq', name: 'Source Frequency (f)', type: 'VOLTAGE_SOURCE', value: 60.0, unit: 'Hz', nodeA: 'N_AC_IN', nodeB: 'GND', min: 10, max: 1000, step: 5 },
+      { id: 'freq', name: 'Source Frequency (f)', type: 'PARAMETER', value: 60.0, unit: 'Hz', nodeA: 'N_AC_IN', nodeB: 'GND', min: 10, max: 1000, step: 5 },
       { id: 'r', name: 'Resistance (R)', type: 'RESISTOR', value: 50, unit: 'Ω', nodeA: 'N_AC_IN', nodeB: 'N_L', min: 1, max: 1000, step: 5 },
       { id: 'l', name: 'Inductance (L)', type: 'INDUCTOR', value: 0.1, unit: 'H', nodeA: 'N_L', nodeB: 'N_C', min: 0.001, max: 1.0, step: 0.01 },
       { id: 'c', name: 'Capacitance (C)', type: 'CAPACITOR', value: 0.00002, unit: 'F', nodeA: 'N_C', nodeB: 'GND', min: 1e-6, max: 1e-3, step: 5e-6 }
@@ -226,7 +237,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
       { id: 'vin', name: 'Base Drive Voltage (Vin)', type: 'VOLTAGE_SOURCE', value: 3.3, unit: 'V', nodeA: 'V_IN', nodeB: 'GND', min: 0, max: 5, step: 0.1 },
       { id: 'rb', name: 'Base Resistor (Rb)', type: 'RESISTOR', value: 10000, unit: 'Ω', nodeA: 'V_IN', nodeB: 'V_BASE', min: 100, max: 100000, step: 500 },
       { id: 'rc', name: 'Collector Resistor (Rc)', type: 'RESISTOR', value: 1000, unit: 'Ω', nodeA: 'V_CC', nodeB: 'V_COLLECTOR', min: 100, max: 50000, step: 100 },
-      { id: 'beta', name: 'DC Current Gain (β / hFE)', type: 'VOLTAGE_SOURCE', value: 100, unit: '', nodeA: 'V_BASE', nodeB: 'GND', min: 20, max: 400, step: 10 }
+      { id: 'beta', name: 'DC Current Gain (β / hFE)', type: 'PARAMETER', value: 100, unit: '', nodeA: 'V_BASE', nodeB: 'GND', min: 20, max: 400, step: 10 }
     ],
     solveCircuit: (params) => {
       const vcc = params['vcc'] ?? 12.0;
@@ -247,9 +258,9 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     modelAssumptions: ['N-Channel Enhancement MOSFET', 'Vth = 2.5V', 'Rds(on) = 0.05 Ω'],
     components: [
       { id: 'vdd', name: 'Drain Supply Voltage (Vdd)', type: 'VOLTAGE_SOURCE', value: 12.0, unit: 'V', nodeA: 'V_DD', nodeB: 'GND', min: 3, max: 48, step: 1 },
-      { id: 'vgs', name: 'Gate Drive Voltage (Vgs)', type: 'VOLTAGE_SOURCE', value: 5.0, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 0, max: 15, step: 0.2 },
+      { id: 'vgs', name: 'Gate Drive Voltage (Vgs)', type: 'PARAMETER', value: 5.0, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 0, max: 15, step: 0.2 },
       { id: 'rload', name: 'Load Resistor (Rload)', type: 'RESISTOR', value: 10, unit: 'Ω', nodeA: 'V_DD', nodeB: 'V_DRAIN', min: 1, max: 100, step: 1 },
-      { id: 'vth', name: 'Gate Threshold (Vth)', type: 'VOLTAGE_SOURCE', value: 2.5, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 1.0, max: 4.5, step: 0.1 },
+      { id: 'vth', name: 'Gate Threshold (Vth)', type: 'PARAMETER', value: 2.5, unit: 'V', nodeA: 'V_GATE', nodeB: 'GND', min: 1.0, max: 4.5, step: 0.1 },
       { id: 'rdson', name: 'On-State Resistance (Rds_on)', type: 'RESISTOR', value: 0.05, unit: 'Ω', nodeA: 'V_DRAIN', nodeB: 'GND', min: 0.005, max: 1.0, step: 0.01 }
     ],
     solveCircuit: (params) => {

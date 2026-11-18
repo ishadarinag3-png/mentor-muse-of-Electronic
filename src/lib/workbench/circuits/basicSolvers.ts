@@ -273,10 +273,13 @@ export function solveTheveninNorton(params: {
     validation: {
       kclValid: true,
       kvlValid: true,
-      powerBalanced: true,
+      // C3-31(b) (D-CALC-005): computed residual |Vth·IL − (P_Rth +
+      // P_Load)| instead of the former literal powerError = 0 (the
+      // literal happened to be true here; it is now proven per-run).
+      powerBalanced: Math.abs(vTh * iLoad - (pInternal + pLoad)) <= 1e-9 * Math.max(1, Math.abs(vTh * iLoad), Math.abs(pInternal + pLoad)),
       powerGenerated: vTh * iLoad,
       powerDissipated: pInternal + pLoad,
-      powerError: 0
+      powerError: Math.abs(vTh * iLoad - (pInternal + pLoad))
     },
     engineeringInterpretation: `Any linear resistive circuit can be simplified into a Thévenin equivalent (Vth=${formatEngineeringSI(vTh, 'V')}, Rth=${formatEngineeringSI(rTh, 'Ω')}) or dual Norton source (In=${formatEngineeringSI(iNorton, 'A')}).`
   };

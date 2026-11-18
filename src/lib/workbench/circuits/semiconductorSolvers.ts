@@ -330,6 +330,32 @@ export function solveDiodeCircuit(params: {
     });
   }
 
+  // C3-31(h) (M-CALC-002): destructive-dissipation warnings. Until
+  // now neither model checked power at all — the project's own
+  // regression case (Shockley, 50 V, 1 Ω) dissipates ≈2.4 kW in the
+  // limiting resistor and ≈46 W in the junction in silence. The
+  // resistor check mirrors solveOhmsLaw's pattern (>0.25 W typical
+  // rating, 2× derating recommendation); the junction check fires
+  // above 1 W, beyond the rating of typical small-signal and
+  // general-purpose diodes — the specific part's datasheet rating
+  // always governs.
+  if (pResistor > 0.25) {
+    safetyNotices.push({
+      severity: pResistor > 1.0 ? 'WARNING' : 'CAUTION',
+      hazard: 'EXCESSIVE_RESISTOR_POWER_DISSIPATION',
+      message: `Limiting resistor dissipation is ${formatEngineeringSI(pResistor, 'W')}, exceeding typical 1/4W resistor rating.`,
+      recommendation: `Use a resistor rated for at least ${formatEngineeringSI(pResistor * 2, 'W')} (50% derating), or increase the limiting resistance.`
+    });
+  }
+  if (pDiode > 1.0) {
+    safetyNotices.push({
+      severity: 'WARNING',
+      hazard: 'EXCESSIVE_DIODE_POWER_DISSIPATION',
+      message: `Diode junction dissipation is ${formatEngineeringSI(pDiode, 'W')}, exceeding the rating of typical small-signal and general-purpose diodes and destructive without a suitably rated device and heatsinking.`,
+      recommendation: 'Check the specific diode\'s datasheet power rating before building this operating point; increase the limiting resistor or choose a diode rated for this dissipation.'
+    });
+  }
+
   metrics.push(
     { id: 'vd', label: 'Diode Voltage Drop (VD)', value: vDiode, unit: 'V', formatted: `${vDiode.toFixed(3)} V`, category: 'VOLTAGE' },
     { id: 'id', label: 'Forward Current (ID)', value: iDiode, unit: 'A', formatted: formatEngineeringSI(iDiode, 'A'), category: 'CURRENT' },

@@ -200,7 +200,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     },
                     goDeeper: {
                       level1Simple: 'A filter blocks high pitch sounds or electrical noise and lets low pitch or DC power pass cleanly.',
-                      level2Engineering: 'Transfer function H(s) = 1 / (1 + sRC). Corner frequency ω0 = 1/RC, fc = 1 / (2πRC). Roll-off slope for single-pole filter is -20 dB/decade (-6 dB/octave). Phase shift is θ(f) = -arctan(f/fc).',
+                      level2Engineering: 'Decibel primer (dB is used throughout this folder, so it is defined here, at its first use): the decibel compares two powers, dB = 10·log₁₀(P₂/P₁). For voltages (or currents) measured across equal impedances this becomes dB = 20·log₁₀(V₂/V₁). Key anchors: −3 dB means half the power, which is 0.707× the amplitude (voltage); 0 dB means no change (ratio 1); −20 dB means 0.1× the amplitude. A single filter pole rolls off at −20 dB/decade (the amplitude falls 10× for every 10× rise in frequency past fc), so a two-pole filter rolls off at −40 dB/decade. Transfer function H(s) = 1 / (1 + sRC). Corner frequency ω0 = 1/RC, fc = 1 / (2πRC). Roll-off slope for single-pole filter is -20 dB/decade (-6 dB/octave). Phase shift is θ(f) = -arctan(f/fc).',
                       level3Physics: 'Capacitive reactance Xc = 1 / (ωC) stems from displacement current across the dielectric. At higher frequencies, charges alternate so rapidly that internal polarization never saturates, allowing displacement current to flow with minimal opposition.',
                       level4Math: '|H(jω)| = 1 / sqrt(1 + (ω/ω0)²). At ω = ω0, |H| = 1 / sqrt(2) ≈ 0.7071 (-3.01 dB). Group delay τ_g = -dθ/dω = RC / (1 + (ωRC)²).',
                       level5Research: 'Active continuous-time OTA-C (Gm-C) filters integrated in sub-micron CMOS eliminate physical inductors entirely, achieving multi-megahertz tunable intermediate-frequency filtering for 5G wireless transceivers.'
@@ -908,7 +908,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     status: 'PUBLISHED',
                     estimatedMinutes: 30,
                     prerequisites: ['07 Digital Electronics'],
-                    keyComponents: ['74HC245 Octal Bus Transceiver', 'DIP Switch', 'LEDs'],
+                    keyComponents: ['74HC244 Octal Buffer/Line Driver (3-state)', 'DIP Switch', 'LEDs'],
                     whatIsIt: 'A tri-state buffer is a logic gate with three output states: Logic HIGH (1), Logic LOW (0), and High-Impedance (Hi-Z), which acts like an open physical disconnection.',
                     whyDoWeNeedIt: 'If two normal outputs are wired together and one outputs 5V while the other outputs 0V, a dead short circuit occurs, burning the chips. Tri-state logic guarantees only ONE chip talks on the bus at a time.',
                     physicalIntuition: 'Think of a conference phone call: everyone can listen, but only one person must speak into the microphone at a time while others remain silent.',
@@ -947,24 +947,25 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     ],
                     buildIt: {
                       components: [
-                        { name: '74HC244 or 74HC245 Octal Buffer', value: 'DIP-20' },
+                        { name: '74HC244 Octal Buffer/Line Driver (3-state)', value: 'DIP-20' },
                         { name: 'Two 4-bit DIP switches', value: 'Inputs A and B' },
                         { name: '4-bit LED Bar', value: 'Bus Monitor' },
                         { name: '10 kΩ Bus Pull-Down Resistors', value: 'Bus Termination' }
                       ],
-                      schematicAscii: `  Switch A ---> [ Buffer A ] ---+
-                                |===> [ 4-bit LED Bus ]
-  Switch B ---> [ Buffer B ] ---+
-  Control: Enable A or Enable B`,
+                      schematicAscii: `  74HC244 (DIP-20): Pin 20 = VCC (+5V), Pin 10 = GND
+  Switch A ---> [ 1A0-1A3: Pins 2, 4, 6, 8 ] ---[ 1Y0-1Y3: Pins 18, 16, 14, 12 ] ---+
+                                                                                    |===> [ 4-bit LED Bus ]
+  Switch B ---> [ 2A0-2A3: Pins 17, 15, 13, 11 ] ---[ 2Y0-2Y3: Pins 3, 5, 7, 9 ] ---+
+  Control: Pin 1 = 1OE (Group 1 enable, active LOW), Pin 19 = 2OE (Group 2 enable, active LOW)`,
                       wiringSteps: [
-                        'Connect 74HC244 Buffer A inputs to Switch A.',
-                        'Connect 74HC244 Buffer B inputs to Switch B.',
-                        'Connect outputs of Buffer A and Buffer B together onto the 4-bit LED bus.',
-                        'Ground Enable A: LED bus displays Switch A values.',
-                        'Float or pull Enable A high, ground Enable B: LED bus instantly switches to Switch B values with zero bus contention!'
+                        'Power the 74HC244: Pin 20 to +5V, Pin 10 to GND.',
+                        'Connect Switch A to the Group 1 inputs 1A0-1A3 (Pins 2, 4, 6, 8), and the Group 1 outputs 1Y0-1Y3 (Pins 18, 16, 14, 12) onto the 4-bit LED bus.',
+                        'Connect Switch B to the Group 2 inputs 2A0-2A3 (Pins 17, 15, 13, 11), and the Group 2 outputs 2Y0-2Y3 (Pins 3, 5, 7, 9) onto the same 4-bit LED bus.',
+                        'Ground Pin 1 (1OE) and pull Pin 19 (2OE) HIGH: Group 1 is enabled and Group 2 is in Hi-Z — the LED bus displays Switch A values.',
+                        'Pull Pin 1 (1OE) HIGH and ground Pin 19 (2OE): Group 1 goes Hi-Z and Group 2 is enabled — the LED bus instantly switches to Switch B values with zero bus contention!'
                       ],
                       powerSupply: '5V DC Regulated Supply',
-                      safetyNotes: ['Never enable both outputs simultaneously; bus contention causes excessive current draw and logic glitches.']
+                      safetyNotes: ['Never enable both outputs simultaneously; bus contention causes excessive current draw and logic glitches.', 'The 74HC245 is a DIFFERENT device — an octal bus transceiver (Pin 1 = DIR, Pin 19 = OE, Nexperia datasheet) — not a step-compatible alternative for this build. Do not fit a 74HC245 following these steps; this build is written for the 74HC244 only (Pin 1 = 1OE, Pin 19 = 2OE).']
                     },
                     measureIt: {
                       tool: 'DMM',

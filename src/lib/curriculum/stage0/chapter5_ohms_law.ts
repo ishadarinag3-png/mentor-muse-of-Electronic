@@ -17,7 +17,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       'Perform dimensional analysis proving that $1\\text{ Volt} / 1\\text{ Ohm} = 1\\text{ Ampere}$ and $1\\text{ Volt} \\cdot 1\\text{ Ampere} = 1\\text{ Joule/second} = 1\\text{ Watt}$.',
       'Identify the physical assumptions required for a device to be classified as strictly "Ohmic".'
     ],
-    prerequisites: ['quant-charge-coulomb', 'quant-electric-current-ampere', 'quant-voltage-potential-difference', 'quant-resistance-conductance'],
+    prerequisites: ['ch2-charge-circuit-quantity', 'ch2-electric-current', 'ch2-voltage-energy-per-charge', 'ch2-conductance'],
     whyItMatters: 'Ohm’s Law is the absolute foundation of all linear circuit analysis; every calculation in electronics begins with the precise algebraic and physical mastery of $V=IR$.',
     intuitionAnalogy: 'Think of pushing a heavy crate across a carpeted floor: the faster you want the crate to slide (current $I$), the harder you must push (voltage $V$). The friction between the crate and carpet (resistance $R$) opposes motion, converting your mechanical pushing effort directly into heat.',
     microscopicPhysics: 'Under an applied electric field $E = V/L$, mobile conduction electrons accelerate between collisions with lattice ions. The resulting constant average drift velocity $v_d = -\\mu_e E$ creates a macroscopic current density $J = n q v_d = (n q^2 \\tau / m) E = \\sigma E$. Integrating $J$ over cross-sectional area $A$ yields $I = (\\sigma A / L) V = V / R$.',
@@ -64,9 +64,10 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Step 2: Calculate trace resistance: R = ρ · (L / A) = (1.68 x 10^-8 Ω·m · 0.15 m) / (1.75 x 10^-8 m²) = 0.252 / 1.75 = 0.144 Ω (144 mΩ).',
         'Step 3: Calculate voltage drop using Ohm’s Law: V = I · R = 2.5 A · 0.144 Ω = 0.360 Volts (360 mV).',
         'Step 4: Analyze voltage drop impact: A 360 mV drop on a 3.3V rail reduces the end voltage to 2.94V, potentially causing digital brownout resets.',
-        'Step 5: Calculate power dissipation: P = I^2 · R = (2.5 A)^2 · 0.144 Ω = 6.25 · 0.144 = 0.900 Watts (900 mW).'
+        'Step 5: Calculate power dissipation: P = I^2 · R = (2.5 A)^2 · 0.144 Ω = 6.25 · 0.144 = 0.900 Watts (900 mW).',
+        'Step 6: Follow-through — widen the trace to 2.0 mm: A = 0.0020 m · (35 x 10^-6 m) = 7.0 x 10^-8 m²; R = (1.68 x 10^-8 Ω·m · 0.15 m) / (7.0 x 10^-8 m²) = 0.036 Ω; ΔV = I · R = 2.5 A · 0.036 Ω = 0.090 V (90 mV); P = I^2 · R = 6.25 · 0.036 = 0.225 W. Widening cuts every loss fourfold — but 90 mV and 0.225 W are still not negligible on a 3.3 V rail.'
       ],
-      finalAnswer: 'Trace Resistance = 144 mΩ; Voltage Drop = 360 mV; Power Dissipation = 900 mW (Trace requires widening to 2.0 mm)'
+      finalAnswer: 'Trace Resistance = 144 mΩ; Voltage Drop = 360 mV; Power Dissipation = 900 mW (Trace requires widening to 2.0 mm — at 2.0 mm width: R = 0.036 Ω, ΔV = 90 mV, P = 0.225 W)'
     },
     circuitDiagram: {
       title: "Ohm's Law Microscopic Drift vs. Macroscopic Circuit Model",
@@ -225,7 +226,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       'Classify components across the 4 quadrants of the V-I plane (passive dissipators in Q1/Q3 vs active power generators in Q2/Q4).',
       'Explain the physical concept and circuit utility of Negative Differential Resistance (NDR) in tunnel diodes and arc discharge tubes.'
     ],
-    prerequisites: ['ohms-law-constitutive-model', 'quant-energy-power-joule'],
+    prerequisites: ['ohms-law-constitutive-model', 'ch2-power'],
     whyItMatters: 'All active semiconductor devices (diodes, BJTs, MOSFETs) are non-linear; attempting to analyze an amplifier using static DC resistance rather than dynamic small-signal resistance $r_d$ results in completely erroneous gain and bandwidth predictions.',
     intuitionAnalogy: 'Think of driving a car up a curved mountain road: Your overall elevation divided by total distance traveled from start is your average slope (Static Resistance $R_{\\text{DC}}$). The instantaneous steepness of the road beneath your tires right now is your local slope (Dynamic Resistance $r_d = dv/di$). On a straight ramp (an ohmic resistor), both slopes are identical; on a curved hill (a diode), they are completely different.',
     microscopicPhysics: 'In linear conductors, electron scattering rate is independent of field strength, yielding a straight line $I-V$ curve. In quantum semiconductors, tunneling and barrier lowering cause carrier injection to scale exponentially with voltage ($I = I_s (e^{qV/k_B T} - 1)$), producing a curved $I-V$ characteristic where local slope $dI/dV$ varies by orders of magnitude.',
@@ -266,7 +267,8 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Step 2: Calculate Static Resistance at Point 2: R_DC2 = V2 / I2 = 5.72 V / 0.0250 A = 228.8 Ω.',
         'Step 3: Calculate Dynamic Resistance (Zener Impedance): r_d = (V2 - V1) / (I2 - I1) = (5.72 V - 5.60 V) / (0.025 A - 0.005 A) = 0.12 V / 0.020 A = 6.00 Ω.',
         'Step 4: Analyze significance: The static resistance changes wildly (1120 Ω down to 228 Ω), but the dynamic resistance is constant at only 6.0 Ω!',
-        'Step 5: Calculate output ripple voltage: ΔV_ripple = ΔI · r_d = 0.0020 A · 6.00 Ω = 0.012 Volts = 12.0 mV_peak.'
+        'Step 5: Calculate output ripple voltage: ΔV_ripple = ΔI · r_d = 0.0020 A · 6.00 Ω = 0.012 Volts = 12.0 mV_peak.',
+        'Step 6: Sign convention: The Zener is reverse-biased, so with signed terminal voltages these points would be written −5.60 V and −5.72 V. This example works with magnitudes in reverse breakdown (as does the |V| axis of the companion diagram), so every voltage and current above is a magnitude.'
       ],
       finalAnswer: 'R_DC1 = 1120 Ω; R_DC2 = 229 Ω; Dynamic Resistance r_d = 6.00 Ω; Output Voltage Ripple = 12.0 mV'
     },
@@ -336,7 +338,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         kind: "PHOTO",
         placement: "APPLICATION",
         title: "A Zener diode, up close",
-        caption: "This precision Zener is the device behind the worked example: biased in reverse breakdown, its steep curve holds voltage nearly constant while current swings — regulation bought with a 6 Ω dynamic impedance.",
+        caption: "A 1N829 temperature-compensated reference diode, up close: a 6.2 V class part (V_Z 5.9–6.5 V at its 7.5 mA test current; dynamic impedance Z_ZT 15 Ω max) prized for its near-zero temperature coefficient. It belongs to the same reference-diode family this lesson discusses, but it is not the 5.6 V device of the worked example — that example stands on its own stated values.",
         photo: {
           src: "/photos/ch5-l02-zener-led.jpg",
           alt: "A Zener diode, up close",
@@ -432,10 +434,10 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       'Differentiate between Negative Temperature Coefficient (NTC) and Positive Temperature Coefficient (PTC) thermistors and their applications in surge limiting and resettable fuses.',
       'Explain how Metal Oxide Varistors (MOVs) clamp high-voltage lightning surges through non-linear grain boundary conduction.'
     ],
-    prerequisites: ['ohms-law-constitutive-model', 'ohms-vi-characteristics-linearity', 'quant-resistance-conductance'],
+    prerequisites: ['ohms-law-constitutive-model', 'ohms-vi-characteristics-linearity', 'ch2-conductance'],
     whyItMatters: 'Power supplies, surge protectors, temperature sensors, and motor starters all rely entirely on non-ohmic devices; treating them as constant resistors leads to catastrophic calculation errors and hardware failure.',
     intuitionAnalogy: 'Think of an ohmic resistor like a fixed rigid door that lets air through in direct proportion to wind pressure. A non-ohmic device is like a spring-loaded pressure relief valve (a diode) that stays 100% closed until pressure reaches a threshold, or an automatic louvre that closes tighter as the room heats up (a PTC thermistor).',
-    microscopicPhysics: 'In semiconductor diodes, applied forward voltage shrinks the electrostatic depletion barrier $V_{\\text{bi}}$, allowing majority carriers to diffuse across the junction exponentially by Maxwell-Boltzmann statistics: $I = I_s \\left( e^{qV / \\eta k_B T} - 1 \\right)$. In MOVs, microscopic zinc oxide (ZnO) grains form back-to-back Schottky barrier junctions that switch from mega-ohms to sub-ohms when electric field exceeds the breakdown threshold ($E > 300\\text{ V/mm}$).',
+    microscopicPhysics: 'In semiconductor diodes, applied forward voltage shrinks the electrostatic depletion barrier $V_{\\text{bi}}$, allowing majority carriers to diffuse across the junction exponentially by Maxwell-Boltzmann statistics: $I = I_s \\left( e^{qV / \\eta k_B T} - 1 \\right)$. In MOVs, microscopic zinc oxide (ZnO) grains form back-to-back Schottky barrier junctions that switch from mega-ohms to a strongly conducting state when the electric field exceeds the breakdown threshold ($E > 300\\text{ V/mm}$).',
     formalDefinition: 'A Non-Ohmic Device is any electrical circuit element whose V-I characteristic curve is non-linear, meaning its static resistance $R = V/I$ is not constant and varies as a function of applied voltage, current, temperature, magnetic field, or radiant illumination.',
     coreTheory: 'Survey of Non-Ohmic Devices: (1) Incandescent Tungsten Filament: Cold resistance is very low (e.g. 10 Ω); when powered, filament heats to 2500°C, increasing resistance by 10x to 15x (150 Ω) due to intense lattice phonon scattering. Results in a 10x inrush current spike at turn-on; (2) Semiconductor PN Junction Diode: Exponential turn-on at forward knee voltage ($V_F \\approx 0.7\\text{ V}$ for Silicon, $0.3\\text{ V}$ for Schottky); (3) NTC Thermistor (Negative Temp Coefficient): Made of metal oxide ceramics; resistance DROPS exponentially with temperature: $R(T) = R_0 e^{\\beta (1/T - 1/T_0)}$ (used as inrush current limiters); (4) PTC Thermistor (Positive Temp Coefficient): Resistance surges exponentially by 10,000x at Curie transition temperature (used as self-resetting Polymeric PTC fuses); (5) MOV (Metal Oxide Varistor): Symmetric bi-directional surge clamp governed by $I = k \\cdot V^\\alpha$ where non-linearity exponent $\\alpha \\approx 30$ to $50$.',
     mathematicalModel: [
@@ -560,7 +562,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
     ],
     practicalInterpretation: [
       'NTC Inrush Limiters: Placed in series with AC mains inputs of switch-mode power supplies. When cold (25°C), high resistance (e.g. 10 Ω) limits capacitor charging surge current. Within seconds, continuous operating current heats the NTC to 120°C, dropping its resistance to 0.2 Ω and restoring high efficiency.',
-      'MOV Surge Suppressors: Connected across 120V/230V AC lines. In normal operation ($V < 300\\text{V}$), MOV resistance is > 10 MΩ (draws < 10 μA). During a 2,000V lightning spike, MOV resistance collapses to < 1 Ω in nanoseconds, clamping voltage safely and absorbing the surge energy.'
+      'MOV Surge Suppressors: Connected across 120V/230V AC lines. In normal operation ($V < 300\\text{V}$), MOV resistance is > 10 MΩ (draws < 30 μA). During a 2,000V lightning spike, the MOV’s dynamic resistance falls sharply within nanoseconds once it conducts, clamping the voltage and absorbing the surge energy — with no fixed sub-ohm clamping resistance (a real part’s clamping voltage is read from its datasheet at the stated surge current).'
     ],
     measurementProcedure: {
       tool: 'DMM',
@@ -571,7 +573,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Observe that hot resistance is 10x higher than cold resistance due to positive thermal coefficient of tungsten.'
       ],
       expectedReading: 'Hot resistance is 8x to 12x higher than cold un-powered resistance.',
-      safetyPrecautions: ['Filament bulbs become extremely hot during operation; do not touch glass envelope.']
+      safetyPrecautions: ['Filament bulbs become extremely hot during operation; do not touch glass envelope.', 'Mains safety: The MOVs and NTC limiters in this lesson sit across or in series with mains-derived rails (120 V/230 V AC) — mains voltage can kill. Do not open, build or probe mains-connected equipment as a beginner bench experiment; study these surge circuits on paper and in simulation, and, as with the high-voltage circuits of Chapter 4, verify bleeder discharge before touching any high-voltage bus.']
     },
     commonMisconceptions: [
       {
@@ -639,7 +641,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
       'Calculate the coefficient of determination ($R^2 > 0.9999$) to verify ohmic linearity.',
       'Quantify experimental error sources including ammeter burden voltage, voltmeter loading, lead resistance, and Joule self-heating thermal drift.'
     ],
-    prerequisites: ['ohms-law-constitutive-model', 'ohms-vi-characteristics-linearity', 'quant-resistance-conductance'],
+    prerequisites: ['ohms-law-constitutive-model', 'ohms-vi-characteristics-linearity', 'ch2-conductance'],
     whyItMatters: 'Understanding how theoretical equations are proven on the physical test bench teaches the critical engineering difference between ideal mathematical abstractions and real-world instrument-loaded measurements.',
     intuitionAnalogy: 'Think of verifying a vehicle’s fuel efficiency: You don’t just take one snapshot; you measure fuel used across 10 different speeds (10 km/h, 20 km/h, ... 100 km/h), plot the data points on a graph, and draw a best-fit trendline to prove whether consumption scales linearly with distance.',
     microscopicPhysics: 'When voltage is stepped incrementally across an ohmic conductor under isothermal conditions, electron drift velocity scales linearly with the applied field ($v_d \\propto E$). Plotting measured $I$ versus measured $V$ produces an exact straight line passing through $(0,0)$ with correlation coefficient $R^2 \\to 1.0000$.',
@@ -671,7 +673,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
     ],
     assumptions: ['Measurements taken rapidly to prevent thermal equilibrium shifts', 'Test voltages kept within resistor power rating'],
     workedExample: {
-      problemStatement: 'An engineering student records the following 5 data points for an unknown resistor using bench multimeters: Point 1 (2.00 V, 4.25 mA); Point 2 (4.00 V, 8.51 mA); Point 3 (6.00 V, 12.76 mA); Point 4 (8.00 V, 17.02 mA); Point 5 (10.00 V, 21.28 mA). (a) Calculate the individual resistance $R_k = V_k / I_k$ for all 5 points. (b) Calculate the mean experimental resistance $\\bar{R}$. (c) Determine if the component is Ohmic and state the nearest standard 1% E96 nominal resistor value.',
+      problemStatement: 'An engineering student records the following 5 data points for an unknown resistor using bench multimeters: Point 1 (2.00 V, 4.25 mA); Point 2 (4.00 V, 8.51 mA); Point 3 (6.00 V, 12.76 mA); Point 4 (8.00 V, 17.02 mA); Point 5 (10.00 V, 21.28 mA). (a) Calculate the individual resistance $R_k = V_k / I_k$ for all 5 points. (b) Calculate the mean experimental resistance $\\bar{R}$. (c) Determine if the component is Ohmic and state the standard nominal resistor value it corresponds to.',
       givenValues: {
         'Point 1': 'V1 = 2.00 V, I1 = 0.00425 A',
         'Point 2': 'V2 = 4.00 V, I2 = 0.00851 A',
@@ -686,9 +688,9 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         'Step 4: Compute R for Point 4: R4 = 8.00 V / 0.01702 A = 470.04 Ω.',
         'Step 5: Compute R for Point 5: R5 = 10.00 V / 0.02128 A = 469.92 Ω.',
         'Step 6: Compute average experimental resistance: R_avg = (470.59 + 470.04 + 470.22 + 470.04 + 469.92) / 5 = 2350.81 / 5 = 470.16 Ω.',
-        'Step 7: Conclusion: R remains constant across all voltages within ±0.07% variance, confirming perfect Ohmic behavior. The component is a standard 470 Ω 1% resistor.'
+        'Step 7: Conclusion: R remains constant across all voltages within ±0.07% variance, confirming perfect Ohmic behavior. The component is a standard 470 Ω resistor — 470 Ω is an E24 value (the 5% series).'
       ],
-      finalAnswer: 'R_avg = 470.16 Ω; Variance < 0.1% (Strictly Ohmic); Component is a standard 470 Ω 1% E96 resistor (1% tolerance parts come from the E96 series)'
+      finalAnswer: 'R_avg = 470.16 Ω; Variance < 0.1% (Strictly Ohmic); Component is a standard 470 Ω, E24 (5%) resistor'
     },
     circuitDiagram: {
       title: "Laboratory Circuit Setup for Precision Verification of Ohm's Law",
@@ -746,7 +748,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
         kind: "PROCESS",
         placement: "MECHANISM",
         title: "Regression renders the verdict",
-        caption: "The five measured pairs (2 V, 4.25 mA) … (10 V, 21.28 mA) fall on a straight line through the origin whose slope is 470 Ω. A constant slope is Ohm's law verified — and 470 Ω is a standard 1% E96 value.",
+        caption: "The five measured pairs (2 V, 4.25 mA) … (10 V, 21.28 mA) fall on a straight line through the origin whose slope is 470 Ω. A constant slope is Ohm's law verified — and 470 Ω is a standard E24 (5%) value.",
         diagramId: "ch5-p-regression-plot",
       },
       {
