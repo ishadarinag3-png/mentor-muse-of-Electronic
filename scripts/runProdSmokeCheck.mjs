@@ -32,6 +32,18 @@
  *      button is present even on a fresh Overview load, goes back when
  *      there is history, and performs its Home/top fallback without
  *      error when there is not.
+ *   2g. Side-panel topic-tree visibility regression (Knight's iPhone
+ *      report, 2026-11-18: "side panel being concealed by other
+ *      layer"): at a SHORT phone viewport (393x700 — Chrome iOS's web
+ *      area once its toolbars are subtracted) the drawer's shrink-0
+ *      sections (~643px) starved the flex-1 topic tree to ~35px, so
+ *      the tree rendered but was clipped to a sliver. In BOTH themes
+ *      the tree must now keep a usable height (>= 100px), its first
+ *      group title must be legible (contrast >= 3 against the surface
+ *      behind it) and hittable, the nav centre must hit-test inside
+ *      the nav, and a collapsed group must expand to reveal lessons.
+ *      (§2d checks the tree's DOM at full height; it cannot see this
+ *      failure — geometry at a short viewport is the point here.)
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -876,6 +888,153 @@ async function main() {
         }
       } catch (err) {
         record('phone nav: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2g) Side-panel topic-tree visibility at a SHORT viewport, in both
+    // themes (Knight's "concealed by other layer" report): the tree is
+    // the drawer's only flexible section, so on Chrome iOS (whose web
+    // viewport is ~677px once toolbars are subtracted) the ~643px of
+    // shrink-0 sections squeezed it to ~35px — rendered, legible in
+    // colour (16:1 on paper), but clipped to a sliver. The fix gives
+    // the tree a min-height and lets the drawer itself scroll for the
+    // overflow. These checks measure GEOMETRY + hit-testing, which is
+    // exactly what §2d's DOM assertions cannot see.
+    for (const themeName of ['light', 'dark']) {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 393, height: 700, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: themeName }]);
+        const cdp = await page.createCDPSession();
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        });
+        await page.evaluateOnNewDocument(() => {
+          try {
+            localStorage.setItem('elec_app_theme_preference', 'system');
+          } catch { /* storage unavailable — default theme applies */ }
+        });
+        await gotoAndSettle(page, `${base}/`);
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const probe = await page.evaluate(() => {
+          const lum = (rgb) => {
+            const f = (c) => {
+              c /= 255;
+              return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+          };
+          const parse = (s) => {
+            const m = /rgba?\(([^)]+)\)/.exec(s || '');
+            return m ? m[1].split(',').slice(0, 3).map(Number) : null;
+          };
+          const nav = document.getElementById('side-panel-topic-tree');
+          if (!nav) return { missing: true };
+          const navR = nav.getBoundingClientRect();
+          const firstGroup = nav.querySelector('[id^="side-panel-group-"]');
+          const titleSpan = firstGroup ? firstGroup.querySelector('span.flex-1') : null;
+          let contrast = null;
+          let titleHitInside = false;
+          if (titleSpan) {
+            const fg = parse(getComputedStyle(titleSpan).color);
+            let el = titleSpan;
+            let bg = null;
+            while (el && el !== document.body) {
+              const b = getComputedStyle(el).backgroundColor;
+              if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') { bg = parse(b); break; }
+              el = el.parentElement;
+            }
+            if (fg && bg) {
+              const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+              contrast = (hi + 0.05) / (lo + 0.05);
+            }
+            const tr = titleSpan.getBoundingClientRect();
+            const hit = document.elementFromPoint(tr.x + tr.width / 2, tr.y + tr.height / 2);
+            titleHitInside = !!hit && !!hit.closest('[id^="side-panel-group-"]');
+          }
+          const centreHit = document.elementFromPoint(
+            navR.x + navR.width / 2,
+            navR.y + navR.height / 2
+          );
+          const firstLesson = nav.querySelector('[id^="side-panel-lesson-"]');
+          let lessonHit = false;
+          if (firstLesson) {
+            const lr = firstLesson.getBoundingClientRect();
+            const el = document.elementFromPoint(lr.x + lr.width / 2, lr.y + lr.height / 2);
+            lessonHit = !!el && (el === firstLesson || firstLesson.contains(el));
+          }
+          return {
+            dataTheme: document.documentElement.getAttribute('data-theme'),
+            navClientHeight: nav.clientHeight,
+            contrast,
+            titleHitInside,
+            centreInsideNav: !!centreHit && !!centreHit.closest('#side-panel-topic-tree'),
+            lessonCount: nav.querySelectorAll('[id^="side-panel-lesson-"]').length,
+            lessonHit,
+          };
+        });
+        const probeErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          `side panel tree: visible + legible at short viewport (${themeName})`,
+          !probe.missing &&
+            probe.dataTheme === themeName &&
+            probe.navClientHeight >= 100 &&
+            probe.contrast !== null &&
+            probe.contrast >= 3 &&
+            probe.titleHitInside &&
+            probe.centreInsideNav &&
+            probe.lessonCount > 0 &&
+            probe.lessonHit &&
+            probeErrs.length === 0,
+          probe.missing
+            ? 'topic tree nav not found'
+            : `theme=${probe.dataTheme}, navClientHeight=${probe.navClientHeight}, contrast=${probe.contrast !== null ? probe.contrast.toFixed(2) : 'n/a'}, titleHit=${probe.titleHitInside}, centreInNav=${probe.centreInsideNav}, lessons=${probe.lessonCount}, lessonHit=${probe.lessonHit}`
+        );
+
+        // Expand a collapsed group: its lessons must appear.
+        const expand = await page.evaluate(() => {
+          const nav = document.getElementById('side-panel-topic-tree');
+          const groups = Array.from(nav.querySelectorAll('[id^="side-panel-group-"]'));
+          const collapsed = groups.find((g) => g.getAttribute('aria-expanded') === 'false');
+          if (!collapsed) return { ok: false, reason: 'no collapsed group found' };
+          const before = nav.querySelectorAll('[id^="side-panel-lesson-"]').length;
+          collapsed.scrollIntoView({ block: 'center' });
+          collapsed.click();
+          return { ok: true, id: collapsed.id, before };
+        });
+        await new Promise((r) => setTimeout(r, 500));
+        const expanded = expand.ok
+          ? await page.evaluate(
+              (id) => {
+                const nav = document.getElementById('side-panel-topic-tree');
+                const g = document.getElementById(id);
+                return {
+                  aria: g ? g.getAttribute('aria-expanded') : null,
+                  after: nav.querySelectorAll('[id^="side-panel-lesson-"]').length,
+                };
+              },
+              expand.id
+            )
+          : { aria: null, after: 0 };
+        record(
+          `side panel tree: collapsed group expands to reveal lessons (${themeName})`,
+          expand.ok && expanded.aria === 'true' && expanded.after > expand.before,
+          expand.ok
+            ? `${expand.id}: lessons ${expand.before} -> ${expanded.after}`
+            : expand.reason || 'expansion failed'
+        );
+        if (screenshotDir) {
+          await page.screenshot({
+            path: join(screenshotDir, `smoke-side-panel-tree-${themeName}.png`),
+          });
+        }
+      } catch (err) {
+        record(`side panel tree: completed without harness error (${themeName})`, false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

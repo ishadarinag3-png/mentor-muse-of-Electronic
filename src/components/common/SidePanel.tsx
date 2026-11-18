@@ -213,6 +213,15 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     };
   }, [isOpen]);
 
+  // The About overlay is absolutely positioned inside the (now scrollable)
+  // drawer, so it is anchored to the drawer's content origin: if the
+  // drawer was scrolled down to reach the footer, the overlay's top —
+  // including its Back button — would sit above the visible area. Snap
+  // the drawer back to the top whenever About opens.
+  useEffect(() => {
+    if (showAbout) dialogRef.current?.scrollTo({ top: 0 });
+  }, [showAbout, dialogRef]);
+
   // Drawer show/hide mechanics (side-panel fix, Knight's phone report: the
   // panel opened on a fresh load but never again after watching a lesson).
   // The previous implementation kept the drawer permanently mounted and
@@ -314,7 +323,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Course menu and topic tree"
-        className={`absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+        className={`absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col overflow-y-auto transition-transform duration-300 ease-out ${
           isShown ? 'translate-x-0' : '-translate-x-[105%]'
         }`}
       >
@@ -400,10 +409,25 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           </div>
         </div>
 
-        {/* 4. Topic tree */}
+        {/* 4. Topic tree. min-h guarantees the tree a usable share of the
+            drawer on short viewports (Knight's iPhone report, 2026-11-18:
+            "side panel being concealed by other layer"). The drawer is a
+            fixed-height flex column whose other sections are all
+            shrink-0 (~643px at phone width: brand header with its 47px
+            safe-area padding, theme toggle + system note, progress,
+            quick links, Account & App, footer), so the flex-1 tree
+            absorbed the ENTIRE shortfall — at Chrome iOS's ~677px web
+            viewport it collapsed to ~35px (one clipped group row), and
+            to ~18px with the comfortable screen scale. No overlay was
+            involved and the colours were fine (16:1 contrast on paper):
+            the tree was squeezed out by the panel's own sections. With
+            the min-height, the sections below the tree overflow the
+            drawer instead, and the drawer's own overflow-y-auto (on the
+            aside) keeps them reachable by scrolling — on tall viewports
+            nothing overflows and the layout is exactly as before. */}
         <nav
           id="side-panel-topic-tree"
-          className="flex-1 overflow-y-auto mt-3 px-2 py-2 border-t border-slate-800"
+          className="flex-1 min-h-[180px] overflow-y-auto mt-3 px-2 py-2 border-t border-slate-800"
           aria-label="Circuit Theory Course topics"
         >
           {groups.map((group) => {
