@@ -373,13 +373,21 @@ export const Header: React.FC<HeaderProps> = ({
                 <Menu className="w-5 h-5" />
               </button>
             )}
-            {canGoBack && onGoBack && (
+            {/* R3 (Knight's phone-nav requirements, 2026-11-18): the
+                dedicated Back button is ALWAYS rendered — it used to
+                vanish whenever the in-app history was empty (e.g. a
+                fresh load on Overview), which reads as "there is no
+                back button". App's onGoBack always does something
+                sensible: real history back when there is history, and
+                a defined Home/top fallback when there is not. canGoBack
+                now only selects the button's descriptive label. */}
+            {onGoBack && (
               <button
                 id="header-global-back-btn"
                 type="button"
                 onClick={onGoBack}
-                title={backLabel}
-                aria-label={backLabel}
+                title={canGoBack ? backLabel : 'Back to Home (Overview)'}
+                aria-label={canGoBack ? backLabel : 'Back to Home (Overview)'}
                 className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[40px] rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/40 text-slate-200 hover:text-white text-xs font-bold transition-all shadow-sm"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
@@ -495,11 +503,16 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </div>
 
-              {/* Global Search Results Dropdown */}
+              {/* Global Search Results Dropdown. On phones the panel is
+                  fixed and must start BELOW the header's first row:
+                  safe-area inset + the 64px row + an 8px gap (4.5rem).
+                  The old top-14 ignored the safe-area inset, so the
+                  panel overlapped the row and covered the menu button
+                  while searching (Knight's iPhone report, 2026-11-18). */}
               {isSearchOpen && (
                 <div
                   id="header-global-search-dropdown"
-                  className="absolute right-0 left-0 sm:left-auto sm:w-[440px] mt-2 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:mt-0 rounded-xl bg-slate-900 border border-slate-700/90 shadow-2xl z-50 overflow-hidden"
+                  className="absolute right-0 left-0 sm:left-auto sm:w-[440px] mt-2 max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(env(safe-area-inset-top,0px)+4.5rem)] max-sm:mt-0 rounded-xl bg-slate-900 border border-slate-700/90 shadow-2xl z-50 overflow-hidden"
                 >
                   {/* Filter Tabs */}
                   <div className="flex items-center justify-between px-3 py-2 bg-slate-950/80 border-b border-slate-800 gap-1">

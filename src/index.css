@@ -280,6 +280,15 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
+    /* Where supported, overflow-x:clip supersedes hidden: it prevents
+       horizontal scrolling WITHOUT creating a scroll container.
+       overflow-x:hidden on html/body silently disables position:sticky
+       for every descendant — the app header (menu, Back, search) never
+       stuck and scrolled away with the page, so the controls
+       "disappeared" as soon as a page was scrolled (Knight's iPhone
+       report, 2026-11-18). Browsers without clip support keep the
+       hidden fallback above. */
+    overflow-x: clip;
     max-width: 100vw;
     overscroll-behavior-x: none;
     scroll-behavior: smooth;

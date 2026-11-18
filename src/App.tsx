@@ -601,7 +601,19 @@ export const App: React.FC = () => {
       }
       setActiveTab('overview');
     }
-  }, [isStudyModalOpen, isBookReaderOpen, activeSyllabusLessonInfo, navHistory, activeTab, selectedSyllabusFolderId, handleCloseStudyModal]);
+    // R3 fallback (Knight's phone-nav requirements, 2026-11-18): the
+    // header Back button is now ALWAYS rendered, so it must never be a
+    // dead control. Reaching this point means there was nothing to go
+    // back to — no modal or lesson open, no in-app history, no folder —
+    // so the defined fallback is Home itself: leave the not-found view
+    // if that is what is showing, otherwise return to the top of the
+    // page (the start of Overview).
+    if (isNotFound) {
+      handleNotFoundGoHome();
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [isStudyModalOpen, isBookReaderOpen, activeSyllabusLessonInfo, navHistory, activeTab, selectedSyllabusFolderId, handleCloseStudyModal, isNotFound, handleNotFoundGoHome]);
 
   const canGoBack =
     isStudyModalOpen ||

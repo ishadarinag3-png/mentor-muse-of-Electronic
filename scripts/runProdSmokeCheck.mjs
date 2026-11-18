@@ -23,6 +23,15 @@
  *      (fixed inset-0) must apply the same compensation: its root pads
  *      by the inset and its Back/close control clears the band at
  *      >= 40px.
+ *   2f. Phone-navigation regression (Knight's strict requirements,
+ *      2026-11-18): R1 — a backdrop tap closes the drawer and the page
+ *      underneath is tappable again; R2 — after scrolling 1500px the
+ *      sticky header keeps the hamburger at the top, hittable, and
+ *      able to open the drawer (overflow-x:hidden on html/body had
+ *      silently disabled position:sticky); R3 — the dedicated Back
+ *      button is present even on a fresh Overview load, goes back when
+ *      there is history, and performs its Home/top fallback without
+ *      error when there is not.
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -725,6 +734,148 @@ async function main() {
         }
       } catch (err) {
         record('iphone safe-area: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2f) Phone-navigation regression (Knight's iPhone 15 Pro report,
+    // 2026-11-18) — his three strict requirements:
+    //   R1 the panel must never trap him: the backdrop is now a real
+    //      <button> (iOS Safari does not deliver tap→click to a plain
+    //      div through React's root-delegated listeners); a tap on it
+    //      must close the drawer AND the page underneath must be
+    //      tappable again immediately.
+    //   R2 the hamburger must remain: overflow-x:hidden on html/body
+    //      silently disabled the sticky header, so the whole header
+    //      scrolled away with the page and the menu button "suddenly
+    //      disappeared". With overflow-x:clip the header sticks — after
+    //      a 1500px scroll the hamburger is still at the top, hittable,
+    //      and opens the drawer.
+    //   R3 a dedicated Back button, always present: it used to be
+    //      unmounted whenever the in-app history was empty (a fresh
+    //      Overview load). It is now always rendered; with history it
+    //      goes back, and without history it performs the defined
+    //      Home/top fallback instead of being absent or dead.
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 393, height: 852, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        const cdp = await page.createCDPSession();
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        });
+        await gotoAndSettle(page, `${base}/`);
+
+        // R3: Back present on a fresh Overview load (previously absent).
+        const backFresh = await page.evaluate(() => {
+          const b = document.getElementById('header-global-back-btn');
+          if (!b) return { present: false, h: 0 };
+          const r = b.getBoundingClientRect();
+          return { present: true, h: r.height };
+        });
+        record(
+          'phone nav: Back button present on fresh Overview (R3)',
+          backFresh.present && backFresh.h >= 40,
+          `present=${backFresh.present}, h=${Math.round(backFresh.h)}`
+        );
+
+        // R3: with history it goes back to Overview; there it remains
+        // present, and a second tap runs the fallback without error.
+        await page.tap('#mobile-nav-btn-syllabus');
+        await new Promise((r) => setTimeout(r, 800));
+        await page.tap('#header-global-back-btn');
+        await new Promise((r) => setTimeout(r, 1000));
+        const afterBack = await page.evaluate(() => ({
+          backPresent: !!document.getElementById('header-global-back-btn'),
+          activeOverview: !!document.querySelector('#mobile-nav-btn-overview.nav-signal-active'),
+        }));
+        record(
+          'phone nav: Back returns from a tab to Overview and remains present (R3)',
+          afterBack.backPresent && afterBack.activeOverview,
+          `backPresent=${afterBack.backPresent}, activeOverview=${afterBack.activeOverview}`
+        );
+        await page.tap('#header-global-back-btn');
+        await new Promise((r) => setTimeout(r, 800));
+        const fallback = await page.evaluate(() => ({
+          backPresent: !!document.getElementById('header-global-back-btn'),
+          activeOverview: !!document.querySelector('#mobile-nav-btn-overview.nav-signal-active'),
+        }));
+        const fbErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'phone nav: Back on Overview performs its fallback without error (R3)',
+          fallback.backPresent && fallback.activeOverview && fbErrs.length === 0,
+          `backPresent=${fallback.backPresent}, activeOverview=${fallback.activeOverview}, pageErrors=${fbErrs.length}`
+        );
+
+        // R1: backdrop tap closes the drawer; page tappable afterwards.
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        await page.touchscreen.tap(370, 400);
+        await new Promise((r) => setTimeout(r, 900));
+        const drawerGone = await page.evaluate(() => !document.getElementById('side-panel-drawer'));
+        await page.tap('#mobile-nav-btn-syllabus');
+        await new Promise((r) => setTimeout(r, 800));
+        const pageTappable = await page.evaluate(
+          () => !!document.querySelector('#mobile-nav-btn-syllabus.nav-signal-active')
+        );
+        record(
+          'phone nav: backdrop tap closes panel; page underneath tappable (R1)',
+          drawerGone && pageTappable,
+          `drawerGone=${drawerGone}, pageTappable=${pageTappable}`
+        );
+
+        // R2: scroll far down a long page — the sticky header must keep
+        // the hamburger pinned at the top, hittable, and functional.
+        await page.tap('#mobile-nav-btn-curriculum');
+        await page.waitForFunction(
+          () => document.querySelectorAll('[id^="start-lesson-"]').length > 0,
+          { timeout: 30000 }
+        );
+        await page.evaluate(() => window.scrollTo(0, 1500));
+        await new Promise((r) => setTimeout(r, 600));
+        const stuck = await page.evaluate(() => {
+          const b = document.getElementById('side-panel-open-btn');
+          if (!b) return { present: false, y: null, selfHit: false, scrollY: window.scrollY };
+          const r = b.getBoundingClientRect();
+          const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return {
+            present: true,
+            y: r.y,
+            selfHit: !!el && !!el.closest('#side-panel-open-btn'),
+            scrollY: window.scrollY,
+          };
+        });
+        record(
+          'phone nav: hamburger stays at top + hittable after scrolling 1500px (R2)',
+          stuck.present &&
+            stuck.y !== null &&
+            stuck.y >= 47 &&
+            stuck.y < 130 &&
+            stuck.selfHit &&
+            stuck.scrollY > 1000,
+          `y=${stuck.y !== null ? Math.round(stuck.y) : 'n/a'}, selfHit=${stuck.selfHit}, scrollY=${stuck.scrollY}`
+        );
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const openedScrolled = await page.evaluate(() => {
+          const d = document.getElementById('side-panel-drawer');
+          return !!d && d.getBoundingClientRect().width > 0;
+        });
+        record(
+          'phone nav: hamburger still opens the panel from a scrolled page (R2)',
+          openedScrolled,
+          `opened=${openedScrolled}`
+        );
+        await page.tap('#side-panel-close-btn');
+        await new Promise((r) => setTimeout(r, 700));
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-phone-nav.png') });
+        }
+      } catch (err) {
+        record('phone nav: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
