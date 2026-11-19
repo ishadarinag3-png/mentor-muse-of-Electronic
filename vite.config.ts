@@ -137,7 +137,7 @@ export default defineConfig({
           'icon.svg',
           'hmr-shield.js',
         ],
-        globIgnores: ['**/assets/aistudio/**', '**/books/*.pdf'],
+        globIgnores: ['**/assets/aistudio/**', '**/books/*.pdf', '**/downloads/**'],
         dontCacheBustURLsMatching: /\-[0-9a-fA-F]{8,}\.(js|css|mjs|woff2?)$/,
         // FA-016: ~3 MB ceiling so an oversize file is excluded loudly at
         // build time instead of silently precached (was 60 MB).

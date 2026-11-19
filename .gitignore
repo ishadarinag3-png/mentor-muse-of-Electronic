@@ -8,6 +8,11 @@ dist-ssr/
 # scripts/decode-photos.mjs on every build; the .b64 files are the source.
 public/photos/
 
+# Generated Basic Electronics Notes PDF — regenerated from the curriculum
+# registries by scripts/generate-notes-pdf.ts on every build; the script
+# is the source (binary artefact, cannot ride the snapshot push).
+public/downloads/
+
 # Test fixtures (binary PDFs for diagnostics only — never served, never committed;
 # the GitHub snapshot push cannot carry binary files)
 test-fixtures/

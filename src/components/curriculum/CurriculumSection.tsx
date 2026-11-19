@@ -29,6 +29,7 @@ import {
   CornerDownLeft
 } from 'lucide-react';
 import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
+import { NotesDownloadCard } from '../common/NotesDownloadCard';
 import { CurriculumLesson } from '../../lib/curriculum/types';
 import { BOOKS_LIBRARY } from '../../lib/books/libraryData';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
@@ -557,6 +558,9 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
           )}
         </div>
       </div>
+
+      {/* 1b. Basic Electronics Notes PDF download (GAP-FILL §C.3) */}
+      <NotesDownloadCard />
 
       {/* 2. Global Curriculum & Textbook Topic Search Bar */}
       <div id="curriculum-search-bar" className="space-y-4 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
