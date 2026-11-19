@@ -20,6 +20,7 @@ import {
   Settings as SettingsIcon
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
+import { BUILD_REVISION } from '../../lib/buildInfo';
 import { User } from '../../lib/firebase';
 import { useModalFocus } from '../../lib/useModalFocus';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -1049,6 +1050,9 @@ export const SidePanel: React.FC<SidePanelProps> = ({
               </h3>
               <p className="mt-1 text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-amber-400">
                 Version 5.0
+              </p>
+              <p id="side-panel-build-stamp" className="mt-0.5 text-[11px] font-mono text-slate-500">
+                Build {BUILD_REVISION}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-slate-300">
                 An AI-powered mentor for learning electronics: a guided {totalLessons}-lesson Circuit
