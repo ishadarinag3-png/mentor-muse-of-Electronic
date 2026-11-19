@@ -10,6 +10,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
+import { NotesDownloadCard } from '../common/NotesDownloadCard';
 import { BOOKS_LIBRARY } from '../../lib/books/libraryData';
 import { CURRICULUM_LESSON_INDEX } from '../../lib/curriculum/curriculumIndex';
 import { FORMULA_REGISTRY } from '../../lib/calculator/formulaRegistry';
@@ -120,6 +121,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           />
         </div>
       </section>
+
+      {/* 2b. Basic Electronics Notes PDF download (GAP-FILL §C.3) */}
+      <NotesDownloadCard />
 
       {/* 3. System Highlights Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
