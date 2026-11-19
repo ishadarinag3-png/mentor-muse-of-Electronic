@@ -28,19 +28,19 @@ export const CANONICAL_LEVELS: CurriculumLevelInfo[] = [
   {
     id: 'LEVEL_2_CIRCUITS',
     title: 'Level 2: Circuit Theorems & Reactive Networks',
-    description: 'Nodal/mesh analysis, KVL/KCL, Thévenin/Norton equivalences, capacitors, inductors, and transient RC/RL response.',
+    description: 'Kirchhoff’s laws and DC network analysis — series-parallel reduction, voltage and current division, source transformations, superposition, Thévenin/Norton equivalents, maximum power transfer, delta-wye transforms and fault finding — plus RC time constants and first-order RC filters.',
     moduleIds: ['mod-3-network-theorems', 'mod-4-reactive-ac']
   },
   {
     id: 'LEVEL_3_ACTIVE_DEVICES',
     title: 'Level 3: Active Analog & Discrete Semiconductor Electronics',
-    description: 'PN junctions, diodes, BJTs, MOSFETs, operational amplifiers, negative feedback, filters, and oscillators.',
+    description: 'Operational amplifiers: the two golden rules, virtual ground, inverting and non-inverting amplifiers, closed-loop negative feedback, gain-bandwidth and slew-rate limits, and troubleshooting saturation.',
     moduleIds: ['mod-7-operational-amplifiers']
   },
   {
     id: 'LEVEL_4_SYSTEMS',
     title: 'Level 4: Embedded Systems, Digital Logic & Hardware Design',
-    description: 'Digital logic gates, sequential logic, ADC/DAC conversion, power supply regulation, PCB layout, and signal integrity.',
+    description: 'Planned future level — no modules or lessons are published for it yet. The published course currently runs from Level 1 (Foundations) to Level 3 (Operational Amplifiers).',
     moduleIds: []
   }
 ];
@@ -49,7 +49,7 @@ export const CANONICAL_MODULES: CurriculumModule[] = [
   { id: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Module 1: Electrical Fundamentals', description: 'Charge, voltage, current, resistance & SI units', chapterIds: ['ch-1-intro', 'ch-2-quantities', 'ch-5-ohms-law'] },
   { id: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Module 2: Passive Components & Measurements', description: 'Resistors, color codes, tolerances, multimeters & bench labs', chapterIds: ['ch-4-resistors', 'ch-6-measurement', 'ch-7-labs'] },
   { id: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Module 3: DC Network Analysis & Theorems', description: 'KVL, KCL, Thévenin, Norton, Superposition & Delta-Wye', chapterIds: ['ch-3-circuits'] },
-  { id: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Module 4: Reactive Components & AC Analysis', description: 'Capacitors, inductors, RC/RL time constants & impedance', chapterIds: ['ch-8-capacitors'] },
+  { id: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Module 4: Reactive Components & AC Analysis', description: 'RC time constants, capacitor charging curves, first-order low-pass filters & frequency response', chapterIds: ['ch-8-capacitors'] },
   { id: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Module 7: Operational Amplifiers & Analog Signal Processing', description: 'Ideal op-amp rules, inverting/non-inverting amplifiers & active filters', chapterIds: ['ch-12-opamps'] }
 ];
 
@@ -58,10 +58,10 @@ export const CANONICAL_CHAPTERS: CurriculumChapter[] = [
   { id: 'ch-2-quantities', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 2: Core Electrical Quantities', description: 'Current drift velocity, potential difference, power and energy', topicIds: ['top-2-1-current', 'top-2-2-voltage-power'] },
   { id: 'ch-5-ohms-law', moduleId: 'mod-1-fundamentals', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 5: Ohm’s Law & Microscopic Resistance', description: 'Ohmic vs non-ohmic devices, resistivity and Joule heating', topicIds: ['top-5-1-ohms-law'] },
   { id: 'ch-4-resistors', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 4: Resistors & Voltage Dividers', description: 'Color codes, power ratings, series-parallel resistor networks and voltage dividers', topicIds: ['top-4-1-resistors', 'top-4-2-dividers'] },
-  { id: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 6: Bench Instrumentation & Measurement', description: 'Multimeters, oscilloscopes, function generators and probe loading', topicIds: ['top-6-1-dmm'] },
+  { id: 'ch-6-measurement', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 6: Bench Instrumentation & Measurement', description: 'Digital multimeters: DMM architecture & modes, voltage, current and resistance measurement, loading & burden effects, and CAT safety ratings', topicIds: ['top-6-1-dmm'] },
   { id: 'ch-7-labs', moduleId: 'mod-2-passive-components', levelId: 'LEVEL_1_FOUNDATIONS', title: 'Chapter 7: Practical Bench Experiments & Safety', description: 'Hands-on Ohm’s law and loaded voltage divider labs, plus an automotive sensor-harness diagnostic case study', topicIds: ['top-7-1-labs'] },
   { id: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Chapter 3: Electric Circuits & Network Analysis', description: 'Nodes, branches, loops, Kirchhoff’s laws, Thévenin & Norton theorems', topicIds: ['top-3-1-foundations', 'top-3-2-laws', 'top-3-3-theorems'] },
-  { id: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Chapter 8: Capacitors & RC Transient Analysis', description: 'Electric fields in dielectrics, charging dynamics, RC filters & Bode plots', topicIds: ['top-8-1-capacitors'] },
+  { id: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Chapter 8: Capacitors & RC Transient Analysis', description: 'Capacitor charging & discharging through a resistor: RC time constant τ, −3 dB cutoff frequency, first-order low-pass filters & Bode plots', topicIds: ['top-8-1-capacitors'] },
   { id: 'ch-12-opamps', moduleId: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Chapter 12: Operational Amplifiers', description: 'Ideal op-amp rules, inverting, non-inverting & active filter circuits', topicIds: ['top-12-1-opamps'] }
 ];
 

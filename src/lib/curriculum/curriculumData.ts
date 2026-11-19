@@ -18,7 +18,6 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     learningObjectives: [
       'Explain the relationship between voltage, current, and resistance at both microscopic and macroscopic levels.',
       'Calculate voltage drops, branch currents, and power dissipation using deterministic formulas.',
-      'Measure circuit voltage and current accurately using a digital multimeter (DMM) without blowing the fuse.',
       'Diagnose common circuit faults including open circuits, short circuits, and thermal drift.'
     ],
     prerequisites: ['ch1-electric-charge'],
@@ -230,8 +229,7 @@ const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
     learningObjectives: [
       'Derive and calculate output voltages for two-resistor voltage dividers.',
       'Explain the "loading effect" and calculate voltage sag when a finite load is attached.',
-      'Model a voltage divider as a Thévenin equivalent voltage source and resistance.',
-      'Design buffered voltage references using operational amplifiers.'
+      'Model a voltage divider as a Thévenin equivalent voltage source and resistance.'
     ],
     prerequisites: ['lesson-ohms-law', 'ch3_l4_series_circuits'],
     intuitionAnalogy: 'Imagine two pipes in series draining a reservoir. The pressure at the junction between them depends on the ratio of how restrictive each pipe is. If the second pipe is very narrow compared to the first, almost the full reservoir pressure appears at the junction.',

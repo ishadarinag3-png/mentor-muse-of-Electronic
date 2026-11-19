@@ -413,7 +413,7 @@ export const CHAPTER_5_LESSONS: CurriculumLesson[] = [
     stageId: 'STAGE_0_FOUNDATIONS',
     chapterId: 'CH_5_OHMS_LAW',
     level: 'LEVEL_1_FOUNDATIONS',
-    depthClassification: 'CORE',
+    depthClassification: 'ADVANCED',
     moduleTitle: "Chapter 5: Ohm's Law & V-I Characteristic Analysis",
     title: 'Non-Ohmic Devices: Diodes, Incandescent Filaments, Thermistors & Varistors',
     shortDescription: 'Master the physics and behavior of non-ohmic devices where resistance varies with voltage, current, temperature, or light: PN junction diodes, incandescent tungsten filaments, NTC/PTC thermistors, and Metal Oxide Varistors (MOVs).',
