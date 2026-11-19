@@ -34,6 +34,7 @@ import {
   getDisplayPreferences,
   setThemePreference
 } from '../../lib/themeService';
+import { safeGetItem } from '../../lib/safeStorage';
 
 interface SidePanelProps {
   isOpen: boolean;
@@ -69,6 +70,32 @@ interface DrawerGroup {
   completedCount: number;
 }
 
+/* Exhaustive tree (Knight's order, 2026-11-18): the panel lists EVERY
+   lesson chapter in the app, in three sections. The Syllabus and
+   Component Library structures are mapped from their registries into
+   these lightweight drawer shapes when the data chunks land. */
+type PanelSectionId = 'course' | 'syllabus' | 'components';
+
+interface DrawerSyllabusFolder {
+  id: string;
+  folderCode: string;
+  title: string;
+  lessons: { id: string; title: string }[];
+}
+
+interface DrawerComponentChapter {
+  id: string;
+  categoryNumber: number;
+  title: string;
+  lessons: { id: string; title: string; number: number }[];
+}
+
+/* The Component Library keeps its own completion store (the key owned by
+   ComponentLibrarySection as COMPONENT_COMPLETED_LESSONS_STORAGE_KEY).
+   The panel reads the same key so its Component Library ticks are the
+   section's own records — never a second, panel-only record. */
+const COMPONENT_COMPLETED_STORAGE_KEY = 'elec_component_completed_lessons';
+
 type DrawerIcon = React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 
 const THEME_TOGGLE_OPTIONS: { id: ThemePreference; label: string; icon: DrawerIcon }[] = [
@@ -84,13 +111,23 @@ const QUICK_LINKS: { id: NavigationTab; label: string; icon: DrawerIcon }[] = [
 ];
 
 /**
- * Slide-in course drawer (modelled on the reference panel Knight supplied):
- * brand header, Dark / Light / System theme toggle, overall course progress,
- * the Circuit Theory Course as a collapsible tree of canonical TOPICS
- * (theorem/law-forward headers, in curriculum order) with numbered lessons
- * and real completion indicators, quick links, and an about /
- * reset-progress footer. All state comes from the app's real stores — the
- * lightweight curriculum index, App's completedLessonIds, and themeService.
+ * Slide-in lesson drawer (modelled on the reference panel Knight
+ * supplied): brand header, Dark / Light / System theme toggle, and the
+ * app's FULL lesson catalogue as one collapsible tree with three
+ * sections — the Circuit Theory Course (canonical topics, numbered
+ * lessons, real completion ticks), the Electronics Syllabus (26 folders)
+ * and the Component Library (12 chapters) — plus quick links, and an
+ * about / reset-progress footer. The drawer's old overall-progress
+ * window was removed on Knight's order (2026-11-18): progress lives on
+ * the Overview page, and the panel is a single list layer. Per-lesson
+ * ticks remain, driven by each source's own completion store: the
+ * course's completedLessonIds prop and the Component Library's own
+ * storage key. Syllabus lessons show NO ticks — the app records no
+ * syllabus lesson completion anywhere (the Syllabus tab tracks concept
+ * mastery, a different signal), so the panel does not fake one. All
+ * state comes from the app's real stores — the lightweight curriculum
+ * index, the syllabus registry, the component index, App's
+ * completedLessonIds, and themeService.
  */
 export const SidePanel: React.FC<SidePanelProps> = ({
   isOpen,
@@ -111,6 +148,10 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   const dialogRef = useModalFocus<HTMLElement>(isOpen, onClose);
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() => getDisplayPreferences());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [openSections, setOpenSections] = useState<Set<PanelSectionId>>(new Set(['course']));
+  const [syllabusFolders, setSyllabusFolders] = useState<DrawerSyllabusFolder[] | null>(null);
+  const [componentChapters, setComponentChapters] = useState<DrawerComponentChapter[] | null>(null);
+  const [componentCompletedIds, setComponentCompletedIds] = useState<string[]>([]);
   const [showAbout, setShowAbout] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const prevOpenRef = useRef(false);
@@ -132,6 +173,34 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   }, []);
 
   const completedSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
+
+  // Component Library completion, read from that library's own store
+  // (same guarded parse the section itself uses). Refreshed on every
+  // drawer open so ticks reflect lessons completed since the last open.
+  const readComponentCompleted = (): string[] => {
+    try {
+      const raw = safeGetItem(COMPONENT_COMPLETED_STORAGE_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is string => typeof x === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  };
+  const componentCompletedSet = useMemo(
+    () => new Set(componentCompletedIds),
+    [componentCompletedIds]
+  );
+
+  // App's reset (which this panel's own footer can trigger) dispatches
+  // 'ee-progress-reset' after clearing the stores; drop the in-memory
+  // Component Library copy too so cleared ticks cannot linger here.
+  useEffect(() => {
+    const onReset = () => setComponentCompletedIds([]);
+    window.addEventListener('ee-progress-reset', onReset);
+    return () => window.removeEventListener('ee-progress-reset', onReset);
+  }, []);
 
   // Topic tree (rebuilt per Knight's side-panel feedback): the 85 published
   // lessons grouped by their CANONICAL TOPIC (CANONICAL_TOPICS via the
@@ -179,7 +248,17 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
   const totalLessons = useMemo(() => groups.reduce((sum, g) => sum + g.lessons.length, 0), [groups]);
   const totalCompleted = useMemo(() => groups.reduce((sum, g) => sum + g.completedCount, 0), [groups]);
-  const progressPct = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
+
+  // Section-header counts are computed from the loaded registries —
+  // never literals — so they cannot drift from the data.
+  const syllabusTotalLessons = useMemo(
+    () => (syllabusFolders ? syllabusFolders.reduce((s, f) => s + f.lessons.length, 0) : 0),
+    [syllabusFolders]
+  );
+  const componentTotalLessons = useMemo(
+    () => (componentChapters ? componentChapters.reduce((s, c) => s + c.lessons.length, 0) : 0),
+    [componentChapters]
+  );
 
   const firstIncompleteGroupId = useMemo(() => {
     const g = groups.find((grp) => grp.completedCount < grp.lessons.length);
@@ -195,6 +274,11 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         : undefined;
       const target = currentGroup || groups.find((g) => g.topicId === firstIncompleteGroupId) || groups[0];
       setExpanded(new Set(target ? [target.topicId] : []));
+      // Exhaustive tree defaults: only the Course section is open (with
+      // the group above expanded); Syllabus and Component Library start
+      // collapsed. Component Library ticks are re-read from their store.
+      setOpenSections(new Set<PanelSectionId>(['course']));
+      setComponentCompletedIds(readComponentCompleted());
       setShowAbout(false);
       setConfirmReset(false);
       setDisplayPrefs(getDisplayPreferences());
@@ -210,6 +294,64 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  // Exhaustive-tree data: the Syllabus registry and the Component
+  // Library index are heavy data modules that live in lazy chunks (the
+  // sections and the header's global search load them the same way), so
+  // the panel imports them on first open instead of pulling them into
+  // the entry bundle. Until they land, the two section headers render
+  // without counts rather than with guessed numbers; if a chunk is
+  // unavailable (e.g. offline before its first fetch), the sections
+  // stay header-only for that open and the load is retried next open.
+  const treeDataRequestedRef = useRef(false);
+  useEffect(() => {
+    if (!isOpen || treeDataRequestedRef.current) return;
+    treeDataRequestedRef.current = true;
+    let cancelled = false;
+    Promise.all([
+      import('../../lib/syllabus/syllabusRegistry'),
+      import('../../lib/componentLibrary/componentIndex')
+    ])
+      .then(([syl, comp]) => {
+        if (cancelled) return;
+        setSyllabusFolders(
+          syl.ALL_SYLLABUS_FOLDERS.map((folder) => {
+            const lessons: { id: string; title: string }[] = [];
+            for (const mod of folder.modules) {
+              for (const chap of mod.chapters) {
+                for (const topic of chap.topics) {
+                  for (const lesson of topic.lessons) {
+                    lessons.push({ id: lesson.id, title: lesson.title });
+                  }
+                }
+              }
+            }
+            return {
+              id: folder.id,
+              folderCode: folder.folderCode,
+              title: folder.title,
+              lessons
+            };
+          })
+        );
+        setComponentChapters(
+          comp.COMPONENT_CATEGORIES_INDEX.map((cat) => ({
+            id: cat.id,
+            categoryNumber: cat.categoryNumber,
+            title: cat.title,
+            lessons: comp.COMPONENT_LIBRARY_LESSON_INDEX.filter(
+              (l) => l.categoryId === cat.id
+            ).map((l) => ({ id: l.id, title: l.title, number: l.lessonNumber }))
+          }))
+        );
+      })
+      .catch(() => {
+        treeDataRequestedRef.current = false;
+      });
+    return () => {
+      cancelled = true;
     };
   }, [isOpen]);
 
@@ -264,11 +406,45 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     });
   };
 
+  const toggleSection = (sectionId: PanelSectionId) => {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(sectionId)) {
+        next.delete(sectionId);
+      } else {
+        next.add(sectionId);
+      }
+      return next;
+    });
+  };
+
   const handleLessonClick = (lessonId: string) => {
     if (onSelectLesson) {
       onSelectLesson(lessonId, 'curriculum');
     } else {
       onSelectTab('curriculum');
+    }
+    onClose();
+  };
+
+  // Syllabus clicks go through App with the 'syllabus' source, exactly
+  // as the Syllabus tab's own navigation resolves: shared Stage-0
+  // lessons land on the canonical Curriculum body, syllabus-only
+  // lessons open in the Syllabus lesson modal with folder context.
+  const handleSyllabusLessonClick = (lessonId: string) => {
+    if (onSelectLesson) {
+      onSelectLesson(lessonId, 'syllabus');
+    } else {
+      onSelectTab('syllabus');
+    }
+    onClose();
+  };
+
+  const handleComponentLessonClick = (lessonId: string) => {
+    if (onSelectLesson) {
+      onSelectLesson(lessonId, 'components');
+    } else {
+      onSelectTab('components');
     }
     onClose();
   };
@@ -288,6 +464,34 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   const handleConfirmReset = () => {
     onResetProgress();
     setConfirmReset(false);
+  };
+
+  // One collapsible header per tree section. The meta line carries the
+  // registry-computed counts; it is omitted until the section's data
+  // has loaded (Course data is local, so its counts are always ready).
+  const renderSectionHeader = (sectionId: PanelSectionId, title: string, meta: string | null) => {
+    const isSectionOpen = openSections.has(sectionId);
+    return (
+      <button
+        type="button"
+        id={`side-panel-section-${sectionId}`}
+        onClick={() => toggleSection(sectionId)}
+        aria-expanded={isSectionOpen}
+        className="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg hover:bg-slate-900 transition-colors text-left"
+      >
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+            isSectionOpen ? '' : '-rotate-90'
+          }`}
+        />
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13px] font-bold text-white leading-tight">{title}</span>
+          {meta && (
+            <span className="block text-[11px] font-mono text-slate-400 mt-0.5">{meta}</span>
+          )}
+        </span>
+      </button>
+    );
   };
 
   if (!isMounted) return null;
@@ -391,25 +595,13 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           )}
         </div>
 
-        {/* 3. Overall progress */}
-        <div className="shrink-0 px-4 pt-3.5">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-slate-400">
-              Progress
-            </p>
-            <span className="text-xs font-mono font-bold text-slate-300" id="side-panel-progress-count">
-              {totalCompleted}/{totalLessons}
-            </span>
-          </div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
+        {/* (The drawer's overall-progress window — label, x/85 count and
+            bar — was REMOVED on Knight's direct order, 2026-11-18: the
+            panel is a single list layer, and progress lives on the
+            Overview page. Per-lesson completion ticks inside the tree
+            below are part of the list, not a progress window, and stay.) */}
 
-        {/* 4. Topic tree. min-h guarantees the tree a usable share of the
+        {/* 3. Exhaustive lesson tree. min-h guarantees the tree a usable share of the
             drawer on short viewports (Knight's iPhone report, 2026-11-18:
             "side panel being concealed by other layer"). The drawer is a
             fixed-height flex column whose other sections are all
@@ -428,102 +620,272 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         <nav
           id="side-panel-topic-tree"
           className="flex-1 min-h-[180px] overflow-y-auto mt-3 px-2 py-2 border-t border-slate-800"
-          aria-label="Circuit Theory Course topics"
+          aria-label="All lessons: Circuit Theory Course, Electronics Syllabus and Component Library"
         >
-          {groups.map((group) => {
-            const isExpanded = expanded.has(group.topicId);
-            const isComplete = group.completedCount === group.lessons.length;
-            const isStartHere = group.topicId === firstIncompleteGroupId;
-            return (
-              <div key={group.topicId} className="mb-0.5">
-                <button
-                  type="button"
-                  id={`side-panel-group-${group.topicId}`}
-                  onClick={() => toggleGroup(group.topicId)}
-                  aria-expanded={isExpanded}
-                  className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
-                >
-                  <ChevronDown
-                    className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                      isExpanded ? '' : '-rotate-90'
-                    }`}
-                  />
-                  <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25">
-                    T{group.topicNumber}
-                  </span>
-                  <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
-                    {group.title}
-                  </span>
-                  {isStartHere && (
-                    <span
-                      className={`shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${
-                        group.completedCount === 0
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+          {renderSectionHeader(
+            'course',
+            'Circuit Theory Course',
+            `${groups.length} topics · ${totalLessons} lessons`
+          )}
+          {openSections.has('course') &&
+            groups.map((group) => {
+              const isExpanded = expanded.has(group.topicId);
+              const isComplete = group.completedCount === group.lessons.length;
+              const isStartHere = group.topicId === firstIncompleteGroupId;
+              return (
+                <div key={group.topicId} className="mb-0.5">
+                  <button
+                    type="button"
+                    id={`side-panel-group-${group.topicId}`}
+                    onClick={() => toggleGroup(group.topicId)}
+                    aria-expanded={isExpanded}
+                    className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                        isExpanded ? '' : '-rotate-90'
                       }`}
-                    >
-                      {group.completedCount === 0 ? 'START HERE' : 'CONTINUE'}
+                    />
+                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25">
+                      T{group.topicNumber}
                     </span>
-                  )}
-                  {isComplete && (
-                    <span className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                      <Check className="w-3.5 h-3.5" />
+                    <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
+                      {group.title}
                     </span>
-                  )}
-                  <span className="shrink-0 text-[11px] font-mono text-slate-400">
-                    {group.completedCount}/{group.lessons.length}
-                  </span>
-                </button>
+                    {isStartHere && (
+                      <span
+                        className={`shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${
+                          group.completedCount === 0
+                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                            : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                        }`}
+                      >
+                        {group.completedCount === 0 ? 'START HERE' : 'CONTINUE'}
+                      </span>
+                    )}
+                    {isComplete && (
+                      <span className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                        <Check className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                    <span className="shrink-0 text-[11px] font-mono text-slate-400">
+                      {group.completedCount}/{group.lessons.length}
+                    </span>
+                  </button>
 
-                {isExpanded && (
-                  <div className="pb-1">
-                    {group.lessons.map((lesson) => {
-                      const isCurrent = currentLessonId === lesson.id;
-                      return (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          id={`side-panel-lesson-${lesson.id}`}
-                          onClick={() => handleLessonClick(lesson.id)}
-                          className="w-full flex items-start gap-2.5 pl-9 pr-2 py-[7px] rounded-lg hover:bg-slate-900 transition-colors text-left"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`mt-[1px] w-[18px] h-[18px] shrink-0 rounded-[5px] border flex items-center justify-center ${
-                              lesson.completed
-                                ? 'bg-emerald-500 border-emerald-500'
-                                : 'border-slate-600'
-                            }`}
+                  {isExpanded && (
+                    <div className="pb-1">
+                      {group.lessons.map((lesson) => {
+                        const isCurrent = currentLessonId === lesson.id;
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            id={`side-panel-lesson-${lesson.id}`}
+                            onClick={() => handleLessonClick(lesson.id)}
+                            className="w-full flex items-start gap-2.5 pl-9 pr-2 py-[7px] rounded-lg hover:bg-slate-900 transition-colors text-left"
                           >
-                            {lesson.completed && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
-                          </span>
-                          <span className="w-8 shrink-0 mt-[2px] text-[11px] font-mono text-slate-500">
-                            {lesson.number}
-                          </span>
-                          <span
-                            className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${
-                              lesson.completed ? 'text-slate-400' : 'text-slate-200'
-                            }`}
-                          >
-                            {lesson.title}
-                          </span>
-                          {isCurrent && (
                             <span
-                              title="Currently open"
-                              className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"
-                            />
-                          )}
-                        </button>
-                      );
+                              aria-hidden="true"
+                              className={`mt-[1px] w-[18px] h-[18px] shrink-0 rounded-[5px] border flex items-center justify-center ${
+                                lesson.completed
+                                  ? 'bg-emerald-500 border-emerald-500'
+                                  : 'border-slate-600'
+                              }`}
+                            >
+                              {lesson.completed && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                            </span>
+                            <span className="w-8 shrink-0 mt-[2px] text-[11px] font-mono text-slate-500">
+                              {lesson.number}
+                            </span>
+                            <span
+                              className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${
+                                lesson.completed ? 'text-slate-400' : 'text-slate-200'
+                              }`}
+                            >
+                              {lesson.title}
+                            </span>
+                            {isCurrent && (
+                              <span
+                                title="Currently open"
+                                className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"
+                              />
+                            )}
+                          </button>
+                        );
                     })}
                   </div>
                 )}
               </div>
             );
-          })}
+            })}
+
+          {renderSectionHeader(
+            'syllabus',
+            'Electronics Syllabus',
+            syllabusFolders
+              ? `${syllabusFolders.length} folders · ${syllabusTotalLessons} lessons`
+              : null
+          )}
+          {openSections.has('syllabus') &&
+            (syllabusFolders ? (
+              syllabusFolders.map((folder) => {
+                const folderKey = `syl:${folder.id}`;
+                const isFolderExpanded = expanded.has(folderKey);
+                return (
+                  <div key={folder.id} className="mb-0.5">
+                    <button
+                      type="button"
+                      id={`side-panel-sylfolder-${folder.id}`}
+                      onClick={() => toggleGroup(folderKey)}
+                      aria-expanded={isFolderExpanded}
+                      className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                          isFolderExpanded ? '' : '-rotate-90'
+                        }`}
+                      />
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25">
+                        {folder.folderCode}
+                      </span>
+                      <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
+                        {folder.title}
+                      </span>
+                      <span className="shrink-0 text-[11px] font-mono text-slate-400">
+                        {folder.lessons.length} lessons
+                      </span>
+                    </button>
+
+                    {isFolderExpanded && (
+                      <div className="pb-1">
+                        {folder.lessons.map((lesson, i) => {
+                          const isCurrent = currentLessonId === lesson.id;
+                          return (
+                            <button
+                              key={lesson.id}
+                              type="button"
+                              id={`side-panel-syl-lesson-${lesson.id}`}
+                              onClick={() => handleSyllabusLessonClick(lesson.id)}
+                              className="w-full flex items-start gap-2.5 pl-9 pr-2 py-[7px] rounded-lg hover:bg-slate-900 transition-colors text-left"
+                            >
+                              <span className="w-8 shrink-0 mt-[2px] text-[11px] font-mono text-slate-500">
+                                {i + 1}
+                              </span>
+                              <span className="flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 text-slate-200">
+                                {lesson.title}
+                              </span>
+                              {isCurrent && (
+                                <span
+                                  title="Currently open"
+                                  className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <p className="px-3 py-2 text-[12px] text-slate-500">Loading syllabus…</p>
+            ))}
+
+          {renderSectionHeader(
+            'components',
+            'Component Library',
+            componentChapters
+              ? `${componentChapters.length} chapters · ${componentTotalLessons} lessons`
+              : null
+          )}
+          {openSections.has('components') &&
+            (componentChapters ? (
+              componentChapters.map((chapter) => {
+                const chapterKey = `comp:${chapter.id}`;
+                const isChapterExpanded = expanded.has(chapterKey);
+                const chapterCompleted = chapter.lessons.filter((l) =>
+                  componentCompletedSet.has(l.id)
+                ).length;
+                const isChapterComplete =
+                  chapter.lessons.length > 0 && chapterCompleted === chapter.lessons.length;
+                return (
+                  <div key={chapter.id} className="mb-0.5">
+                    <button
+                      type="button"
+                      id={`side-panel-compcat-${chapter.id}`}
+                      onClick={() => toggleGroup(chapterKey)}
+                      aria-expanded={isChapterExpanded}
+                      className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-900 transition-colors text-left"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                          isChapterExpanded ? '' : '-rotate-90'
+                        }`}
+                      />
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-violet-400 bg-violet-500/10 border border-violet-500/25">
+                        C{chapter.categoryNumber}
+                      </span>
+                      <span className="flex-1 min-w-0 text-[13px] font-semibold text-slate-100 leading-tight line-clamp-2">
+                        {chapter.title}
+                      </span>
+                      {isChapterComplete && (
+                        <span className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                          <Check className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      <span className="shrink-0 text-[11px] font-mono text-slate-400">
+                        {chapterCompleted}/{chapter.lessons.length}
+                      </span>
+                    </button>
+
+                    {isChapterExpanded && (
+                      <div className="pb-1">
+                        {chapter.lessons.map((lesson) => {
+                          const isDone = componentCompletedSet.has(lesson.id);
+                          return (
+                            <button
+                              key={lesson.id}
+                              type="button"
+                              id={`side-panel-comp-lesson-${lesson.id}`}
+                              onClick={() => handleComponentLessonClick(lesson.id)}
+                              className="w-full flex items-start gap-2.5 pl-9 pr-2 py-[7px] rounded-lg hover:bg-slate-900 transition-colors text-left"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`mt-[1px] w-[18px] h-[18px] shrink-0 rounded-[5px] border flex items-center justify-center ${
+                                  isDone
+                                    ? 'bg-emerald-500 border-emerald-500'
+                                    : 'border-slate-600'
+                                }`}
+                              >
+                                {isDone && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                              </span>
+                              <span className="w-8 shrink-0 mt-[2px] text-[11px] font-mono text-slate-500">
+                                {lesson.number}
+                              </span>
+                              <span
+                                className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${
+                                  isDone ? 'text-slate-400' : 'text-slate-200'
+                                }`}
+                              >
+                                {lesson.title}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <p className="px-3 py-2 text-[12px] text-slate-500">Loading component library…</p>
+            ))}
         </nav>
 
-        {/* 5. Quick links */}
+        {/* 4. Quick links */}
         <div className="shrink-0 border-t border-slate-800 p-3 space-y-1.5">
           {QUICK_LINKS.map((link) => {
             const Icon = link.icon;
@@ -550,7 +912,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           })}
         </div>
 
-        {/* 5b. FA-012: Account & App — the header action cluster (Sign In,
+        {/* 4b. FA-012: Account & App — the header action cluster (Sign In,
             Storage, Settings, Install App) duplicated here because the
             header row cannot fit it below lg. Same handlers as Header. */}
         <div className="shrink-0 border-t border-slate-800 p-3 space-y-1.5">
@@ -609,7 +971,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           </div>
         </div>
 
-        {/* 6. Footer: about / reset progress */}
+        {/* 5. Footer: about / reset progress */}
         <div className="shrink-0 px-4 py-3 border-t border-slate-800">
           {confirmReset ? (
             <div
@@ -694,7 +1056,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                 26-folder syllabus, component library, textbook library, engineering calculators and
                 a circuit workbench.
               </p>
-              <div className="mt-4 grid grid-cols-3 gap-2 w-full">
+              <div className="mt-4 grid grid-cols-2 gap-2 w-full">
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{totalLessons}</p>
                   <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Lessons</p>
@@ -702,10 +1064,6 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                 <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
                   <p className="text-base font-extrabold text-white font-mono">{groups.length}</p>
                   <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Topics</p>
-                </div>
-                <div className="rounded-xl bg-slate-900 border border-slate-800 px-2 py-2.5 text-center">
-                  <p className="text-base font-extrabold text-white font-mono">{totalCompleted}</p>
-                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Done</p>
                 </div>
               </div>
               <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
