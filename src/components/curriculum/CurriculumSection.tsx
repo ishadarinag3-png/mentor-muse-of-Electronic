@@ -223,9 +223,9 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   const levels: { id: string; label: string; desc: string }[] = [
     { id: 'ALL', label: 'All Levels', desc: 'Complete 4-Tier Electronics Engineering Curriculum' },
     { id: 'LEVEL_1_FOUNDATIONS', label: 'Level 1: Foundations', desc: 'DC circuits, Ohm’s law, passive components' },
-    { id: 'LEVEL_2_CIRCUITS', label: 'Level 2: Circuits & Analysis', desc: 'Nodal/mesh analysis, KVL/KCL, RC transients' },
-    { id: 'LEVEL_3_ACTIVE_DEVICES', label: 'Level 3: Active & Analog', desc: 'Diodes, BJTs, MOSFETs, Op-Amps' },
-    { id: 'LEVEL_4_SYSTEMS', label: 'Level 4: Embedded Systems', desc: 'ADC/DAC, digital logic, PCB layout & hardware' }
+    { id: 'LEVEL_2_CIRCUITS', label: 'Level 2: Circuits & Analysis', desc: 'KVL/KCL, Thévenin & Norton, network theorems, RC filters' },
+    { id: 'LEVEL_3_ACTIVE_DEVICES', label: 'Level 3: Active & Analog', desc: 'Op-amp amplifiers & negative feedback' },
+    { id: 'LEVEL_4_SYSTEMS', label: 'Level 4: Embedded Systems (Planned)', desc: 'Planned — no lessons published yet' }
   ];
 
   const allLessons = useMemo(() => CurriculumRegistry.getPublishedLessons(), []);
