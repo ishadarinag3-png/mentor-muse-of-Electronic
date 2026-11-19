@@ -689,7 +689,7 @@ export const CatRatingsTableDiagram: React.FC = () => {
         y={396}
         header="AT A 1,000 V RATING — AND THE ONE RULE"
         lines={[
-          { t: 'CAT II withstands 6,000 V · CAT III 8,000 V · CAT IV 12,000 V', c: DIM },
+          { t: 'CAT I withstands 4,000 V · CAT II 6,000 V · CAT III 8,000 V · CAT IV 12,000 V', c: DIM },
           { t: 'A higher-CAT meter may always work in a lower category — never the reverse.', b: true },
         ]}
       />

@@ -39,7 +39,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
           '1. Build 2nd-order Sallen-Key low-pass filter with fc = 1.0 kHz.',
           '2. Apply 1.0 Vpp sine wave on Channel 1 from function generator.',
           '3. Connect Channel 2 of oscilloscope to op-amp output.',
-          '4. Measure output at 100 Hz (should be 1.0 Vpp, 0 dB), 1 kHz (should be 0.707 Vpp, -3 dB), and 10 kHz (should drop to 0.01 Vpp, -40 dB).'
+          '4. Measure output at 100 Hz (should be 1.0 Vpp, 0 dB), 1 kHz (should be 0.704 Vpp, -3 dB), and 10 kHz (should drop to 0.00992 Vpp, -40 dB).'
         ],
         expectedObservations: 'Steep roll-off of -40 dB per decade above 1 kHz with completely flat passband (Butterworth response).',
         status: 'AVAILABLE'
@@ -334,7 +334,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         'Connect R2 (11.3 kΩ) from central node to Pin 3 (Non-inverting Input +).',
                         'Connect C2 (10 nF) from Pin 3 to GND.',
                         'Connect C1 (20 nF) from central node to Pin 1 (Output).',
-                        'Apply 1.0 Vpp sine wave: observe flat output up to 1 kHz, 0.707 Vpp at 1.0 kHz, and only 0.01 Vpp at 10 kHz!'
+                        'Apply 1.0 Vpp sine wave: observe flat output up to 1 kHz, 0.704 Vpp at 1.0 kHz, and only 0.00992 Vpp at 10 kHz!'
                       ],
                       powerSupply: 'Dual Supply ±12V DC',
                       safetyNotes: ['Never use unbuffered single-supply without generating a virtual ground reference at Vcc/2.']
@@ -344,8 +344,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       mode: 'Frequency Sweep 100 Hz to 20 kHz',
                       testPoints: [
                         { point: 'Passband Output (100 Hz)', probeConnection: 'Ch1 on Vin, Ch2 on Vout', expectedValue: '1.00 Vpp (0 dB gain, 0° phase)' },
-                        { point: 'Cutoff Frequency (1.0 kHz)', probeConnection: 'Ch1 on Vin, Ch2 on Vout', expectedValue: '0.707 Vpp (-3.0 dB, exactly -90° phase shift)' },
-                        { point: 'Stopband Output (10 kHz)', probeConnection: 'Ch1 on Vin, Ch2 on Vout', expectedValue: '0.010 Vpp (-40 dB, exactly 1/100th of input signal!)' }
+                        { point: 'Cutoff Frequency (1.0 kHz)', probeConnection: 'Ch1 on Vin, Ch2 on Vout', expectedValue: '0.704 Vpp (≈ -3 dB, ≈ -90° phase shift)' },
+                        { point: 'Stopband Output (10 kHz)', probeConnection: 'Ch1 on Vin, Ch2 on Vout', expectedValue: '0.00992 Vpp (≈ -40 dB, ≈ 1/100th of input signal!)' }
                       ],
                       abnormalReadingNotes: 'If there is a massive resonant peak (> 1.5 Vpp) near 1 kHz, C1 is too large relative to C2 (Q factor > 1.0).'
                     },
@@ -1517,7 +1517,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                         { point: 'MCU Output Pin (Gate drive)', probeConnection: 'Ch1 on MCU pin', expectedValue: '0V to 5V clean rectangular pulse train at exact programmed frequency (e.g. 25.00 kHz)' },
                         { point: 'MOSFET Drain Voltage', probeConnection: 'Ch2 on Drain', expectedValue: 'Inverted PWM (12V when switch is off, ~0.05V when switch conducts)' }
                       ],
-                      abnormalReadingNotes: 'An audible high-pitched whine (1 kHz to 8 kHz) from the motor means your PWM frequency is inside human hearing range. Increase timer prescaler to reach ultrasonic frequencies (> 20 kHz).'
+                      abnormalReadingNotes: 'An audible high-pitched whine (1 kHz to 8 kHz) from the motor means your PWM frequency is inside human hearing range. Raise the frequency above 20 kHz by decreasing the timer prescaler and/or reducing ARR — remember f = f_clk / ((PSC + 1) * (ARR + 1)), so a smaller prescaler or a smaller ARR gives a higher frequency (e.g. 16 MHz clock, PSC = 0, ARR = 639 gives 25 kHz). Increasing the prescaler does the opposite: it lowers the frequency.'
                     },
                     troubleshootIt: {
                       symptom: 'MOSFET runs scorching hot even at light 200 mA load',
