@@ -841,7 +841,7 @@ export const CHAPTER_6_LESSONS: CurriculumLesson[] = [
       {
         id: 'eq-transient-impulse-withstand',
         name: 'IEC 61010 CAT Rating Transient Impulse Voltage Hierarchy',
-        latex: 'V_{\\text{transient}} = \\begin{cases} 4,000\\text{ V} & \\text{CAT II 600V} \\\\ 6,000\\text{ V} & \\text{CAT III 600V} / \\text{CAT II 1000V} \\\\ 8,000\\text{ V} & \\text{CAT IV 600V} / \\text{CAT III 1000V} \\\\ 12,000\\text{ V} & \\text{CAT IV 1000V} \\end{cases}',
+        latex: 'V_{\\text{transient}} = \\begin{cases} 4,000\\text{ V} & \\text{CAT II 600V} / \\text{CAT I 1000V} \\\\ 6,000\\text{ V} & \\text{CAT III 600V} / \\text{CAT II 1000V} \\\\ 8,000\\text{ V} & \\text{CAT IV 600V} / \\text{CAT III 1000V} \\\\ 12,000\\text{ V} & \\text{CAT IV 1000V} \\end{cases}',
         plain: 'CAT_IV_600V = 8000V Transient Withstand; CAT_III_600V = 6000V Transient Withstand',
         variables: [
           { symbol: 'V_{\\text{transient}}', meaning: 'Peak Impulse Test Voltage (1.2/50 µs Surge)', unit: 'Volts Peak (V_peak)' },

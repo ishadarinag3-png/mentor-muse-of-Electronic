@@ -1505,7 +1505,7 @@ export const CHAPTER_4_LESSONS: CurriculumLesson[] = [
       },
     ],
     practicalInterpretation: [
-      'Creepage and Clearance Distances: High-voltage PCB traces require minimum physical spacing (e.g. > 2.5 mm for 400V per IEC 60950/62368). Splitting a high-voltage divider into 4 series SMD resistors provides the physical distance needed to prevent PCB surface arcing.',
+      'Creepage and Clearance Distances: High-voltage PCB traces require minimum physical spacing set by IEC 60664-1, not a single rule of thumb. For 400 V at pollution degree 2, basic-insulation creepage is at least 4.0 mm on standard FR-4 (material group IIIa) — the smaller figures of 2.8 mm (material group II) and 2.0 mm (material group I) apply only to those higher-CTI materials — clearance is at least 3.0 mm for a 4 kV rated impulse voltage, and reinforced insulation doubles the creepage (8.0 mm on FR-4). Splitting a high-voltage divider into 4 series SMD resistors divides the voltage per resistor (100 V each here, inside each part\'s rating); the board layout must still provide the full 400 V creepage and clearance between the high-voltage end of the string and ground or any other node.',
       'Precision Matched Resistor Networks: For differential op-amp circuits requiring > 80 dB CMRR, use monolithic integrated resistor pairs (e.g. LT5400) where both resistors are fabricated on the same silicon die, providing 0.01% matching and < 0.2 ppm/°C tracking (A-grade LT5400 figures: matching ratio ±0.010% at 25 °C and matching drift 0.2 ppm/°C; the B/C grades are looser — check the grade ordered).'
     ],
     measurementProcedure: {

@@ -327,8 +327,8 @@ const DiagramFlagship = () => (
     <circle cx={239} cy={112} r="5" fill="none" stroke="#f8fafc" strokeWidth="2" />
     <Fmt x={210} y={84} size={10} fill="#c084fc">HC14</Fmt>
     <Wire x1={119} y1={120} x2={196} y2={112} stroke="#94a3b8" />
-    <Fmt x={60} y={226} size={10.5} fill="#4ade80" anchor="start">worst case: t+ 6.60 · t− 9.56 ms &gt; bounce 5 ms ✓</Fmt>
-    <Fmt x={60} y={246} size={10.5} fill="#fcd34d" anchor="start">at −20% C corner: 5.28 ms / 7.65 ms — still covers ✓</Fmt>
+    <Fmt x={60} y={226} size={10.5} fill="#4ade80" anchor="start">worst case: t+ 6.59 · t− 9.56 ms &gt; bounce 5 ms ✓</Fmt>
+    <Fmt x={60} y={246} size={10.5} fill="#fcd34d" anchor="start">at −20% C corner: 5.27 ms / 7.65 ms — still covers ✓</Fmt>
     {/* B 595 LEDs */}
     <Fmt x={430} y={68} size={12.5} fill="#4ade80" anchor="start">B · 74HC595 LED ARRAY</Fmt>
     <IcBox x={450} y={92} w={110} h={56} label="74HC595" />
@@ -360,7 +360,7 @@ const DiagramFlagship = () => (
     <Fmt x={60} y={492} size={11.5} fill="#4ade80" anchor="start">1 · Ideal law with the design's own numbers (threshold times / LED current / window)</Fmt>
     <Fmt x={60} y={516} size={11.5} fill="#fcd34d" anchor="start">2 · Real limits at the CORNER (tolerance · per-pin AND package · both window ends)</Fmt>
     <Fmt x={60} y={540} size={11.5} fill="#38bdf8" anchor="start">3 · Verdict with its margin named — never a bare "it works"</Fmt>
-    <FormulaPanel x={70} y={566} w={660} lines={['A: worst-case 6.60 / 9.56 ms vs 5 ms bounce · B: 1 kΩ/LED, 24 mA total · C: 398 ns, 0.62 mA LOW']} />
+    <FormulaPanel x={70} y={566} w={660} lines={['A: worst-case 6.59 / 9.56 ms vs 5 ms bounce · B: 1 kΩ/LED, 24 mA total · C: 398 ns, 0.62 mA LOW']} />
   </svg>
 );
 
