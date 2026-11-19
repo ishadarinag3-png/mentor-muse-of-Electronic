@@ -1,0 +1,7 @@
+# Electronics Engineering Mentor — robots.txt
+# All crawlers are welcome: the course is free and public.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://electronics-engineering-mentor.onrender.com/sitemap.xml
