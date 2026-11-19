@@ -528,7 +528,10 @@ async function main() {
           return {
             groupCount: groups.length,
             firstGroupText: groups.length > 0 ? (groups[0].textContent || '').trim() : '',
-            progress: (document.getElementById('side-panel-progress-count') || {}).textContent || '',
+            // Knight's order (2026-11-18): the drawer's progress window
+            // was removed entirely — the check now asserts its ABSENCE
+            // (it previously asserted the count text '0/85').
+            hasProgressWindow: !!document.getElementById('side-panel-progress-count'),
             hasBooksLink: !!document.getElementById('side-panel-link-books'),
             hasHomeLink: !!document.getElementById('side-panel-link-overview'),
             hasComponentsLink: !!document.getElementById('side-panel-link-components'),
@@ -536,15 +539,15 @@ async function main() {
           };
         });
         record(
-          'side panel: 14 canonical topic groups, no Books & Reference link',
+          'side panel: 14 canonical topic groups, no progress window, no Books & Reference link',
           tree.groupCount === 14 &&
             tree.firstGroupText.includes('Atomic Structure & Charge') &&
-            tree.progress.trim() === '0/85' &&
+            !tree.hasProgressWindow &&
             !tree.hasBooksLink &&
             tree.hasHomeLink &&
             tree.hasComponentsLink &&
             tree.hasCalculatorLink,
-          `groups=${tree.groupCount}, first="${tree.firstGroupText.slice(0, 60)}", progress=${tree.progress.trim()}, booksLink=${tree.hasBooksLink}`
+          `groups=${tree.groupCount}, first="${tree.firstGroupText.slice(0, 60)}", progressWindow=${tree.hasProgressWindow}, booksLink=${tree.hasBooksLink}`
         );
 
         await page.tap('#side-panel-close-btn');
@@ -1035,6 +1038,209 @@ async function main() {
         }
       } catch (err) {
         record(`side panel tree: completed without harness error (${themeName})`, false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2h) Side-panel EXHAUSTIVE tree (Knight's order, 2026-11-18): the
+    // panel lists every lesson chapter in the app in three collapsible
+    // sections — Circuit Theory Course (14 topics · 85 lessons),
+    // Electronics Syllabus (26 folders · 115 lessons), Component Library
+    // (12 chapters · 120 lessons) — with counts computed from the
+    // registries, and the drawer's progress window is gone entirely.
+    // Journeys per theme: sections + counts render (the Syllabus /
+    // Component data arrives via lazy chunks after first open); a
+    // syllabus folder expands and a syllabus-only lesson opens in the
+    // Syllabus lesson modal; a component chapter expands and a lesson
+    // opens in the Component Library.
+    for (const themeName of ['light', 'dark']) {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 393, height: 852, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: themeName }]);
+        const cdp = await page.createCDPSession();
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        });
+        await page.evaluateOnNewDocument(() => {
+          try {
+            localStorage.setItem('elec_app_theme_preference', 'system');
+          } catch { /* storage unavailable — default theme applies */ }
+        });
+        await gotoAndSettle(page, `${base}/`);
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+
+        // Section headers carry registry-computed counts; the Syllabus
+        // and Component counts arrive with their lazy data chunks.
+        await page.waitForFunction(
+          () => {
+            const s = document.getElementById('side-panel-section-syllabus');
+            const c = document.getElementById('side-panel-section-components');
+            return (
+              !!s &&
+              !!c &&
+              (s.textContent || '').includes('26 folders') &&
+              (c.textContent || '').includes('12 chapters')
+            );
+          },
+          { timeout: 30000 }
+        );
+        const sections = await page.evaluate(() => {
+          const txt = (id) => (document.getElementById(id) || {}).textContent || '';
+          return {
+            course: txt('side-panel-section-course'),
+            syllabus: txt('side-panel-section-syllabus'),
+            components: txt('side-panel-section-components'),
+            hasProgressWindow: !!document.getElementById('side-panel-progress-count'),
+          };
+        });
+        const sectionErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          `side panel exhaustive: three sections with registry counts, no progress window (${themeName})`,
+          sections.course.includes('14 topics') &&
+            sections.course.includes('85 lessons') &&
+            sections.syllabus.includes('26 folders') &&
+            sections.syllabus.includes('115 lessons') &&
+            sections.components.includes('12 chapters') &&
+            sections.components.includes('120 lessons') &&
+            !sections.hasProgressWindow &&
+            sectionErrs.length === 0,
+          `course="${sections.course.trim()}", syllabus="${sections.syllabus.trim()}", components="${sections.components.trim()}", progressWindow=${sections.hasProgressWindow}`
+        );
+
+        // Syllabus journey: expand the section, expand Folder 09, open
+        // its I2C lesson (syllabus-only) in the Syllabus lesson modal.
+        await page.evaluate(() => {
+          const s = document.getElementById('side-panel-section-syllabus');
+          if (s) {
+            s.scrollIntoView({ block: 'center' });
+            s.click();
+          }
+        });
+        await new Promise((r) => setTimeout(r, 500));
+        const folderCount = await page.evaluate(
+          () => document.querySelectorAll('[id^="side-panel-sylfolder-"]').length
+        );
+        await page.evaluate(() => {
+          const f = document.getElementById('side-panel-sylfolder-folder-09-microcontrollers');
+          if (f) {
+            f.scrollIntoView({ block: 'center' });
+            f.click();
+          }
+        });
+        await new Promise((r) => setTimeout(r, 500));
+        const sylLessonCount = await page.evaluate(
+          () => document.querySelectorAll('[id^="side-panel-syl-lesson-"]').length
+        );
+        record(
+          `side panel exhaustive: syllabus section lists 26 folders, Folder 09 expands to its 2 lessons (${themeName})`,
+          folderCount === 26 && sylLessonCount === 2,
+          `folders=${folderCount}, folder09Lessons=${sylLessonCount}`
+        );
+        await page.evaluate(() => {
+          const l = document.getElementById('side-panel-syl-lesson-lesson-09-i2c-open-drain');
+          if (l) {
+            l.scrollIntoView({ block: 'center' });
+            l.click();
+          }
+        });
+        await page.waitForFunction(
+          () => !!document.getElementById('syllabus-lesson-modal-container'),
+          { timeout: 30000 }
+        );
+        await new Promise((r) => setTimeout(r, 800));
+        const sylOpened = await page.evaluate(() => ({
+          modal: !!document.getElementById('syllabus-lesson-modal-container'),
+          drawerGone: !document.getElementById('side-panel-drawer'),
+        }));
+        record(
+          `side panel exhaustive: syllabus lesson opens in the Syllabus lesson modal (${themeName})`,
+          sylOpened.modal && sylOpened.drawerGone,
+          `modal=${sylOpened.modal}, drawerGone=${sylOpened.drawerGone}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({
+            path: join(screenshotDir, `smoke-side-panel-exhaustive-syllabus-${themeName}.png`),
+          });
+        }
+        await page.tap('#syllabus-lesson-back-btn');
+        await page.waitForFunction(
+          () => !document.getElementById('syllabus-lesson-modal-container'),
+          { timeout: 15000 }
+        );
+        await new Promise((r) => setTimeout(r, 600));
+
+        // Component journey: reopen, expand the section, expand the
+        // Resistors chapter, open its first lesson in the library.
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        await page.evaluate(() => {
+          const s = document.getElementById('side-panel-section-components');
+          if (s) {
+            s.scrollIntoView({ block: 'center' });
+            s.click();
+          }
+        });
+        await new Promise((r) => setTimeout(r, 500));
+        const catCount = await page.evaluate(
+          () => document.querySelectorAll('[id^="side-panel-compcat-"]').length
+        );
+        await page.evaluate(() => {
+          const c = document.getElementById('side-panel-compcat-comp-cat-01-resistors');
+          if (c) {
+            c.scrollIntoView({ block: 'center' });
+            c.click();
+          }
+        });
+        await new Promise((r) => setTimeout(r, 500));
+        const compLessonCount = await page.evaluate(
+          () => document.querySelectorAll('[id^="side-panel-comp-lesson-"]').length
+        );
+        record(
+          `side panel exhaustive: component section lists 12 chapters, Resistors expands to its 16 lessons (${themeName})`,
+          catCount === 12 && compLessonCount === 16,
+          `chapters=${catCount}, resistorLessons=${compLessonCount}`
+        );
+        await page.evaluate(() => {
+          const l = document.getElementById('side-panel-comp-lesson-comp-res-lesson-01');
+          if (l) {
+            l.scrollIntoView({ block: 'center' });
+            l.click();
+          }
+        });
+        await page.waitForFunction(
+          () => !document.getElementById('side-panel-drawer'),
+          { timeout: 30000 }
+        );
+        await page.waitForFunction(
+          () => (document.body.innerText || '').includes('Lesson 1 of 16'),
+          { timeout: 30000 }
+        );
+        await new Promise((r) => setTimeout(r, 800));
+        const compOpened = await page.evaluate(() => ({
+          hasCompleteToggle: Array.from(document.querySelectorAll('button')).some((b) => {
+            const t = (b.textContent || '').trim();
+            return t === 'Mark Complete' || t === 'Completed';
+          }),
+          drawerGone: !document.getElementById('side-panel-drawer'),
+        }));
+        const compErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          `side panel exhaustive: component lesson opens in the Component Library (${themeName})`,
+          compOpened.hasCompleteToggle && compOpened.drawerGone && compErrs.length === 0,
+          `completeToggle=${compOpened.hasCompleteToggle}, drawerGone=${compOpened.drawerGone}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({
+            path: join(screenshotDir, `smoke-side-panel-exhaustive-components-${themeName}.png`),
+          });
+        }
+      } catch (err) {
+        record(`side panel exhaustive: completed without harness error (${themeName})`, false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
