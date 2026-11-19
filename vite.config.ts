@@ -63,6 +63,14 @@ const katexWoff2OnlyPlugin = {
 };
 
 export default defineConfig({
+  // Build stamp: expose the SAME CURRICULUM_REVISION constant that names the
+  // service-worker cache (`eem-pwa-<revision>` above) to the client bundle, so
+  // the About overlay can display the exact revision of the running build.
+  // One constant, one config evaluation — the stamp can never disagree with
+  // the SW cache name of the same build.
+  define: {
+    __BUILD_REVISION__: JSON.stringify(CURRICULUM_REVISION),
+  },
   plugins: [
     react(),
     tailwindcss(),
