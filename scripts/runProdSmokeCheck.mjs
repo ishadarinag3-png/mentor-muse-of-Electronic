@@ -11,7 +11,7 @@
  *   2b. FA-019 lesson journey: from the Course tab, open a lesson in the
  *      full-screen reader, advance one step, and close back to the list.
  *   2d. Side-panel regression: at phone width the drawer opens fresh,
- *      shows the 14 canonical topic groups (and no Books & Reference
+ *      shows the 15 canonical topic groups (and no Books & Reference
  *      quick link), and — Knight's reported bug — opens AGAIN after a
  *      full lesson journey.
  *   2e. iPhone safe-area regression: with a CDP-emulated 47px top safe
@@ -205,7 +205,7 @@ async function main() {
         const progress = document.getElementById('overview-curriculum-progress');
         return {
           hasProgress:
-            !!progress && /of\s+85\s+lessons completed/.test(progress.textContent || ''),
+            !!progress && /of\s+91\s+lessons completed/.test(progress.textContent || ''),
           hasTracker: !!(
             document.getElementById('daily-lesson-goal-section') ||
             document.getElementById('d3-weekly-goal-barchart-section') ||
@@ -540,8 +540,8 @@ async function main() {
           };
         });
         record(
-          'side panel: 14 canonical topic groups, no progress window, no Books & Reference link',
-          tree.groupCount === 14 &&
+          'side panel: 15 canonical topic groups, no progress window, no Books & Reference link',
+          tree.groupCount === 15 &&
             tree.firstGroupText.includes('Atomic Structure & Charge') &&
             !tree.hasProgressWindow &&
             !tree.hasBooksLink &&
@@ -1045,7 +1045,7 @@ async function main() {
 
     // 2h) Side-panel EXHAUSTIVE tree (Knight's order, 2026-11-18): the
     // panel lists every lesson chapter in the app in three collapsible
-    // sections — Circuit Theory Course (14 topics · 85 lessons),
+    // sections — Circuit Theory Course (15 topics · 91 lessons),
     // Electronics Syllabus (26 folders · 115 lessons), Component Library
     // (12 chapters · 120 lessons) — with counts computed from the
     // registries, and the drawer's progress window is gone entirely.
@@ -1102,8 +1102,8 @@ async function main() {
         const sectionErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
         record(
           `side panel exhaustive: three sections with registry counts, no progress window (${themeName})`,
-          sections.course.includes('14 topics') &&
-            sections.course.includes('85 lessons') &&
+          sections.course.includes('15 topics') &&
+            sections.course.includes('91 lessons') &&
             sections.syllabus.includes('26 folders') &&
             sections.syllabus.includes('115 lessons') &&
             sections.components.includes('12 chapters') &&
@@ -1409,6 +1409,109 @@ async function main() {
         }
       } catch (err) {
         record('mcq tab: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2j) GAP-FILL PHASE 3, Sub-Phase 1 Stage 2 (Arduino integration):
+    // the first Arduino lessons are real course lessons. A deep link
+    // opens the Uno pinout lesson in the reader and its Step 4 renders
+    // the drawn pinout diagram (primary visual); a second deep link
+    // opens the sketch-anatomy lesson and its Step 4 renders the
+    // compile-verified code card. (Additions only — no existing check
+    // was changed for this section.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      const stepBadge = () =>
+        page.evaluate(() => {
+          const c = document.getElementById('full-screen-study-container');
+          if (!c) return null;
+          const badge = Array.from(c.querySelectorAll('span')).find((s) =>
+            /Step \d+ of \d+/.test(s.textContent || '')
+          );
+          return badge ? badge.textContent.trim() : null;
+        });
+      const gotoStep4 = async () => {
+        for (let i = 0; i < 3; i++) {
+          const clicked = await page.evaluate(() => {
+            const btn = document.getElementById('study-next-btn');
+            if (btn && !btn.disabled) { btn.click(); return true; }
+            return false;
+          });
+          if (!clicked) return false;
+          await new Promise((r) => setTimeout(r, 900));
+        }
+        return true;
+      };
+      try {
+        // Pinout lesson: deep link → reader → Step 4 diagram renders.
+        await gotoAndSettle(page, `${base}/?tab=curriculum&lesson=ard-uno-pinout-specs`);
+        try {
+          await page.waitForFunction(
+            () => !!document.getElementById('full-screen-study-container'),
+            { timeout: 30000 }
+          );
+        } catch { /* reader state asserted below */ }
+        await new Promise((r) => setTimeout(r, 1200));
+        const advanced = await gotoStep4();
+        const badge = await stepBadge();
+        const pinoutProbe = await page.evaluate(() => {
+          const c = document.getElementById('full-screen-study-container');
+          if (!c) return { titlePresent: false, benchSvgs: 0 };
+          const panels = Array.from(c.querySelectorAll('.bench-panel'));
+          return {
+            titlePresent: (c.innerText || '').includes('The complete Uno pinout'),
+            benchSvgs: panels.reduce((n, p) => n + p.querySelectorAll('svg').length, 0),
+          };
+        });
+        const pinErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'arduino journey: pinout lesson Step 4 renders the drawn pinout diagram',
+          advanced && badge === 'Step 4 of 6' && pinoutProbe.titlePresent && pinoutProbe.benchSvgs > 0 && pinErrs.length === 0,
+          pinErrs.length > 0
+            ? `page error: ${pinErrs[0].slice(0, 180)}`
+            : `step=${badge}, pinoutTitle=${pinoutProbe.titlePresent}, benchSvgs=${pinoutProbe.benchSvgs}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-arduino-pinout-step4.png') });
+        }
+
+        // Sketch-anatomy lesson: deep link → Step 4 code card renders.
+        errors.length = 0;
+        await gotoAndSettle(page, `${base}/?tab=curriculum&lesson=ard-sketch-anatomy`);
+        try {
+          await page.waitForFunction(
+            () => !!document.getElementById('full-screen-study-container'),
+            { timeout: 30000 }
+          );
+        } catch { /* reader state asserted below */ }
+        await new Promise((r) => setTimeout(r, 1200));
+        const advanced2 = await gotoStep4();
+        const badge2 = await stepBadge();
+        const codeProbe = await page.evaluate(() => {
+          const card = document.getElementById('lesson-code-ard-l05-ex1');
+          return {
+            present: !!card,
+            hasPinMode: !!card && (card.textContent || '').includes('pinMode'),
+          };
+        });
+        const codeErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'arduino journey: sketch-anatomy Step 4 renders the code card',
+          advanced2 && badge2 === 'Step 4 of 6' && codeProbe.present && codeProbe.hasPinMode && codeErrs.length === 0,
+          codeErrs.length > 0
+            ? `page error: ${codeErrs[0].slice(0, 180)}`
+            : `step=${badge2}, codeCard=${codeProbe.present}, pinMode=${codeProbe.hasPinMode}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-arduino-code-step4.png') });
+        }
+      } catch (err) {
+        record('arduino journey: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

@@ -1,3 +1,5 @@
+import type { LessonCodeExample } from './codeExampleTypes';
+
 export type CurriculumLevel = 'LEVEL_1_FOUNDATIONS' | 'LEVEL_2_CIRCUITS' | 'LEVEL_3_ACTIVE_DEVICES' | 'LEVEL_4_SYSTEMS';
 export type DepthClassification = 'FOUNDATION' | 'CORE' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT' | 'LAB' | 'CASE_STUDY' | 'QUICK' | 'STANDARD' | 'DEEP' | 'RESEARCH';
 export type LessonClassification = 'CONTENT_AVAILABLE' | 'CONTENT_GENERATABLE' | 'STRUCTURE_ONLY' | 'SOURCE_REQUIRED' | 'DRAFT' | 'DEPRECATED';
@@ -303,6 +305,8 @@ export interface CurriculumLesson {
   circuitDiagram: StructuredCircuitSchematic;
   /** Visual-First visuals (photos + original SVG diagrams). See LessonVisual. */
   visuals?: LessonVisual[];
+  /** Gap-Fill Phase 3 (Arduino): compile-verified sketch examples, rendered as code cards in the study reader's Mechanism step. See LessonCodeExample in codeExampleTypes.ts. */
+  codeExamples?: LessonCodeExample[];
   circuitAnalysis?: {
     schematic?: StructuredCircuitSchematic;
     meshNodalEquations?: string[];

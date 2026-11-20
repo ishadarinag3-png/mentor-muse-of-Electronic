@@ -1,5 +1,6 @@
 import React from 'react';
 import { FileText, Download } from 'lucide-react';
+import { CURRICULUM_LESSON_INDEX } from '../../lib/curriculum/curriculumIndex';
 
 /**
  * GAP-FILL PHASE 1 (GAP-FILL-PLAN.md §C.3): download card for the generated
@@ -27,7 +28,7 @@ export const NotesDownloadCard: React.FC = () => {
           <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
             The whole Circuit Theory course as printable basic electronics notes — definitions,
             formulas with symbol tables, worked examples and common misconceptions for all
-            85 lessons. Generated from the live course, so the PDF always matches the lessons.
+            {` ${CURRICULUM_LESSON_INDEX.length} lessons`}. Generated from the live course, so the PDF always matches the lessons.
           </p>
         </div>
       </div>

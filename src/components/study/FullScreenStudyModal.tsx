@@ -7,6 +7,7 @@ import {
   Sparkles, 
   BookOpen, 
   Calculator as CalcIcon, 
+  Code2, 
   Cpu, 
   AlertTriangle, 
   HelpCircle, 
@@ -882,6 +883,42 @@ export const FullScreenStudyModal: React.FC<FullScreenStudyModalProps> = ({
 
                 {/* Visual-First: process / mechanism diagrams */}
                 <VisualsBlock lesson={activeLesson} placement="MECHANISM" excludePrimary />
+
+                {/* Code Examples (Arduino sketches — rendered when the lesson carries codeExamples) */}
+                {activeLesson.codeExamples && activeLesson.codeExamples.length > 0 && (
+                  <div className="space-y-6">
+                    {activeLesson.codeExamples.map((ex) => (
+                      <div key={ex.id} id={`lesson-code-${ex.id}`} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+                          <div className="flex items-center gap-2 text-emerald-400 font-bold text-lg sm:text-xl">
+                            <Code2 className="w-5 h-5" />
+                            <span>{ex.title}</span>
+                          </div>
+                          <span className="px-2 py-0.5 text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 rounded-full">
+                            Arduino Uno sketch
+                          </span>
+                        </div>
+                        <p className="text-slate-300 leading-relaxed">
+                          {sanitizeLessonText(ex.explanation)}
+                        </p>
+                        <div className="bg-slate-950 p-4 sm:p-6 rounded-xl border border-slate-800 my-4 overflow-x-auto shadow-inner"><pre className="font-mono text-xs sm:text-sm leading-relaxed text-emerald-300">{ex.code}</pre></div>
+                        {ex.lineNotes && ex.lineNotes.length > 0 && (
+                          <div className="mt-4">
+                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Line by line</p>
+                            <ul className="space-y-2">
+                              {ex.lineNotes.map((ln, lnIdx) => (
+                                <li key={lnIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-200 leading-relaxed flex-wrap">
+                                  <span className="px-2 py-0.5 rounded bg-slate-800 font-mono text-xs text-emerald-300 border border-slate-700 shrink-0">{ln.line}</span>
+                                  <span>{sanitizeLessonText(ln.note)}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Circuit Schematic Card (legacy ASCII — shown only when no primary visual replaces it) */}
                 {!primaryVisual(activeLesson) && (

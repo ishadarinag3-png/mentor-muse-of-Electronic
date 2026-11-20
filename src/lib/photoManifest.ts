@@ -13,6 +13,104 @@ export interface PhotoManifestEntry {
 }
 
 export const PHOTO_MANIFEST: Record<string, PhotoManifestEntry> = {
+  "/photos/ard-l01-uno-connected.jpg": {
+    "width": 1024,
+    "height": 573,
+    "webp": "/photos/ard-l01-uno-connected.webp",
+    "webpWidth": 900,
+    "webpHeight": 504
+  },
+  "/photos/ard-l01-uno-top.jpg": {
+    "width": 1200,
+    "height": 789,
+    "webp": "/photos/ard-l01-uno-top.webp",
+    "webpWidth": 900,
+    "webpHeight": 592
+  },
+  "/photos/ard-l03-clone.jpg": {
+    "width": 1100,
+    "height": 828,
+    "webp": "/photos/ard-l03-clone.webp",
+    "webpWidth": 900,
+    "webpHeight": 677
+  },
+  "/photos/ard-l03-mega.jpg": {
+    "width": 1200,
+    "height": 800,
+    "webp": "/photos/ard-l03-mega.webp",
+    "webpWidth": 900,
+    "webpHeight": 600
+  },
+  "/photos/ard-l03-nano.jpg": {
+    "width": 700,
+    "height": 1637,
+    "webp": "/photos/ard-l03-nano.webp",
+    "webpWidth": 700,
+    "webpHeight": 1637
+  },
+  "/photos/ard-l04-usb-detail.jpg": {
+    "width": 1200,
+    "height": 369,
+    "webp": "/photos/ard-l04-usb-detail.webp",
+    "webpWidth": 900,
+    "webpHeight": 277
+  },
+  "/photos/ard-l05-breadboard-led.jpg": {
+    "width": 850,
+    "height": 1508,
+    "webp": "/photos/ard-l05-breadboard-led.webp",
+    "webpWidth": 850,
+    "webpHeight": 1508
+  },
+  "/photos/ard-l06-traffic-light.jpg": {
+    "width": 1200,
+    "height": 675,
+    "webp": "/photos/ard-l06-traffic-light.webp",
+    "webpWidth": 900,
+    "webpHeight": 506
+  },
+  "/photos/ard-l07-tactile-buttons.jpg": {
+    "width": 960,
+    "height": 387,
+    "webp": "/photos/ard-l07-tactile-buttons.webp",
+    "webpWidth": 900,
+    "webpHeight": 363
+  },
+  "/photos/ard-l08-potentiometer.jpg": {
+    "width": 960,
+    "height": 970,
+    "webp": "/photos/ard-l08-potentiometer.webp",
+    "webpWidth": 900,
+    "webpHeight": 909
+  },
+  "/photos/ard-l09-rgb-led.jpg": {
+    "width": 960,
+    "height": 788,
+    "webp": "/photos/ard-l09-rgb-led.webp",
+    "webpWidth": 900,
+    "webpHeight": 739
+  },
+  "/photos/ard-l11-gl5528.jpg": {
+    "width": 960,
+    "height": 449,
+    "webp": "/photos/ard-l11-gl5528.webp",
+    "webpWidth": 900,
+    "webpHeight": 421
+  },
+  "/photos/ard-l12-dht11-module.jpg": {
+    "width": 960,
+    "height": 1280,
+    "webp": "/photos/ard-l12-dht11-module.webp",
+    "webpWidth": 900,
+    "webpHeight": 1200
+  },
+  "/photos/ard-l12-uno-dht11.jpg": {
+    "width": 960,
+    "height": 915,
+    "webp": "/photos/ard-l12-uno-dht11.webp",
+    "webpWidth": 900,
+    "webpHeight": 858
+  },
   "/photos/ch1-l01-led-bulbs.jpg": {
     "width": 1024,
     "height": 582,
