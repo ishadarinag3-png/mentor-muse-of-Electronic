@@ -226,7 +226,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
     { id: 'LEVEL_1_FOUNDATIONS', label: 'Level 1: Foundations', desc: 'DC circuits, Ohm’s law, passive components' },
     { id: 'LEVEL_2_CIRCUITS', label: 'Level 2: Circuits & Analysis', desc: 'KVL/KCL, Thévenin & Norton, network theorems, RC filters' },
     { id: 'LEVEL_3_ACTIVE_DEVICES', label: 'Level 3: Active & Analog', desc: 'Op-amp amplifiers & negative feedback' },
-    { id: 'LEVEL_4_SYSTEMS', label: 'Level 4: Embedded Systems (Planned)', desc: 'Planned — no lessons published yet' }
+    { id: 'LEVEL_4_SYSTEMS', label: 'Level 4: Embedded Systems', desc: 'Arduino & microcontrollers — the Uno, the IDE, sketches & digital I/O' }
   ];
 
   const allLessons = useMemo(() => CurriculumRegistry.getPublishedLessons(), []);

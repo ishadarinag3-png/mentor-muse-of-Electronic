@@ -162,6 +162,11 @@ import {
   GanHemtDiagram, GanBandDiagram, PowerTreeDiagram, PowerEfficiencyDiagram,
   ProbeGroundingDiagram, ProbeResonanceDiagram,
 } from './syllabusDiagramsF22to26';
+import { UnoTourDiagram, ThreeLayersProcess } from './arduinoDiagramsA';
+import { UnoPinoutDiagram, PowerTreeDiagram as ArduinoPowerTreeDiagram, BoardCompareDiagram } from './arduinoDiagramsB';
+import { IdeMapDiagram, UploadFlowProcess } from './arduinoDiagramsC';
+import { SketchFlowProcess, LedWiringDiagram } from './arduinoDiagramsD';
+import { ChaseWiringDiagram, SosTimingProcess } from './arduinoDiagramsE';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -418,4 +423,15 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'syl-f25-p-power-efficiency': PowerEfficiencyDiagram,
   'syl-f26-d-probe-grounding': ProbeGroundingDiagram,
   'syl-f26-p-probe-resonance': ProbeResonanceDiagram,
+  'ard-d-uno-tour': UnoTourDiagram,
+  'ard-p-three-layers': ThreeLayersProcess,
+  'ard-d-uno-pinout': UnoPinoutDiagram,
+  'ard-d-power-tree': ArduinoPowerTreeDiagram,
+  'ard-d-board-compare': BoardCompareDiagram,
+  'ard-d-ide-map': IdeMapDiagram,
+  'ard-p-upload-flow': UploadFlowProcess,
+  'ard-p-sketch-flow': SketchFlowProcess,
+  'ard-d-led-wiring': LedWiringDiagram,
+  'ard-d-chase-wiring': ChaseWiringDiagram,
+  'ard-p-sos-timing': SosTimingProcess,
 };

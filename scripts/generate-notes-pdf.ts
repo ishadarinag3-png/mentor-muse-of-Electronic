@@ -757,7 +757,7 @@ async function main(): Promise<void> {
   const doc = await PDFDocument.create();
   doc.setTitle('Basic Electronics Notes — Electronics Engineering Mentor');
   doc.setAuthor('Electronics Engineering Mentor');
-  doc.setSubject('Circuit theory notes generated from the 85-lesson Electronics Engineering Mentor course: definitions, formulas with symbol tables, worked examples and common misconceptions.');
+  doc.setSubject(`Circuit theory notes generated from the ${lessons.length}-lesson Electronics Engineering Mentor course: definitions, formulas with symbol tables, worked examples and common misconceptions.`);
   doc.setKeywords(['basic electronics notes pdf', 'circuit theory', "Ohm's law", 'voltage divider', 'electronics notes']);
   doc.setCreator('Electronics Engineering Mentor — generate-notes-pdf');
 
@@ -822,7 +822,7 @@ async function main(): Promise<void> {
   w.page.drawText('ABOUT THESE NOTES', { x: MARGIN, y: w.y - 11, size: 11, font: fonts.bold, color: COPPER });
   w.y -= 24;
   w.para(
-    'Basic Electronics Notes is generated from the Electronics Engineering Mentor course (Circuit Theory, 85 lessons) every time the app is built. If a lesson is corrected, the next build of these notes carries the correction — the file you are reading can never drift from the course it summarises.',
+    `Basic Electronics Notes is generated from the Electronics Engineering Mentor course (Circuit Theory, ${lessons.length} lessons) every time the app is built. If a lesson is corrected, the next build of these notes carries the correction — the file you are reading can never drift from the course it summarises.`,
     { gapAfter: 6 }
   );
   w.para(

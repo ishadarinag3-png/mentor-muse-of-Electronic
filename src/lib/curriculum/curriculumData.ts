@@ -6,6 +6,7 @@ import { CHAPTER_4_LESSONS } from './stage0/chapter4_resistors';
 import { CHAPTER_5_LESSONS } from './stage0/chapter5_ohms_law';
 import { CHAPTER_6_LESSONS } from './stage0/chapter6_measurement';
 import { CHAPTER_7_LESSONS } from './stage0/chapter7_labs';
+import { CHAPTER_13_LESSONS } from './stage0/chapter13_arduino';
 
 const FOUNDATIONAL_TOPIC_LESSONS: CurriculumLesson[] = [
   {
@@ -802,7 +803,8 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
   ...CHAPTER_5_LESSONS,
   ...CHAPTER_6_LESSONS,
   ...CHAPTER_7_LESSONS,
-  ...FOUNDATIONAL_TOPIC_LESSONS
+  ...FOUNDATIONAL_TOPIC_LESSONS,
+  ...CHAPTER_13_LESSONS
 ];
 
 export function getLessonById(id: string): CurriculumLesson | undefined {
