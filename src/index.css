@@ -95,6 +95,7 @@
     --signal-research: #a21caf;
     --signal-calculator: #1d4ed8;
     --signal-workbench: #0369a1;
+    --signal-mcq: #0e7490;
 
     color-scheme: light;
   }
@@ -175,6 +176,7 @@
     --signal-research: #e879f9;
     --signal-calculator: #60a5fa;
     --signal-workbench: #38bdf8;
+    --signal-mcq: #22d3ee;
 
     color-scheme: dark;
   }
@@ -255,6 +257,7 @@
     --signal-research: #e879f9;
     --signal-calculator: #60a5fa;
     --signal-workbench: #38bdf8;
+    --signal-mcq: #22d3ee;
 
     color-scheme: dark;
   }

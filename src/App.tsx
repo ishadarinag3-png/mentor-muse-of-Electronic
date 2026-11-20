@@ -35,6 +35,9 @@ const MentorSection = React.lazy(() =>
 const ResearchSection = React.lazy(() =>
   import('./components/research/ResearchSection').then(m => ({ default: m.ResearchSection }))
 );
+const McqSection = React.lazy(() =>
+  import('./components/mcq/McqSection').then(m => ({ default: m.McqSection }))
+);
 
 // Lazy-loaded Full-screen & Secondary Modals (Deferred until opened)
 const FullScreenStudyModal = React.lazy(() =>
@@ -232,7 +235,8 @@ const VALID_TABS: readonly NavigationTab[] = [
   'calculator',
   'workbench',
   'research',
-  'mentor'
+  'mentor',
+  'mcq'
 ];
 
 interface BrowserNavState {
@@ -1414,6 +1418,11 @@ export const App: React.FC = () => {
           label: 'AI Engineering Mentor',
           icon: 'mentor',
           summary: 'Context-Grounded Tutoring'
+        },
+        mcq: {
+          label: 'MCQ & Viva',
+          icon: 'module',
+          summary: 'Chapterwise MCQ Practice & Answer Keys'
         }
       };
 
@@ -1724,6 +1733,10 @@ export const App: React.FC = () => {
                   onOpenCalculatorFormula={handleOpenCalculatorFormula}
                   onOpenWorkbenchPreset={handleOpenWorkbenchPreset}
                 />
+              )}
+
+              {activeTab === 'mcq' && (
+                <McqSection />
               )}
             </Suspense>
           </SectionErrorBoundary>

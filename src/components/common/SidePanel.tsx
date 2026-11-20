@@ -17,7 +17,8 @@ import {
   LogOut,
   User as UserIcon,
   HardDrive,
-  Settings as SettingsIcon
+  Settings as SettingsIcon,
+  ListChecks
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
 import { BUILD_REVISION } from '../../lib/buildInfo';
@@ -108,7 +109,8 @@ const THEME_TOGGLE_OPTIONS: { id: ThemePreference; label: string; icon: DrawerIc
 const QUICK_LINKS: { id: NavigationTab; label: string; icon: DrawerIcon }[] = [
   { id: 'overview', label: 'Home', icon: Home },
   { id: 'components', label: 'Component Library', icon: Cpu },
-  { id: 'calculator', label: 'Calculators', icon: Calculator }
+  { id: 'calculator', label: 'Calculators', icon: Calculator },
+  { id: 'mcq', label: 'MCQ & Viva', icon: ListChecks }
 ];
 
 /**

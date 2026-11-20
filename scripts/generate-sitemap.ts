@@ -33,7 +33,7 @@ import { ALL_SYLLABUS_FOLDERS } from '../src/lib/syllabus/syllabusRegistry';
 const SITE_ORIGIN = 'https://electronics-engineering-mentor.onrender.com';
 const OUT_PATH = join(dirname(fileURLToPath(import.meta.url)), '../public/sitemap.xml');
 
-// The eight non-overview tabs, exactly as VALID_TABS in App.tsx (overview is
+// The nine non-overview tabs, exactly as VALID_TABS in App.tsx (overview is
 // the home URL itself — buildNavUrl never emits ?tab=overview).
 const TAB_IDS = [
   'curriculum',
@@ -44,6 +44,7 @@ const TAB_IDS = [
   'workbench',
   'research',
   'mentor',
+  'mcq',
 ] as const;
 
 function xmlEscape(s: string): string {
