@@ -3,8 +3,11 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
+  Eye,
   HelpCircle,
+  Layers,
   ListChecks,
   Loader2,
   RefreshCw,
@@ -12,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { loadMcqBank, type McqBank, type McqQuestion, type McqSet } from '../../lib/mcq/mcqAdapter';
+import { buildVivaSets, type VivaSet } from '../../lib/mcq/vivaData';
 import { MathTextRenderer } from '../common/MathRenderer';
 import { sanitizeLessonText } from '../../lib/curriculum/validationEngine';
 
@@ -22,6 +26,12 @@ import { sanitizeLessonText } from '../../lib/curriculum/validationEngine';
 const MCQ_SESSION_KEY = 'eem-mcq-session-v1';
 
 type McqMode = 'practice' | 'key';
+
+// GAP-FILL PHASE 2B: viva views — 'flash' is the self-test flashcard
+// (question shown, tap to reveal the model answer), 'read' lists the
+// chapter's Q&A like notes. Viva state is in-memory only: nothing
+// about viva usage is recorded anywhere.
+type VivaView = 'flash' | 'read';
 
 interface McqSessionState {
   setId: string;
@@ -79,10 +89,17 @@ export const McqSection: React.FC = () => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showHint, setShowHint] = useState(false);
 
+  const [vivaSets, setVivaSets] = useState<VivaSet[] | null>(null);
+  const [activeVivaSetId, setActiveVivaSetId] = useState<string | null>(null);
+  const [vivaView, setVivaView] = useState<VivaView>('flash');
+  const [vivaIndex, setVivaIndex] = useState(0);
+  const [vivaRevealed, setVivaRevealed] = useState(false);
+
   const restoredRef = useRef(false);
   const pickerHeadingRef = useRef<HTMLHeadingElement>(null);
   const runnerHeadingRef = useRef<HTMLHeadingElement>(null);
   const keyHeadingRef = useRef<HTMLHeadingElement>(null);
+  const vivaHeadingRef = useRef<HTMLHeadingElement>(null);
 
   // Load the aggregated bank (dynamic imports inside the adapter keep
   // the registries in their lazy chunks).
@@ -100,6 +117,24 @@ export const McqSection: React.FC = () => {
       cancelled = true;
     };
   }, [loadAttempt]);
+
+  // Load the viva sets: the authored Q&A data is grouped through
+  // CANONICAL_CHAPTERS (dynamic import, same as the bank load, so the
+  // curriculum registry stays in its lazy chunk). A failure simply
+  // leaves the viva section unrendered — the MCQ bank is unaffected.
+  useEffect(() => {
+    let cancelled = false;
+    import('../../lib/curriculum/curriculumRegistry')
+      .then((reg) => {
+        if (!cancelled) setVivaSets(buildVivaSets(reg.CANONICAL_CHAPTERS));
+      })
+      .catch(() => {
+        if (!cancelled) setVivaSets([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Restore the session state once the bank is available; a stored
   // setId that no longer exists (or corrupt data) is ignored.
@@ -142,22 +177,35 @@ export const McqSection: React.FC = () => {
     [bank, activeSetId]
   );
 
+  const activeVivaSet = useMemo(
+    () => (vivaSets && activeVivaSetId ? vivaSets.find((s) => s.id === activeVivaSetId) || null : null),
+    [vivaSets, activeVivaSetId]
+  );
+
   // Move focus to the current view's heading whenever the view changes.
   useEffect(() => {
     if (!bank || !restoredRef.current) return;
-    const target = !activeSetId
-      ? pickerHeadingRef.current
-      : mode === 'practice'
-        ? runnerHeadingRef.current
-        : keyHeadingRef.current;
+    const target = activeVivaSetId
+      ? vivaHeadingRef.current
+      : !activeSetId
+        ? pickerHeadingRef.current
+        : mode === 'practice'
+          ? runnerHeadingRef.current
+          : keyHeadingRef.current;
     target?.focus();
-  }, [bank, activeSetId, mode]);
+  }, [bank, activeSetId, mode, activeVivaSetId, vivaView]);
 
   useEffect(() => {
     setShowHint(false);
   }, [currentIndex, activeSetId, mode]);
 
+  // A fresh flashcard always starts unrevealed.
+  useEffect(() => {
+    setVivaRevealed(false);
+  }, [vivaIndex, activeVivaSetId, vivaView]);
+
   const openPractice = (set: McqSet) => {
+    setActiveVivaSetId(null);
     setActiveSetId(set.id);
     setMode('practice');
     setCurrentIndex(0);
@@ -165,8 +213,29 @@ export const McqSection: React.FC = () => {
   };
 
   const openAnswerKey = (set: McqSet) => {
+    setActiveVivaSetId(null);
     setActiveSetId(set.id);
     setMode('key');
+  };
+
+  const openVivaFlashcards = (set: VivaSet) => {
+    setActiveSetId(null);
+    setActiveVivaSetId(set.id);
+    setVivaView('flash');
+    setVivaIndex(0);
+    setVivaRevealed(false);
+  };
+
+  const openVivaRead = (set: VivaSet) => {
+    setActiveSetId(null);
+    setActiveVivaSetId(set.id);
+    setVivaView('read');
+  };
+
+  const backFromViva = () => {
+    setActiveVivaSetId(null);
+    setVivaIndex(0);
+    setVivaRevealed(false);
   };
 
   const backToSets = () => {
@@ -229,6 +298,8 @@ export const McqSection: React.FC = () => {
     syllabus: bank.sets.filter((s) => s.surface === 'syllabus').reduce((n, s) => n + s.questions.length, 0),
     components: bank.sets.filter((s) => s.surface === 'components').reduce((n, s) => n + s.questions.length, 0),
   };
+
+  const vivaTotal = vivaSets ? vivaSets.reduce((n, s) => n + s.questions.length, 0) : 0;
 
   /* ------------------------------ ANSWER KEY ------------------------------ */
   if (activeSet && mode === 'key') {
@@ -499,6 +570,182 @@ export const McqSection: React.FC = () => {
     );
   }
 
+  /* ---------------------------- VIVA FLASHCARDS ---------------------------- */
+  if (activeVivaSet && !activeSet && vivaView === 'flash') {
+    const total = activeVivaSet.questions.length;
+    const idx = Math.min(vivaIndex, total - 1);
+    const item = activeVivaSet.questions[idx];
+    return (
+      <div className="space-y-6 sm:space-y-8 pb-12">
+        <button
+          type="button"
+          id="viva-back-to-sets"
+          onClick={backFromViva}
+          className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to sets</span>
+        </button>
+
+        <div id="viva-flashcard" className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+              Viva flashcard {idx + 1} of {total}
+            </span>
+            <span className="px-2 py-0.5 text-[11px] font-bold bg-slate-800 border border-slate-700 rounded-full text-slate-300">
+              Self-test
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <h2 ref={vivaHeadingRef} tabIndex={-1} className="text-xl sm:text-2xl font-bold font-serif text-white tracking-tight outline-none">
+              Viva — {activeVivaSet.title}
+            </h2>
+            <p className="text-xs text-slate-400">
+              Say your answer aloud first — then reveal the model answer and compare.
+            </p>
+          </div>
+
+          <p data-viva-question className="text-lg sm:text-xl font-medium text-white leading-relaxed">
+            <MathTextRenderer text={sanitizeLessonText(item.question)} />
+          </p>
+
+          {!vivaRevealed ? (
+            <button
+              type="button"
+              id="viva-reveal-btn"
+              data-viva-reveal
+              onClick={() => setVivaRevealed(true)}
+              className="w-full px-4 py-3 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Reveal model answer</span>
+            </button>
+          ) : (
+            <div id="viva-answer" data-viva-answer className="p-4 sm:p-5 rounded-xl bg-slate-950/70 border border-amber-500/30 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Model answer</p>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                <MathTextRenderer text={sanitizeLessonText(item.answer)} />
+              </p>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setVivaIndex((i) => Math.max(0, i - 1))}
+              disabled={idx === 0}
+              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Previous</span>
+            </button>
+            <span className="text-xs text-slate-400">
+              Card {idx + 1} of {total}
+            </span>
+            <button
+              type="button"
+              onClick={() => setVivaIndex((i) => Math.min(total - 1, i + 1))}
+              disabled={idx === total - 1}
+              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+            >
+              <span>Next</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setVivaView('read')}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Read all Q&amp;A instead</span>
+          </button>
+          <button
+            type="button"
+            id="viva-back-to-sets"
+            onClick={backFromViva}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to sets</span>
+          </button>
+        </div>
+
+        <p className="text-xs text-slate-500 px-1">
+          Every model answer is written from this chapter&apos;s own lessons in the Circuit Theory Course.
+        </p>
+      </div>
+    );
+  }
+
+  /* ------------------------------ VIVA READ ------------------------------ */
+  if (activeVivaSet && !activeSet && vivaView === 'read') {
+    return (
+      <div className="space-y-6 sm:space-y-8 pb-12">
+        <button
+          type="button"
+          id="viva-back-to-sets"
+          onClick={backFromViva}
+          className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to sets</span>
+        </button>
+
+        <div className="space-y-2">
+          <h2 ref={vivaHeadingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-bold font-serif text-white tracking-tight outline-none">
+            Viva Questions — {activeVivaSet.title}
+          </h2>
+          <p className="text-sm text-slate-400">
+            {activeVivaSet.questions.length} questions with model answers, written from the chapter&apos;s own lessons
+          </p>
+        </div>
+
+        <div id="viva-read-list" className="space-y-4">
+          {activeVivaSet.questions.map((item, qIdx) => (
+            <div key={item.id} data-viva-read-item className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm">
+              <p className="text-base sm:text-lg font-medium text-white">
+                <span className="text-amber-300 font-bold mr-2">Q{qIdx + 1}.</span>
+                <MathTextRenderer text={sanitizeLessonText(item.question)} />
+              </p>
+              <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-sm sm:text-base text-slate-300 leading-relaxed">
+                <MathTextRenderer text={sanitizeLessonText(item.answer)} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setVivaView('flash');
+              setVivaIndex(0);
+              setVivaRevealed(false);
+            }}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+          >
+            <Layers className="w-4 h-4" />
+            <span>Practise as flashcards</span>
+          </button>
+          <button
+            type="button"
+            id="viva-back-to-sets"
+            onClick={backFromViva}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to sets</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   /* ------------------------------ SET PICKER ------------------------------ */
   return (
     <div className="space-y-6 sm:space-y-8 pb-12">
@@ -525,9 +772,17 @@ export const McqSection: React.FC = () => {
             lesson&apos;s practice questions or quiz bank, and every key was independently checked during
             the course&apos;s content audit.
           </p>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Viva Q&amp;A sets are in preparation and will join this section soon.
-          </p>
+          {vivaSets && vivaSets.length > 0 ? (
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Plus <span id="viva-total-count" className="font-bold text-white">{vivaTotal}</span> viva
+              questions with model answers across the {vivaSets.length} course chapters — in the Viva
+              section below, as flashcards for self-testing or a readable Q&amp;A list.
+            </p>
+          ) : (
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Viva Q&amp;A sets are in preparation and will join this section soon.
+            </p>
+          )}
           <p className="text-xs text-slate-500 leading-relaxed">
             Practice answers are kept only for the current browser session and are not saved to course progress.
           </p>
@@ -545,6 +800,12 @@ export const McqSection: React.FC = () => {
             <div className="text-lg font-bold text-violet-300 font-mono">{surfaceCounts.components}</div>
             <div className="text-[11px] text-slate-400 font-medium uppercase">Component MCQ</div>
           </div>
+          {vivaSets && vivaSets.length > 0 && (
+            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-w-[90px]">
+              <div className="text-lg font-bold text-amber-300 font-mono">{vivaTotal}</div>
+              <div className="text-[11px] text-slate-400 font-medium uppercase">Viva Q&amp;A</div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -594,6 +855,54 @@ export const McqSection: React.FC = () => {
           );
         })}
       </div>
+
+      {/* VIVA SETS */}
+      {vivaSets && vivaSets.length > 0 && (
+        <section id="mcq-group-viva" className="space-y-3">
+          <h2 className="text-lg sm:text-xl font-bold font-serif text-white tracking-tight">
+            Viva Questions — Circuit Theory Course chapters
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-3xl">
+            Short oral-exam questions of the kind asked in electronics lab vivas, each with a model
+            answer written from that chapter&apos;s own lessons. Test yourself with flashcards — say
+            the answer aloud, then reveal it — or read the full Q&amp;A list like notes.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {vivaSets.map((set) => (
+              <div key={set.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+                <div className="space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                    Viva Questions — {set.title}
+                  </h3>
+                  <p className="text-xs text-slate-400">{set.questions.length} questions</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    id={`viva-flash-${set.id}`}
+                    data-viva-flash
+                    onClick={() => openVivaFlashcards(set)}
+                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <Layers className="w-4 h-4" />
+                    <span>Flashcards</span>
+                  </button>
+                  <button
+                    type="button"
+                    id={`viva-read-${set.id}`}
+                    data-viva-read
+                    onClick={() => openVivaRead(set)}
+                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Read Q&amp;A</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

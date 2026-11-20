@@ -1246,11 +1246,14 @@ async function main() {
       await ctx.close();
     }
 
-    // 2i) MCQ & Viva tab (GAP-FILL PHASE 2A): the aggregated MCQ bank
-    // renders its set picker with all three source groups and the
+    // 2i) MCQ & Viva tab (GAP-FILL PHASE 2A + 2B): the aggregated MCQ
+    // bank renders its set picker with all three source groups and the
     // runtime-computed total, Practice mode gives instant feedback on
-    // answering, and Answer Key mode lists questions with their answers
-    // — all at phone width, with zero page errors throughout.
+    // answering, and Answer Key mode lists questions with their answers.
+    // The viva section (2B) renders one flashcard set and one read set
+    // per course chapter; a flashcard hides its model answer until the
+    // reveal tap, and Read mode lists the chapter's full Q&A.
+    // All at phone width, with zero page errors throughout.
     {
       const ctx = await browser.createBrowserContext();
       const page = await ctx.newPage();
@@ -1263,6 +1266,7 @@ async function main() {
         await new Promise((r) => setTimeout(r, 800));
         const picker = await page.evaluate(() => {
           const totalEl = document.getElementById('mcq-total-count');
+          const vivaTotalEl = document.getElementById('viva-total-count');
           return {
             totalText: totalEl ? (totalEl.textContent || '').trim() : '',
             hasCourse: !!document.getElementById('mcq-group-course'),
@@ -1270,6 +1274,10 @@ async function main() {
             hasComponents: !!document.getElementById('mcq-group-components'),
             practiceCount: document.querySelectorAll('[data-mcq-practice]').length,
             answerKeyCount: document.querySelectorAll('[data-mcq-answerkey]').length,
+            hasViva: !!document.getElementById('mcq-group-viva'),
+            vivaTotalText: vivaTotalEl ? (vivaTotalEl.textContent || '').trim() : '',
+            vivaFlashCount: document.querySelectorAll('[data-viva-flash]').length,
+            vivaReadCount: document.querySelectorAll('[data-viva-read]').length,
           };
         });
         const pickerErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
@@ -1285,6 +1293,20 @@ async function main() {
           pickerErrs.length > 0
             ? `page error: ${pickerErrs[0].slice(0, 180)}`
             : `total="${picker.totalText}", groups course=${picker.hasCourse} syllabus=${picker.hasSyllabus} components=${picker.hasComponents}, practiceButtons=${picker.practiceCount}, answerKeyButtons=${picker.answerKeyCount}`
+        );
+        // GAP-FILL PHASE 2B: the picker also carries the viva section —
+        // one flashcard set and one read set per course chapter, with a
+        // runtime-computed viva total.
+        record(
+          'mcq tab: viva section renders chapterwise sets',
+          picker.hasViva &&
+            /\d+/.test(picker.vivaTotalText) &&
+            picker.vivaFlashCount >= 9 &&
+            picker.vivaReadCount >= 9 &&
+            pickerErrs.length === 0,
+          pickerErrs.length > 0
+            ? `page error: ${pickerErrs[0].slice(0, 180)}`
+            : `viva group=${picker.hasViva}, vivaTotal="${picker.vivaTotalText}", flashButtons=${picker.vivaFlashCount}, readButtons=${picker.vivaReadCount}`
         );
 
         // Practice: open the first set, answer the first question.
@@ -1326,6 +1348,64 @@ async function main() {
         );
         if (screenshotDir) {
           await page.screenshot({ path: join(screenshotDir, 'smoke-mcq-answer-key.png') });
+        }
+
+        // Viva flashcards (PHASE 2B): back to the picker, open the first
+        // viva set as flashcards — the model answer must NOT be visible
+        // before the reveal — then reveal it.
+        await page.click('#mcq-back-to-sets');
+        await page.waitForSelector('#mcq-set-list', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        await page.click('[data-viva-flash]');
+        await page.waitForSelector('#viva-flashcard', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        const beforeReveal = await page.evaluate(() => ({
+          answerPresent: !!document.getElementById('viva-answer'),
+          questionLen: (document.querySelector('[data-viva-question]')?.textContent || '').trim().length,
+        }));
+        await page.click('[data-viva-reveal]');
+        await page.waitForSelector('#viva-answer', { timeout: 15000 });
+        const afterReveal = await page.evaluate(() => {
+          const a = document.getElementById('viva-answer');
+          return { present: !!a, textLen: a ? (a.textContent || '').trim().length : 0 };
+        });
+        const vivaFlashErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'viva flashcards: question first, answer revealed on tap',
+          !beforeReveal.answerPresent &&
+            beforeReveal.questionLen > 0 &&
+            afterReveal.present &&
+            afterReveal.textLen > 0 &&
+            vivaFlashErrs.length === 0,
+          vivaFlashErrs.length > 0
+            ? `page error: ${vivaFlashErrs[0].slice(0, 180)}`
+            : `answerBeforeReveal=${beforeReveal.answerPresent}, question=${beforeReveal.questionLen} chars, answerAfterReveal=${afterReveal.textLen} chars`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-viva-flashcard.png') });
+        }
+
+        // Viva read view: back to the picker, open the first viva set
+        // in Read mode — the full Q&A list renders like notes.
+        await page.click('#viva-back-to-sets');
+        await page.waitForSelector('#mcq-set-list', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        await page.click('[data-viva-read]');
+        await page.waitForSelector('#viva-read-list', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        const readProbe = await page.evaluate(() => ({
+          itemCount: document.querySelectorAll('[data-viva-read-item]').length,
+        }));
+        const vivaReadErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'viva read view: lists the chapter Q&A like notes',
+          readProbe.itemCount >= 8 && vivaReadErrs.length === 0,
+          vivaReadErrs.length > 0
+            ? `page error: ${vivaReadErrs[0].slice(0, 180)}`
+            : `read items=${readProbe.itemCount}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-viva-read.png') });
         }
       } catch (err) {
         record('mcq tab: completed without harness error', false, String(err).slice(0, 180));
