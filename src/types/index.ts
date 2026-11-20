@@ -7,7 +7,8 @@ export type NavigationTab =
   | 'research'
   | 'calculator' 
   | 'workbench' 
-  | 'books';
+  | 'books'
+  | 'mcq';
 
 export type UserLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 

@@ -30,7 +30,8 @@ import {
   Sun,
   Shield,
   Monitor,
-  Lock
+  Lock,
+  ListChecks
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
 import { useNetwork } from './NetworkProvider';
@@ -341,6 +342,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'curriculum', label: 'Circuit Theory Course', icon: GraduationCap },
     { id: 'components', label: 'Component Library', icon: Sliders },
     { id: 'books', label: 'Books', icon: Library },
+    { id: 'mcq', label: 'MCQ & Viva', icon: ListChecks },
     { id: 'mentor', label: 'AI Mentor', icon: MessageSquare },
     { id: 'research', label: 'Research', icon: Microscope },
     { id: 'calculator', label: 'Calculator', icon: Calculator },

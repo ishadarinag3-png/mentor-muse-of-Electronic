@@ -255,6 +255,7 @@ async function main() {
         'Circuit Theory Course',
         'Component Library',
         'Books',
+        'MCQ & Viva',
         'AI Mentor',
         'Research',
         'Calculator',
@@ -1241,6 +1242,93 @@ async function main() {
         }
       } catch (err) {
         record(`side panel exhaustive: completed without harness error (${themeName})`, false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2i) MCQ & Viva tab (GAP-FILL PHASE 2A): the aggregated MCQ bank
+    // renders its set picker with all three source groups and the
+    // runtime-computed total, Practice mode gives instant feedback on
+    // answering, and Answer Key mode lists questions with their answers
+    // — all at phone width, with zero page errors throughout.
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        await gotoAndSettle(page, `${base}/?tab=mcq`);
+        await page.waitForSelector('#mcq-set-list', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 800));
+        const picker = await page.evaluate(() => {
+          const totalEl = document.getElementById('mcq-total-count');
+          return {
+            totalText: totalEl ? (totalEl.textContent || '').trim() : '',
+            hasCourse: !!document.getElementById('mcq-group-course'),
+            hasSyllabus: !!document.getElementById('mcq-group-syllabus'),
+            hasComponents: !!document.getElementById('mcq-group-components'),
+            practiceCount: document.querySelectorAll('[data-mcq-practice]').length,
+            answerKeyCount: document.querySelectorAll('[data-mcq-answerkey]').length,
+          };
+        });
+        const pickerErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'mcq tab: set picker renders all three groups',
+          /\d+/.test(picker.totalText) &&
+            picker.hasCourse &&
+            picker.hasSyllabus &&
+            picker.hasComponents &&
+            picker.practiceCount > 0 &&
+            picker.answerKeyCount > 0 &&
+            pickerErrs.length === 0,
+          pickerErrs.length > 0
+            ? `page error: ${pickerErrs[0].slice(0, 180)}`
+            : `total="${picker.totalText}", groups course=${picker.hasCourse} syllabus=${picker.hasSyllabus} components=${picker.hasComponents}, practiceButtons=${picker.practiceCount}, answerKeyButtons=${picker.answerKeyCount}`
+        );
+
+        // Practice: open the first set, answer the first question.
+        await page.click('[data-mcq-practice]');
+        await page.waitForSelector('#mcq-question-card', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        await page.click('[data-mcq-option]');
+        await page.waitForSelector('#mcq-feedback', { timeout: 15000 });
+        const feedback = await page.evaluate(() => {
+          const fb = document.getElementById('mcq-feedback');
+          return { present: !!fb, textLen: fb ? (fb.textContent || '').trim().length : 0 };
+        });
+        const practiceErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'mcq practice: answering shows instant feedback',
+          feedback.present && feedback.textLen > 0 && practiceErrs.length === 0,
+          practiceErrs.length > 0
+            ? `page error: ${practiceErrs[0].slice(0, 180)}`
+            : `feedback present=${feedback.present}, text=${feedback.textLen} chars`
+        );
+
+        // Back to the picker, then open the first Answer Key.
+        await page.click('#mcq-back-to-sets');
+        await page.waitForSelector('#mcq-set-list', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        await page.click('[data-mcq-answerkey]');
+        await page.waitForSelector('#mcq-answer-key', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 500));
+        const keyProbe = await page.evaluate(() => ({
+          itemCount: document.querySelectorAll('[data-mcq-key-item]').length,
+        }));
+        const keyErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'mcq answer key: lists questions with answers',
+          keyProbe.itemCount >= 1 && keyErrs.length === 0,
+          keyErrs.length > 0
+            ? `page error: ${keyErrs[0].slice(0, 180)}`
+            : `key items=${keyProbe.itemCount}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-mcq-answer-key.png') });
+        }
+      } catch (err) {
+        record('mcq tab: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
