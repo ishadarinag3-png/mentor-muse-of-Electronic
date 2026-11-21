@@ -19,6 +19,11 @@
  *   9. release-1 PDF scripts/runRelease1PdfTests.ts   (FA-055, fixture fixed)
  *  10. verifyRelease scripts/verifyRelease2_1Final.ts (needs dist/; the PDF
  *      suite builds it if missing, and `npm run test:smoke` also builds)
+ *  11. paid entitlements scripts/runPaidEntitlementsTests.ts (Paid Course
+ *      Phase T1: entitlement store/grant seam, real-server HTTP proofs —
+ *      unentitled 403 / entitled 200 / admin grant path — and the grep
+ *      proof that the fixture paid body is absent from dist/. Runs last
+ *      because it needs the built dist/ + dist-server/.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -44,6 +49,7 @@ const suites = [
   { name: 'book phase 5a sync (FA-055)', cmd: tsx, args: ['scripts/runBookPhase5aTests.ts'] },
   { name: 'release-1 PDF (FA-055)', cmd: tsx, args: ['scripts/runRelease1PdfTests.ts'] },
   { name: 'verifyRelease', cmd: tsx, args: ['scripts/verifyRelease2_1Final.ts'] },
+  { name: 'paid entitlements (T1)', cmd: tsx, args: ['scripts/runPaidEntitlementsTests.ts'] },
 ];
 
 const results = [];

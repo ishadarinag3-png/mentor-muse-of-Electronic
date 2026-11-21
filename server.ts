@@ -35,6 +35,7 @@ import {
   saveUserStudyState,
   upsertDocumentMetadata
 } from './src/db/users.ts';
+import { registerPaidRoutes } from './src/lib/paid/paidRoutes.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -186,6 +187,12 @@ app.put('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Resp
     });
   }
 });
+
+// Paid Course Phase T1 (PAID-COURSE-PLAN.md §4.2): entitlement-checked paid
+// lesson delivery + manual admin grant/revoke. Paid lesson bodies are
+// served only from src/lib/paid/paidLessons.ts via these routes — they are
+// never part of the public client bundle.
+registerPaidRoutes(app);
 
 // Provider Status Types
 export type AIProviderStatus = 
