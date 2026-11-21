@@ -40,7 +40,7 @@ export const CANONICAL_LEVELS: CurriculumLevelInfo[] = [
   {
     id: 'LEVEL_4_SYSTEMS',
     title: 'Level 4: Embedded Systems, Digital Logic & Hardware Design',
-    description: 'Embedded systems in practice with Arduino: what the platform is, the Uno R3 pinout & electrical limits, choosing between Uno, Nano and Mega, the Arduino IDE and first upload, sketch structure, and digital output patterns. More Arduino lessons — inputs, PWM, serial, sensors, motors and projects — are in preparation.',
+    description: 'Embedded systems in practice with Arduino: what the platform is, the Uno R3 pinout & electrical limits, choosing between Uno, Nano and Mega, the Arduino IDE and first upload, sketch structure, digital output patterns, digital & analog inputs, PWM, the Serial Monitor, and first sensor projects with an LDR and a DHT11. More Arduino lessons — more sensors, motors and projects — are in preparation.',
     moduleIds: ['mod-8-arduino']
   }
 ];
@@ -64,7 +64,7 @@ export const CANONICAL_CHAPTERS: CurriculumChapter[] = [
   { id: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Chapter 3: Electric Circuits & Network Analysis', description: 'Nodes, branches, loops, Kirchhoff’s laws, Thévenin & Norton theorems', topicIds: ['top-3-1-foundations', 'top-3-2-laws', 'top-3-3-theorems'] },
   { id: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'Chapter 8: Capacitors & RC Transient Analysis', description: 'Capacitor charging & discharging through a resistor: RC time constant τ, −3 dB cutoff frequency, first-order low-pass filters & Bode plots', topicIds: ['top-8-1-capacitors'] },
   { id: 'ch-12-opamps', moduleId: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Chapter 12: Operational Amplifiers', description: 'Ideal op-amp rules, inverting, non-inverting & active filter circuits', topicIds: ['top-12-1-opamps'] },
-  { id: 'ch-13-arduino', moduleId: 'mod-8-arduino', levelId: 'LEVEL_4_SYSTEMS', title: 'Chapter 13: Arduino Uno — First Sketches to Sensor Projects', description: 'What Arduino is, the Uno R3 pinout & specifications, Uno vs Nano vs Mega, IDE installation & first upload, sketch anatomy, and digital output patterns', topicIds: ['top-13-1-arduino'] }
+  { id: 'ch-13-arduino', moduleId: 'mod-8-arduino', levelId: 'LEVEL_4_SYSTEMS', title: 'Chapter 13: Arduino Uno — First Sketches to Sensor Projects', description: 'What Arduino is, the Uno R3 pinout & specifications, Uno vs Nano vs Mega, IDE installation & first upload, sketch anatomy, digital output patterns, digital input & debouncing, analog input & the ADC, PWM, the Serial Monitor, and first sensor projects (LDR night light, DHT11 temperature & humidity)', topicIds: ['top-13-1-arduino'] }
 ];
 
 export const CANONICAL_TOPICS: CurriculumTopic[] = [
@@ -82,7 +82,7 @@ export const CANONICAL_TOPICS: CurriculumTopic[] = [
   { id: 'top-3-3-theorems', chapterId: 'ch-3-circuits', moduleId: 'mod-3-network-theorems', levelId: 'LEVEL_2_CIRCUITS', title: 'Network Theorems', description: 'Source transformations, Superposition, Thévenin, Norton & Maximum Power', lessonIds: ['ch3_l17_source_transformations', 'ch3_l18_superposition_theorem', 'ch3_l19_thevenin_theorem', 'ch3_l20_norton_theorem', 'ch3_l21_max_power_transfer', 'ch3_l22_delta_wye_transformations', 'ch3_l23_bridge_circuits', 'ch3_l24_fault_finding_workshop'] },
   { id: 'top-8-1-capacitors', chapterId: 'ch-8-capacitors', moduleId: 'mod-4-reactive-ac', levelId: 'LEVEL_2_CIRCUITS', title: 'RC Filters & Time Constants', description: 'RC time constant τ, low-pass filters & Bode plots', lessonIds: ['lesson-rc-filters'] },
   { id: 'top-12-1-opamps', chapterId: 'ch-12-opamps', moduleId: 'mod-7-operational-amplifiers', levelId: 'LEVEL_3_ACTIVE_DEVICES', title: 'Op-Amp Amplifiers & Feedback', description: 'Golden rules, virtual ground, inverting, non-inverting & active filter circuits', lessonIds: ['lesson-opamps'] },
-  { id: 'top-13-1-arduino', chapterId: 'ch-13-arduino', moduleId: 'mod-8-arduino', levelId: 'LEVEL_4_SYSTEMS', title: 'Arduino Start Here & Sketch Foundations', description: 'The platform, the Uno board and its limits, choosing a board, the IDE and your first upload, how a sketch is built, and digital output patterns', lessonIds: ['ard-what-is-arduino', 'ard-uno-pinout-specs', 'ard-choosing-your-board', 'ard-ide-first-upload', 'ard-sketch-anatomy', 'ard-digital-output-blink'] }
+  { id: 'top-13-1-arduino', chapterId: 'ch-13-arduino', moduleId: 'mod-8-arduino', levelId: 'LEVEL_4_SYSTEMS', title: 'Arduino Start Here & Sketch Foundations', description: 'The platform, the Uno board and its limits, choosing a board, the IDE and your first upload, how a sketch is built, digital output patterns, buttons & debouncing, analog input, PWM, serial debugging, and first sensors (LDR, DHT11)', lessonIds: ['ard-what-is-arduino', 'ard-uno-pinout-specs', 'ard-choosing-your-board', 'ard-ide-first-upload', 'ard-sketch-anatomy', 'ard-digital-output-blink', 'ard-digital-input-buttons', 'ard-analog-input-adc', 'ard-pwm-analog-write', 'ard-serial-monitor', 'ard-ldr-night-light', 'ard-dht11-temperature-humidity'] }
 ];
 
 // Map containing all canonical lesson definitions indexed by ID

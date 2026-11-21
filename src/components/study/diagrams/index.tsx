@@ -167,6 +167,12 @@ import { UnoPinoutDiagram, PowerTreeDiagram as ArduinoPowerTreeDiagram, BoardCom
 import { IdeMapDiagram, UploadFlowProcess } from './arduinoDiagramsC';
 import { SketchFlowProcess, LedWiringDiagram } from './arduinoDiagramsD';
 import { ChaseWiringDiagram, SosTimingProcess } from './arduinoDiagramsE';
+import { ButtonPullupWiringDiagram, BounceTimingProcess } from './arduinoDiagramsF';
+import { PotDividerWiringDiagram, AdcStaircaseProcess } from './arduinoDiagramsG';
+import { PwmWaveformsProcess, RgbWiringDiagram } from './arduinoDiagramsH';
+import { UartFrameProcess, SerialMapDiagram } from './arduinoDiagramsI';
+import { LdrDividerWiringDiagram, LdrResponseProcess } from './arduinoDiagramsJ';
+import { Dht11WiringDiagram, Dht11ProtocolProcess } from './arduinoDiagramsK';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -434,4 +440,16 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'ard-d-led-wiring': LedWiringDiagram,
   'ard-d-chase-wiring': ChaseWiringDiagram,
   'ard-p-sos-timing': SosTimingProcess,
+  'ard-d-button-pullup-wiring': ButtonPullupWiringDiagram,
+  'ard-p-bounce-timing': BounceTimingProcess,
+  'ard-d-pot-divider-wiring': PotDividerWiringDiagram,
+  'ard-p-adc-staircase': AdcStaircaseProcess,
+  'ard-p-pwm-waveforms': PwmWaveformsProcess,
+  'ard-d-rgb-wiring': RgbWiringDiagram,
+  'ard-p-uart-frame': UartFrameProcess,
+  'ard-d-serial-map': SerialMapDiagram,
+  'ard-d-ldr-divider-wiring': LdrDividerWiringDiagram,
+  'ard-p-ldr-response': LdrResponseProcess,
+  'ard-d-dht11-wiring': Dht11WiringDiagram,
+  'ard-p-dht11-protocol': Dht11ProtocolProcess,
 };

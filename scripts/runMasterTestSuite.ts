@@ -853,9 +853,9 @@ async function main() {
   await runSuite('Curriculum Registry Integrity (Phase 2: No Fabricated PLANNED Lessons)', (log) => {
     const allLessons = CurriculumRegistry.getAllLessons();
 
-    assert.equal(CURRICULUM_LESSONS.length, 91, `Expected exactly 91 authored curriculum lessons, found ${CURRICULUM_LESSONS.length}`);
+    assert.equal(CURRICULUM_LESSONS.length, 97, `Expected exactly 97 authored curriculum lessons, found ${CURRICULUM_LESSONS.length}`);
     assert.equal(allLessons.length, CURRICULUM_LESSONS.length, `Registry must return exactly the authored lessons (${CURRICULUM_LESSONS.length}), got ${allLessons.length}`);
-    log(`Registry size verified: getAllLessons() = ${allLessons.length} = CURRICULUM_LESSONS = 91 (no phantom entries)`);
+    log(`Registry size verified: getAllLessons() = ${allLessons.length} = CURRICULUM_LESSONS = 97 (no phantom entries)`);
 
     const planned = allLessons.filter(l => l.contentStatus === 'PLANNED');
     assert.equal(planned.length, 0, `Registry must contain zero PLANNED lessons, found ${planned.length}: ${planned.map(l => l.id).join(', ')}`);
