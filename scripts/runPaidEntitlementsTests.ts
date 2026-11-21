@@ -1,0 +1,289 @@
+// scripts/runPaidEntitlementsTests.ts
+process.env.EEM_UNIT_TEST = '1';
+
+// Paid Course Phase T1 — entitlement layer proof suite.
+//
+// Proves the three security properties the paid course stands on
+// (PAID-COURSE-PLAN.md §4.2, the load-bearing rule):
+//   (a) the FIXTURE paid lesson body does NOT appear anywhere in the built
+//       client bundle (dist/) — while it DOES appear in the server bundle
+//       (dist-server/server.cjs), which proves the grep target is real;
+//   (b) an unentitled request for a paid lesson is refused (HTTP 403,
+//       metadata only, no body bytes in the response);
+//   (c) an entitled request succeeds (HTTP 200, full body) — where the
+//       entitlement is created through the real admin grant route, by an
+//       allowlisted admin, and a non-admin grant attempt is refused.
+//
+// Plus the supporting behaviours: the grant seam's store semantics
+// (grant → active → idempotent re-grant → revoke), 401 for missing/invalid
+// tokens through the REAL Firebase verification path (non-test tokens fall
+// through the EEM_UNIT_TEST seam untouched), 404 for unknown lessons, and
+// the caller's own entitlement list.
+//
+// The HTTP part boots the REAL server (tsx server.ts) on a scratch port
+// with a throwaway JSON entitlement store. Auth tokens of the form
+// `eem-test-token:<uid>` are honoured only under EEM_UNIT_TEST=1 with
+// NODE_ENV != production (see src/middleware/auth.ts) — the child server
+// here is spawned with exactly that environment; the deployed service
+// (NODE_ENV=production, render.yaml) never sees it.
+
+import { spawn, ChildProcess } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FIXTURE_LESSON_ID = 'fixture-entitlement-canary';
+const FIXTURE_PRODUCT_ID = 'eem-fixture-product';
+const CANARY = 'EEM-FIXTURE-CANARY-9c41f7';
+const FIXTURE_TITLE_FRAGMENT = 'FIXTURE — Entitlement Canary Lesson';
+const TEST_PORT = 3219;
+const BASE = `http://127.0.0.1:${TEST_PORT}`;
+
+let passCount = 0;
+function pass(label: string) {
+  passCount += 1;
+  console.log(`✅ PASS: ${label}`);
+}
+function assert(cond: unknown, label: string) {
+  if (!cond) throw new Error(`ASSERT FAILED: ${label}`);
+  pass(label);
+}
+
+// ---------------------------------------------------------------------------
+// Part A — the grant seam against the store (in-process, JSON backend)
+// ---------------------------------------------------------------------------
+
+async function partA(tmpDir: string) {
+  console.log('\n--- Part A: entitlement store + grant seam (in-process) ---');
+  process.env.ENTITLEMENTS_STORE_PATH = path.join(tmpDir, 'entitlements-a.json');
+  delete process.env.SQL_HOST;
+
+  const ent = await import('../src/lib/paid/entitlements.ts');
+  const uid = 'fixture-user-store';
+
+  assert(ent.entitlementStoreBackend() === 'json-file', 'A1: JSON backend selected when SQL_HOST is unset');
+  assert((await ent.hasActiveEntitlement(uid, FIXTURE_PRODUCT_ID)) === false, 'A2: no entitlement before grant');
+
+  const first = await ent.grantEntitlement({
+    uid,
+    productId: FIXTURE_PRODUCT_ID,
+    provider: 'manual',
+    grantedBy: 'fixture-admin',
+  });
+  assert(first.status === 'active' && first.provider === 'manual', 'A3: grant creates an active manual entitlement');
+  assert((await ent.hasActiveEntitlement(uid, FIXTURE_PRODUCT_ID)) === true, 'A4: entitlement active after grant');
+
+  const second = await ent.grantEntitlement({
+    uid,
+    productId: FIXTURE_PRODUCT_ID,
+    provider: 'manual',
+    providerPaymentId: 'fixture-pay-1',
+  });
+  assert(second.grantedAt === first.grantedAt, 'A5: re-grant is idempotent (grantedAt preserved)');
+  assert(second.providerPaymentId === 'fixture-pay-1', 'A6: re-grant refreshes payment metadata');
+  assert((await ent.listEntitlements(uid)).length === 1, 'A7: still exactly one record after re-grant');
+
+  const revoked = await ent.revokeEntitlement({ uid, productId: FIXTURE_PRODUCT_ID });
+  assert(revoked?.status === 'revoked' && !!revoked.revokedAt, 'A8: revoke marks the record revoked');
+  assert((await ent.hasActiveEntitlement(uid, FIXTURE_PRODUCT_ID)) === false, 'A9: entitlement inactive after revoke');
+
+  const regranted = await ent.grantEntitlement({ uid, productId: FIXTURE_PRODUCT_ID, provider: 'manual' });
+  assert(regranted.status === 'active' && regranted.revokedAt === null, 'A10: grant after revoke reactivates cleanly');
+}
+
+// ---------------------------------------------------------------------------
+// Part B — HTTP end-to-end against the real server
+// ---------------------------------------------------------------------------
+
+async function waitForServer(child: ChildProcess, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastErr: unknown = null;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`server exited early with code ${child.exitCode}`);
+    try {
+      const res = await fetch(`${BASE}/api/ping`);
+      if (res.ok) return;
+    } catch (err) {
+      lastErr = err;
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`server did not come up within ${timeoutMs}ms (${String(lastErr)})`);
+}
+
+async function partB(tmpDir: string) {
+  console.log('\n--- Part B: HTTP end-to-end (real server, real routes) ---');
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-b.json'),
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+
+  try {
+    await waitForServer(child, 90_000);
+    pass('B0: server booted on the scratch port');
+
+    // 401s — through the real auth middleware.
+    const noToken = await fetch(`${BASE}/api/paid/lessons/${FIXTURE_LESSON_ID}`);
+    assert(noToken.status === 401, 'B1: request without a token → 401');
+
+    const garbage = await fetch(`${BASE}/api/paid/lessons/${FIXTURE_LESSON_ID}`, {
+      headers: { Authorization: 'Bearer not-a-real-token' },
+    });
+    assert(garbage.status === 401, 'B2: request with an invalid token → 401 (real Firebase verification path)');
+
+    // (b) Unentitled → 403, metadata only, no body bytes.
+    const unentitled = await fetch(`${BASE}/api/paid/lessons/${FIXTURE_LESSON_ID}`, {
+      headers: token('fixture-user-a'),
+    });
+    const unentitledText = await unentitled.text();
+    assert(unentitled.status === 403, 'B3: unentitled request → 403');
+    assert(unentitledText.includes(FIXTURE_TITLE_FRAGMENT), 'B4: 403 response carries the public metadata (title)');
+    assert(!unentitledText.includes(CANARY), 'B5: 403 response contains NO lesson body (canary absent)');
+    assert(JSON.parse(unentitledText).error === 'NOT_ENTITLED', 'B6: 403 error code is NOT_ENTITLED');
+
+    // Unknown lesson → 404 even for a signed-in caller.
+    const unknown = await fetch(`${BASE}/api/paid/lessons/no-such-lesson`, {
+      headers: token('fixture-user-a'),
+    });
+    assert(unknown.status === 404, 'B7: unknown paid lesson id → 404');
+
+    // Admin grant path: non-admin refused, allowlisted admin succeeds.
+    const grantBody = JSON.stringify({ uid: 'fixture-user-a', productId: FIXTURE_PRODUCT_ID });
+    const nonAdminGrant = await fetch(`${BASE}/api/admin/entitlements/grant`, {
+      method: 'POST',
+      headers: token('fixture-user-a'),
+      body: grantBody,
+    });
+    assert(nonAdminGrant.status === 403, 'B8: grant attempt by a non-admin → 403');
+
+    const adminGrant = await fetch(`${BASE}/api/admin/entitlements/grant`, {
+      method: 'POST',
+      headers: token('fixture-admin'),
+      body: grantBody,
+    });
+    const adminGrantJson: any = await adminGrant.json();
+    assert(adminGrant.status === 200 && adminGrantJson.entitlement?.status === 'active',
+      'B9: grant by the allowlisted admin → 200, entitlement active');
+    assert(adminGrantJson.entitlement?.grantedBy === 'fixture-admin', 'B10: grant records who granted it');
+
+    // (c) Entitled → 200 with the full body.
+    const entitled = await fetch(`${BASE}/api/paid/lessons/${FIXTURE_LESSON_ID}`, {
+      headers: token('fixture-user-a'),
+    });
+    const entitledText = await entitled.text();
+    assert(entitled.status === 200, 'B11: entitled request → 200');
+    assert(entitledText.includes(CANARY), 'B12: entitled response contains the full lesson body (canary present)');
+
+    // Caller's own entitlement list reflects the grant.
+    const mine = await fetch(`${BASE}/api/paid/entitlements/me`, { headers: token('fixture-user-a') });
+    const mineJson: any = await mine.json();
+    assert(
+      mine.status === 200 &&
+        mineJson.entitlements?.some((e: any) => e.productId === FIXTURE_PRODUCT_ID && e.status === 'active'),
+      'B13: /api/paid/entitlements/me lists the active fixture entitlement'
+    );
+
+    // Revoke → back to 403.
+    const revoke = await fetch(`${BASE}/api/admin/entitlements/revoke`, {
+      method: 'POST',
+      headers: token('fixture-admin'),
+      body: grantBody,
+    });
+    assert(revoke.status === 200, 'B14: admin revoke → 200');
+    const afterRevoke = await fetch(`${BASE}/api/paid/lessons/${FIXTURE_LESSON_ID}`, {
+      headers: token('fixture-user-a'),
+    });
+    assert(afterRevoke.status === 403, 'B15: after revoke, the lesson is locked again → 403');
+  } catch (err) {
+    console.error('\n--- server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Part C — the bundle proof
+// ---------------------------------------------------------------------------
+
+function walkFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+function partC() {
+  console.log('\n--- Part C: client bundle must not contain the paid body ---');
+  const distDir = path.join(projectRoot, 'dist');
+  const serverBundle = path.join(projectRoot, 'dist-server', 'server.cjs');
+  assert(fs.existsSync(distDir), 'C1: dist/ exists (the gate builds before this suite runs)');
+  assert(fs.existsSync(serverBundle), 'C2: dist-server/server.cjs exists');
+
+  // Compressed variants (.gz/.br) are derived from the uncompressed files,
+  // so scanning every uncompressed file is authoritative.
+  const distFiles = walkFiles(distDir).filter((f) => !f.endsWith('.gz') && !f.endsWith('.br'));
+  let canaryHits = 0;
+  let titleHits = 0;
+  for (const file of distFiles) {
+    const text = fs.readFileSync(file, 'utf-8');
+    if (text.includes(CANARY)) canaryHits += 1;
+    if (text.includes(FIXTURE_TITLE_FRAGMENT)) titleHits += 1;
+  }
+  assert(canaryHits === 0, `C3: fixture canary absent from all ${distFiles.length} client bundle files`);
+  assert(titleHits === 0, 'C4: fixture lesson title absent from the client bundle');
+
+  const serverText = fs.readFileSync(serverBundle, 'utf-8');
+  assert(serverText.includes(CANARY), 'C5: fixture canary IS present in the server bundle (grep target is real)');
+}
+
+// ---------------------------------------------------------------------------
+
+async function main() {
+  console.log('======================================================================');
+  console.log(' PAID ENTITLEMENTS (T1) — SECURITY PROOF SUITE');
+  console.log('======================================================================');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eem-paid-t1-'));
+  try {
+    await partA(tmpDir);
+    await partB(tmpDir);
+    partC();
+    console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
+    process.exit(0);
+  } catch (err: any) {
+    console.error(`\nPAID ENTITLEMENT TESTS FAILED after ${passCount} passes: ${err?.message || err}`);
+    process.exit(1);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+main();

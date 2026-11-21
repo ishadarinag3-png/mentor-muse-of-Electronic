@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { boolean, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 // 1. Users table (linked to Firebase Auth UID)
 export const users = pgTable('users', {
@@ -49,6 +49,28 @@ export const userStudyState = pgTable('user_study_state', {
   notesJson: text('notes_json').notNull().default('{}'),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
+
+// 4. Entitlements table (Paid Course Phase T1 — PAID-COURSE-PLAN.md §4.2).
+// One row per user per product: who owns which paid product. The server is
+// the only writer, and only via grantEntitlement() in
+// src/lib/paid/entitlements.ts — called by the payment webhook (T2) or by a
+// manual admin grant. `uid` is the verified Firebase Auth UID (the same key
+// the study-state routes use); there is deliberately no FK to users.id so an
+// entitlement can be granted before the user's profile row exists.
+export const entitlements = pgTable('entitlements', {
+  id: serial('id').primaryKey(),
+  uid: text('uid').notNull(), // Firebase Auth UID
+  productId: text('product_id').notNull(),
+  status: text('status').notNull().default('active'), // active | revoked
+  provider: text('provider').notNull().default('manual'), // manual | razorpay | stripe | fixture
+  providerPaymentId: text('provider_payment_id'),
+  grantedBy: text('granted_by'), // admin uid for manual grants; provider/webhook marker otherwise
+  grantedAt: timestamp('granted_at').defaultNow().notNull(),
+  revokedAt: timestamp('revoked_at'),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex('entitlements_uid_product_unique').on(table.uid, table.productId),
+]);
 
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
