@@ -173,6 +173,12 @@ import { PwmWaveformsProcess, RgbWiringDiagram } from './arduinoDiagramsH';
 import { UartFrameProcess, SerialMapDiagram } from './arduinoDiagramsI';
 import { LdrDividerWiringDiagram, LdrResponseProcess } from './arduinoDiagramsJ';
 import { Dht11WiringDiagram, Dht11ProtocolProcess } from './arduinoDiagramsK';
+import { Hcsr04PirWiringDiagram, Hcsr04EchoTimingProcess } from './arduinoDiagramsL';
+import { ServoBuzzerRelayWiringDiagram, ServoPulseFrameProcess } from './arduinoDiagramsM';
+import { TrafficLightWiringDiagram, TrafficStateMachineProcess } from './arduinoDiagramsN';
+import { VoltmeterLcdWiringDiagram, VoltmeterSignalChainProcess } from './arduinoDiagramsO';
+import { RobotL298nWiringDiagram, RobotScanDecideProcess } from './arduinoDiagramsP';
+import { UploadFlowProcess as TroubleshootingUploadFlowProcess, UsbSerialPathDiagram } from './arduinoDiagramsQ';
 
 /**
  * Diagram registry for the Visual-First mechanism: lesson data references a
@@ -452,4 +458,24 @@ export const LESSON_DIAGRAM_COMPONENTS: Record<string, React.ComponentType> = {
   'ard-p-ldr-response': LdrResponseProcess,
   'ard-d-dht11-wiring': Dht11WiringDiagram,
   'ard-p-dht11-protocol': Dht11ProtocolProcess,
+  'ard-d-hcsr04-pir-wiring': Hcsr04PirWiringDiagram,
+  'ard-p-hcsr04-echo-timing': Hcsr04EchoTimingProcess,
+  'ard-d-servo-buzzer-relay-wiring': ServoBuzzerRelayWiringDiagram,
+  'ard-p-servo-pulse-frame': ServoPulseFrameProcess,
+  'ard-d-traffic-light-wiring': TrafficLightWiringDiagram,
+  'ard-p-traffic-state-machine': TrafficStateMachineProcess,
+  'ard-d-voltmeter-lcd-wiring': VoltmeterLcdWiringDiagram,
+  'ard-p-voltmeter-signal-chain': VoltmeterSignalChainProcess,
+  'ard-d-robot-l298n-wiring': RobotL298nWiringDiagram,
+  'ard-p-robot-scan-decide': RobotScanDecideProcess,
+  // NOTE (Sub-Phase 3 integration): arduinoDiagramsQ declares the id
+  // 'ard-p-upload-flow' for its failure-marked upload flow, but that id is
+  // already registered above to Lesson 4's UploadFlowProcess
+  // (arduinoDiagramsC) and Lesson 4's caption describes that diagram.
+  // The existing registration is therefore left untouched; Lesson 18's
+  // troubleshooting flow is registered here under its own id, and
+  // Lesson 18's first visual still points at 'ard-p-upload-flow' —
+  // repointing it is a one-line lesson edit, flagged for decision.
+  'ard-p-upload-troubleshooting': TroubleshootingUploadFlowProcess,
+  'ard-d-usb-serial-path': UsbSerialPathDiagram,
 };
