@@ -115,7 +115,7 @@ async function main() {
   assert.strictEqual(
     CURRICULUM_LESSON_INDEX.length,
     CURRICULUM_LESSONS.length,
-    'CURRICULUM_LESSON_INDEX length must match CURRICULUM_LESSONS (91)'
+    'CURRICULUM_LESSON_INDEX length must match CURRICULUM_LESSONS (97)'
   );
   for (let i = 0; i < CURRICULUM_LESSONS.length; i++) {
     assert.strictEqual(CURRICULUM_LESSON_INDEX[i].id, CURRICULUM_LESSONS[i].id);
@@ -152,8 +152,8 @@ async function main() {
   );
   assert.strictEqual(
     CURRICULUM_ONLY_STAGE0_IDS.length,
-    13,
-    'CURRICULUM_ONLY_STAGE0_IDS must have 13 curriculum-only Stage-0 IDs'
+    19,
+    'CURRICULUM_ONLY_STAGE0_IDS must have 19 curriculum-only Stage-0 IDs'
   );
 
   // Verify collision handling on the 78 shared IDs
@@ -388,9 +388,9 @@ async function main() {
   // assertions that used to sit here tested services deleted with the
   // trackers — Knight's order, 2026-11-17; see TRACKER-REMOVAL-REPORT.md.
   // The remaining intent is kept: lesson completion is the one progress
-  // record — the completed IDs resolve against the 91-lesson index and
+  // record — the completed IDs resolve against the 97-lesson index and
   // drive the Overview's simple progress element, asserted in Task 3.1.)
-  assert.strictEqual(CURRICULUM_LESSON_INDEX.length, 91);
+  assert.strictEqual(CURRICULUM_LESSON_INDEX.length, 97);
   for (const id of firstTwoIds) {
     assert(
       CURRICULUM_LESSON_INDEX.some((l) => l.id === id),
