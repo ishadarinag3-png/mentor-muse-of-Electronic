@@ -14,9 +14,10 @@
 // The registry contains the clearly-labelled TEST FIXTURE (proves the
 // entitlement layer end-to-end; not course content) plus the real paid
 // lessons as they are authored — as data, on the server, in exactly this
-// shape. Module P1 (Circuit Design for Arduino Builders, 8 lessons) was
-// authored in the paid-content phase; Modules P2 and P3 do not exist yet
-// and nothing below claims they do.
+// shape. Modules P1 (Circuit Design for Arduino Builders, 8 lessons) and
+// P2 (Advanced Projects, 8 guided builds) were authored in the
+// paid-content phases; Module P3 does not exist yet and nothing below
+// claims it does.
 
 export interface PaidLessonSection {
   heading: string;
@@ -146,7 +147,7 @@ export const PAID_PRODUCTS: PaidProduct[] = [
     id: 'arduino-circuit-projects',
     title: 'Arduino & Circuit Projects',
     description:
-      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. Module P1 (Circuit Design for Arduino Builders, 8 lessons) is authored and served from this registry; Modules P2 and P3 are authored in later phases and do not exist yet.',
+      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. Modules P1 (Circuit Design for Arduino Builders, 8 lessons) and P2 (Advanced Projects, 8 guided builds) are authored and served from this registry; Module P3 is authored in a later phase and does not exist yet.',
     isFixture: false,
   },
   {
@@ -226,6 +227,37 @@ export const P1_LESSONS: PaidLesson[] = [
   P1_LESSON_8,
 ];
 
+// ---------------------------------------------------------------------------
+// MODULE P2 — Advanced Projects (plan §1.3), authored in the paid-content
+// phase after P1. Eight guided builds in the same server-side shape: every
+// circuit passed the circuit-test gate (simulation/computation — never
+// bench-verified) before inclusion, and the per-lesson test records travel
+// inside the lesson data (body.circuitTests). Every load in every project
+// is low-voltage DC; the capstone (Lesson 8) is the certificate-eligible
+// build of plan §1.5/§1.6 — the certificate machinery itself is Phase T3
+// and does not exist yet, and the lesson data says so.
+// ---------------------------------------------------------------------------
+
+import { P2_LESSON_1 } from './lessons/p2_lesson1_dustbin';
+import { P2_LESSON_2 } from './lessons/p2_lesson2_radar';
+import { P2_LESSON_3 } from './lessons/p2_lesson3_rfid';
+import { P2_LESSON_4 } from './lessons/p2_lesson4_soil';
+import { P2_LESSON_5 } from './lessons/p2_lesson5_stepper';
+import { P2_LESSON_6 } from './lessons/p2_lesson6_bluetooth';
+import { P2_LESSON_7 } from './lessons/p2_lesson7_tempfan';
+import { P2_LESSON_8 } from './lessons/p2_lesson8_capstone';
+
+export const P2_LESSONS: PaidLesson[] = [
+  P2_LESSON_1,
+  P2_LESSON_2,
+  P2_LESSON_3,
+  P2_LESSON_4,
+  P2_LESSON_5,
+  P2_LESSON_6,
+  P2_LESSON_7,
+  P2_LESSON_8,
+];
+
 export const PAID_MODULES: PaidModule[] = [
   {
     id: 'p1-circuit-design',
@@ -235,9 +267,17 @@ export const PAID_MODULES: PaidModule[] = [
       'The electronics underneath Arduino projects: powering them properly, decoupling and resets, transistors as switches, motors and inductive loads, relays and isolation, reading sensors honestly, battery power and runtime maths, and going from breadboard to a board that lasts. Every circuit was simulation-tested before publication; results are simulated/computed, never bench-verified.',
     lessonIds: P1_LESSONS.map((l) => l.id),
   },
+  {
+    id: 'p2-advanced-projects',
+    productId: 'arduino-circuit-projects',
+    title: 'Module P2 — Advanced Projects',
+    description:
+      'Eight guided builds on the free course\u2019s foundation: a smart dustbin, an ultrasonic radar scanner, RFID access control, automatic plant watering, stepper motor positioning, Bluetooth control, a temperature-controlled fan, and the capstone room automation controller. Every circuit was simulation-tested before publication; results are simulated/computed, never bench-verified. Every load is low-voltage DC.',
+    lessonIds: P2_LESSONS.map((l) => l.id),
+  },
 ];
 
-export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON, ...P1_LESSONS];
+export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON, ...P1_LESSONS, ...P2_LESSONS];
 
 const lessonsById = new Map(PAID_LESSONS.map((l) => [l.id, l]));
 const productsById = new Map(PAID_PRODUCTS.map((p) => [p.id, p]));
