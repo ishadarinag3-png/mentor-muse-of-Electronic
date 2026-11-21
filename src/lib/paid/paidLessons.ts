@@ -11,11 +11,12 @@
 // The bundle-absence proof lives in scripts/runPaidEntitlementsTests.ts,
 // which greps the built dist/ for the fixture canary below.
 //
-// Today the registry contains exactly ONE lesson: a clearly-labelled TEST
-// FIXTURE used to prove the entitlement layer end-to-end. It is not course
-// content. The real paid lessons (Modules P1–P3 of the plan) are authored
-// in the paid-content phase and added here — as data, on the server, in
-// exactly this shape.
+// The registry contains the clearly-labelled TEST FIXTURE (proves the
+// entitlement layer end-to-end; not course content) plus the real paid
+// lessons as they are authored — as data, on the server, in exactly this
+// shape. Module P1 (Circuit Design for Arduino Builders, 8 lessons) was
+// authored in the paid-content phase; Modules P2 and P3 do not exist yet
+// and nothing below claims they do.
 
 export interface PaidLessonSection {
   heading: string;
@@ -23,8 +24,88 @@ export interface PaidLessonSection {
   code?: string;
 }
 
+/**
+ * A diagram for a paid lesson, stored as a drawing SPECIFICATION (data).
+ * The free course's diagrams are React components in the client bundle —
+ * paid lessons cannot use that path (their bodies never enter the bundle),
+ * so a paid diagram is specified here as structured data: the elements to
+ * draw, how they connect, and the exact labels/values to print. A future
+ * paid-lesson renderer turns the spec into the drawn diagram; until that
+ * renderer exists the spec is the complete, reviewable diagram definition.
+ * Diagrams are our own, drawn for these lessons — never copied.
+ */
+export interface PaidDiagramSpec {
+  id: string;
+  title: string;
+  caption: string;
+  /** The drawn elements (components, sources, meters), each with its value. */
+  elements: string[];
+  /** How the elements connect, node by node. */
+  connections: string[];
+  /** Every label printed on the drawing (node names, voltages, currents). */
+  labels: string[];
+  /** Formula printed beside the diagram, in the house diagram style. */
+  formula?: string;
+}
+
+export interface PaidWorkedExample {
+  title: string;
+  /** The givens, each with its value and where it comes from. */
+  given: string[];
+  /** Step-by-step working; every number is derived in a step, none asserted. */
+  steps: string[];
+  answer: string;
+}
+
+export interface PaidTroubleshootingRow {
+  symptom: string;
+  likelyCause: string;
+  fix: string;
+}
+
+/** A practice question carried inside the lesson body (the paid Exam Pack
+    MCQ set is a later phase — see PAID-COURSE-PLAN.md §1.5). */
+export interface PaidPracticeQuestion {
+  question: string;
+  answer: string;
+}
+
+/**
+ * One row of Knight's circuit-test record (plan Addendum): every circuit a
+ * paid lesson tells a learner to build is scrutinised and tested in a
+ * virtual environment BEFORE publication, and the record travels with the
+ * lesson data. Results are simulation/computation only — never bench
+ * measurements (plan §6.1). Only PASS rows may exist in published data:
+ * a failing circuit is fixed and re-tested, or held out.
+ */
+export interface PaidCircuitTestRecord {
+  circuit: string;
+  /** e.g. 'MNA simulation (app solver)', 'computed trace', 'datasheet scrutiny', 'arithmetic'. */
+  method: string;
+  expected: string;
+  simulated: string;
+  verdict: 'PASS';
+}
+
 export interface PaidLessonBody {
+  /** Learning objectives — what the learner can do after this lesson. */
+  objectives?: string[];
   sections: PaidLessonSection[];
+  diagrams?: PaidDiagramSpec[];
+  workedExamples?: PaidWorkedExample[];
+  troubleshooting?: PaidTroubleshootingRow[];
+  practiceQuestions?: PaidPracticeQuestion[];
+  circuitTests?: PaidCircuitTestRecord[];
+}
+
+/** A teaching module inside a product (plan §1.2–§1.4). */
+export interface PaidModule {
+  id: string;
+  productId: string;
+  title: string;
+  description: string;
+  /** Lesson ids in teaching order. */
+  lessonIds: string[];
 }
 
 export interface PaidLesson {
@@ -35,6 +116,11 @@ export interface PaidLesson {
   description: string;
   /** True for test data that exists only to exercise the entitlement layer. */
   isFixture: boolean;
+  /** Module this lesson belongs to (absent on the fixture). */
+  moduleId?: string;
+  /** Ids of FREE lessons this paid lesson builds on (cross-links, plan §1.2). */
+  extendsFreeLessons?: string[];
+  estimatedMinutes?: number;
   body: PaidLessonBody;
 }
 
@@ -60,7 +146,7 @@ export const PAID_PRODUCTS: PaidProduct[] = [
     id: 'arduino-circuit-projects',
     title: 'Arduino & Circuit Projects',
     description:
-      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. Content is authored in the paid-content phase; no lessons exist yet.',
+      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. Module P1 (Circuit Design for Arduino Builders, 8 lessons) is authored and served from this registry; Modules P2 and P3 are authored in later phases and do not exist yet.',
     isFixture: false,
   },
   {
@@ -108,10 +194,54 @@ const FIXTURE_LESSON: PaidLesson = {
   },
 };
 
-export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON];
+// ---------------------------------------------------------------------------
+// MODULE P1 — Circuit Design for Arduino Builders (plan §1.2), authored in
+// the paid-content phase. Each lesson is a server-side data file under
+// src/lib/paid/lessons/; every circuit in them passed the circuit-test gate
+// (simulation/computation — never bench-verified) before inclusion, and the
+// per-lesson test records travel inside the lesson data (body.circuitTests).
+// Lesson 1 is the plan-recommended FREE preview (plan §2) — that is
+// decision D7, still Knight's to take; it changes nothing in this data:
+// the lesson is authored and stored exactly like the other seven, and any
+// preview would be an entitlement-layer decision, not a data change.
+// ---------------------------------------------------------------------------
+
+import { P1_LESSON_1 } from './lessons/p1_lesson1_powering';
+import { P1_LESSON_2 } from './lessons/p1_lesson2_decoupling';
+import { P1_LESSON_3 } from './lessons/p1_lesson3_transistors';
+import { P1_LESSON_4 } from './lessons/p1_lesson4_motors';
+import { P1_LESSON_5 } from './lessons/p1_lesson5_relays';
+import { P1_LESSON_6 } from './lessons/p1_lesson6_sensors';
+import { P1_LESSON_7 } from './lessons/p1_lesson7_battery';
+import { P1_LESSON_8 } from './lessons/p1_lesson8_pcb';
+
+export const P1_LESSONS: PaidLesson[] = [
+  P1_LESSON_1,
+  P1_LESSON_2,
+  P1_LESSON_3,
+  P1_LESSON_4,
+  P1_LESSON_5,
+  P1_LESSON_6,
+  P1_LESSON_7,
+  P1_LESSON_8,
+];
+
+export const PAID_MODULES: PaidModule[] = [
+  {
+    id: 'p1-circuit-design',
+    productId: 'arduino-circuit-projects',
+    title: 'Module P1 — Circuit Design for Arduino Builders',
+    description:
+      'The electronics underneath Arduino projects: powering them properly, decoupling and resets, transistors as switches, motors and inductive loads, relays and isolation, reading sensors honestly, battery power and runtime maths, and going from breadboard to a board that lasts. Every circuit was simulation-tested before publication; results are simulated/computed, never bench-verified.',
+    lessonIds: P1_LESSONS.map((l) => l.id),
+  },
+];
+
+export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON, ...P1_LESSONS];
 
 const lessonsById = new Map(PAID_LESSONS.map((l) => [l.id, l]));
 const productsById = new Map(PAID_PRODUCTS.map((p) => [p.id, p]));
+const modulesById = new Map(PAID_MODULES.map((m) => [m.id, m]));
 
 export function getPaidLesson(id: string): PaidLesson | null {
   return lessonsById.get(id) || null;
@@ -119,6 +249,10 @@ export function getPaidLesson(id: string): PaidLesson | null {
 
 export function getPaidProduct(id: string): PaidProduct | null {
   return productsById.get(id) || null;
+}
+
+export function getPaidModule(id: string): PaidModule | null {
+  return modulesById.get(id) || null;
 }
 
 export function toPaidLessonMetadata(lesson: PaidLesson): PaidLessonMetadata {
