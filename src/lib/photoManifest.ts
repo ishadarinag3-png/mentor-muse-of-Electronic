@@ -111,6 +111,55 @@ export const PHOTO_MANIFEST: Record<string, PhotoManifestEntry> = {
     "webpWidth": 900,
     "webpHeight": 858
   },
+  "/photos/ard-l13-hcsr04.jpg": {
+    "width": 1100,
+    "height": 733,
+    "webp": "/photos/ard-l13-hcsr04.webp",
+    "webpWidth": 900,
+    "webpHeight": 600
+  },
+  "/photos/ard-l13-pir.jpg": {
+    "width": 1100,
+    "height": 1213,
+    "webp": "/photos/ard-l13-pir.webp",
+    "webpWidth": 900,
+    "webpHeight": 992
+  },
+  "/photos/ard-l14-relay.jpg": {
+    "width": 1100,
+    "height": 734,
+    "webp": "/photos/ard-l14-relay.webp",
+    "webpWidth": 900,
+    "webpHeight": 601
+  },
+  "/photos/ard-l14-sg90.jpg": {
+    "width": 1100,
+    "height": 733,
+    "webp": "/photos/ard-l14-sg90.webp",
+    "webpWidth": 900,
+    "webpHeight": 600
+  },
+  "/photos/ard-l15-traffic.jpg": {
+    "width": 1100,
+    "height": 619,
+    "webp": "/photos/ard-l15-traffic.webp",
+    "webpWidth": 900,
+    "webpHeight": 506
+  },
+  "/photos/ard-l16-lcd.jpg": {
+    "width": 1100,
+    "height": 643,
+    "webp": "/photos/ard-l16-lcd.webp",
+    "webpWidth": 900,
+    "webpHeight": 526
+  },
+  "/photos/ard-l17-l298n.jpg": {
+    "width": 1100,
+    "height": 1507,
+    "webp": "/photos/ard-l17-l298n.webp",
+    "webpWidth": 900,
+    "webpHeight": 1233
+  },
   "/photos/ch1-l01-led-bulbs.jpg": {
     "width": 1024,
     "height": 582,

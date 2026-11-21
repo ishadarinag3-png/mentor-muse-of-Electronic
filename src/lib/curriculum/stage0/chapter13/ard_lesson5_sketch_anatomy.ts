@@ -147,7 +147,7 @@ export const LESSON_ARD_5_SKETCH_ANATOMY: ArduinoLesson = {
   practicalInterpretation: [
     'setup() vs loop() is a design decision you will make in every sketch: "must this happen once, or keep happening?" Claiming pins, starting the Serial Monitor and setting initial states belong in setup(); anything that reacts, blinks, reads or repeats belongs in loop().',
     'const int ledPin = 9; is small but professional: one named, unchangeable fact at the top. Programmes that repeat the raw number 9 in six places break in five places when the wiring changes.',
-    'delay() blocks everything. At 500 ms that is invisible; later, when a sketch must blink AND watch a button, this same delay would make the button feel dead — remember this moment when Lesson 9 introduces timing without blocking.',
+    'delay() blocks everything. At 500 ms that is invisible; later, when a sketch must blink AND watch a button, this same delay would make the button feel dead — remember this moment when Lesson 7 introduces timing without blocking.',
   ],
   measurementProcedure: {
     tool: 'DMM',

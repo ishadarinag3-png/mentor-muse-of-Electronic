@@ -205,7 +205,7 @@ async function main() {
         const progress = document.getElementById('overview-curriculum-progress');
         return {
           hasProgress:
-            !!progress && /of\s+97\s+lessons completed/.test(progress.textContent || ''),
+            !!progress && /of\s+103\s+lessons completed/.test(progress.textContent || ''),
           hasTracker: !!(
             document.getElementById('daily-lesson-goal-section') ||
             document.getElementById('d3-weekly-goal-barchart-section') ||
@@ -1045,7 +1045,7 @@ async function main() {
 
     // 2h) Side-panel EXHAUSTIVE tree (Knight's order, 2026-11-18): the
     // panel lists every lesson chapter in the app in three collapsible
-    // sections — Circuit Theory Course (15 topics · 97 lessons),
+    // sections — Circuit Theory Course (15 topics · 103 lessons),
     // Electronics Syllabus (26 folders · 115 lessons), Component Library
     // (12 chapters · 120 lessons) — with counts computed from the
     // registries, and the drawer's progress window is gone entirely.
@@ -1103,7 +1103,7 @@ async function main() {
         record(
           `side panel exhaustive: three sections with registry counts, no progress window (${themeName})`,
           sections.course.includes('15 topics') &&
-            sections.course.includes('97 lessons') &&
+            sections.course.includes('103 lessons') &&
             sections.syllabus.includes('26 folders') &&
             sections.syllabus.includes('115 lessons') &&
             sections.components.includes('12 chapters') &&
@@ -1592,6 +1592,86 @@ async function main() {
         }
       } catch (err) {
         record('arduino 2 journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2l) GAP-FILL PHASE 3, Sub-Phase 3 (Arduino integration): the
+    // third Arduino batch is integrated the same way. A deep link
+    // opens the traffic-light controller lesson and its Step 4 renders
+    // the primary traffic light wiring diagram and the
+    // compile-verified code card. (Additions only — no existing check
+    // was changed for this section.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      const stepBadge = () =>
+        page.evaluate(() => {
+          const c = document.getElementById('full-screen-study-container');
+          if (!c) return null;
+          const badge = Array.from(c.querySelectorAll('span')).find((s) =>
+            /Step \d+ of \d+/.test(s.textContent || '')
+          );
+          return badge ? badge.textContent.trim() : null;
+        });
+      const gotoStep4 = async () => {
+        for (let i = 0; i < 3; i++) {
+          const clicked = await page.evaluate(() => {
+            const btn = document.getElementById('study-next-btn');
+            if (btn && !btn.disabled) { btn.click(); return true; }
+            return false;
+          });
+          if (!clicked) return false;
+          await new Promise((r) => setTimeout(r, 900));
+        }
+        return true;
+      };
+      try {
+        await gotoAndSettle(page, `${base}/?tab=curriculum&lesson=ard-traffic-light-controller`);
+        try {
+          await page.waitForFunction(
+            () => !!document.getElementById('full-screen-study-container'),
+            { timeout: 30000 }
+          );
+        } catch { /* reader state asserted below */ }
+        await new Promise((r) => setTimeout(r, 1200));
+        const advanced = await gotoStep4();
+        const badge = await stepBadge();
+        const probe = await page.evaluate(() => {
+          const c = document.getElementById('full-screen-study-container');
+          if (!c) return { titlePresent: false, benchSvgs: 0, cardPresent: false, hasShowPhase: false };
+          const panels = Array.from(c.querySelectorAll('.bench-panel'));
+          const card = document.getElementById('lesson-code-ard-l15-ex1');
+          return {
+            titlePresent: (c.innerText || '').includes('Traffic light wiring: three pins, three resistors'),
+            benchSvgs: panels.reduce((n, p) => n + p.querySelectorAll('svg').length, 0),
+            cardPresent: !!card,
+            hasShowPhase: !!card && (card.textContent || '').includes('showPhase'),
+          };
+        });
+        const trafficErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'arduino 3 journey: traffic-light lesson Step 4 renders the traffic light wiring diagram',
+          advanced && badge === 'Step 4 of 6' && probe.titlePresent && probe.benchSvgs > 0 && trafficErrs.length === 0,
+          trafficErrs.length > 0
+            ? `page error: ${trafficErrs[0].slice(0, 180)}`
+            : `step=${badge}, trafficTitle=${probe.titlePresent}, benchSvgs=${probe.benchSvgs}`
+        );
+        record(
+          'arduino 3 journey: traffic-light lesson Step 4 renders the code card',
+          advanced && badge === 'Step 4 of 6' && probe.cardPresent && probe.hasShowPhase && trafficErrs.length === 0,
+          trafficErrs.length > 0
+            ? `page error: ${trafficErrs[0].slice(0, 180)}`
+            : `step=${badge}, codeCard=${probe.cardPresent}, showPhase=${probe.hasShowPhase}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-arduino3-traffic-step4.png') });
+        }
+      } catch (err) {
+        record('arduino 3 journey: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

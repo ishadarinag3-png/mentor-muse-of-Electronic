@@ -166,8 +166,8 @@ console.log('===================================================================
 // ---------------------------------------------------------------------------
 console.log('1. Preserving Existing Application & Curriculum Isolation');
 
-runTest('Preserves all 97 canonical Stage 0 curriculum lessons', () => {
-  assert.equal(CURRICULUM_LESSONS.length, 97, `Expected 97 curriculum lessons, got ${CURRICULUM_LESSONS.length}`);
+runTest('Preserves all 103 canonical Stage 0 curriculum lessons', () => {
+  assert.equal(CURRICULUM_LESSONS.length, 103, `Expected 103 curriculum lessons, got ${CURRICULUM_LESSONS.length}`);
 });
 
 runTest('Preserves all 115 Electronics Syllabus lessons across 26 folders', () => {
