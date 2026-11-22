@@ -80,13 +80,16 @@ ok(!!fixture && fixture.isFixture && fixture.productId === 'eem-fixture-product'
 // modules. These two assertions encode "the registry holds exactly what
 // exists"; what exists changed by design when Module P2 was registered.
 // Every per-lesson P1 check below is unchanged.
-ok(PAID_LESSONS.length === 17, `registry holds fixture + 8 P1 + 8 P2 lessons (got ${PAID_LESSONS.length})`);
+// Updated again 2026-11-21 (P3 authoring phase): the registry now holds
+// fixture + 8 P1 + 8 P2 + 6 P3 lessons and three modules, by the same
+// reasoning — Module P3 was registered by design.
+ok(PAID_LESSONS.length === 23, `registry holds fixture + 8 P1 + 8 P2 + 6 P3 lessons (got ${PAID_LESSONS.length})`);
 ok(JSON.stringify(P1_LESSONS.map((l) => l.id)) === JSON.stringify(EXPECTED_IDS),
   'P1 lessons are exactly the 8 expected ids, in teaching order');
 ok(P1_LESSONS.every((l) => l.productId === 'arduino-circuit-projects' && !l.isFixture),
   'all P1 lessons belong to the real product and none is a fixture');
-ok(PAID_MODULES.length === 2 && PAID_MODULES[0].id === 'p1-circuit-design' && PAID_MODULES[1].id === 'p2-advanced-projects',
-  'modules registered: p1-circuit-design first, then p2-advanced-projects (P2 added 2026-11-21)');
+ok(PAID_MODULES.length === 3 && PAID_MODULES[0].id === 'p1-circuit-design' && PAID_MODULES[1].id === 'p2-advanced-projects' && PAID_MODULES[2].id === 'p3-esp32-iot',
+  'modules registered: p1-circuit-design, p2-advanced-projects, then p3-esp32-iot (P3 added 2026-11-21)');
 ok(JSON.stringify(PAID_MODULES[0].lessonIds) === JSON.stringify(EXPECTED_IDS),
   'module lessonIds match the P1 lessons in order');
 
