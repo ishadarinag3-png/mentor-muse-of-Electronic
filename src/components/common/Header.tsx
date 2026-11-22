@@ -31,7 +31,8 @@ import {
   Shield,
   Monitor,
   Lock,
-  ListChecks
+  ListChecks,
+  Rocket
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
 import { useNetwork } from './NetworkProvider';
@@ -340,6 +341,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'overview', label: 'Overview', icon: Zap },
     { id: 'syllabus', label: 'Electronics Syllabus', icon: FolderTree },
     { id: 'curriculum', label: 'Circuit Theory Course', icon: GraduationCap },
+    { id: 'paidcourse', label: 'Arduino & Circuit Projects', icon: Rocket },
     { id: 'components', label: 'Component Library', icon: Sliders },
     { id: 'books', label: 'Books', icon: Library },
     { id: 'mcq', label: 'MCQ & Viva', icon: ListChecks },

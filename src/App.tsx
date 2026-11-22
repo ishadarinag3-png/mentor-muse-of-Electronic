@@ -38,6 +38,7 @@ const ResearchSection = React.lazy(() =>
 const McqSection = React.lazy(() =>
   import('./components/mcq/McqSection').then(m => ({ default: m.McqSection }))
 );
+const PaidCourseSection = React.lazy(() => import('./components/paidcourse/PaidCourseSection').then(m => ({ default: m.PaidCourseSection })));
 
 // Lazy-loaded Full-screen & Secondary Modals (Deferred until opened)
 const FullScreenStudyModal = React.lazy(() =>
@@ -236,7 +237,8 @@ const VALID_TABS: readonly NavigationTab[] = [
   'workbench',
   'research',
   'mentor',
-  'mcq'
+  'mcq',
+  'paidcourse'
 ];
 
 interface BrowserNavState {
@@ -1423,7 +1425,8 @@ export const App: React.FC = () => {
           label: 'MCQ & Viva',
           icon: 'module',
           summary: 'Chapterwise MCQ Practice & Answer Keys'
-        }
+        },
+        paidcourse: { label: 'Arduino & Circuit Projects', icon: 'module', summary: 'Paid Course · Circuit Design, Projects & ESP32' }
       };
 
       const meta = tabMeta[activeTab] || {
@@ -1737,6 +1740,10 @@ export const App: React.FC = () => {
 
               {activeTab === 'mcq' && (
                 <McqSection />
+              )}
+
+              {activeTab === 'paidcourse' && (
+                <PaidCourseSection currentUser={currentUser} onSignIn={handleSignIn} />
               )}
             </Suspense>
           </SectionErrorBoundary>

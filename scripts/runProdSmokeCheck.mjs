@@ -256,6 +256,7 @@ async function main() {
         'Component Library',
         'Books',
         'MCQ & Viva',
+        'Arduino & Circuit Projects',
         'AI Mentor',
         'Research',
         'Calculator',
@@ -1672,6 +1673,123 @@ async function main() {
         }
       } catch (err) {
         record('arduino 3 journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2m) PAID COURSE UI: the paid-course tab renders the syllabus from
+    // the public catalog API — course title, the ₹299 price, the free
+    // preview badge on P1 Lesson 1 and lock icons on every other lesson —
+    // while signed out. Opening the preview lesson shows the sign-in
+    // prompt (the preview body is served only to signed-in users), and
+    // opening a locked lesson shows the lock panel with the honest
+    // "Enrolment opens soon" state (no fake checkout). The lesson bodies
+    // themselves never reach this browser: they exist only behind the
+    // API (proven by the paid-entitlements suite). (Additions only — no
+    // existing check was changed for this section.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      const clickLessonRow = (fragment) =>
+        page.evaluate((text) => {
+          const root = document.getElementById('paid-course-section');
+          if (!root) return false;
+          const btn = Array.from(root.querySelectorAll('button')).find(
+            (b) => b.textContent && b.textContent.includes(text)
+          );
+          if (btn) { btn.click(); return true; }
+          return false;
+        }, fragment);
+      try {
+        await gotoAndSettle(page, `${base}/?tab=paidcourse`);
+        try {
+          await page.waitForFunction(
+            () => document.querySelectorAll('[data-testid="paid-lesson-lock"]').length > 0,
+            { timeout: 30000 }
+          );
+        } catch { /* catalog state asserted below */ }
+        await new Promise((r) => setTimeout(r, 800));
+        const pageProbe = await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          if (!root) return { present: false, title: false, price: false, locks: 0, badges: 0, enrol: false };
+          const h1 = root.querySelector('h1');
+          return {
+            present: true,
+            title: !!h1 && (h1.textContent || '').includes('Arduino & Circuit Projects'),
+            price: (root.innerText || '').includes('₹299'),
+            locks: root.querySelectorAll('[data-testid="paid-lesson-lock"]').length,
+            badges: root.querySelectorAll('[data-testid="paid-preview-badge"]').length,
+            enrol: !!root.querySelector('[data-testid="paid-enrol-button"]'),
+          };
+        });
+        const pageErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid course: page renders syllabus with price, preview badge and locks (signed out)',
+          pageProbe.present && pageProbe.title && pageProbe.price && pageProbe.locks >= 10 &&
+            pageProbe.badges >= 1 && pageProbe.enrol && pageErrs.length === 0,
+          pageErrs.length > 0
+            ? `page error: ${pageErrs[0].slice(0, 180)}`
+            : `locks=${pageProbe.locks}, previewBadges=${pageProbe.badges}, price=${pageProbe.price}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-course-page.png') });
+        }
+
+        // Preview lesson while signed out → the sign-in prompt panel.
+        const clickedPreview = await clickLessonRow('Powering Projects Properly');
+        await new Promise((r) => setTimeout(r, 1200));
+        const previewProbe = await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          return !!root && (root.innerText || '').includes('Please sign in to read the free preview');
+        });
+        const previewErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid course: preview lesson asks for sign-in while signed out',
+          clickedPreview && previewProbe && previewErrs.length === 0,
+          previewErrs.length > 0
+            ? `page error: ${previewErrs[0].slice(0, 180)}`
+            : `clicked=${clickedPreview}, signInPrompt=${previewProbe}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-preview-signin.png') });
+        }
+
+        // Back to the syllabus, then a locked lesson → the lock panel.
+        await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          const btn = root && Array.from(root.querySelectorAll('button')).find(
+            (b) => b.textContent && b.textContent.includes('Back to course syllabus')
+          );
+          if (btn) btn.click();
+        });
+        await new Promise((r) => setTimeout(r, 800));
+        const clickedLocked = await clickLessonRow('Decoupling, bulk capacitance');
+        await new Promise((r) => setTimeout(r, 1200));
+        const lockProbe = await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          if (!root) return { panel: false, enrolSoon: false };
+          const text = root.innerText || '';
+          return {
+            panel: text.includes('locked on your account'),
+            enrolSoon: text.includes('Enrolment opens soon'),
+          };
+        });
+        const lockErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid course: locked lesson shows the lock panel with the honest enrolment state',
+          clickedLocked && lockProbe.panel && lockProbe.enrolSoon && lockErrs.length === 0,
+          lockErrs.length > 0
+            ? `page error: ${lockErrs[0].slice(0, 180)}`
+            : `clicked=${clickedLocked}, lockPanel=${lockProbe.panel}, enrolSoon=${lockProbe.enrolSoon}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-locked-lesson.png') });
+        }
+      } catch (err) {
+        record('paid course journey: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }

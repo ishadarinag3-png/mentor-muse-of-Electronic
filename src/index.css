@@ -96,6 +96,7 @@
     --signal-calculator: #1d4ed8;
     --signal-workbench: #0369a1;
     --signal-mcq: #0e7490;
+    --signal-paidcourse: #ca8a04;
 
     color-scheme: light;
   }
@@ -177,6 +178,7 @@
     --signal-calculator: #60a5fa;
     --signal-workbench: #38bdf8;
     --signal-mcq: #22d3ee;
+    --signal-paidcourse: #facc15;
 
     color-scheme: dark;
   }
@@ -258,6 +260,7 @@
     --signal-calculator: #60a5fa;
     --signal-workbench: #38bdf8;
     --signal-mcq: #22d3ee;
+    --signal-paidcourse: #facc15;
 
     color-scheme: dark;
   }

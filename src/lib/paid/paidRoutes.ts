@@ -31,9 +31,23 @@ import {
   hasActiveEntitlement,
   listEntitlements,
 } from './entitlements.ts';
-import { getPaidLesson, getPaidProduct, toPaidLessonMetadata } from './paidLessons.ts';
+import {
+  getPaidLesson,
+  getPaidProduct,
+  toPaidLessonMetadata,
+  PAID_LESSONS,
+  PAID_MODULES,
+  PAID_PRODUCTS,
+} from './paidLessons.ts';
 
 const LESSON_ID_PATTERN = /^[a-zA-Z0-9._-]+$/;
+
+// Plan §2/§7 D7 — P1 Lesson 1 free preview for signed-in users; Knight
+// vetoes by emptying this list.
+export const PREVIEW_LESSON_IDS: readonly string[] = ['p1-powering-projects'];
+
+// Plan §3: ₹299, Knight's figure — the paid course price (one-time).
+const PAID_COURSE_PRICE_INR = 299;
 
 function adminUidAllowlist(): Set<string> {
   return new Set(
@@ -108,6 +122,9 @@ export function registerPaidRoutes(app: Express): void {
       }
       const entitled = await hasActiveEntitlement(req.user!.uid, lesson.productId);
       if (!entitled) {
+        if (PREVIEW_LESSON_IDS.includes(lessonId)) {
+          return res.json({ success: true, access: 'preview', lesson });
+        }
         // 403 + syllabus metadata only — the body is never serialised here.
         return res.status(403).json({
           success: false,
@@ -116,12 +133,66 @@ export function registerPaidRoutes(app: Express): void {
           lesson: toPaidLessonMetadata(lesson),
         });
       }
-      return res.json({ success: true, lesson });
+      return res.json({ success: true, access: 'entitled', lesson });
     } catch (err: any) {
       return res.status(500).json({
         success: false,
         error: 'PAID_LESSON_FETCH_FAILED',
         message: getSafeClientErrorMessage(err, 'Failed to fetch the paid lesson.'),
+      });
+    }
+  });
+
+  // Public catalog — syllabus metadata only, no auth, no bodies, no fixture.
+  app.get('/api/paid/catalog', paidRateLimiter, async (_req: AuthRequest, res: Response) => {
+    try {
+      const product = PAID_PRODUCTS.find((p) => !p.isFixture);
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No paid course catalog is available.',
+        });
+      }
+      const lessonsById = new Map(PAID_LESSONS.map((l) => [l.id, l]));
+      const modules = PAID_MODULES.filter((m) => m.productId === product.id).map((mod) => ({
+        id: mod.id,
+        title: mod.title,
+        description: mod.description,
+        lessons: mod.lessonIds
+          .map((id) => lessonsById.get(id))
+          .filter((l) => !!l && !l.isFixture)
+          .map((l) => ({
+            id: l!.id,
+            title: l!.title,
+            description: l!.description,
+            ...(l!.estimatedMinutes !== undefined
+              ? { estimatedMinutes: l!.estimatedMinutes }
+              : {}),
+            isPreview: PREVIEW_LESSON_IDS.includes(l!.id),
+          })),
+      }));
+      const totalLessons = modules.reduce((sum, m) => sum + m.lessons.length, 0);
+      return res.json({
+        success: true,
+        catalog: {
+          product: {
+            id: product.id,
+            title: product.title,
+            description: product.description,
+            priceInr: PAID_COURSE_PRICE_INR,
+            currency: 'INR',
+            priceLabel: '₹299 one-time',
+          },
+          modules,
+          totalLessons,
+        },
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'PAID_CATALOG_FETCH_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to fetch the paid course catalog.'),
       });
     }
   });
