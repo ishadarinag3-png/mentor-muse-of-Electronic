@@ -21,6 +21,13 @@ if (!user) {
 if (!password) {
   throw new Error("SQL_ADMIN_PASSWORD must be set in environment variables.");
 }
+// SSL aligned with the runtime pool (src/db/index.ts, DB-SSL-FIX
+// 2026-11-22): local hosts stay plaintext, hosted providers such as
+// Neon require verified TLS. This config is CLI-only (drizzle-kit
+// migrations, run manually with the SQL_ADMIN_* credentials).
+const LOCAL_SQL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+const isLocalSqlHost = LOCAL_SQL_HOSTS.has(sqlHost.trim().toLowerCase());
+
 export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
@@ -31,7 +38,7 @@ export default defineConfig({
     user: user,
     password: password,
     database: sqlDbName,
-    ssl: false,
+    ssl: isLocalSqlHost ? false : { rejectUnauthorized: true },
   },
   verbose: true,
 });

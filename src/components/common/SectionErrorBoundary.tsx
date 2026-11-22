@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, WifiOff } from 'lucide-react';
+import { isChunkLoadError, attemptChunkSelfHeal } from '../../lib/chunkReloadGuard';
 
 interface Props {
   children: ReactNode;
@@ -35,6 +36,20 @@ export class SectionErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(`[SectionErrorBoundary] Failed loading section "${this.props.sectionName || 'unknown'}":`, error, errorInfo);
+    // Self-heal (2026-11-22): a chunk-load failure almost always means
+    // this browser is running the PREVIOUS deploy's shell, whose chunk
+    // files no longer exist (the server's SPA fallback returns
+    // index.html, hence the "not a valid JavaScript MIME type" error
+    // Knight hit on the paid-course tab). One full-page reload fetches
+    // the fresh shell and cures it. attemptChunkSelfHeal is guarded —
+    // it stamps the attempt in sessionStorage and refuses a second
+    // automatic reload inside the window, so a genuinely broken build
+    // lands on the error screen below instead of looping. Offline
+    // devices are excluded: a reload cannot fix a missing connection.
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    if (attemptChunkSelfHeal(error)) {
+      window.location.reload();
+    }
   }
 
   handleRetry = () => {
@@ -52,11 +67,11 @@ export class SectionErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      const isChunkError =
-        this.state.error?.message?.includes('dynamically imported module') ||
-        this.state.error?.message?.includes('Loading chunk') ||
-        this.state.error?.name === 'ChunkLoadError' ||
-        !navigator.onLine;
+      // Classification shared with the self-heal guard: the MIME-type
+      // stale-shell failure ("'text/html' is not a valid JavaScript
+      // MIME type") is a chunk error too — before this it fell through
+      // and the raw browser message was shown to the learner.
+      const isChunkError = isChunkLoadError(this.state.error) || !navigator.onLine;
 
       if (this.props.isModal) {
         return (

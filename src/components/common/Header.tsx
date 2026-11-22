@@ -450,11 +450,21 @@ export const Header: React.FC<HeaderProps> = ({
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-all whitespace-nowrap border ${
                     isActive
                       ? 'nav-signal-active border-transparent'
-                      : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'
+                      : item.id === 'paidcourse'
+                        ? 'nav-paidcourse-highlight'
+                        : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 ${isActive ? '' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 ${isActive || item.id === 'paidcourse' ? '' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
+                  {item.id === 'paidcourse' && (
+                    <span
+                      data-testid="nav-paidcourse-badge"
+                      className="nav-paidcourse-badge ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full"
+                    >
+                      ₹299
+                    </span>
+                  )}
                   {item.id === 'books' && (
                     <span className="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
                       RAG
@@ -919,11 +929,27 @@ export const Header: React.FC<HeaderProps> = ({
                   : undefined
               }
               className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[11px] font-medium shrink-0 transition-colors border border-transparent ${
-                isActive ? 'nav-signal-active font-semibold' : 'text-slate-400 hover:text-slate-200'
+                isActive
+                  ? 'nav-signal-active font-semibold'
+                  : item.id === 'paidcourse'
+                    ? 'nav-paidcourse-highlight'
+                    : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Icon className={`w-4 h-4 mb-0.5 ${isActive ? '' : 'text-slate-400'}`} />
-              <span className="whitespace-nowrap">{item.label}</span>
+              <Icon className={`w-4 h-4 mb-0.5 ${isActive || item.id === 'paidcourse' ? '' : 'text-slate-400'}`} />
+              {item.id === 'paidcourse' ? (
+                <span className="whitespace-nowrap flex items-center gap-1">
+                  <span>{item.label}</span>
+                  <span
+                    data-testid="nav-paidcourse-badge-mobile"
+                    className="nav-paidcourse-badge px-1 py-px text-[9px] font-bold rounded-full leading-tight"
+                  >
+                    ₹299
+                  </span>
+                </span>
+              ) : (
+                <span className="whitespace-nowrap">{item.label}</span>
+              )}
             </button>
           );
         })}

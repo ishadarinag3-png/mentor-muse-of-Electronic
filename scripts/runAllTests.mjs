@@ -24,6 +24,11 @@
  *      unentitled 403 / entitled 200 / admin grant path — and the grep
  *      proof that the fixture paid body is absent from dist/. Runs last
  *      because it needs the built dist/ + dist-server/.)
+ *  12. chunk self-heal scripts/runChunkHealTests.ts (2026-11-22: the
+ *      stale-shell reload guard — classification of the MIME/dynamic-
+ *      import error family, the one-reload-per-window loop-safety rule,
+ *      and withChunkHeal's clear-on-success. Pure logic, no dist/ need;
+ *      appended at the end, all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -50,6 +55,7 @@ const suites = [
   { name: 'release-1 PDF (FA-055)', cmd: tsx, args: ['scripts/runRelease1PdfTests.ts'] },
   { name: 'verifyRelease', cmd: tsx, args: ['scripts/verifyRelease2_1Final.ts'] },
   { name: 'paid entitlements (T1)', cmd: tsx, args: ['scripts/runPaidEntitlementsTests.ts'] },
+  { name: 'chunk self-heal (2026-11-22)', cmd: tsx, args: ['scripts/runChunkHealTests.ts'] },
 ];
 
 const results = [];
