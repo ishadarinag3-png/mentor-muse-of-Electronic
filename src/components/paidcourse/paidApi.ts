@@ -38,6 +38,13 @@ export interface PaidCatalog {
   modules: PaidCatalogModule[];
   totalLessons: number;
   examPack: ExamPackMetadata;
+  notes: PaidNotesMetadata;
+}
+
+/** Public notes metadata: lesson counts per module only — no notes content. */
+export interface PaidNotesMetadata {
+  lessonCount: number;
+  modules: { id: string; title: string; lessonCount: number }[];
 }
 
 export interface PaidLessonSection {
@@ -319,6 +326,22 @@ export async function fetchExamPackPdf(token: string): Promise<Blob> {
   if (!res.ok) {
     const data = await readJson(res);
     throw new Error(messageFrom(data, 'Failed to download the Exam Pack PDF.'));
+  }
+  return res.blob();
+}
+
+export async function fetchPaidNotesPdf(token: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/notes/pdf', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error('Network error — the course notes PDF could not be downloaded.');
+  }
+  if (!res.ok) {
+    const data = await readJson(res);
+    throw new Error(messageFrom(data, 'Failed to download the course notes PDF.'));
   }
   return res.blob();
 }

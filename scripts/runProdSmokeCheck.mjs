@@ -1765,6 +1765,37 @@ async function main() {
         if (screenshotDir) {
           await page.screenshot({ path: join(screenshotDir, 'smoke-paid-exampack-locked.png') });
         }
+
+        // Paid notes section (integration addition): while signed out it
+        // renders with its lock chip, and the what's-included list now
+        // shows the paid notes PDF as Included — the PDF itself lives
+        // behind the API and never reaches this browser.
+        const notesProbe = await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          const section = root && root.querySelector('[data-testid="paid-notes-section"]');
+          if (!section || !root) return { present: false, lock: false, included: false };
+          section.scrollIntoView({ block: 'start' });
+          const includedItem = Array.from(root.querySelectorAll('li')).find(
+            (li) => (li.textContent || '').includes('Paid notes PDF')
+          );
+          return {
+            present: true,
+            lock: !!section.querySelector('[data-testid="paid-notes-lock"]'),
+            included: !!includedItem && (includedItem.textContent || '').includes('Included'),
+          };
+        });
+        await new Promise((r) => setTimeout(r, 600));
+        const notesErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid course: notes section shows lock state and Included chip (signed out)',
+          notesProbe.present && notesProbe.lock && notesProbe.included && notesErrs.length === 0,
+          notesErrs.length > 0
+            ? `page error: ${notesErrs[0].slice(0, 180)}`
+            : `present=${notesProbe.present}, lock=${notesProbe.lock}, included=${notesProbe.included}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-notes-locked.png') });
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await new Promise((r) => setTimeout(r, 400));
 
@@ -1820,6 +1851,77 @@ async function main() {
         }
       } catch (err) {
         record('paid course journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2n) PAID-COURSE HIGHLIGHT (Knight's request, 2026-11-22: "the paid
+    // course should be highlighted in the website main heading"): at
+    // phone width the mobile nav's paid-course button must carry the
+    // highlight treatment + the ₹299 badge (other tabs stay plain), and
+    // the Overview must show the slim paid-course banner, whose click
+    // lands on the paid-course section — all error-free. (Additions
+    // only — no existing check was changed for this section.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      await gotoAndSettle(page, `${base}/`);
+      try {
+        const navProbe = await page.evaluate(() => {
+          const paid = document.getElementById('mobile-nav-btn-paidcourse');
+          const plain = document.getElementById('mobile-nav-btn-books');
+          return {
+            paidExists: !!paid,
+            highlighted: !!paid && paid.classList.contains('nav-paidcourse-highlight'),
+            badge: !!paid && !!paid.querySelector('[data-testid="nav-paidcourse-badge-mobile"]'),
+            badgeText: paid ? paid.textContent || '' : '',
+            otherPlain: !!plain && !plain.classList.contains('nav-paidcourse-highlight'),
+          };
+        });
+        const navErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid highlight: mobile nav paid-course button is highlighted with the ₹299 badge, other tabs plain',
+          navProbe.paidExists && navProbe.highlighted && navProbe.badge && navProbe.badgeText.includes('₹299') && navProbe.otherPlain && navErrs.length === 0,
+          navErrs.length > 0
+            ? `page error: ${navErrs[0].slice(0, 180)}`
+            : `highlighted=${navProbe.highlighted}, badge=${navProbe.badge}, otherPlain=${navProbe.otherPlain}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-highlight-nav.png') });
+        }
+        const bannerProbe = await page.evaluate(() => {
+          const b = document.getElementById('overview-paidcourse-banner');
+          return { exists: !!b, text: b ? b.textContent || '' : '' };
+        });
+        record(
+          'paid highlight: overview banner shows the paid course with its ₹299 price',
+          bannerProbe.exists && bannerProbe.text.includes('Arduino & Circuit Projects') && bannerProbe.text.includes('₹299'),
+          `exists=${bannerProbe.exists}`
+        );
+        await page.evaluate(() => {
+          const b = document.getElementById('overview-paidcourse-banner');
+          if (b) b.click();
+        });
+        await page.waitForFunction(
+          () => !!document.getElementById('paid-course-section'),
+          { timeout: 20000 }
+        ).catch(() => {});
+        await new Promise((r) => setTimeout(r, 1500));
+        const landed = await page.evaluate(() => !!document.getElementById('paid-course-section'));
+        const clickErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid highlight: overview banner click opens the paid-course section without page errors',
+          landed && clickErrs.length === 0,
+          clickErrs.length > 0 ? `page error: ${clickErrs[0].slice(0, 180)}` : `landed=${landed}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-highlight-banner.png') });
+        }
+      } catch (err) {
+        record('paid highlight journey: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
