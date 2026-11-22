@@ -7,7 +7,8 @@ import {
   Cpu,
   ChevronRight,
   ArrowUpRight,
-  Sparkles
+  Sparkles,
+  Rocket
 } from 'lucide-react';
 import { NavigationTab } from '../../types';
 import { NotesDownloadCard } from '../common/NotesDownloadCard';
@@ -75,6 +76,50 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 1b. Paid-course highlight banner (Knight's request, 2026-11-22:
+          the paid course must be visible from the home screen). Slim
+          and static — Overview has no dismiss pattern, so none is
+          invented. Every claim is factual: 22 lessons live, Lesson 1
+          is the free preview, ₹299 is the real one-time price. */}
+      <button
+        type="button"
+        id="overview-paidcourse-banner"
+        data-testid="overview-paidcourse-banner"
+        onClick={() => onSelectTab('paidcourse')}
+        className="paidcourse-overview-banner w-full text-left bg-slate-900 border rounded-3xl px-5 py-4 sm:px-6 shadow-xl flex items-center gap-4 transition-all group"
+      >
+        <div
+          className="w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center border"
+          style={{
+            color: 'var(--signal-paidcourse)',
+            borderColor: 'color-mix(in srgb, var(--signal-paidcourse) 45%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--signal-paidcourse) 14%, transparent)'
+          }}
+        >
+          <Rocket className="w-5 h-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm sm:text-base font-bold text-white">
+              Arduino &amp; Circuit Projects
+            </span>
+            <span className="nav-paidcourse-badge px-1.5 py-0.2 text-[11px] font-bold rounded-full">
+              ₹299
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
+            The paid course: 22 lessons in circuit design, guided projects &amp; ESP32 IoT, plus the exam pack. Lesson 1 is a free preview.
+          </p>
+        </div>
+        <span
+          className="hidden sm:flex items-center gap-1 text-xs font-bold shrink-0 group-hover:translate-x-1 transition-transform"
+          style={{ color: 'var(--signal-paidcourse)' }}
+        >
+          <span>View course</span>
+          <ChevronRight className="w-4 h-4" />
+        </span>
+      </button>
 
       {/* 2. Curriculum progress — the Overview's ONE simple progress
           element (lessons completed + a plain bar). The study trackers

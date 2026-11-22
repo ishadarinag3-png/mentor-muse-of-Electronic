@@ -20,6 +20,7 @@
     "test:books:phase5a": "tsx scripts/runBookPhase5aTests.ts",
     "test:pdf": "tsx scripts/runRelease1PdfTests.ts",
     "test:paid": "tsx scripts/runPaidEntitlementsTests.ts",
+    "test:chunkheal": "tsx scripts/runChunkHealTests.ts",
     "test:all": "node scripts/decode-photos.mjs --manifest-only && node scripts/runAllTests.mjs",
     "verify": "npm run lint && npm run test:all && npm run test:smoke"
   },

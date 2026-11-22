@@ -9,50 +9,55 @@ import { Suspense } from 'react';
 import { LazySectionFallback } from './components/common/LazySectionFallback';
 import { SectionErrorBoundary } from './components/common/SectionErrorBoundary';
 import type { ActiveSyllabusLessonBreadcrumbInfo } from './components/syllabus/ElectronicsSyllabusSection';
+import { withChunkHeal } from './lib/chunkReloadGuard';
 
-// Lazy-loaded Application Sections (Deferred until tab activation)
-const CurriculumSection = React.lazy(() =>
+// Lazy-loaded Application Sections (Deferred until tab activation).
+// Every factory is wrapped in withChunkHeal (2026-11-22): a chunk that
+// loads successfully clears the self-heal reload guard, so if a LATER
+// deploy strands this shell, SectionErrorBoundary may auto-reload once
+// more. A failed chunk propagates to that boundary untouched.
+const CurriculumSection = React.lazy(withChunkHeal(() =>
   import('./components/curriculum/CurriculumSection').then(m => ({ default: m.CurriculumSection }))
-);
-const ElectronicsSyllabusSection = React.lazy(() =>
+));
+const ElectronicsSyllabusSection = React.lazy(withChunkHeal(() =>
   import('./components/syllabus/ElectronicsSyllabusSection').then(m => ({ default: m.ElectronicsSyllabusSection }))
-);
-const ComponentLibrarySection = React.lazy(() =>
+));
+const ComponentLibrarySection = React.lazy(withChunkHeal(() =>
   import('./components/componentLibrary/ComponentLibrarySection').then(m => ({ default: m.ComponentLibrarySection }))
-);
-const BooksSection = React.lazy(() =>
+));
+const BooksSection = React.lazy(withChunkHeal(() =>
   import('./components/books/BooksSection').then(m => ({ default: m.BooksSection }))
-);
-const CalculatorSection = React.lazy(() =>
+));
+const CalculatorSection = React.lazy(withChunkHeal(() =>
   import('./components/calculator/CalculatorSection').then(m => ({ default: m.CalculatorSection }))
-);
-const WorkbenchSection = React.lazy(() =>
+));
+const WorkbenchSection = React.lazy(withChunkHeal(() =>
   import('./components/workbench/WorkbenchSection').then(m => ({ default: m.WorkbenchSection }))
-);
-const MentorSection = React.lazy(() =>
+));
+const MentorSection = React.lazy(withChunkHeal(() =>
   import('./components/mentor/MentorSection').then(m => ({ default: m.MentorSection }))
-);
-const ResearchSection = React.lazy(() =>
+));
+const ResearchSection = React.lazy(withChunkHeal(() =>
   import('./components/research/ResearchSection').then(m => ({ default: m.ResearchSection }))
-);
-const McqSection = React.lazy(() =>
+));
+const McqSection = React.lazy(withChunkHeal(() =>
   import('./components/mcq/McqSection').then(m => ({ default: m.McqSection }))
-);
-const PaidCourseSection = React.lazy(() => import('./components/paidcourse/PaidCourseSection').then(m => ({ default: m.PaidCourseSection })));
+));
+const PaidCourseSection = React.lazy(withChunkHeal(() => import('./components/paidcourse/PaidCourseSection').then(m => ({ default: m.PaidCourseSection }))));
 
 // Lazy-loaded Full-screen & Secondary Modals (Deferred until opened)
-const FullScreenStudyModal = React.lazy(() =>
+const FullScreenStudyModal = React.lazy(withChunkHeal(() =>
   import('./components/study/FullScreenStudyModal').then(m => ({ default: m.FullScreenStudyModal }))
-);
-const BookReaderModal = React.lazy(() =>
+));
+const BookReaderModal = React.lazy(withChunkHeal(() =>
   import('./components/books/BookReaderModal').then(m => ({ default: m.BookReaderModal }))
-);
-const StorageManagementModal = React.lazy(() =>
+));
+const StorageManagementModal = React.lazy(withChunkHeal(() =>
   import('./components/books/StorageManagementModal').then(m => ({ default: m.StorageManagementModal }))
-);
-const SettingsModal = React.lazy(() =>
+));
+const SettingsModal = React.lazy(withChunkHeal(() =>
   import('./components/settings/SettingsModal').then(m => ({ default: m.SettingsModal }))
-);
+));
 
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import {

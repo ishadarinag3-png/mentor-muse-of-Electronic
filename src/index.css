@@ -423,6 +423,45 @@ input[type="range"] {
   box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
 }
 
+/* Paid-course nav highlight (Knight's request, 2026-11-22: "the paid
+   course should be highlighted in the website main heading"). Unlike
+   every other tab — which is plain until active — the Arduino &
+   Circuit Projects button carries a filled signal-colour treatment at
+   ALL times, plus a ₹299 price badge in the markup (an honest price,
+   no discount or countdown claims). Uses the per-theme
+   --signal-paidcourse token, so it adapts to all three themes exactly
+   like .nav-signal-active does. When the tab IS active,
+   .nav-signal-active takes over and this class is not applied. */
+.nav-paidcourse-highlight {
+  color: var(--signal-paidcourse);
+  border-color: color-mix(in srgb, var(--signal-paidcourse) 55%, transparent);
+  background-color: color-mix(in srgb, var(--signal-paidcourse) 18%, transparent);
+  font-weight: 700;
+}
+
+.nav-paidcourse-highlight:hover {
+  color: var(--signal-paidcourse);
+  background-color: color-mix(in srgb, var(--signal-paidcourse) 30%, transparent);
+}
+
+.nav-paidcourse-badge {
+  color: var(--signal-paidcourse);
+  border: 1px solid color-mix(in srgb, var(--signal-paidcourse) 50%, transparent);
+  background-color: color-mix(in srgb, var(--signal-paidcourse) 22%, transparent);
+}
+
+/* Overview banner for the paid course (same request): a slim card on
+   the home screen tinted with the paid course's signal colour. */
+.paidcourse-overview-banner {
+  border-color: color-mix(in srgb, var(--signal-paidcourse) 50%, transparent);
+  background-color: color-mix(in srgb, var(--signal-paidcourse) 7%, transparent);
+}
+
+.paidcourse-overview-banner:hover {
+  border-color: color-mix(in srgb, var(--signal-paidcourse) 75%, transparent);
+  background-color: color-mix(in srgb, var(--signal-paidcourse) 12%, transparent);
+}
+
 /* Textbook Study Typography — serif-led, theme-variable ink (was hardcoded
    light colours in every theme). Source Serif 4 at ~19px / 1.8 is the
    app-wide reading spec for lesson prose. */
