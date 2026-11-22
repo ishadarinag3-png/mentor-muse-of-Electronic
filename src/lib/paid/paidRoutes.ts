@@ -9,6 +9,22 @@
 //                                     body. Not entitled → 403 with the
 //                                     public syllabus metadata ONLY (no
 //                                     body). Unknown id → 404.
+//   GET  /api/paid/catalog            No auth → syllabus metadata only,
+//                                     including the Exam Pack metadata
+//                                     block (counts + set titles — never
+//                                     a question or an answer).
+//   GET  /api/paid/exampack           requireAuth + entitlement check.
+//                                     Entitled → 200 with the full Exam
+//                                     Pack (viva, MCQ, mock compositions).
+//                                     Not entitled → 403 with the Exam
+//                                     Pack METADATA ONLY (counts + set
+//                                     titles; no question or answer text
+//                                     is ever serialised on this path).
+//   GET  /api/paid/exampack/pdf       requireAuth + entitlement check.
+//                                     Entitled → 200 application/pdf (the
+//                                     printable pack, generated in-process
+//                                     from the same data — never a static
+//                                     file). Not entitled → 403 JSON.
 //   GET  /api/paid/entitlements/me    requireAuth → the caller's own
 //                                     entitlement records.
 //   POST /api/admin/entitlements/grant   requireAuth + admin allowlist →
@@ -39,6 +55,43 @@ import {
   PAID_MODULES,
   PAID_PRODUCTS,
 } from './paidLessons.ts';
+import {
+  EXAM_PACK_MCQ_SETS,
+  EXAM_PACK_MOCKS,
+  EXAM_PACK_TOTALS,
+  EXAM_PACK_VIVA_SETS,
+} from './exampack/examPackData.ts';
+import { getExamPackPdfBytes } from './exampack/examPackPdf.ts';
+
+/**
+ * The Exam Pack's public metadata: totals, set titles + counts, and the
+ * mock compositions (which contain no questions or answers — only draw
+ * counts, time limits and pass marks). This is the ONLY Exam Pack shape a
+ * non-entitled caller ever receives, here and in the public catalog.
+ */
+function examPackMetadata() {
+  return {
+    vivaPairs: EXAM_PACK_TOTALS.vivaPairs,
+    mcqQuestions: EXAM_PACK_TOTALS.mcqQuestions,
+    mocks: EXAM_PACK_TOTALS.mocks,
+    vivaSets: EXAM_PACK_VIVA_SETS.map((s) => ({
+      id: s.id,
+      title: s.title,
+      questionCount: s.questions.length,
+    })),
+    mcqSets: EXAM_PACK_MCQ_SETS.map((s) => ({
+      id: s.id,
+      title: s.title,
+      questionCount: s.questions.length,
+    })),
+    mockCompositions: EXAM_PACK_MOCKS,
+  };
+}
+
+/** The paid course product (the single non-fixture product), if present. */
+function realProduct() {
+  return PAID_PRODUCTS.find((p) => !p.isFixture);
+}
 
 const LESSON_ID_PATTERN = /^[a-zA-Z0-9._-]+$/;
 
@@ -186,6 +239,7 @@ export function registerPaidRoutes(app: Express): void {
           },
           modules,
           totalLessons,
+          examPack: examPackMetadata(),
         },
       });
     } catch (err: any) {
@@ -193,6 +247,85 @@ export function registerPaidRoutes(app: Express): void {
         success: false,
         error: 'PAID_CATALOG_FETCH_FAILED',
         message: getSafeClientErrorMessage(err, 'Failed to fetch the paid course catalog.'),
+      });
+    }
+  });
+
+  // Exam Pack delivery — same entitlement boundary as the paid lessons.
+  // Entitled → the full pack. Not entitled → 403 + metadata only: the
+  // questions/answers are never serialised on the refusal path.
+  app.get('/api/paid/exampack', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const product = realProduct();
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No paid course is available.',
+        });
+      }
+      const entitled = await hasActiveEntitlement(req.user!.uid, product.id);
+      if (!entitled) {
+        return res.status(403).json({
+          success: false,
+          error: 'NOT_ENTITLED',
+          message: 'The Exam Pack is part of the paid course and is not included in your account.',
+          examPack: examPackMetadata(),
+        });
+      }
+      return res.json({
+        success: true,
+        examPack: {
+          vivaSets: EXAM_PACK_VIVA_SETS,
+          mcqSets: EXAM_PACK_MCQ_SETS,
+          mocks: EXAM_PACK_MOCKS,
+          totals: EXAM_PACK_TOTALS,
+        },
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'EXAMPACK_FETCH_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to fetch the Exam Pack.'),
+      });
+    }
+  });
+
+  // The printable Exam Pack PDF — entitled only, generated in-process
+  // from the same data (examPackPdf.ts); never a static file.
+  app.get('/api/paid/exampack/pdf', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const product = realProduct();
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No paid course is available.',
+        });
+      }
+      const entitled = await hasActiveEntitlement(req.user!.uid, product.id);
+      if (!entitled) {
+        return res.status(403).json({
+          success: false,
+          error: 'NOT_ENTITLED',
+          message: 'The Exam Pack is part of the paid course and is not included in your account.',
+          examPack: examPackMetadata(),
+        });
+      }
+      const bytes = await getExamPackPdfBytes();
+      return res
+        .status(200)
+        .set({
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'attachment; filename="eem-exam-pack.pdf"',
+          'Content-Length': String(bytes.length),
+        })
+        .send(Buffer.from(bytes));
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'EXAMPACK_PDF_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to generate the Exam Pack PDF.'),
       });
     }
   });

@@ -21,6 +21,7 @@ import {
   type PaidLessonFull,
 } from './paidApi';
 import { PaidLessonView } from './PaidLessonView';
+import { PaidExamPackSection } from './PaidExamPack';
 
 type SelectedLesson =
   | { catalogLesson: PaidCatalogLesson; status: 'loading' }
@@ -270,7 +271,10 @@ export const PaidCourseSection: React.FC<{
       label: `${catalog.totalLessons} lessons in ${catalog.modules.length} modules`,
       status: 'Included',
     },
-    { label: 'Exam Pack', status: 'In preparation' },
+    {
+      label: `Exam Pack — ${catalog.examPack.vivaPairs} viva Q&A · ${catalog.examPack.mcqQuestions} MCQ · ${catalog.examPack.mocks} mock tests`,
+      status: 'Included',
+    },
     {
       label: 'Certificate of completion — not an accredited qualification',
       status: 'Arrives with the certificate phase',
@@ -426,6 +430,14 @@ export const PaidCourseSection: React.FC<{
           </section>
         ))}
       </div>
+
+      {/* EXAM PACK */}
+      <PaidExamPackSection
+        entitled={entitled}
+        currentUser={currentUser}
+        onSignIn={onSignIn}
+        meta={catalog.examPack}
+      />
     </div>
   );
 };

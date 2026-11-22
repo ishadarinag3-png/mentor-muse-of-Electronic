@@ -1738,6 +1738,36 @@ async function main() {
           await page.screenshot({ path: join(screenshotDir, 'smoke-paid-course-page.png') });
         }
 
+        // Exam Pack section (integration addition): while signed out it
+        // shows the pack's real counts and its lock state — the questions
+        // themselves live behind the API and never reach this browser.
+        const examProbe = await page.evaluate(() => {
+          const root = document.getElementById('paid-course-section');
+          const section = root && root.querySelector('[data-testid="paid-exampack-section"]');
+          if (!section) return { present: false, counts: false, lock: false };
+          section.scrollIntoView({ block: 'start' });
+          const text = section.innerText || '';
+          return {
+            present: true,
+            counts: /\d+\s+viva/i.test(text) && /\d+\s+MCQ/.test(text) && /\d+\s+mock/i.test(text),
+            lock: !!section.querySelector('[data-testid="paid-exampack-lock"]'),
+          };
+        });
+        await new Promise((r) => setTimeout(r, 600));
+        const examErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid course: exam pack section shows counts and lock state (signed out)',
+          examProbe.present && examProbe.counts && examProbe.lock && examErrs.length === 0,
+          examErrs.length > 0
+            ? `page error: ${examErrs[0].slice(0, 180)}`
+            : `present=${examProbe.present}, counts=${examProbe.counts}, lock=${examProbe.lock}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-exampack-locked.png') });
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await new Promise((r) => setTimeout(r, 400));
+
         // Preview lesson while signed out → the sign-in prompt panel.
         const clickedPreview = await clickLessonRow('Powering Projects Properly');
         await new Promise((r) => setTimeout(r, 1200));

@@ -17,8 +17,10 @@
  *
  * This file and its siblings are SERVER-SIDE PAID DATA. Nothing in the
  * client bundle imports them; they are not registered in paidLessons.ts.
- * Serving them to entitled users only is the integration stage's job,
- * through the same T1 entitlement boundary as the paid lessons.
+ * They are served to entitled users only through the same T1 entitlement
+ * boundary as the paid lessons (GET /api/paid/exampack and its PDF route
+ * in src/lib/paid/paidRoutes.ts); non-entitled callers receive counts
+ * and set titles only.
  */
 
 export type PaidMcqDifficulty = 'recall' | 'application' | 'calculation';
@@ -26,7 +28,7 @@ export type PaidMcqDifficulty = 'recall' | 'application' | 'calculation';
 export interface PaidVivaQuestion {
   /** Stable unique id: `viva-<moduleId>-<nn>`. */
   id: string;
-  /** Paid module this pair belongs to: `p1-circuit-design` | `p2-advanced-projects`. */
+  /** Paid module this pair belongs to: `p1-circuit-design` | `p2-advanced-projects` | `p3-esp32-iot`. */
   moduleId: string;
   /** The lesson the answer is grounded in (paid lesson id). */
   lessonId: string;
@@ -42,9 +44,9 @@ export interface PaidVivaSet {
 }
 
 export interface PaidMcqQuestion {
-  /** Stable unique id: `pmcq-fa-<nn>` | `pmcq-p1-<nn>` | `pmcq-p2-<nn>`. */
+  /** Stable unique id: `pmcq-fa-<nn>` | `pmcq-p1-<nn>` | `pmcq-p2-<nn>` | `pmcq-p3-<nn>`. */
   id: string;
-  /** The lesson this question examines (free `ard-…` or paid `p1-…`/`p2-…` id). */
+  /** The lesson this question examines (free `ard-…` or paid `p1-…`/`p2-…`/`p3-…` id). */
   lessonId: string;
   question: string;
   options: string[];

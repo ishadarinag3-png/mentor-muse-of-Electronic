@@ -2,8 +2,8 @@
  * paidVivaData.ts — PAID EXAM PACK: viva Q&A for the paid modules.
  *
  * Short oral-examination question → model-answer pairs for paid
- * Module P1 (Circuit Design for Arduino Builders) and paid Module P2
- * (Advanced Projects), written in the Indian lab-viva style of the
+ * Module P1 (Circuit Design for Arduino Builders), paid Module P2
+ * (Advanced Projects) and paid Module P3 (ESP32 & IoT), written in the Indian lab-viva style of the
  * free vivaData.ts (short spoken questions, crisp answers a student
  * can say aloud in 1–3 sentences).
  *
@@ -439,6 +439,126 @@ export const PAID_VIVA_QUESTIONS: PaidVivaQuestion[] = [
     answer:
       'The lamp is ON when the LDR count is below 500 AND motion was seen within the last 30 s; 500 counts sits between daylight 743 and the dusk anchor 409. The lamp switches off exactly 30 s after the last motion, and the switched load is a 12 V DC lamp only.',
   },
+
+  // ─── Paid Module P3 — ESP32 & IoT ───
+  // Lesson: p3-meet-the-esp32
+  {
+    id: 'viva-p3-esp32-iot-01',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-meet-the-esp32',
+    question: 'In the circuit-test record, what did the Echo divider simulation return, and how do its two margins read?',
+    answer:
+      'The simulation returned a node of 3.333 V and a divider current of 1.667 mA for the 1 kΩ over 2 kΩ pair. Against the datasheet lines that is 3.6 − 3.333 = 0.267 V under the absolute maximum, and 3.333 − 2.475 = 0.858 V above VIH, so the pin survives and reads HIGH.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-02',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-meet-the-esp32',
+    question: 'What are the LDR divider\u2019s three model points at 3.3 V, in volts and idealised counts?',
+    answer:
+      'Daylight, with the LDR at 3768 Ω, gives 2.397 V and 2974 counts; dusk at 15 kΩ gives 1.320 V and 1638 counts; dark at 100 kΩ gives 0.300 V and 372 counts. The counts use the idealised model counts = V/3.3 × 4095, and daylight\u2019s 2974 sits just inside the about-3000-count calibrated-accuracy line.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-03',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-meet-the-esp32',
+    question: 'Why does this module put analog sensors on ADC1 pins, and what is special about GPIO 34, 35, 36 and 39?',
+    answer:
+      'Those four pins are input-only: they have no output driver and no internal pull-up or pull-down, so code can never drive them. ADC1 owns GPIO 32–39 and stays usable with Wi-Fi running, while ADC2 is shared with the Wi-Fi driver, so analog reads on ADC2 pins are unreliable or unavailable in a Wi-Fi project.',
+  },
+  // Lesson: p3-esp32-arduino-ide
+  {
+    id: 'viva-p3-esp32-iot-04',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-esp32-arduino-ide',
+    question: 'A board dies the moment a peripheral is attached to GPIO12. What has happened, in datasheet terms?',
+    answer:
+      'GPIO12 is MTDI, a strapping pin sampled at reset. Held high at reset it selects the internal 1.8 V LDO for the flash supply, but the board\u2019s flash is a 3.3 V part, so the boot ROM cannot read it reliably and the board fails to boot. Removing the peripheral, or holding the pin low at reset, revives it.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-05',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-esp32-arduino-ide',
+    question: 'Trace a normal upload through the strapping table: what boot mode runs at each reset?',
+    answer:
+      'At a plain reset GPIO0 samples its pull-up default of 1, so the chip takes SPI Boot and runs the sketch in flash. For the upload, the auto-reset circuit — or a held BOOT button — holds GPIO0 at 0 with GPIO2 at 0, giving Joint Download Boot. After the write, a reset with GPIO0 released returns to SPI Boot and the new sketch runs.',
+  },
+  // Lesson: p3-wifi-web-server
+  {
+    id: 'viva-p3-esp32-iot-06',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-wifi-web-server',
+    question: 'The DHT11 is powered from 5 V in this lesson, yet its data line never puts 5 V on GPIO27. How?',
+    answer:
+      'Power and logic are separate: VCC sits on the board\u2019s 5 V pin, but the 10 kΩ pull-up ties DATA to the 3.3 V rail, so the line idles HIGH at 3.300 V. That is 0.825 V above the 2.475 V VIH minimum, and when the sensor pulls the line low the pull-up carries only 3.3/10000 = 0.330 mA.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-07',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-wifi-web-server',
+    question: 'What did the computed trace of the web server prove for a 31 °C, 58 % reading, and then for a NaN read?',
+    answer:
+      'For the scripted good reading, /readings returned exactly temperature=31.0,humidity=58.0 and the page contained both values with its 5 s refresh directive. After the scripted NaN read, the served values stayed the last good ones and the read-failed flag appeared — a failed read is never served as data.',
+  },
+  // Lesson: p3-sensor-to-cloud
+  {
+    id: 'viva-p3-esp32-iot-08',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-sensor-to-cloud',
+    question: 'Your logger prints entry_id 0. What does that verdict mean, and what does the sketch do next?',
+    answer:
+      'An entry_id of 0 means ThingSpeak rejected the update; an ID greater than 0 would mean the update was accepted and stored. The sketch counts the rejection, prints the count on Serial, and doubles its send interval once, from 20 s to 40 s, until an update is accepted again — it backs off instead of hammering the service.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-09',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-sensor-to-cloud',
+    question: 'Justify the logger\u2019s 20 s cadence from the free-tier allowance alone.',
+    answer:
+      'The verified free allowance is under 3,000,000 messages a year, about 8,200 a day. At 20 s the node sends 86400/20 = 4,320 a day, which is 1,576,800 a year — about 53 % of the allowance, leaving the rest for retries and future nodes. At 5 s it would send 6,307,200 a year, over the allowance.',
+  },
+  // Lesson: p3-control-from-anywhere
+  {
+    id: 'viva-p3-esp32-iot-10',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-control-from-anywhere',
+    question: 'Work the discrete relay driver: what does GPIO26 supply, and what does the coil actually get?',
+    answer:
+      'GPIO26 supplies only the base current through 470 Ω: (3.3 − 0.7)/470 = 5.532 mA. The coil, a 70 Ω Songle-class part on the 5 V rail, sees 5 − 0.2 = 4.800 V through the saturated transistor and draws 4.800/70 = 68.571 mA from the rail. The forced beta is 68.571/5.532 ≈ 12.4, the signature of saturation.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-11',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-control-from-anywhere',
+    question: 'Why does this lesson build a discrete driver instead of feeding a relay module\u2019s opto input from 3.3 V?',
+    answer:
+      'A typical module opto input runs through 1 kΩ behind a 1.15 V LED. At 5 V drive it receives (5 − 1.15)/1000 = 3.850 mA, the drive it was designed around; at 3.3 V it receives only (3.3 − 1.15)/1000 = 2.150 mA, 44 % less, into a stage whose sensitivity varies by maker. The discrete stage\u2019s numbers can be verified instead.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-12',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-control-from-anywhere',
+    question: 'What two rules keep MQTT control honest and reachable: one for an unknown command, one for reaching the board from outside?',
+    answer:
+      'An unknown command such as FAN ON changes no state and draws the reply ERROR unknown command: FAN ON on the state topic, so the operator is never left guessing whether it arrived. And control from anywhere rides the board\u2019s outbound connection to the broker — the phone dials the broker too — so the router is never port-forwarded and no inbound door is opened.',
+  },
+  // Lesson: p3-iot-capstone-weather-station
+  {
+    id: 'viva-p3-esp32-iot-13',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-iot-capstone-weather-station',
+    question: 'Trace the capstone alert over 32, 34, 35, 34, 35, 34, 33 °C, and compare it with a bare 35 °C threshold.',
+    answer:
+      'With hysteresis — ON at 35 °C or above, OFF at 33 °C or below, state kept between — the alert runs OFF, OFF, ON, ON, ON, ON, OFF: 2 transitions. A bare 35 °C threshold gives OFF, OFF, ON, OFF, ON, OFF, OFF: 4 transitions, chattering at every wobble across the line.',
+  },
+  {
+    id: 'viva-p3-esp32-iot-14',
+    moduleId: 'p3-esp32-iot',
+    lessonId: 'p3-iot-capstone-weather-station',
+    question: 'What is the weather station\u2019s worst-case peak current, and how is it built up?',
+    answer:
+      'About 256 mA. At a transmit burst the radio takes its 240 mA peak figure — replacing, not adding to, its 95–100 mA receiving class — plus the DHT11 at its 2.5 mA maximum, the alert LED at 13.0 mA and the LDR divider at 0.132 mA: 255.632 mA in total, inside the 500 mA USB budget. The design supply is still chosen by the datasheet\u2019s at-least-0.5 A rule.',
+  },
 ];
 
 export const PAID_VIVA_SETS: PaidVivaSet[] = [
@@ -453,5 +573,11 @@ export const PAID_VIVA_SETS: PaidVivaSet[] = [
     moduleId: 'p2-advanced-projects',
     title: 'Paid Module P2 — Advanced Projects',
     questions: PAID_VIVA_QUESTIONS.filter((q) => q.moduleId === 'p2-advanced-projects'),
+  },
+  {
+    id: 'viva-set-p3-esp32-iot',
+    moduleId: 'p3-esp32-iot',
+    title: 'Paid Module P3 — ESP32 & IoT',
+    questions: PAID_VIVA_QUESTIONS.filter((q) => q.moduleId === 'p3-esp32-iot'),
   },
 ];
