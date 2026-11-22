@@ -14,10 +14,10 @@
 // The registry contains the clearly-labelled TEST FIXTURE (proves the
 // entitlement layer end-to-end; not course content) plus the real paid
 // lessons as they are authored — as data, on the server, in exactly this
-// shape. Modules P1 (Circuit Design for Arduino Builders, 8 lessons) and
-// P2 (Advanced Projects, 8 guided builds) were authored in the
-// paid-content phases; Module P3 does not exist yet and nothing below
-// claims it does.
+// shape. Modules P1 (Circuit Design for Arduino Builders, 8 lessons),
+// P2 (Advanced Projects, 8 guided builds) and P3 (ESP32 & IoT, 6 lessons)
+// were authored in the paid-content phases; all 22 paid lessons of
+// PAID-COURSE-PLAN.md now exist in this registry.
 
 export interface PaidLessonSection {
   heading: string;
@@ -147,7 +147,7 @@ export const PAID_PRODUCTS: PaidProduct[] = [
     id: 'arduino-circuit-projects',
     title: 'Arduino & Circuit Projects',
     description:
-      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. Modules P1 (Circuit Design for Arduino Builders, 8 lessons) and P2 (Advanced Projects, 8 guided builds) are authored and served from this registry; Module P3 is authored in a later phase and does not exist yet.',
+      'The paid course of PAID-COURSE-PLAN.md: Circuit Design for Arduino Builders, Advanced Projects, and ESP32 & IoT. All three modules — P1 (Circuit Design for Arduino Builders, 8 lessons), P2 (Advanced Projects, 8 guided builds) and P3 (ESP32 & IoT, 6 lessons), 22 lessons in total — are authored and served from this registry.',
     isFixture: false,
   },
   {
@@ -258,6 +258,35 @@ export const P2_LESSONS: PaidLesson[] = [
   P2_LESSON_8,
 ];
 
+// ---------------------------------------------------------------------------
+// MODULE P3 — ESP32 & IoT (plan §1.4), authored in the paid-content phase
+// after P2. Six lessons in the same server-side shape: every wired circuit
+// passed the circuit-test gate (simulation/computation — never
+// bench-verified) before inclusion, and the per-lesson test records travel
+// inside the lesson data (body.circuitTests). Every sketch was compiled
+// for the ESP32 with arduino-cli (esp32:esp32 core, DOIT ESP32 DEVKIT V1
+// target) before embedding. All loads are low-voltage DC; the capstone
+// (Lesson 6) is the module's certificate-eligible build of plan
+// §1.5/§1.6 — the certificate machinery itself is Phase T3 and does not
+// exist yet, and the lesson data says so.
+// ---------------------------------------------------------------------------
+
+import { P3_LESSON_1 } from './lessons/p3_lesson1_meet';
+import { P3_LESSON_2 } from './lessons/p3_lesson2_ide';
+import { P3_LESSON_3 } from './lessons/p3_lesson3_webserver';
+import { P3_LESSON_4 } from './lessons/p3_lesson4_cloud';
+import { P3_LESSON_5 } from './lessons/p3_lesson5_control';
+import { P3_LESSON_6 } from './lessons/p3_lesson6_capstone';
+
+export const P3_LESSONS: PaidLesson[] = [
+  P3_LESSON_1,
+  P3_LESSON_2,
+  P3_LESSON_3,
+  P3_LESSON_4,
+  P3_LESSON_5,
+  P3_LESSON_6,
+];
+
 export const PAID_MODULES: PaidModule[] = [
   {
     id: 'p1-circuit-design',
@@ -275,9 +304,17 @@ export const PAID_MODULES: PaidModule[] = [
       'Eight guided builds on the free course\u2019s foundation: a smart dustbin, an ultrasonic radar scanner, RFID access control, automatic plant watering, stepper motor positioning, Bluetooth control, a temperature-controlled fan, and the capstone room automation controller. Every circuit was simulation-tested before publication; results are simulated/computed, never bench-verified. Every load is low-voltage DC.',
     lessonIds: P2_LESSONS.map((l) => l.id),
   },
+  {
+    id: 'p3-esp32-iot',
+    productId: 'arduino-circuit-projects',
+    title: 'Module P3 — ESP32 & IoT',
+    description:
+      'The ESP32 as the Arduino graduate\u2019s next board: what the chip really is (dual-core, radios on the die, 3.3 V logic and the pin caveats that bite), the IDE and upload differences, a Wi-Fi web server serving live sensor readings, logging those readings to the cloud, MQTT control of an LED and a relay-driven low-voltage lamp, and the capstone Wi-Fi weather station with alerts. Every wired circuit was simulation-tested before publication; network behaviour was validated by computed traces of the sketches\u2019 own logic — results are simulated/computed, never bench-verified. Every load is low-voltage DC.',
+    lessonIds: P3_LESSONS.map((l) => l.id),
+  },
 ];
 
-export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON, ...P1_LESSONS, ...P2_LESSONS];
+export const PAID_LESSONS: PaidLesson[] = [FIXTURE_LESSON, ...P1_LESSONS, ...P2_LESSONS, ...P3_LESSONS];
 
 const lessonsById = new Map(PAID_LESSONS.map((l) => [l.id, l]));
 const productsById = new Map(PAID_PRODUCTS.map((p) => [p.id, p]));

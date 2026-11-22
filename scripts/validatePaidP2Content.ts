@@ -91,15 +91,20 @@ const SKETCH_BY_ID: Record<string, string> = {
 const fixture = PAID_LESSONS.find((l) => l.id === 'fixture-entitlement-canary');
 ok(!!fixture && fixture.isFixture && fixture.productId === 'eem-fixture-product',
   'fixture lesson intact and separate (own product, isFixture)');
-ok(PAID_LESSONS.length === 17, `registry holds fixture + 8 P1 + 8 P2 lessons (got ${PAID_LESSONS.length})`);
+// Registry-total assertions updated 2026-11-21 (P3 authoring phase): the
+// registry now legitimately holds fixture + 8 P1 + 8 P2 + 6 P3 lessons and
+// three modules. These assertions encode "the registry holds exactly what
+// exists"; what exists changed by design when Module P3 was registered.
+// Every per-lesson P2 check below is unchanged.
+ok(PAID_LESSONS.length === 23, `registry holds fixture + 8 P1 + 8 P2 + 6 P3 lessons (got ${PAID_LESSONS.length})`);
 ok(JSON.stringify(P1_LESSONS.map((l) => l.id)) === JSON.stringify(EXPECTED_P1_IDS),
   'P1 lessons still exactly the 8 expected ids, in teaching order');
 ok(JSON.stringify(P2_LESSONS.map((l) => l.id)) === JSON.stringify(EXPECTED_IDS),
   'P2 lessons are exactly the 8 expected ids, in teaching order');
 ok(P2_LESSONS.every((l) => l.productId === 'arduino-circuit-projects' && !l.isFixture),
   'all P2 lessons belong to the real product and none is a fixture');
-ok(PAID_MODULES.length === 2 && PAID_MODULES[0].id === 'p1-circuit-design' && PAID_MODULES[1].id === 'p2-advanced-projects',
-  'exactly two modules registered: p1-circuit-design, then p2-advanced-projects');
+ok(PAID_MODULES.length === 3 && PAID_MODULES[0].id === 'p1-circuit-design' && PAID_MODULES[1].id === 'p2-advanced-projects' && PAID_MODULES[2].id === 'p3-esp32-iot',
+  'exactly three modules registered: p1-circuit-design, p2-advanced-projects, then p3-esp32-iot (P3 added 2026-11-21)');
 ok(JSON.stringify(PAID_MODULES[0].lessonIds) === JSON.stringify(EXPECTED_P1_IDS),
   'P1 module lessonIds unchanged');
 ok(JSON.stringify(PAID_MODULES[1].lessonIds) === JSON.stringify(EXPECTED_IDS),
