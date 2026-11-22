@@ -20,6 +20,11 @@ process.env.EEM_UNIT_TEST = '1';
 // through the EEM_UNIT_TEST seam untouched), 404 for unknown lessons, and
 // the caller's own entitlement list.
 //
+// Part D proves the Paid Course UI additions: the public catalog
+// (no auth, no fixture, no bodies), the D7 free preview for signed-in
+// unentitled users, and that a grant for the real product opens every
+// catalog lesson while leaving the fixture product isolated.
+//
 // The HTTP part boots the REAL server (tsx server.ts) on a scratch port
 // with a throwaway JSON entitlement store. Auth tokens of the form
 // `eem-test-token:<uid>` are honoured only under EEM_UNIT_TEST=1 with
@@ -228,6 +233,134 @@ async function partB(tmpDir: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Part D — Paid Course UI: catalog + D7 preview (real server, port 3220)
+// ---------------------------------------------------------------------------
+
+const TEST_PORT_D = 3220;
+const BASE_D = `http://127.0.0.1:${TEST_PORT_D}`;
+
+async function partD(tmpDir: string) {
+  console.log('\n--- Part D: catalog + preview (real server, separate port) ---');
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT_D),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-d.json'),
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+
+  try {
+    const deadline = Date.now() + 90_000;
+    let booted = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) throw new Error(`Part D server exited early with code ${child.exitCode}`);
+      try {
+        const res = await fetch(`${BASE_D}/api/ping`);
+        if (res.ok) {
+          booted = true;
+          break;
+        }
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    assert(booted, 'D0: Part D server booted on the scratch port (3220)');
+
+    // D1: catalog is public, carries the real product, no fixture/body leak.
+    const catalogRes = await fetch(`${BASE_D}/api/paid/catalog`);
+    const catalogText = await catalogRes.text();
+    const catalogJson: any = JSON.parse(catalogText);
+    assert(catalogRes.status === 200, 'D1a: GET /api/paid/catalog with NO token → 200');
+    assert(catalogText.includes('Arduino & Circuit Projects'), 'D1b: catalog includes the real product title');
+    assert(!catalogText.includes('FIXTURE'), 'D1c: catalog does NOT include FIXTURE (fixture product/lesson excluded)');
+    assert(!catalogText.includes(CANARY), 'D1d: catalog does NOT include the fixture canary');
+    assert(!catalogText.includes('P1S2_ResetLog'), "D1e: catalog does NOT include body-only string 'P1S2_ResetLog'");
+    const catalogLessons: any[] = (catalogJson.catalog?.modules || []).flatMap((m: any) => m.lessons || []);
+    assert(
+      catalogLessons.length > 0 && catalogLessons.every((l: any) => !('body' in l)),
+      'D1f: no lesson entry in the catalog has a body property'
+    );
+
+    // D2: preview marking + lesson count.
+    const previewLesson = catalogLessons.find((l: any) => l.id === 'p1-powering-projects');
+    const lockedLesson = catalogLessons.find((l: any) => l.id === 'p1-decoupling-resets');
+    assert(previewLesson?.isPreview === true, 'D2a: catalog marks p1-powering-projects isPreview === true');
+    assert(lockedLesson?.isPreview === false, 'D2b: catalog marks p1-decoupling-resets isPreview === false');
+    assert(catalogJson.catalog?.totalLessons >= 16, 'D2c: catalog totalLessons >= 16');
+
+    // D3: preview lesson for a signed-in but unentitled caller.
+    const previewRes = await fetch(`${BASE_D}/api/paid/lessons/p1-powering-projects`, {
+      headers: token('preview-user'),
+    });
+    const previewText = await previewRes.text();
+    const previewJson: any = JSON.parse(previewText);
+    assert(previewRes.status === 200, 'D3a: preview lesson with unentitled token → 200');
+    assert(previewJson.access === 'preview', "D3b: preview response access === 'preview'");
+    assert(previewText.includes('P1S1_VccMonitor'), 'D3c: preview response contains the full body (P1S1_VccMonitor present)');
+
+    // D4: preview still requires sign-in.
+    const previewNoToken = await fetch(`${BASE_D}/api/paid/lessons/p1-powering-projects`);
+    assert(previewNoToken.status === 401, 'D4: preview lesson with NO token → 401');
+
+    // D5: a non-preview lesson stays locked for the same unentitled caller.
+    const lockedRes = await fetch(`${BASE_D}/api/paid/lessons/p1-decoupling-resets`, {
+      headers: token('preview-user'),
+    });
+    const lockedText = await lockedRes.text();
+    assert(lockedRes.status === 403, 'D5a: p1-decoupling-resets with unentitled token → 403');
+    assert(JSON.parse(lockedText).error === 'NOT_ENTITLED', 'D5b: locked response error is NOT_ENTITLED');
+    assert(!lockedText.includes('P1S2_ResetLog'), "D5c: locked response does NOT include 'P1S2_ResetLog'");
+
+    // D6: granting the real product opens every catalog lesson, and only it.
+    const grantRes = await fetch(`${BASE_D}/api/admin/entitlements/grant`, {
+      method: 'POST',
+      headers: token('fixture-admin'),
+      body: JSON.stringify({ uid: 'paid-user-b', productId: 'arduino-circuit-projects' }),
+    });
+    assert(grantRes.status === 200, "D6a: admin grants product 'arduino-circuit-projects' to 'paid-user-b' → 200");
+
+    let allOpened = true;
+    for (const lesson of catalogLessons) {
+      const r = await fetch(`${BASE_D}/api/paid/lessons/${lesson.id}`, { headers: token('paid-user-b') });
+      const j: any = await r.json().catch(() => null);
+      if (r.status !== 200 || !j?.lesson?.body) allOpened = false;
+    }
+    assert(allOpened, `D6b: 'paid-user-b' fetches EVERY catalog lesson (${catalogLessons.length}) → each 200 with a body`);
+
+    const fixtureRes = await fetch(`${BASE_D}/api/paid/lessons/${FIXTURE_LESSON_ID}`, {
+      headers: token('paid-user-b'),
+    });
+    assert(fixtureRes.status === 403, 'D6c: product isolation — real-product grant does NOT open the fixture lesson → 403');
+  } catch (err) {
+    console.error('\n--- Part D server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Part C — the bundle proof
 // ---------------------------------------------------------------------------
 
@@ -275,6 +408,7 @@ async function main() {
   try {
     await partA(tmpDir);
     await partB(tmpDir);
+    await partD(tmpDir);
     partC();
     console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
     process.exit(0);

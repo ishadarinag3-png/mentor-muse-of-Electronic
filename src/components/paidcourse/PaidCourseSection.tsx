@@ -1,0 +1,433 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  Lock,
+  LogIn,
+  RefreshCw,
+  Rocket,
+} from 'lucide-react';
+import { getAuthIdToken, type User } from '../../lib/firebase';
+import {
+  fetchMyEntitlements,
+  fetchPaidCatalog,
+  fetchPaidLesson,
+  type PaidCatalog,
+  type PaidCatalogLesson,
+  type PaidLessonFull,
+} from './paidApi';
+import { PaidLessonView } from './PaidLessonView';
+
+type SelectedLesson =
+  | { catalogLesson: PaidCatalogLesson; status: 'loading' }
+  | { catalogLesson: PaidCatalogLesson; status: 'ok'; access: 'preview' | 'entitled'; lesson: PaidLessonFull }
+  | { catalogLesson: PaidCatalogLesson; status: 'locked'; message?: string }
+  | { catalogLesson: PaidCatalogLesson; status: 'signin' }
+  | { catalogLesson: PaidCatalogLesson; status: 'error'; message: string };
+
+const backButtonClass =
+  'px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors';
+
+export const PaidCourseSection: React.FC<{
+  currentUser: User | null;
+  onSignIn: () => void;
+}> = ({ currentUser, onSignIn }) => {
+  const [catalog, setCatalog] = useState<PaidCatalog | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
+  const [entitled, setEntitled] = useState(false);
+  const [selected, setSelected] = useState<SelectedLesson | null>(null);
+  const fetchSeqRef = useRef(0);
+
+  // Load the public catalog (syllabus metadata only — no lesson bodies).
+  useEffect(() => {
+    let cancelled = false;
+    setCatalogFailed(false);
+    fetchPaidCatalog()
+      .then((c) => {
+        if (!cancelled) setCatalog(c);
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [catalogAttempt]);
+
+  // Load the signed-in user's entitlements and derive enrolment from the
+  // catalog's product id (never hardcoded).
+  useEffect(() => {
+    let cancelled = false;
+    if (!currentUser || !catalog) {
+      setEntitled(false);
+      return;
+    }
+    (async () => {
+      try {
+        const token = await getAuthIdToken();
+        if (!token) {
+          if (!cancelled) setEntitled(false);
+          return;
+        }
+        const records = await fetchMyEntitlements(token);
+        if (!cancelled) {
+          setEntitled(
+            records.some((r) => r.productId === catalog.product.id && r.status === 'active')
+          );
+        }
+      } catch {
+        if (!cancelled) setEntitled(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser, catalog]);
+
+  const openLesson = (catalogLesson: PaidCatalogLesson) => {
+    const seq = ++fetchSeqRef.current;
+    if (!entitled && !catalogLesson.isPreview) {
+      // Locked lesson: show the lock panel without fetching the body.
+      setSelected({ catalogLesson, status: 'locked' });
+      return;
+    }
+    if (!currentUser) {
+      // The preview is served only to signed-in users (the API requires
+      // sign-in), so a signed-out click gets the sign-in prompt panel.
+      setSelected({ catalogLesson, status: 'signin' });
+      return;
+    }
+    setSelected({ catalogLesson, status: 'loading' });
+    (async () => {
+      const token = await getAuthIdToken();
+      const result = await fetchPaidLesson(catalogLesson.id, token);
+      if (fetchSeqRef.current !== seq) return;
+      if (result.kind === 'ok') {
+        setSelected({ catalogLesson, status: 'ok', access: result.access, lesson: result.lesson });
+      } else if (result.kind === 'locked') {
+        setSelected({ catalogLesson, status: 'locked', message: result.message });
+      } else if (result.kind === 'unauthenticated') {
+        setSelected({ catalogLesson, status: 'signin' });
+      } else {
+        setSelected({ catalogLesson, status: 'error', message: result.message });
+      }
+    })();
+  };
+
+  const backToSyllabus = () => {
+    fetchSeqRef.current += 1;
+    setSelected(null);
+  };
+
+  const enrolmentHonesty = catalog ? (
+    <p className="text-sm text-slate-300 leading-relaxed">
+      Enrolment is not open yet because online payment (Razorpay) is still being set up. When it
+      opens, the enrolment button will go to checkout at {catalog.product.priceLabel}. There is no
+      checkout until then.
+    </p>
+  ) : null;
+
+  /* --------------------------- LESSON VIEW --------------------------- */
+  if (selected) {
+    const { catalogLesson } = selected;
+    return (
+      <div className="space-y-6 sm:space-y-8 pb-12" id="paid-course-section">
+        <button type="button" onClick={backToSyllabus} className={backButtonClass}>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to course syllabus</span>
+        </button>
+
+        {selected.status === 'loading' && (
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
+            <Loader2 className="w-8 h-8 text-amber-400 mx-auto animate-spin" />
+            <p className="text-sm text-slate-300">Loading this lesson…</p>
+          </div>
+        )}
+
+        {selected.status === 'ok' && (
+          <PaidLessonView lesson={selected.lesson} access={selected.access} />
+        )}
+
+        {selected.status === 'locked' && (
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 space-y-4 text-center">
+            <Lock className="w-8 h-8 text-amber-400 mx-auto" />
+            <h1 className="text-2xl font-bold font-serif text-white">{catalogLesson.title}</h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              {catalogLesson.description}
+            </p>
+            <p className="text-sm text-slate-300 max-w-2xl mx-auto">
+              {selected.message ||
+                'This lesson is part of the paid course and is locked on your account.'}
+            </p>
+            <div className="max-w-2xl mx-auto text-left space-y-3">
+              {enrolmentHonesty}
+              {!entitled && catalog && (
+                <button
+                  type="button"
+                  data-testid="paid-enrol-button"
+                  disabled
+                  className="w-full px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed"
+                >
+                  Enrolment opens soon
+                </button>
+              )}
+              {!currentUser && (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="w-full px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Sign in</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {selected.status === 'signin' && (
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 space-y-4 text-center">
+            <LogIn className="w-8 h-8 text-amber-400 mx-auto" />
+            <h1 className="text-2xl font-bold font-serif text-white">{catalogLesson.title}</h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              {catalogLesson.description}
+            </p>
+            <p className="text-sm text-slate-300 max-w-2xl mx-auto">
+              Please sign in to read the free preview — the preview is served only to signed-in
+              users.
+            </p>
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Sign in</span>
+            </button>
+          </div>
+        )}
+
+        {selected.status === 'error' && (
+          <div className="bg-slate-900 border border-red-500/30 rounded-3xl p-6 sm:p-10 text-center space-y-4">
+            <AlertTriangle className="w-8 h-8 text-red-400 mx-auto" />
+            <h1 className="text-2xl font-bold font-serif text-white">Could not load this lesson</h1>
+            <p className="text-sm text-slate-300 max-w-md mx-auto">{selected.message}</p>
+            <button
+              type="button"
+              onClick={() => openLesson(catalogLesson)}
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ------------------------- CATALOG LOAD STATES ------------------------ */
+  if (catalogFailed && !catalog) {
+    return (
+      <div className="space-y-6 sm:space-y-8 pb-12" id="paid-course-section">
+        <div className="bg-slate-900 border border-red-500/30 rounded-3xl p-6 sm:p-10 text-center space-y-4">
+          <AlertTriangle className="w-8 h-8 text-red-400 mx-auto" />
+          <h1 className="text-2xl font-bold font-serif text-white">Could not load the paid course</h1>
+          <p className="text-sm text-slate-300 max-w-md mx-auto">
+            The course syllabus failed to load. Check your connection and try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => setCatalogAttempt((a) => a + 1)}
+            className="px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Retry</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!catalog) {
+    return (
+      <div className="space-y-6 sm:space-y-8 pb-12" id="paid-course-section">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
+          <Loader2 className="w-8 h-8 text-amber-400 mx-auto animate-spin" />
+          <p className="text-sm text-slate-300">Loading the paid course syllabus…</p>
+        </div>
+      </div>
+    );
+  }
+
+  const includedItems: { label: string; note?: string; status: string }[] = [
+    {
+      label: `${catalog.totalLessons} lessons in ${catalog.modules.length} modules`,
+      status: 'Included',
+    },
+    { label: 'Exam Pack', status: 'In preparation' },
+    {
+      label: 'Certificate of completion — not an accredited qualification',
+      status: 'Arrives with the certificate phase',
+    },
+    { label: 'Paid notes PDF', status: 'In preparation' },
+  ];
+
+  /* ------------------------------ COURSE PAGE ------------------------------ */
+  return (
+    <div className="space-y-6 sm:space-y-8 pb-12" id="paid-course-section">
+      {/* HERO */}
+      <div className="bg-gradient-to-r from-slate-900 via-amber-950/10 to-slate-900 border border-slate-800 border-t-2 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-4" style={{ borderTopColor: 'var(--signal-paidcourse, #facc15)' }}>
+        <div className="space-y-2 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 min-h-[32px] rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
+            <Rocket className="w-3.5 h-3.5" />
+            <span>Paid Course</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight">
+            {catalog.product.title}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            The paid course that builds on the free Arduino lessons: the circuit design
+            underneath the projects, then advanced guided builds. Every circuit was
+            simulation-tested before publication — results are simulated/computed, never
+            bench-verified.
+          </p>
+          <p className="text-base sm:text-lg font-bold text-amber-300">{catalog.product.priceLabel}</p>
+        </div>
+
+        <div className="space-y-2 max-w-3xl">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300">
+            What&apos;s included
+          </h2>
+          <ul className="space-y-2">
+            {includedItems.map((item) => (
+              <li
+                key={item.label}
+                className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3"
+              >
+                <span className="text-sm text-slate-200">{item.label}</span>
+                <span
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-full border ${
+                    item.status === 'Included'
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                      : 'bg-slate-800 border-slate-700 text-slate-300'
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* ENROLMENT PANEL */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-bold font-serif text-white">Enrolment</h2>
+        {entitled ? (
+          <p className="text-sm sm:text-base text-emerald-300 inline-flex items-start gap-2">
+            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+            <span>You own this course — every lesson below is open.</span>
+          </p>
+        ) : currentUser ? (
+          <div className="space-y-3">
+            {enrolmentHonesty}
+            <button
+              type="button"
+              data-testid="paid-enrol-button"
+              disabled
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed"
+            >
+              Enrolment opens soon
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Sign in to read the free preview lesson and to see your enrolment status.
+            </p>
+            <button
+              type="button"
+              data-testid="paid-enrol-button"
+              onClick={onSignIn}
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Sign in</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* SYLLABUS */}
+      <div className="space-y-8">
+        {catalog.modules.map((module) => (
+          <section key={module.id} className="space-y-3">
+            <div className="space-y-1">
+              <h2 className="text-lg sm:text-xl font-bold font-serif text-white tracking-tight">
+                {module.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-3xl">
+                {module.description}
+              </p>
+            </div>
+            <div className="grid gap-3">
+              {module.lessons.map((lesson) => {
+                const isOpen = entitled;
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => openLesson(lesson)}
+                    className="w-full text-left bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 space-y-2 shadow-sm transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                        {lesson.title}
+                      </h3>
+                      {isOpen ? (
+                        <BookOpen className="w-5 h-5 text-emerald-400 shrink-0" />
+                      ) : lesson.isPreview ? (
+                        <span
+                          data-testid="paid-preview-badge"
+                          className="shrink-0 px-2 py-0.5 text-[11px] font-bold bg-amber-500/10 border border-amber-500/40 text-amber-300 rounded-full"
+                        >
+                          Free preview
+                        </span>
+                      ) : (
+                        <Lock data-testid="paid-lesson-lock" className="w-5 h-5 text-slate-400 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                      {lesson.description}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {typeof lesson.estimatedMinutes === 'number' && (
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-slate-800 border border-slate-700 rounded-full text-slate-300 inline-flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5" />
+                          {lesson.estimatedMinutes} min
+                        </span>
+                      )}
+                      {isOpen && (
+                        <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">
+                          Open
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default PaidCourseSection;

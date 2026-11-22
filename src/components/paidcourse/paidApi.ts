@@ -1,0 +1,198 @@
+// src/components/paidcourse/paidApi.ts
+//
+// Client-side types + fetch helpers for the paid course.
+//
+// HARD RULE (paid-course plan): client code must NEVER import from the
+// server-only paid module — the paid lesson bodies live on the server only and
+// reach the client exclusively through the /api/paid/* endpoints at
+// runtime. The types below are therefore local copies of the server
+// shapes, kept in sync by hand. No lesson ids, titles or descriptions
+// are hardcoded here (or anywhere in this folder).
+
+export interface PaidCatalogProduct {
+  id: string;
+  title: string;
+  description: string;
+  priceInr: number;
+  currency: string;
+  priceLabel: string;
+}
+
+export interface PaidCatalogLesson {
+  id: string;
+  title: string;
+  description: string;
+  estimatedMinutes?: number;
+  isPreview: boolean;
+}
+
+export interface PaidCatalogModule {
+  id: string;
+  title: string;
+  description: string;
+  lessons: PaidCatalogLesson[];
+}
+
+export interface PaidCatalog {
+  product: PaidCatalogProduct;
+  modules: PaidCatalogModule[];
+  totalLessons: number;
+}
+
+export interface PaidLessonSection {
+  heading: string;
+  paragraphs: string[];
+  code?: string;
+}
+
+export interface PaidDiagramSpec {
+  id: string;
+  title: string;
+  caption: string;
+  elements: string[];
+  connections: string[];
+  labels: string[];
+  formula?: string;
+}
+
+export interface PaidWorkedExample {
+  title: string;
+  given: string[];
+  steps: string[];
+  answer: string;
+}
+
+export interface PaidTroubleshootingRow {
+  symptom: string;
+  likelyCause: string;
+  fix: string;
+}
+
+export interface PaidPracticeQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface PaidCircuitTestRecord {
+  circuit: string;
+  method: string;
+  expected: string;
+  simulated: string;
+  verdict: 'PASS';
+}
+
+export interface PaidLessonBody {
+  objectives?: string[];
+  sections: PaidLessonSection[];
+  diagrams?: PaidDiagramSpec[];
+  workedExamples?: PaidWorkedExample[];
+  troubleshooting?: PaidTroubleshootingRow[];
+  practiceQuestions?: PaidPracticeQuestion[];
+  circuitTests?: PaidCircuitTestRecord[];
+}
+
+/** Public metadata view of a paid lesson: everything except the body. */
+export interface PaidLessonMetadata {
+  id: string;
+  productId: string;
+  title: string;
+  description: string;
+  isFixture: boolean;
+}
+
+/** A full paid lesson as served to entitled / preview readers. */
+export interface PaidLessonFull {
+  id: string;
+  productId: string;
+  title: string;
+  description: string;
+  isFixture: boolean;
+  moduleId?: string;
+  extendsFreeLessons?: string[];
+  estimatedMinutes?: number;
+  body: PaidLessonBody;
+}
+
+export interface EntitlementRecord {
+  uid: string;
+  productId: string;
+  status: 'active' | 'revoked';
+  provider: string;
+  providerPaymentId: string | null;
+  grantedBy: string | null;
+  grantedAt: string;
+  revokedAt: string | null;
+  updatedAt: string;
+}
+
+export type FetchPaidLessonResult =
+  | { kind: 'ok'; access: 'preview' | 'entitled'; lesson: PaidLessonFull }
+  | { kind: 'locked'; message: string; metadata?: PaidLessonMetadata }
+  | { kind: 'unauthenticated' }
+  | { kind: 'error'; message: string };
+
+async function readJson(res: Response): Promise<Record<string, unknown> | null> {
+  try {
+    const data: unknown = await res.json();
+    if (typeof data === 'object' && data !== null) return data as Record<string, unknown>;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function messageFrom(data: Record<string, unknown> | null, fallback: string): string {
+  return data && typeof data.message === 'string' && data.message ? data.message : fallback;
+}
+
+export async function fetchPaidCatalog(): Promise<PaidCatalog> {
+  const res = await fetch('/api/paid/catalog');
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true || !data.catalog) {
+    throw new Error(messageFrom(data, 'Failed to load the paid course catalog.'));
+  }
+  return data.catalog as PaidCatalog;
+}
+
+export async function fetchMyEntitlements(token: string): Promise<EntitlementRecord[]> {
+  const res = await fetch('/api/paid/entitlements/me', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true || !Array.isArray(data.entitlements)) {
+    throw new Error(messageFrom(data, 'Failed to load your enrolments.'));
+  }
+  return data.entitlements as EntitlementRecord[];
+}
+
+export async function fetchPaidLesson(
+  id: string,
+  token: string | null
+): Promise<FetchPaidLessonResult> {
+  if (!token) return { kind: 'unauthenticated' };
+  let res: Response;
+  try {
+    res = await fetch(`/api/paid/lessons/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    return { kind: 'error', message: 'Network error — the lesson could not be loaded.' };
+  }
+  const data = await readJson(res);
+  if (res.status === 401) return { kind: 'unauthenticated' };
+  if (res.status === 403) {
+    return {
+      kind: 'locked',
+      message: messageFrom(data, 'This lesson is part of a paid course and is not included in your account.'),
+      metadata: data && data.lesson ? (data.lesson as PaidLessonMetadata) : undefined,
+    };
+  }
+  if (!res.ok || !data || data.success !== true || !data.lesson) {
+    return { kind: 'error', message: messageFrom(data, 'Failed to load the paid lesson.') };
+  }
+  return {
+    kind: 'ok',
+    access: data.access === 'preview' ? 'preview' : 'entitled',
+    lesson: data.lesson as PaidLessonFull,
+  };
+}
