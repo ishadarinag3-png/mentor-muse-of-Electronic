@@ -37,6 +37,14 @@ export interface PaidCatalog {
   product: PaidCatalogProduct;
   modules: PaidCatalogModule[];
   totalLessons: number;
+  examPack: ExamPackMetadata;
+  notes: PaidNotesMetadata;
+}
+
+/** Public notes metadata: lesson counts per module only — no notes content. */
+export interface PaidNotesMetadata {
+  lessonCount: number;
+  modules: { id: string; title: string; lessonCount: number }[];
 }
 
 export interface PaidLessonSection {
@@ -125,6 +133,84 @@ export interface EntitlementRecord {
   updatedAt: string;
 }
 
+/* ------------------------- Exam Pack (local copies) ------------------------ */
+// Same house rule as the lesson types above: these are hand-kept local
+// copies of the server Exam Pack shapes (src/lib/paid/exampack), never
+// imported from the server module.
+
+export type PaidMcqDifficulty = 'recall' | 'application' | 'calculation';
+
+export interface PaidVivaQuestion {
+  id: string;
+  moduleId: string;
+  lessonId: string;
+  question: string;
+  answer: string;
+}
+
+export interface PaidVivaSet {
+  id: string;
+  moduleId: string;
+  title: string;
+  questions: PaidVivaQuestion[];
+}
+
+export interface PaidMcqQuestion {
+  id: string;
+  lessonId: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  hint: string;
+  difficulty: PaidMcqDifficulty;
+}
+
+export interface PaidMcqSet {
+  id: string;
+  title: string;
+  questions: PaidMcqQuestion[];
+}
+
+export interface PaidMockDraw {
+  setId: string;
+  count: number;
+}
+
+export interface PaidMockComposition {
+  id: string;
+  title: string;
+  kind: 'mcq' | 'viva';
+  draws: PaidMockDraw[];
+  timeLimitMinutes: number;
+  passPercent?: number;
+  notes: string;
+}
+
+/** Public Exam Pack metadata: counts, set titles and mock compositions only — no Q/A text. */
+export interface ExamPackMetadata {
+  vivaPairs: number;
+  mcqQuestions: number;
+  mocks: number;
+  vivaSets: { id: string; title: string; questionCount: number }[];
+  mcqSets: { id: string; title: string; questionCount: number }[];
+  mockCompositions: PaidMockComposition[];
+}
+
+/** The full Exam Pack, served only to entitled users. */
+export interface ExamPackFull {
+  vivaSets: PaidVivaSet[];
+  mcqSets: PaidMcqSet[];
+  mocks: PaidMockComposition[];
+  totals: { vivaPairs: number; mcqQuestions: number; mocks: number };
+}
+
+export type FetchExamPackResult =
+  | { kind: 'ok'; pack: ExamPackFull }
+  | { kind: 'locked'; message: string; meta: ExamPackMetadata }
+  | { kind: 'unauthenticated' }
+  | { kind: 'error'; message: string };
+
 export type FetchPaidLessonResult =
   | { kind: 'ok'; access: 'preview' | 'entitled'; lesson: PaidLessonFull }
   | { kind: 'locked'; message: string; metadata?: PaidLessonMetadata }
@@ -195,4 +281,67 @@ export async function fetchPaidLesson(
     access: data.access === 'preview' ? 'preview' : 'entitled',
     lesson: data.lesson as PaidLessonFull,
   };
+}
+
+export async function fetchExamPack(token: string | null): Promise<FetchExamPackResult> {
+  if (!token) return { kind: 'unauthenticated' };
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/exampack', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    return { kind: 'error', message: 'Network error — the Exam Pack could not be loaded.' };
+  }
+  const data = await readJson(res);
+  if (res.status === 401) return { kind: 'unauthenticated' };
+  if (res.status === 403) {
+    if (data && data.examPack) {
+      return {
+        kind: 'locked',
+        message: messageFrom(
+          data,
+          'The Exam Pack is part of the paid course and is not included in your account.'
+        ),
+        meta: data.examPack as ExamPackMetadata,
+      };
+    }
+    return { kind: 'error', message: messageFrom(data, 'Failed to load the Exam Pack.') };
+  }
+  if (!res.ok || !data || data.success !== true || !data.examPack) {
+    return { kind: 'error', message: messageFrom(data, 'Failed to load the Exam Pack.') };
+  }
+  return { kind: 'ok', pack: data.examPack as ExamPackFull };
+}
+
+export async function fetchExamPackPdf(token: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/exampack/pdf', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error('Network error — the Exam Pack PDF could not be downloaded.');
+  }
+  if (!res.ok) {
+    const data = await readJson(res);
+    throw new Error(messageFrom(data, 'Failed to download the Exam Pack PDF.'));
+  }
+  return res.blob();
+}
+
+export async function fetchPaidNotesPdf(token: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/notes/pdf', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error('Network error — the course notes PDF could not be downloaded.');
+  }
+  if (!res.ok) {
+    const data = await readJson(res);
+    throw new Error(messageFrom(data, 'Failed to download the course notes PDF.'));
+  }
+  return res.blob();
 }

@@ -25,6 +25,13 @@ process.env.EEM_UNIT_TEST = '1';
 // unentitled users, and that a grant for the real product opens every
 // catalog lesson while leaving the fixture product isolated.
 //
+// Part E proves the Exam Pack integration: the entitled-only endpoints
+// (full pack + generated PDF) refuse non-entitled callers with metadata
+// only — counts and set titles, never a question or an answer — serve
+// the full pack and a real PDF to entitled callers, and the public
+// catalog's Exam Pack block stays metadata-only as well. Part C also
+// greps the built bundles for Exam Pack question/answer strings.
+//
 // The HTTP part boots the REAL server (tsx server.ts) on a scratch port
 // with a throwaway JSON entitlement store. Auth tokens of the form
 // `eem-test-token:<uid>` are honoured only under EEM_UNIT_TEST=1 with
@@ -43,6 +50,15 @@ const FIXTURE_LESSON_ID = 'fixture-entitlement-canary';
 const FIXTURE_PRODUCT_ID = 'eem-fixture-product';
 const CANARY = 'EEM-FIXTURE-CANARY-9c41f7';
 const FIXTURE_TITLE_FRAGMENT = 'FIXTURE — Entitlement Canary Lesson';
+// Distinctive Exam Pack content strings (a viva question fragment, a P3
+// MCQ stem fragment, a viva answer fragment). They exist ONLY in the
+// server-side Exam Pack data: entitled responses must contain them,
+// refusals and the client bundle must not.
+const EXAMPACK_STRINGS = [
+  'moving current budget',
+  'skip from GPIO5 straight to GPIO12',
+  'chattering at every wobble across the line',
+];
 const TEST_PORT = 3219;
 const BASE = `http://127.0.0.1:${TEST_PORT}`;
 
@@ -361,6 +377,146 @@ async function partD(tmpDir: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Part E — Exam Pack endpoints + PDF (real server, port 3221)
+// ---------------------------------------------------------------------------
+
+const TEST_PORT_E = 3221;
+const BASE_E = `http://127.0.0.1:${TEST_PORT_E}`;
+
+async function partE(tmpDir: string) {
+  console.log('\n--- Part E: Exam Pack endpoints + PDF (real server, separate port) ---');
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT_E),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-e.json'),
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+
+  try {
+    const deadline = Date.now() + 90_000;
+    let booted = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) throw new Error(`Part E server exited early with code ${child.exitCode}`);
+      try {
+        const res = await fetch(`${BASE_E}/api/ping`);
+        if (res.ok) {
+          booted = true;
+          break;
+        }
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    assert(booted, 'E0: Part E server booted on the scratch port (3221)');
+
+    // E1: the full-pack route requires sign-in.
+    const packNoToken = await fetch(`${BASE_E}/api/paid/exampack`);
+    assert(packNoToken.status === 401, 'E1: GET /api/paid/exampack with NO token → 401');
+
+    // E2–E4: unentitled → 403, counts + set titles only, NO content strings.
+    const packLocked = await fetch(`${BASE_E}/api/paid/exampack`, { headers: token('exampack-outsider') });
+    const packLockedText = await packLocked.text();
+    const packLockedJson: any = JSON.parse(packLockedText);
+    assert(packLocked.status === 403, 'E2: unentitled GET /api/paid/exampack → 403');
+    assert(packLockedJson.error === 'NOT_ENTITLED', 'E3a: refusal error code is NOT_ENTITLED');
+    assert(
+      typeof packLockedJson.examPack?.vivaPairs === 'number' && packLockedJson.examPack.vivaPairs >= 64 &&
+        typeof packLockedJson.examPack?.mcqQuestions === 'number' && packLockedJson.examPack.mcqQuestions >= 74 &&
+        Array.isArray(packLockedJson.examPack?.vivaSets) && packLockedJson.examPack.vivaSets.length === 3 &&
+        Array.isArray(packLockedJson.examPack?.mcqSets) && packLockedJson.examPack.mcqSets.length === 4,
+      'E3b: refusal carries the metadata (counts + 3 viva sets + 4 MCQ sets)'
+    );
+    for (const s of EXAMPACK_STRINGS) {
+      assert(!packLockedText.includes(s), `E4: refusal contains NO Exam Pack content ("${s.slice(0, 32)}…" absent)`);
+    }
+
+    // E5–E6: the PDF route refuses too — 401 signed out, 403 unentitled,
+    // and the refusal is the JSON envelope, never PDF bytes.
+    const pdfNoToken = await fetch(`${BASE_E}/api/paid/exampack/pdf`);
+    assert(pdfNoToken.status === 401, 'E5: GET /api/paid/exampack/pdf with NO token → 401');
+    const pdfLocked = await fetch(`${BASE_E}/api/paid/exampack/pdf`, { headers: token('exampack-outsider') });
+    const pdfLockedText = await pdfLocked.text();
+    assert(pdfLocked.status === 403, 'E6a: unentitled GET /api/paid/exampack/pdf → 403');
+    assert(
+      !(pdfLocked.headers.get('content-type') || '').includes('application/pdf') && !pdfLockedText.startsWith('%PDF'),
+      'E6b: PDF refusal is JSON, not PDF bytes'
+    );
+
+    // E7: the public catalog's Exam Pack block is metadata-only too.
+    const catalogRes = await fetch(`${BASE_E}/api/paid/catalog`);
+    const catalogText = await catalogRes.text();
+    const catalogJson: any = JSON.parse(catalogText);
+    assert(
+      catalogRes.status === 200 && catalogJson.catalog?.examPack?.vivaPairs >= 64 && catalogJson.catalog?.examPack?.mcqQuestions >= 74,
+      'E7a: public catalog carries the Exam Pack metadata counts'
+    );
+    for (const s of EXAMPACK_STRINGS) {
+      assert(!catalogText.includes(s), `E7b: catalog contains NO Exam Pack content ("${s.slice(0, 32)}…" absent)`);
+    }
+
+    // E8: grant the real product, then the full pack is served.
+    const grantRes = await fetch(`${BASE_E}/api/admin/entitlements/grant`, {
+      method: 'POST',
+      headers: token('fixture-admin'),
+      body: JSON.stringify({ uid: 'exampack-user', productId: 'arduino-circuit-projects' }),
+    });
+    assert(grantRes.status === 200, 'E8a: admin grants the real product to exampack-user → 200');
+
+    const packOpen = await fetch(`${BASE_E}/api/paid/exampack`, { headers: token('exampack-user') });
+    const packOpenText = await packOpen.text();
+    const packOpenJson: any = JSON.parse(packOpenText);
+    assert(packOpen.status === 200 && packOpenJson.success === true, 'E8b: entitled GET /api/paid/exampack → 200');
+    assert(
+      packOpenJson.examPack?.totals?.vivaPairs === packLockedJson.examPack.vivaPairs &&
+        packOpenJson.examPack?.totals?.mcqQuestions === packLockedJson.examPack.mcqQuestions,
+      'E8c: entitled totals match the metadata counts exactly'
+    );
+    for (const s of EXAMPACK_STRINGS) {
+      assert(packOpenText.includes(s), `E8d: entitled pack contains the content ("${s.slice(0, 32)}…" present)`);
+    }
+
+    // E9: entitled PDF — a real PDF document, generated from the data.
+    const pdfOpen = await fetch(`${BASE_E}/api/paid/exampack/pdf`, { headers: token('exampack-user') });
+    const pdfBytes = new Uint8Array(await pdfOpen.arrayBuffer());
+    const pdfHead = new TextDecoder().decode(pdfBytes.slice(0, 5));
+    assert(pdfOpen.status === 200, 'E9a: entitled GET /api/paid/exampack/pdf → 200');
+    assert(
+      (pdfOpen.headers.get('content-type') || '').includes('application/pdf'),
+      'E9b: PDF response content-type is application/pdf'
+    );
+    assert(pdfHead === '%PDF-', `E9c: PDF body starts with %PDF- (got "${pdfHead}")`);
+    assert(pdfBytes.length > 10_000, `E9d: PDF is a real document (${pdfBytes.length} bytes > 10,000)`);
+  } catch (err) {
+    console.error('\n--- Part E server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Part C — the bundle proof
 // ---------------------------------------------------------------------------
 
@@ -386,16 +542,24 @@ function partC() {
   const distFiles = walkFiles(distDir).filter((f) => !f.endsWith('.gz') && !f.endsWith('.br'));
   let canaryHits = 0;
   let titleHits = 0;
+  const examHits = new Map<string, number>(EXAMPACK_STRINGS.map((s) => [s, 0]));
   for (const file of distFiles) {
     const text = fs.readFileSync(file, 'utf-8');
     if (text.includes(CANARY)) canaryHits += 1;
     if (text.includes(FIXTURE_TITLE_FRAGMENT)) titleHits += 1;
+    for (const s of EXAMPACK_STRINGS) if (text.includes(s)) examHits.set(s, (examHits.get(s) || 0) + 1);
   }
   assert(canaryHits === 0, `C3: fixture canary absent from all ${distFiles.length} client bundle files`);
   assert(titleHits === 0, 'C4: fixture lesson title absent from the client bundle');
+  for (const s of EXAMPACK_STRINGS) {
+    assert(examHits.get(s) === 0, `C6: Exam Pack content absent from the client bundle ("${s.slice(0, 32)}…")`);
+  }
 
   const serverText = fs.readFileSync(serverBundle, 'utf-8');
   assert(serverText.includes(CANARY), 'C5: fixture canary IS present in the server bundle (grep target is real)');
+  for (const s of EXAMPACK_STRINGS) {
+    assert(serverText.includes(s), `C7: Exam Pack content IS present in the server bundle ("${s.slice(0, 32)}…" — grep target is real)`);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -409,6 +573,7 @@ async function main() {
     await partA(tmpDir);
     await partB(tmpDir);
     await partD(tmpDir);
+    await partE(tmpDir);
     partC();
     console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
     process.exit(0);

@@ -3,10 +3,11 @@
  * Standalone (NOT wired into runAllTests.mjs — the suite count does not move).
  *
  * Proves, against the REAL registries and the REAL free banks:
- *   1. Structure + counts: 50 viva pairs (25 P1 + 25 P2), 60 MCQs (20×3 sets),
- *      3 mock compositions; every item complete and well-formed.
- *   2. Coverage: every P1 lesson and P2 project carries ≥2 viva pairs and
- *      ≥2 MCQs; the free-Arduino set spans ≥12 distinct free lessons.
+ *   1. Structure + counts: 64 viva pairs (25 P1 + 25 P2 + 14 P3), 74 MCQs
+ *      (20×3 sets + the 14-question P3 set), 3 mock compositions; every
+ *      item complete and well-formed.
+ *   2. Coverage: every P1 lesson, P2 project and P3 lesson carries ≥2 viva
+ *      pairs and ≥2 MCQs; the free-Arduino set spans ≥12 distinct free lessons.
  *   3. Cross-references: every lessonId resolves (free ids against
  *      CURRICULUM_LESSONS, paid ids against PAID_LESSONS) and every paid
  *      item's moduleId matches its lesson's module.
@@ -22,10 +23,14 @@
  *      the 99 free viva stems.
  *   6. Mock compositions: draw set ids exist, draw counts fit the real
  *      set sizes, MCQ mocks carry a pass mark, the viva mock does not.
- *   7. Bundle safety by construction: the exampack files are imported by
- *      NOTHING outside their own folder (checked over src/ + server.ts),
- *      and paidLessons.ts does not reference them — so no build claim is
- *      needed or made; the data cannot be in the client bundle.
+ *   7. Bundle safety by construction: the exampack data may be imported
+ *      ONLY by server-side code — checked over src/ + server.ts, the one
+ *      allowed importer outside the folder is src/lib/paid/paidRoutes.ts
+ *      (the entitled-only routes), no file under src/components/ imports
+ *      it, and paidLessons.ts does not reference it. Client code reaches
+ *      the pack exclusively through the /api/paid/exampack API at runtime,
+ *      so the data cannot be in the client bundle (the paid-entitlements
+ *      suite's Part C/E greps prove it against the built dist/ as well).
  *   8. Honesty scan: no un-negated bench-verification claim anywhere in
  *      the pack's text.
  */
@@ -36,6 +41,7 @@ import { PAID_VIVA_QUESTIONS, PAID_VIVA_SETS } from '../src/lib/paid/exampack/pa
 import { PAID_MCQ_FREE_ARDUINO_SET } from '../src/lib/paid/exampack/paidMcqFreeArduinoData';
 import { PAID_MCQ_P1_SET } from '../src/lib/paid/exampack/paidMcqP1Data';
 import { PAID_MCQ_P2_SET } from '../src/lib/paid/exampack/paidMcqP2Data';
+import { PAID_MCQ_P3_SET } from '../src/lib/paid/exampack/paidMcqP3Data';
 import { MOCK_COMPOSITIONS } from '../src/lib/paid/exampack/mockTestData';
 import { EXAM_PACK_TOTALS } from '../src/lib/paid/exampack/examPackData';
 import { loadMcqBank } from '../src/lib/mcq/mcqAdapter';
@@ -64,19 +70,24 @@ const freeIds = new Set((CURRICULUM_LESSONS as { id: string }[]).map((l) => l.id
 const paidById = new Map(PAID_LESSONS.filter((l) => !l.isFixture).map((l) => [l.id, l]));
 const p1Ids = [...paidById.values()].filter((l) => l.moduleId === 'p1-circuit-design').map((l) => l.id);
 const p2Ids = [...paidById.values()].filter((l) => l.moduleId === 'p2-advanced-projects').map((l) => l.id);
-ok(p1Ids.length === 8 && p2Ids.length === 8, `paid registry holds 8 P1 + 8 P2 lessons (got ${p1Ids.length}+${p2Ids.length})`);
+const p3Ids = [...paidById.values()].filter((l) => l.moduleId === 'p3-esp32-iot').map((l) => l.id);
+ok(p1Ids.length === 8 && p2Ids.length === 8 && p3Ids.length === 6, `paid registry holds 8 P1 + 8 P2 + 6 P3 lessons (got ${p1Ids.length}+${p2Ids.length}+${p3Ids.length})`);
 
-const mcqSets = [PAID_MCQ_FREE_ARDUINO_SET, PAID_MCQ_P1_SET, PAID_MCQ_P2_SET];
+const mcqSets = [PAID_MCQ_FREE_ARDUINO_SET, PAID_MCQ_P1_SET, PAID_MCQ_P2_SET, PAID_MCQ_P3_SET];
 const allMcq = mcqSets.flatMap((s) => s.questions);
 
 // ── 1. Structure + counts ───────────────────────────────────────────────────
-ok(PAID_VIVA_QUESTIONS.length === 50, `viva total is 50 (got ${PAID_VIVA_QUESTIONS.length})`);
+ok(PAID_VIVA_QUESTIONS.length === 64, `viva total is 64 (got ${PAID_VIVA_QUESTIONS.length})`);
 ok(PAID_VIVA_QUESTIONS.filter((q) => q.moduleId === 'p1-circuit-design').length === 25, 'viva P1 count is 25');
 ok(PAID_VIVA_QUESTIONS.filter((q) => q.moduleId === 'p2-advanced-projects').length === 25, 'viva P2 count is 25');
-ok(PAID_VIVA_SETS.length === 2, 'two viva sets');
-ok(allMcq.length === 60, `MCQ total is 60 (got ${allMcq.length})`);
-for (const s of mcqSets) ok(s.questions.length === 20, `${s.id} has 20 questions (got ${s.questions.length})`);
-ok(EXAM_PACK_TOTALS.vivaPairs === 50 && EXAM_PACK_TOTALS.mcqQuestions === 60 && EXAM_PACK_TOTALS.mocks === 3, 'aggregator totals compute to 50/60/3');
+ok(PAID_VIVA_QUESTIONS.filter((q) => q.moduleId === 'p3-esp32-iot').length === 14, 'viva P3 count is 14');
+ok(PAID_VIVA_SETS.length === 3, 'three viva sets');
+ok(allMcq.length === 74, `MCQ total is 74 (got ${allMcq.length})`);
+for (const s of mcqSets) {
+  const expected = s.id === 'paid-mcq-p3-esp32-iot' ? 14 : 20;
+  ok(s.questions.length === expected, `${s.id} has ${expected} questions (got ${s.questions.length})`);
+}
+ok(EXAM_PACK_TOTALS.vivaPairs === 64 && EXAM_PACK_TOTALS.mcqQuestions === 74 && EXAM_PACK_TOTALS.mocks === 3, 'aggregator totals compute to 64/74/3');
 
 const allIds = [...PAID_VIVA_QUESTIONS.map((q) => q.id), ...allMcq.map((q) => q.id)];
 ok(new Set(allIds).size === allIds.length, 'all viva + MCQ ids unique');
@@ -106,6 +117,10 @@ for (const id of p2Ids) {
   ok(countBy(PAID_VIVA_QUESTIONS, id) >= 2, `viva covers ${id} ≥2`);
   ok(countBy(PAID_MCQ_P2_SET.questions, id) >= 2, `MCQ P2 covers ${id} ≥2`);
 }
+for (const id of p3Ids) {
+  ok(countBy(PAID_VIVA_QUESTIONS, id) >= 2, `viva covers ${id} ≥2`);
+  ok(countBy(PAID_MCQ_P3_SET.questions, id) >= 2, `MCQ P3 covers ${id} ≥2`);
+}
 const faLessons = new Set(PAID_MCQ_FREE_ARDUINO_SET.questions.map((q) => q.lessonId));
 ok(faLessons.size >= 12, `free-Arduino set spans ≥12 lessons (got ${faLessons.size})`);
 
@@ -120,6 +135,7 @@ for (const q of allMcq) {
 for (const q of PAID_MCQ_FREE_ARDUINO_SET.questions) ok(freeIds.has(q.lessonId), `${q.id}: FA set references free lessons only`);
 for (const q of PAID_MCQ_P1_SET.questions) ok(p1Ids.includes(q.lessonId), `${q.id}: P1 set references P1 lessons only`);
 for (const q of PAID_MCQ_P2_SET.questions) ok(p2Ids.includes(q.lessonId), `${q.id}: P2 set references P2 lessons only`);
+for (const q of PAID_MCQ_P3_SET.questions) ok(p3Ids.includes(q.lessonId), `${q.id}: P3 set references P3 lessons only`);
 
 // ── 4. Key recomputation cross-check ────────────────────────────────────────
 interface RecomputeEntry { id: string; method: string; recomputed: string }
@@ -127,6 +143,7 @@ const recomputeFiles: Record<string, string> = {
   'paid-mcq-free-arduino': 'recompute-fa.json',
   'paid-mcq-p1-circuit-design': 'recompute-p1.json',
   'paid-mcq-p2-projects': 'recompute-p2.json',
+  'paid-mcq-p3-esp32-iot': 'recompute-p3.json',
 };
 function parseLeadingNumber(s: string): { value: number; unit: string } | null {
   const m = s.trim().match(/^([−-]?\d[\d,]*\.?\d*)\s*(.*)$/);
@@ -177,7 +194,7 @@ const inBodyStems = PAID_LESSONS.filter((l) => !l.isFixture).flatMap((l) =>
   (l.body.practiceQuestions || []).map((q) => ({ key: `${l.id}:in-body`, tokens: stemTokens(q.question) }))
 );
 const corpus = [...freeStems, ...inBodyStems];
-ok(inBodyStems.length === 32, `paid in-body practice corpus is 32 (got ${inBodyStems.length})`);
+ok(inBodyStems.length === 44, `paid in-body practice corpus is 44 (got ${inBodyStems.length})`);
 
 const nearPairs: string[] = [];
 function dedupeCheck(label: string, items: { id: string; question: string }[], against: { key: string; tokens: Set<string> }[]) {
@@ -233,15 +250,33 @@ function* walk(dir: string): Generator<string> {
   }
 }
 const examDir = path.join(repoRoot, 'src', 'lib', 'paid', 'exampack');
-let externalImporters = 0;
+// Post-integration invariant: the data may be imported ONLY by the
+// server-side routes module. Match real import specifiers (client files
+// legitimately contain the substring "exampack" in API paths and local
+// type names — that is not an import of the data).
+const importSpecifiers = (text: string): string[] => {
+  const specs: string[] = [];
+  for (const m of text.matchAll(/(?:from\s+|import\s+|import\s*\(\s*)['"]([^'"]+)['"]/g)) specs.push(m[1]);
+  return specs;
+};
+const externalImporters: string[] = [];
+let componentImporters = 0;
 for (const root of [path.join(repoRoot, 'src'), path.join(repoRoot, 'server.ts')]) {
   const files = fs.statSync(root).isDirectory() ? [...walk(root)] : [root];
   for (const f of files) {
     if (f.startsWith(examDir)) continue;
-    if (fs.readFileSync(f, 'utf8').includes('exampack')) externalImporters++;
+    const hits = importSpecifiers(fs.readFileSync(f, 'utf8')).filter((s) => s.includes('exampack'));
+    if (hits.length) {
+      externalImporters.push(path.relative(repoRoot, f));
+      if (f.includes(`${path.sep}components${path.sep}`)) componentImporters++;
+    }
   }
 }
-ok(externalImporters === 0, `no file outside exampack/ imports it (found ${externalImporters})`);
+ok(
+  externalImporters.length === 1 && externalImporters[0] === path.join('src', 'lib', 'paid', 'paidRoutes.ts'),
+  `only the server routes import the Exam Pack data (found: ${externalImporters.join(', ') || 'none'})`
+);
+ok(componentImporters === 0, `no client component imports the Exam Pack data (found ${componentImporters})`);
 ok(!fs.readFileSync(path.join(repoRoot, 'src', 'lib', 'paid', 'paidLessons.ts'), 'utf8').includes('exampack'), 'paidLessons.ts untouched by the Exam Pack');
 
 // ── 8. Honesty scan ─────────────────────────────────────────────────────────
