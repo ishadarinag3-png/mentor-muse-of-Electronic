@@ -32,6 +32,13 @@ process.env.EEM_UNIT_TEST = '1';
 // catalog's Exam Pack block stays metadata-only as well. Part C also
 // greps the built bundles for Exam Pack question/answer strings.
 //
+// Part F proves the Paid Course Notes PDF: the entitled-only route
+// GET /api/paid/notes/pdf refuses non-entitled callers with notes
+// METADATA only (lesson/module counts — never a lesson-body string,
+// and the refusal is JSON, never PDF bytes), the public catalog's notes
+// block stays metadata-only, and an entitled caller receives the real
+// generated PDF (page count checked with pdf-lib).
+//
 // The HTTP part boots the REAL server (tsx server.ts) on a scratch port
 // with a throwaway JSON entitlement store. Auth tokens of the form
 // `eem-test-token:<uid>` are honoured only under EEM_UNIT_TEST=1 with
@@ -40,6 +47,7 @@ process.env.EEM_UNIT_TEST = '1';
 // (NODE_ENV=production, render.yaml) never sees it.
 
 import { spawn, ChildProcess } from 'node:child_process';
+import { PDFDocument } from 'pdf-lib';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -517,6 +525,145 @@ async function partE(tmpDir: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Part F — Paid Course Notes PDF (real server, port 3222)
+// ---------------------------------------------------------------------------
+
+const TEST_PORT_F = 3222;
+const BASE_F = `http://127.0.0.1:${TEST_PORT_F}`;
+// Lesson-body strings: they exist ONLY inside paid lesson bodies (a
+// sketch id from P1 Lesson 1, a derived figure stated in P2 Lesson 5's
+// body). Refusals must never contain them.
+const NOTES_BODY_STRINGS = ['P1S1_VccMonitor', '4096 half-steps'];
+
+async function partF(tmpDir: string) {
+  console.log('\n--- Part F: Paid Course Notes PDF (real server, separate port) ---');
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT_F),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-f.json'),
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+
+  try {
+    const deadline = Date.now() + 90_000;
+    let booted = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) throw new Error(`Part F server exited early with code ${child.exitCode}`);
+      try {
+        const res = await fetch(`${BASE_F}/api/ping`);
+        if (res.ok) {
+          booted = true;
+          break;
+        }
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    assert(booted, 'F0: Part F server booted on the scratch port (3222)');
+
+    // The same server's catalog total — the yardstick for F2 and F5.
+    const catalogRes = await fetch(`${BASE_F}/api/paid/catalog`);
+    const catalogText = await catalogRes.text();
+    const catalogJson: any = JSON.parse(catalogText);
+    const catalogTotal = catalogJson.catalog?.totalLessons;
+
+    // F1: the notes PDF route requires sign-in.
+    const noToken = await fetch(`${BASE_F}/api/paid/notes/pdf`);
+    assert(noToken.status === 401, 'F1: GET /api/paid/notes/pdf with NO token → 401');
+
+    // F2–F4: unentitled → 403, metadata only, JSON (never PDF bytes),
+    // and no lesson-body strings in the refusal.
+    const locked = await fetch(`${BASE_F}/api/paid/notes/pdf`, { headers: token('notes-outsider') });
+    const lockedText = await locked.text();
+    const lockedJson: any = JSON.parse(lockedText);
+    assert(locked.status === 403, 'F2a: unentitled GET /api/paid/notes/pdf → 403');
+    assert(lockedJson.error === 'NOT_ENTITLED', 'F2b: refusal error code is NOT_ENTITLED');
+    assert(
+      typeof lockedJson.notes?.lessonCount === 'number' &&
+        lockedJson.notes.lessonCount === catalogTotal &&
+        lockedJson.notes.lessonCount >= 22,
+      `F2c: refusal notes.lessonCount (${lockedJson.notes?.lessonCount}) equals the catalog totalLessons (${catalogTotal}) and is >= 22`
+    );
+    assert(
+      !(locked.headers.get('content-type') || '').includes('application/pdf') && !lockedText.startsWith('%PDF-'),
+      'F3: PDF refusal is JSON, not PDF bytes'
+    );
+    for (const s of NOTES_BODY_STRINGS) {
+      assert(!lockedText.includes(s), `F4: refusal contains NO lesson-body string ("${s}" absent)`);
+    }
+
+    // F5: the public catalog carries the notes block — counts only.
+    // (Checked with the sketch-id string: it exists only in lesson
+    // bodies/code, never in public syllabus metadata.)
+    assert(
+      catalogRes.status === 200 &&
+        typeof catalogJson.catalog?.notes?.lessonCount === 'number' &&
+        catalogJson.catalog.notes.lessonCount === catalogTotal &&
+        Array.isArray(catalogJson.catalog?.notes?.modules),
+      'F5a: public catalog carries the notes block (lessonCount === totalLessons, modules present)'
+    );
+    assert(!catalogText.includes('P1S1_VccMonitor'), 'F5b: catalog contains NO lesson-body string ("P1S1_VccMonitor" absent)');
+
+    // F6: grant the real product, then the entitled GET serves the PDF.
+    const grantRes = await fetch(`${BASE_F}/api/admin/entitlements/grant`, {
+      method: 'POST',
+      headers: token('fixture-admin'),
+      body: JSON.stringify({ uid: 'notes-user', productId: 'arduino-circuit-projects' }),
+    });
+    assert(grantRes.status === 200, 'F6a: admin grants the real product to notes-user → 200');
+
+    const pdfOpen = await fetch(`${BASE_F}/api/paid/notes/pdf`, { headers: token('notes-user') });
+    const pdfBytes = new Uint8Array(await pdfOpen.arrayBuffer());
+    const pdfHead = new TextDecoder().decode(pdfBytes.slice(0, 5));
+    assert(pdfOpen.status === 200, 'F6b: entitled GET /api/paid/notes/pdf → 200');
+    assert(
+      (pdfOpen.headers.get('content-type') || '').includes('application/pdf'),
+      'F6c: PDF response content-type is application/pdf'
+    );
+    assert(pdfHead === '%PDF-', `F6d: PDF body starts with %PDF- (got "${pdfHead}")`);
+    assert(
+      (pdfOpen.headers.get('content-disposition') || '').includes('eem-paid-course-notes.pdf'),
+      'F6e: Content-Disposition carries eem-paid-course-notes.pdf'
+    );
+    assert(pdfBytes.length > 30_000, `F6f: PDF is a real document (${pdfBytes.length} bytes > 30,000)`);
+    console.log(`      (notes PDF actual size: ${pdfBytes.length} bytes)`);
+
+    // F7: the generated document has real revision-notes bulk.
+    const pdfDoc = await PDFDocument.load(pdfBytes);
+    const pageCount = pdfDoc.getPageCount();
+    assert(pageCount >= 40, `F7: notes PDF page count ${pageCount} >= 40`);
+    console.log(`      (notes PDF actual page count: ${pageCount})`);
+  } catch (err) {
+    console.error('\n--- Part F server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Part C — the bundle proof
 // ---------------------------------------------------------------------------
 
@@ -574,6 +721,7 @@ async function main() {
     await partB(tmpDir);
     await partD(tmpDir);
     await partE(tmpDir);
+    await partF(tmpDir);
     partC();
     console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
     process.exit(0);

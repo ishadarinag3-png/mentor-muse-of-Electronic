@@ -12,7 +12,9 @@
 //   GET  /api/paid/catalog            No auth → syllabus metadata only,
 //                                     including the Exam Pack metadata
 //                                     block (counts + set titles — never
-//                                     a question or an answer).
+//                                     a question or an answer) and the
+//                                     notes metadata block (lesson/module
+//                                     counts only).
 //   GET  /api/paid/exampack           requireAuth + entitlement check.
 //                                     Entitled → 200 with the full Exam
 //                                     Pack (viva, MCQ, mock compositions).
@@ -25,6 +27,14 @@
 //                                     printable pack, generated in-process
 //                                     from the same data — never a static
 //                                     file). Not entitled → 403 JSON.
+//   GET  /api/paid/notes/pdf          requireAuth + entitlement check.
+//                                     Entitled → 200 application/pdf (the
+//                                     paid course notes, generated
+//                                     in-process from the paid lesson
+//                                     registry — never a static file).
+//                                     Not entitled → 403 JSON with the
+//                                     notes METADATA ONLY (lesson/module
+//                                     counts; no lesson content).
 //   GET  /api/paid/entitlements/me    requireAuth → the caller's own
 //                                     entitlement records.
 //   POST /api/admin/entitlements/grant   requireAuth + admin allowlist →
@@ -62,6 +72,7 @@ import {
   EXAM_PACK_VIVA_SETS,
 } from './exampack/examPackData.ts';
 import { getExamPackPdfBytes } from './exampack/examPackPdf.ts';
+import { getPaidNotesPdfBytes } from './paidNotesPdf.ts';
 
 /**
  * The Exam Pack's public metadata: totals, set titles + counts, and the
@@ -85,6 +96,29 @@ function examPackMetadata() {
       questionCount: s.questions.length,
     })),
     mockCompositions: EXAM_PACK_MOCKS,
+  };
+}
+
+/**
+ * The paid course notes' public metadata: the lesson count and the
+ * per-module lesson counts, computed from the registry for the real
+ * product. This is the ONLY notes shape a non-entitled caller ever
+ * receives, here and in the public catalog — counts only, never content.
+ */
+function notesMetadata() {
+  const product = realProduct();
+  if (!product) return { lessonCount: 0, modules: [] as { id: string; title: string; lessonCount: number }[] };
+  const lessonsById = new Map(PAID_LESSONS.map((l) => [l.id, l]));
+  const modules = PAID_MODULES.filter((m) => m.productId === product.id).map((mod) => ({
+    id: mod.id,
+    title: mod.title,
+    lessonCount: mod.lessonIds
+      .map((id) => lessonsById.get(id))
+      .filter((l) => !!l && !l.isFixture).length,
+  }));
+  return {
+    lessonCount: modules.reduce((sum, m) => sum + m.lessonCount, 0),
+    modules,
   };
 }
 
@@ -240,6 +274,7 @@ export function registerPaidRoutes(app: Express): void {
           modules,
           totalLessons,
           examPack: examPackMetadata(),
+          notes: notesMetadata(),
         },
       });
     } catch (err: any) {
@@ -326,6 +361,46 @@ export function registerPaidRoutes(app: Express): void {
         success: false,
         error: 'EXAMPACK_PDF_FAILED',
         message: getSafeClientErrorMessage(err, 'Failed to generate the Exam Pack PDF.'),
+      });
+    }
+  });
+
+  // The paid course notes PDF — entitled only, generated in-process from
+  // the paid lesson registry (paidNotesPdf.ts); never a static file.
+  // Refusals carry the notes metadata only — no lesson content.
+  app.get('/api/paid/notes/pdf', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const product = realProduct();
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No paid course is available.',
+        });
+      }
+      const entitled = await hasActiveEntitlement(req.user!.uid, product.id);
+      if (!entitled) {
+        return res.status(403).json({
+          success: false,
+          error: 'NOT_ENTITLED',
+          message: 'The course notes are part of the paid course and are not included in your account.',
+          notes: notesMetadata(),
+        });
+      }
+      const bytes = await getPaidNotesPdfBytes();
+      return res
+        .status(200)
+        .set({
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'attachment; filename="eem-paid-course-notes.pdf"',
+          'Content-Length': String(bytes.length),
+        })
+        .send(Buffer.from(bytes));
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'NOTES_PDF_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to generate the course notes PDF.'),
       });
     }
   });

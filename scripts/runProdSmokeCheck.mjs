@@ -1855,6 +1855,77 @@ async function main() {
       await ctx.close();
     }
 
+    // 2n) PAID-COURSE HIGHLIGHT (Knight's request, 2026-11-22: "the paid
+    // course should be highlighted in the website main heading"): at
+    // phone width the mobile nav's paid-course button must carry the
+    // highlight treatment + the ₹299 badge (other tabs stay plain), and
+    // the Overview must show the slim paid-course banner, whose click
+    // lands on the paid-course section — all error-free. (Additions
+    // only — no existing check was changed for this section.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      await gotoAndSettle(page, `${base}/`);
+      try {
+        const navProbe = await page.evaluate(() => {
+          const paid = document.getElementById('mobile-nav-btn-paidcourse');
+          const plain = document.getElementById('mobile-nav-btn-books');
+          return {
+            paidExists: !!paid,
+            highlighted: !!paid && paid.classList.contains('nav-paidcourse-highlight'),
+            badge: !!paid && !!paid.querySelector('[data-testid="nav-paidcourse-badge-mobile"]'),
+            badgeText: paid ? paid.textContent || '' : '',
+            otherPlain: !!plain && !plain.classList.contains('nav-paidcourse-highlight'),
+          };
+        });
+        const navErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid highlight: mobile nav paid-course button is highlighted with the ₹299 badge, other tabs plain',
+          navProbe.paidExists && navProbe.highlighted && navProbe.badge && navProbe.badgeText.includes('₹299') && navProbe.otherPlain && navErrs.length === 0,
+          navErrs.length > 0
+            ? `page error: ${navErrs[0].slice(0, 180)}`
+            : `highlighted=${navProbe.highlighted}, badge=${navProbe.badge}, otherPlain=${navProbe.otherPlain}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-highlight-nav.png') });
+        }
+        const bannerProbe = await page.evaluate(() => {
+          const b = document.getElementById('overview-paidcourse-banner');
+          return { exists: !!b, text: b ? b.textContent || '' : '' };
+        });
+        record(
+          'paid highlight: overview banner shows the paid course with its ₹299 price',
+          bannerProbe.exists && bannerProbe.text.includes('Arduino & Circuit Projects') && bannerProbe.text.includes('₹299'),
+          `exists=${bannerProbe.exists}`
+        );
+        await page.evaluate(() => {
+          const b = document.getElementById('overview-paidcourse-banner');
+          if (b) b.click();
+        });
+        await page.waitForFunction(
+          () => !!document.getElementById('paid-course-section'),
+          { timeout: 20000 }
+        ).catch(() => {});
+        await new Promise((r) => setTimeout(r, 1500));
+        const landed = await page.evaluate(() => !!document.getElementById('paid-course-section'));
+        const clickErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'paid highlight: overview banner click opens the paid-course section without page errors',
+          landed && clickErrs.length === 0,
+          clickErrs.length > 0 ? `page error: ${clickErrs[0].slice(0, 180)}` : `landed=${landed}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-highlight-banner.png') });
+        }
+      } catch (err) {
+        record('paid highlight journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
     // 3) FA-002 regression — wrong-type stored values must not crash the app.
     const corruptionCases = [
       ['elec_completed_lessons = {"x":1}', { elec_completed_lessons: '{"x":1}' }],
