@@ -330,6 +330,185 @@ export async function fetchExamPackPdf(token: string): Promise<Blob> {
   return res.blob();
 }
 
+/* --------------------- Certificate (local copies) --------------------- */
+// Same house rule: hand-kept local copies of the server certificate shapes
+// (progress + certificate endpoints), never imported from a server module.
+
+export interface PaidCertificateIssued {
+  verifyId: string;
+  displayName: string;
+  courseTitle: string;
+  issuedDate: string;
+}
+
+export interface PaidCertificateStatus {
+  completedLessonIds: string[];
+  completedCount: number;
+  totalLessons: number;
+  capstoneCompleted: boolean;
+  completedCapstoneIds: string[];
+  mockPass: boolean;
+  eligible: boolean;
+  issued: PaidCertificateIssued | null;
+  disclaimer: string;
+}
+
+export type FetchCertificateStatusResult =
+  | { kind: 'ok'; status: PaidCertificateStatus }
+  | { kind: 'unauthenticated' }
+  | { kind: 'error'; message: string };
+
+export type FetchVerifyCertificateResult =
+  | {
+      kind: 'ok';
+      view: { displayName: string; courseTitle: string; issuedDate: string };
+      disclaimer: string;
+    }
+  | { kind: 'not-found' }
+  | { kind: 'error'; message: string };
+
+export async function fetchCertificateStatus(
+  token: string | null
+): Promise<FetchCertificateStatusResult> {
+  if (!token) return { kind: 'unauthenticated' };
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/certificate', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    return { kind: 'error', message: 'Network error — your certificate progress could not be loaded.' };
+  }
+  const data = await readJson(res);
+  if (res.status === 401) return { kind: 'unauthenticated' };
+  if (!res.ok || !data || data.success !== true || !data.certificate) {
+    return { kind: 'error', message: messageFrom(data, 'Failed to load your certificate progress.') };
+  }
+  return { kind: 'ok', status: data.certificate as PaidCertificateStatus };
+}
+
+export async function postLessonComplete(
+  token: string,
+  lessonId: string
+): Promise<{ alreadyRecorded: boolean }> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/progress/lesson', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ lessonId }),
+    });
+  } catch {
+    throw new Error('Network error — the lesson completion could not be recorded.');
+  }
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true) {
+    throw new Error(messageFrom(data, 'Failed to record the lesson completion.'));
+  }
+  return { alreadyRecorded: data.alreadyRecorded === true };
+}
+
+export async function postMockResult(
+  token: string,
+  mockId: string,
+  scorePct: number
+): Promise<{ passed: boolean; passPercent: number | null }> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/progress/mock', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ mockId, scorePct }),
+    });
+  } catch {
+    throw new Error('Network error — the mock result could not be recorded.');
+  }
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true || !data.record) {
+    throw new Error(messageFrom(data, 'Failed to record the mock result.'));
+  }
+  const record = data.record as Record<string, unknown>;
+  return {
+    passed: record.passed === true,
+    passPercent: typeof record.passPercent === 'number' ? record.passPercent : null,
+  };
+}
+
+export async function issueCertificateRequest(
+  token: string,
+  displayName: string
+): Promise<{ certificate: PaidCertificateIssued; alreadyIssued: boolean }> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/certificate/issue', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ displayName }),
+    });
+  } catch {
+    throw new Error('Network error — the certificate could not be issued.');
+  }
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true || !data.certificate) {
+    throw new Error(messageFrom(data, 'Failed to issue the certificate.'));
+  }
+  return {
+    certificate: data.certificate as PaidCertificateIssued,
+    alreadyIssued: data.alreadyIssued === true,
+  };
+}
+
+export async function fetchCertificatePdf(token: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/certificate/pdf', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error('Network error — the certificate PDF could not be downloaded.');
+  }
+  if (!res.ok) {
+    const data = await readJson(res);
+    throw new Error(messageFrom(data, 'Failed to download the certificate PDF.'));
+  }
+  return res.blob();
+}
+
+export async function fetchVerifyCertificate(
+  verifyId: string
+): Promise<FetchVerifyCertificateResult> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/verify/${encodeURIComponent(verifyId)}`);
+  } catch {
+    return { kind: 'error', message: 'Network error — this certificate could not be checked.' };
+  }
+  const data = await readJson(res);
+  if (res.status === 404) return { kind: 'not-found' };
+  if (!res.ok || !data || data.success !== true || !data.certificate) {
+    return { kind: 'error', message: messageFrom(data, 'Failed to check this certificate.') };
+  }
+  const cert = data.certificate as Record<string, unknown>;
+  return {
+    kind: 'ok',
+    view: {
+      displayName: typeof cert.displayName === 'string' ? cert.displayName : '',
+      courseTitle: typeof cert.courseTitle === 'string' ? cert.courseTitle : '',
+      issuedDate: typeof cert.issuedDate === 'string' ? cert.issuedDate : '',
+    },
+    disclaimer: typeof data.disclaimer === 'string' ? data.disclaimer : '',
+  };
+}
+
 export async function fetchPaidNotesPdf(token: string): Promise<Blob> {
   let res: Response;
   try {

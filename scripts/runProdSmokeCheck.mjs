@@ -1926,6 +1926,92 @@ async function main() {
       await ctx.close();
     }
 
+    // 2o) CERTIFICATE WIRING (Paid Course Phase T3, 2026-11-22): the paid
+    // tab's certificate panel renders its signed-out state (lock chip +
+    // the honesty line), the PUBLIC verify API answers an honest 404 for
+    // an unknown ID, and the public verify PAGE at /verify/<id> renders
+    // the "no certificate found" state for a bogus ID — all error-free.
+    // (The entitled/issued states are proven at HTTP level by the
+    // paid-entitlements suite's Part G; no Firebase sign-in exists in
+    // this harness, as in §2m. Additions only.)
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844 });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        await gotoAndSettle(page, `${base}/?tab=paidcourse`);
+        await page.waitForFunction(
+          () => !!document.querySelector('[data-testid="paid-certificate-section"]'),
+          { timeout: 20000 }
+        ).catch(() => {});
+        await new Promise((r) => setTimeout(r, 1000));
+        const panelProbe = await page.evaluate(() => {
+          const section = document.querySelector('[data-testid="paid-certificate-section"]');
+          return {
+            exists: !!section,
+            lock: !!section && !!section.querySelector('[data-testid="paid-certificate-lock"]'),
+            text: section ? section.textContent || '' : '',
+          };
+        });
+        const panelErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'certificate: panel shows signed-out lock state with the not-accredited line',
+          panelProbe.exists && panelProbe.lock &&
+            panelProbe.text.includes('Certificate of completion') &&
+            panelProbe.text.includes('not an accredited qualification') &&
+            panelErrs.length === 0,
+          panelErrs.length > 0
+            ? `page error: ${panelErrs[0].slice(0, 180)}`
+            : `exists=${panelProbe.exists}, lock=${panelProbe.lock}`
+        );
+        if (screenshotDir) {
+          await page.evaluate(() => {
+            const s = document.querySelector('[data-testid="paid-certificate-section"]');
+            if (s) s.scrollIntoView({ block: 'start' });
+          });
+          await new Promise((r) => setTimeout(r, 600));
+          await page.screenshot({ path: join(screenshotDir, 'smoke-paid-certificate-locked.png') });
+        }
+
+        // Public verify API: unknown (but well-formed) ID → honest 404.
+        const verifyRes = await fetch(`${base}/api/verify/EEM-ABCDEFGH`);
+        const verifyBody = await verifyRes.json().catch(() => null);
+        record(
+          'certificate: public verify API returns 404 NOT_FOUND for an unknown ID',
+          verifyRes.status === 404 && !!verifyBody && verifyBody.success === false && verifyBody.error === 'NOT_FOUND',
+          `status=${verifyRes.status}, error=${verifyBody && verifyBody.error}`
+        );
+
+        errors.length = 0;
+        await gotoAndSettle(page, `${base}/verify/EEM-ABCDEFGH`);
+        await page.waitForFunction(
+          () => !!document.querySelector('[data-testid="verify-not-found"]'),
+          { timeout: 20000 }
+        ).catch(() => {});
+        await new Promise((r) => setTimeout(r, 800));
+        const verifyProbe = await page.evaluate(() => {
+          const el = document.querySelector('[data-testid="verify-not-found"]');
+          return { exists: !!el, text: el ? el.textContent || '' : '' };
+        });
+        const verifyErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'certificate: verify page shows "no certificate found" for a bogus ID',
+          verifyProbe.exists && verifyProbe.text.includes('No certificate found') && verifyErrs.length === 0,
+          verifyErrs.length > 0
+            ? `page error: ${verifyErrs[0].slice(0, 180)}`
+            : `exists=${verifyProbe.exists}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-verify-not-found.png') });
+        }
+      } catch (err) {
+        record('certificate journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
     // 3) FA-002 regression — wrong-type stored values must not crash the app.
     const corruptionCases = [
       ['elec_completed_lessons = {"x":1}', { elec_completed_lessons: '{"x":1}' }],

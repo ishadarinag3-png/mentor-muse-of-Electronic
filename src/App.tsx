@@ -44,6 +44,7 @@ const McqSection = React.lazy(withChunkHeal(() =>
   import('./components/mcq/McqSection').then(m => ({ default: m.McqSection }))
 ));
 const PaidCourseSection = React.lazy(withChunkHeal(() => import('./components/paidcourse/PaidCourseSection').then(m => ({ default: m.PaidCourseSection }))));
+const VerifyCertificatePage = React.lazy(withChunkHeal(() => import('./components/paidcourse/VerifyCertificatePage').then(m => ({ default: m.VerifyCertificatePage }))));
 
 // Lazy-loaded Full-screen & Secondary Modals (Deferred until opened)
 const FullScreenStudyModal = React.lazy(withChunkHeal(() =>
@@ -218,6 +219,8 @@ const loadBookNotes = (): Record<string, BookNote[]> => {
 //   /?tab=<tabId>
 //   /?tab=curriculum&lesson=<lessonId>   (an open curriculum lesson)
 //   /?tab=syllabus&folder=<folderId>     (a selected syllabus folder)
+//   /verify/<id>                         (public standalone certificate
+//                                         verification page — not a tab)
 // Plain '/' (Overview, nothing open) keeps working unchanged, so existing
 // bookmarks and the PWA start_url ('/') are unaffected.
 //
@@ -259,6 +262,7 @@ interface ParsedNav {
   folderId: string | null;
   isNotFound: boolean;
   reason: string;
+  verifyId: string | null;
 }
 
 const buildNavUrl = (nav: { tab: NavigationTab; lessonId: string | null; folderId: string | null }): string => {
@@ -285,7 +289,18 @@ const parseUrlNav = (): ParsedNav => {
   const params = new URLSearchParams(window.location.search);
   let isNotFound = false;
   let reason = '';
-  if (pathname !== '/' && pathname !== '/index.html') {
+  // Public certificate verification page: /verify/<id> is a standalone
+  // page, not a tab, and must not be flagged as an unknown pathname.
+  let verifyId: string | null = null;
+  const verifyMatch = /^\/verify\/([^/]+)\/?$/.exec(pathname);
+  if (verifyMatch) {
+    try {
+      verifyId = decodeURIComponent(verifyMatch[1]);
+    } catch {
+      verifyId = verifyMatch[1];
+    }
+  }
+  if (!verifyMatch && pathname !== '/' && pathname !== '/index.html') {
     isNotFound = true;
     reason = `No page exists at ${pathname}`;
   }
@@ -335,7 +350,7 @@ const parseUrlNav = (): ParsedNav => {
     }
   }
 
-  return { tab, lessonId, folderId, isNotFound, reason };
+  return { tab, lessonId, folderId, isNotFound, reason, verifyId };
 };
 
 export const App: React.FC = () => {
@@ -1471,9 +1486,24 @@ export const App: React.FC = () => {
     handleSelectTabWithHistory
   ]);
 
+  // Public certificate verification page (/verify/<id>): a standalone
+  // shell with no app chrome. initialNav is constant for the page load,
+  // so this branch is stable across renders.
+  if (initialNav.verifyId) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
+        <SectionErrorBoundary sectionName="Certificate verification">
+          <Suspense fallback={<LazySectionFallback section="verify" label="Checking certificate…" />}>
+            <VerifyCertificatePage verifyId={initialNav.verifyId} />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
-      
+
       {/* App Main Header */}
       <Header
         activeTab={activeTab}

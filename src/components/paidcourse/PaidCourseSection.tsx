@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,16 +14,20 @@ import {
 } from 'lucide-react';
 import { getAuthIdToken, type User } from '../../lib/firebase';
 import {
+  fetchCertificateStatus,
   fetchMyEntitlements,
   fetchPaidCatalog,
   fetchPaidLesson,
   fetchPaidNotesPdf,
+  postLessonComplete,
   type PaidCatalog,
   type PaidCatalogLesson,
+  type PaidCertificateStatus,
   type PaidLessonFull,
 } from './paidApi';
 import { PaidLessonView } from './PaidLessonView';
 import { PaidExamPackSection } from './PaidExamPack';
+import { PaidCertificatePanel } from './PaidCertificatePanel';
 
 type SelectedLesson =
   | { catalogLesson: PaidCatalogLesson; status: 'loading' }
@@ -46,7 +50,39 @@ export const PaidCourseSection: React.FC<{
   const [notesBusy, setNotesBusy] = useState(false);
   const [notesError, setNotesError] = useState<string | null>(null);
   const [selected, setSelected] = useState<SelectedLesson | null>(null);
+  const [certStatus, setCertStatus] = useState<PaidCertificateStatus | null>(null);
   const fetchSeqRef = useRef(0);
+
+  // Certificate progress for the signed-in user (works for any signed-in
+  // user; an unentitled account simply gets the zero state). Load failures
+  // leave certStatus null — the panel shows its retry copy in that case.
+  const loadCertificateStatus = useCallback(async () => {
+    if (!currentUser || !catalog) return;
+    const token = await getAuthIdToken();
+    if (!token) return;
+    const result = await fetchCertificateStatus(token);
+    if (result.kind === 'ok') setCertStatus(result.status);
+  }, [currentUser, catalog]);
+
+  useEffect(() => {
+    void loadCertificateStatus();
+  }, [loadCertificateStatus]);
+
+  const refreshCertificateStatus = useCallback(() => {
+    void loadCertificateStatus();
+  }, [loadCertificateStatus]);
+
+  const completedIds = useMemo(
+    () => new Set(certStatus?.completedLessonIds ?? []),
+    [certStatus]
+  );
+
+  const markLessonComplete = async (lessonId: string) => {
+    const token = await getAuthIdToken();
+    if (!token) throw new Error('Please sign in again to record this lesson.');
+    await postLessonComplete(token, lessonId);
+    refreshCertificateStatus();
+  };
 
   // Load the public catalog (syllabus metadata only — no lesson bodies).
   useEffect(() => {
@@ -179,7 +215,16 @@ export const PaidCourseSection: React.FC<{
         )}
 
         {selected.status === 'ok' && (
-          <PaidLessonView lesson={selected.lesson} access={selected.access} />
+          <PaidLessonView
+            lesson={selected.lesson}
+            access={selected.access}
+            isComplete={completedIds.has(selected.catalogLesson.id)}
+            onMarkComplete={
+              selected.access === 'entitled'
+                ? () => markLessonComplete(selected.catalogLesson.id)
+                : undefined
+            }
+          />
         )}
 
         {selected.status === 'locked' && (
@@ -305,7 +350,7 @@ export const PaidCourseSection: React.FC<{
     },
     {
       label: 'Certificate of completion — not an accredited qualification',
-      status: 'Arrives with the certificate phase',
+      status: 'Included',
     },
     {
       label: `Paid notes PDF — revision notes for all ${catalog.notes.lessonCount} lessons`,
@@ -414,6 +459,7 @@ export const PaidCourseSection: React.FC<{
             <div className="grid gap-3">
               {module.lessons.map((lesson) => {
                 const isOpen = entitled;
+                const isCompleted = entitled && completedIds.has(lesson.id);
                 return (
                   <button
                     key={lesson.id}
@@ -425,7 +471,12 @@ export const PaidCourseSection: React.FC<{
                       <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
                         {lesson.title}
                       </h3>
-                      {isOpen ? (
+                      {isCompleted ? (
+                        <CheckCircle2
+                          data-testid="paid-lesson-completed-tick"
+                          className="w-5 h-5 text-emerald-400 shrink-0"
+                        />
+                      ) : isOpen ? (
                         <BookOpen className="w-5 h-5 text-emerald-400 shrink-0" />
                       ) : lesson.isPreview ? (
                         <span
@@ -451,6 +502,11 @@ export const PaidCourseSection: React.FC<{
                       {isOpen && (
                         <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">
                           Open
+                        </span>
+                      )}
+                      {isCompleted && (
+                        <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wide">
+                          Completed
                         </span>
                       )}
                     </div>
@@ -527,6 +583,15 @@ export const PaidCourseSection: React.FC<{
           )}
         </div>
       </section>
+
+      {/* CERTIFICATE */}
+      <PaidCertificatePanel
+        currentUser={currentUser}
+        entitled={entitled}
+        onSignIn={onSignIn}
+        status={certStatus}
+        onRefreshStatus={refreshCertificateStatus}
+      />
 
       {/* EXAM PACK */}
       <PaidExamPackSection

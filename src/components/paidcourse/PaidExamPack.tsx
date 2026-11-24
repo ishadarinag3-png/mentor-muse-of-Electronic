@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -24,6 +24,7 @@ import { getAuthIdToken, type User } from '../../lib/firebase';
 import {
   fetchExamPack,
   fetchExamPackPdf,
+  postMockResult,
   type ExamPackFull,
   type ExamPackMetadata,
   type PaidMcqQuestion,
@@ -35,7 +36,10 @@ import {
 // only metadata (counts, set titles, mock compositions); the questions
 // and answers themselves are fetched from /api/paid/exampack, which
 // serves them to entitled users only. Nothing here is fetched while the
-// learner is locked out, and practise/mock answers live in memory only.
+// learner is locked out, and practise answers live in memory only. A
+// submitted timed MCQ mock's score is recorded on the account (POST
+// /api/paid/progress/mock) toward the certificate's mock-pass requirement;
+// viva mocks are self-checked and stay unrecorded.
 
 const backButtonClass =
   'px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors';
@@ -118,6 +122,13 @@ export const PaidExamPackSection: React.FC<{
   const [mockMcqAnswers, setMockMcqAnswers] = useState<Record<number, number>>({});
   const [mockIndex, setMockIndex] = useState(0);
   const [mockSubmitted, setMockSubmitted] = useState(false);
+  // Timed MCQ mock results are recorded on the account (certificate
+  // progress); practise answers and viva mocks stay unrecorded.
+  const [mockRecordStatus, setMockRecordStatus] = useState<
+    'idle' | 'recording' | 'recorded' | 'failed'
+  >('idle');
+  const mockRunCounterRef = useRef(0);
+  const postedMockRunRef = useRef<string | null>(null);
   const [mockVivaItems, setMockVivaItems] = useState<MockVivaItem[] | null>(null);
   const [mockVivaIndex, setMockVivaIndex] = useState(0);
   const [mockVivaRevealed, setMockVivaRevealed] = useState(false);
@@ -166,6 +177,35 @@ export const PaidExamPackSection: React.FC<{
     }
   }, [view.kind, mockMcqItems, mockSubmitted, secondsLeft]);
 
+  // Record a submitted timed MCQ mock exactly once per run. The score is
+  // computed exactly as the result view computes it; the server stores it
+  // as client-reported (there is no server re-grading by design).
+  useEffect(() => {
+    if (!mockSubmitted || view.kind !== 'mock-mcq' || mockMcqItems === null) return;
+    const runKey = `${view.mockId}#${mockRunCounterRef.current}`;
+    if (postedMockRunRef.current === runKey) return;
+    postedMockRunRef.current = runKey;
+    const total = mockMcqItems.length;
+    if (total === 0) return;
+    const score = mockMcqItems.reduce(
+      (n, item, i) => n + (mockMcqAnswers[i] === item.question.correctIndex ? 1 : 0),
+      0
+    );
+    const percent = Math.round((score / total) * 100);
+    const mockId = view.mockId;
+    setMockRecordStatus('recording');
+    (async () => {
+      try {
+        const token = await getAuthIdToken();
+        if (!token) throw new Error('No sign-in token available.');
+        await postMockResult(token, mockId, percent);
+        setMockRecordStatus('recorded');
+      } catch {
+        setMockRecordStatus('failed');
+      }
+    })();
+  }, [mockSubmitted, view, mockMcqItems, mockMcqAnswers]);
+
   const openPack = async () => {
     setLoad({ status: 'loading' });
     const token = await getAuthIdToken();
@@ -187,6 +227,8 @@ export const PaidExamPackSection: React.FC<{
     setMockMcqItems(null);
     setMockVivaItems(null);
     setMockSubmitted(false);
+    setMockRecordStatus('idle');
+    postedMockRunRef.current = null;
   };
 
   const openVivaFlash = (setId: string) => {
@@ -220,6 +262,9 @@ export const PaidExamPackSection: React.FC<{
     setMockMcqAnswers({});
     setMockIndex(0);
     setMockSubmitted(false);
+    setMockRecordStatus('idle');
+    mockRunCounterRef.current += 1;
+    postedMockRunRef.current = null;
     setSecondsLeft(mock.timeLimitMinutes * 60);
     setView({ kind: 'mock-mcq', mockId: mock.id });
   };
@@ -622,8 +667,14 @@ export const PaidExamPackSection: React.FC<{
                 </span>
               </div>
             )}
-            <p className="text-xs sm:text-sm text-slate-400">
-              Mock results are shown here only — they are not recorded anywhere.
+            <p data-testid="mock-record-status" className="text-xs sm:text-sm text-slate-400">
+              {mockRecordStatus === 'recording'
+                ? 'Recording this result for your certificate progress…'
+                : mockRecordStatus === 'recorded'
+                  ? "This result has been recorded on your account — a pass counts toward your certificate's mock-test requirement."
+                  : mockRecordStatus === 'failed'
+                    ? 'This result could not be recorded (connection problem), so it is shown here only.'
+                    : 'Mock results are recorded on your account for your certificate progress.'}
             </p>
           </div>
 
