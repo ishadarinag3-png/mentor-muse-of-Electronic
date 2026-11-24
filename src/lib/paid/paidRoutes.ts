@@ -37,6 +37,25 @@
 //                                     counts; no lesson content).
 //   GET  /api/paid/entitlements/me    requireAuth → the caller's own
 //                                     entitlement records.
+//   POST /api/paid/progress/lesson    requireAuth → record one paid
+//                                     lesson complete (completion.ts
+//                                     enforces entitlement itself).
+//   POST /api/paid/progress/mock      requireAuth → record one mock-test
+//                                     attempt (score is client-reported).
+//   GET  /api/paid/certificate        requireAuth → completion state +
+//                                     eligibility + issued certificate
+//                                     summary (any signed-in user; an
+//                                     unentitled caller gets zero state).
+//   POST /api/paid/certificate/issue  requireAuth → issue the certificate
+//                                     when entitled + eligible.
+//   GET  /api/paid/certificate/pdf    requireAuth → the caller's issued
+//                                     certificate as a generated PDF
+//                                     (404 JSON when none is issued, 403
+//                                     JSON when entitlement has lapsed).
+//   GET  /api/verify/:verifyId        PUBLIC (no auth) → only the
+//                                     certificate's display name, course
+//                                     title and issue date, plus the
+//                                     disclaimer. Never the uid.
 //   POST /api/admin/entitlements/grant   requireAuth + admin allowlist →
 //                                     calls grantEntitlement() (the seam
 //                                     the T2 payment webhook will call).
@@ -73,6 +92,15 @@ import {
 } from './exampack/examPackData.ts';
 import { getExamPackPdfBytes } from './exampack/examPackPdf.ts';
 import { getPaidNotesPdfBytes } from './paidNotesPdf.ts';
+import { getCompletionState, markLessonComplete, recordMockPass } from './completion.ts';
+import {
+  CERTIFICATE_DISCLAIMER,
+  evaluateEligibility,
+  getCertificateByVerifyId,
+  getCertificateForUser,
+  issueCertificate,
+} from './certificates.ts';
+import { generateCertificatePdf } from './certificatePdf.ts';
 
 /**
  * The Exam Pack's public metadata: totals, set titles + counts, and the
@@ -415,6 +443,225 @@ export function registerPaidRoutes(app: Express): void {
         success: false,
         error: 'ENTITLEMENTS_FETCH_FAILED',
         message: getSafeClientErrorMessage(err, 'Failed to fetch your entitlements.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — record one paid lesson as complete for the
+  // caller. Entitlement is enforced inside markLessonComplete() itself;
+  // this route validates the body and maps the result to HTTP.
+  app.post('/api/paid/progress/lesson', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const lessonId = typeof body.lessonId === 'string' ? body.lessonId.trim() : '';
+      if (!lessonId || lessonId.length > 120) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_LESSON',
+          message: 'A lessonId (non-empty string, up to 120 characters) is required.',
+        });
+      }
+      const result = await markLessonComplete(req.user!.uid, lessonId);
+      if (!result.ok) {
+        const status = result.error === 'NOT_ENTITLED' ? 403 : 404;
+        return res.status(status).json({ success: false, error: result.error, message: result.message });
+      }
+      return res.json({ success: true, record: result.record, alreadyRecorded: result.alreadyRecorded });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'PROGRESS_LESSON_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to record the lesson completion.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — record one mock-test attempt for the caller.
+  // TRUST NOTE: scores are client-reported; accept and record them as
+  // reported — the server does NOT re-grade the mock here.
+  app.post('/api/paid/progress/mock', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const mockId = typeof body.mockId === 'string' ? body.mockId.trim() : '';
+      const scorePct = body.scorePct;
+      if (
+        !mockId ||
+        typeof scorePct !== 'number' ||
+        !Number.isFinite(scorePct) ||
+        scorePct < 0 ||
+        scorePct > 100
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_MOCK_RESULT',
+          message: 'A mockId (non-empty string) and a numeric scorePct between 0 and 100 are required.',
+        });
+      }
+      const result = await recordMockPass(req.user!.uid, mockId, scorePct);
+      if (!result.ok) {
+        const status = result.error === 'NOT_ENTITLED' ? 403 : 400;
+        return res.status(status).json({ success: false, error: result.error, message: result.message });
+      }
+      return res.json({ success: true, record: result.record });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'PROGRESS_MOCK_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to record the mock result.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — the caller's certificate status: completion
+  // state + eligibility + the issued certificate summary, if any. Works
+  // for ANY signed-in user: an unentitled caller simply has zero state.
+  app.get('/api/paid/certificate', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const uid = req.user!.uid;
+      const state = await getCompletionState(uid);
+      const eligibility = evaluateEligibility(state);
+      const cert = await getCertificateForUser(uid);
+      return res.json({
+        success: true,
+        certificate: {
+          completedLessonIds: state.completedLessonIds,
+          completedCount: eligibility.completedLessons,
+          totalLessons: eligibility.totalLessons,
+          capstoneCompleted: eligibility.capstoneCompleted,
+          completedCapstoneIds: eligibility.completedCapstoneIds,
+          mockPass: eligibility.mockPass,
+          eligible: eligibility.eligible,
+          issued: cert
+            ? {
+                verifyId: cert.verifyId,
+                displayName: cert.displayName,
+                courseTitle: cert.courseTitle,
+                issuedDate: cert.issuedAt.slice(0, 10),
+              }
+            : null,
+          disclaimer: CERTIFICATE_DISCLAIMER,
+        },
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CERTIFICATE_FETCH_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to fetch your certificate status.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — issue the caller's certificate. Eligibility
+  // and entitlement are re-checked inside issueCertificate() at issue
+  // time; this route validates the display name and maps the result.
+  app.post('/api/paid/certificate/issue', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const rawName = body.displayName;
+      const collapsedName = typeof rawName === 'string' ? rawName.replace(/\s+/g, ' ').trim() : '';
+      if (typeof rawName !== 'string' || !collapsedName || collapsedName.length > 80) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_NAME',
+          message: 'A displayName (non-empty, up to 80 characters) is required.',
+        });
+      }
+      const result = await issueCertificate(req.user!.uid, rawName);
+      if (!result.ok) {
+        if (result.error === 'NOT_ELIGIBLE') {
+          return res.status(403).json({
+            success: false,
+            error: result.error,
+            message: result.message,
+            // The core report names the count completedLessons; the
+            // completedCount alias mirrors the GET certificate shape.
+            eligibility: result.eligibility
+              ? { ...result.eligibility, completedCount: result.eligibility.completedLessons }
+              : result.eligibility,
+          });
+        }
+        const status = result.error === 'INVALID_NAME' ? 400 : 403;
+        return res.status(status).json({ success: false, error: result.error, message: result.message });
+      }
+      const cert = result.certificate;
+      return res.json({
+        success: true,
+        certificate: {
+          verifyId: cert.verifyId,
+          displayName: cert.displayName,
+          courseTitle: cert.courseTitle,
+          issuedDate: cert.issuedAt.slice(0, 10),
+        },
+        alreadyIssued: result.alreadyIssued,
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CERTIFICATE_ISSUE_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to issue the certificate.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — the caller's issued certificate as a PDF,
+  // generated in-process from the issued record (certificatePdf.ts);
+  // never a static file. No certificate → 404 JSON; a lapsed
+  // entitlement (e.g. after a refund revoke) → 403 JSON, never PDF bytes.
+  app.get('/api/paid/certificate/pdf', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const cert = await getCertificateForUser(req.user!.uid);
+      if (!cert) {
+        return res.status(404).json({
+          success: false,
+          error: 'NO_CERTIFICATE',
+          message: 'No certificate has been issued for your account yet.',
+        });
+      }
+      const entitled = await hasActiveEntitlement(req.user!.uid, cert.productId);
+      if (!entitled) {
+        return res.status(403).json({
+          success: false,
+          error: 'NOT_ENTITLED',
+          message: 'The certificate PDF is available only while your paid course entitlement is active.',
+        });
+      }
+      const bytes = await generateCertificatePdf(cert);
+      return res
+        .status(200)
+        .set({
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="eem-certificate-${cert.verifyId}.pdf"`,
+          'Content-Length': String(bytes.length),
+        })
+        .send(Buffer.from(bytes));
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CERTIFICATE_PDF_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to generate the certificate PDF.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T3 — PUBLIC certificate verification. No auth:
+  // anyone holding a verify ID (e.g. printed on a certificate) can check
+  // it. The view contains ONLY displayName / courseTitle / issuedDate.
+  app.get('/api/verify/:verifyId', paidRateLimiter, async (req: AuthRequest, res: Response) => {
+    try {
+      const view = await getCertificateByVerifyId(String(req.params.verifyId || ''));
+      if (!view) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No certificate found with this ID.',
+        });
+      }
+      return res.json({ success: true, certificate: view, disclaimer: CERTIFICATE_DISCLAIMER });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CERTIFICATE_VERIFY_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to verify the certificate.'),
       });
     }
   });

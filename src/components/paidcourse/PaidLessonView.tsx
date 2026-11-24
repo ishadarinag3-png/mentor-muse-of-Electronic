@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Eye,
   FlaskConical,
   ListChecks,
+  Loader2,
   Target,
   Wrench,
 } from 'lucide-react';
@@ -43,10 +45,29 @@ const PracticeQuestionCard: React.FC<{ question: PaidPracticeQuestion; index: nu
 export const PaidLessonView: React.FC<{
   lesson: PaidLessonFull;
   access: 'preview' | 'entitled';
-}> = ({ lesson, access }) => {
+  isComplete?: boolean;
+  onMarkComplete?: () => Promise<void>;
+}> = ({ lesson, access, isComplete, onMarkComplete }) => {
   const body = lesson.body;
   const circuitTests = body.circuitTests || [];
   const passCount = circuitTests.filter((t) => t.verdict === 'PASS').length;
+  const [markBusy, setMarkBusy] = useState(false);
+  const [markError, setMarkError] = useState<string | null>(null);
+
+  const handleMarkComplete = async () => {
+    if (!onMarkComplete) return;
+    setMarkError(null);
+    setMarkBusy(true);
+    try {
+      await onMarkComplete();
+    } catch (err) {
+      setMarkError(
+        err instanceof Error ? err.message : 'Failed to record the lesson completion.'
+      );
+    } finally {
+      setMarkBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -243,6 +264,47 @@ export const PaidLessonView: React.FC<{
             </table>
           </div>
         </section>
+      )}
+
+      {/* COMPLETION (certificate progress) */}
+      {access === 'entitled' && onMarkComplete && (
+        isComplete ? (
+          <section
+            data-testid="paid-lesson-completed"
+            className="bg-emerald-500/10 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-sm"
+          >
+            <p className="text-sm sm:text-base text-emerald-300 inline-flex items-start gap-2">
+              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+              <span>Lesson completed — recorded for your certificate.</span>
+            </p>
+          </section>
+        ) : (
+          <section className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-3 shadow-sm">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Finished this lesson? Record it toward your certificate.
+            </p>
+            <button
+              type="button"
+              data-testid="paid-lesson-mark-complete"
+              onClick={handleMarkComplete}
+              disabled={markBusy}
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+            >
+              {markBusy ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )}
+              <span>{markBusy ? 'Recording…' : 'Mark lesson complete'}</span>
+            </button>
+            {markError && (
+              <p className="text-sm text-red-300 inline-flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{markError}</span>
+              </p>
+            )}
+          </section>
+        )
       )}
     </div>
   );

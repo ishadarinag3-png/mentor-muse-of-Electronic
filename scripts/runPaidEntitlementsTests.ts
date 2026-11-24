@@ -39,6 +39,18 @@ process.env.EEM_UNIT_TEST = '1';
 // block stays metadata-only, and an entitled caller receives the real
 // generated PDF (page count checked with pdf-lib).
 //
+// Part G proves the Paid Course Phase T3 certificate wiring: the
+// progress routes (lesson + mock) refuse signed-out (401) and
+// unentitled (403) callers and record idempotently for entitled ones;
+// the certificate status route serves any signed-in user (zero state
+// when unentitled); issuing is refused until the full rule is met
+// (all 22 lessons + a capstone + a recorded mock pass), then succeeds
+// once with a whitespace-collapsed name and a well-formed verify ID;
+// the PUBLIC verify route exposes ONLY displayName/courseTitle/
+// issuedDate (never the uid) and resolves a lowercase-typed ID; the
+// certificate PDF is served to the entitled holder and refused (403)
+// after the entitlement is revoked.
+//
 // The HTTP part boots the REAL server (tsx server.ts) on a scratch port
 // with a throwaway JSON entitlement store. Auth tokens of the form
 // `eem-test-token:<uid>` are honoured only under EEM_UNIT_TEST=1 with
@@ -664,6 +676,254 @@ async function partF(tmpDir: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Part G — Certificate wiring T3 (real server, port 3223)
+// ---------------------------------------------------------------------------
+
+const TEST_PORT_G = 3223;
+const BASE_G = `http://127.0.0.1:${TEST_PORT_G}`;
+
+async function partG(tmpDir: string) {
+  console.log('\n--- Part G: Certificate wiring T3 (real server, separate port) ---');
+  const { PAID_LESSONS } = await import('../src/lib/paid/paidLessons.ts');
+  const realLessonIds: string[] = PAID_LESSONS.filter((l: any) => !l.isFixture).map((l: any) => l.id);
+
+  let gN = 0;
+  const g = (desc: string) => `G${++gN}: ${desc}`;
+
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT_G),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-g.json'),
+      COMPLETION_STORE_PATH: path.join(tmpDir, 'completion-g.json'),
+      CERTIFICATES_STORE_PATH: path.join(tmpDir, 'certificates-g.json'),
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+  const post = (urlPath: string, uid: string | null, body: unknown) =>
+    fetch(`${BASE_G}${urlPath}`, {
+      method: 'POST',
+      headers: uid ? token(uid) : { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  const LEARNER = 'cert-learner-001';
+  const OUTSIDER = 'cert-outsider-001';
+  const PRODUCT = 'arduino-circuit-projects';
+
+  try {
+    const deadline = Date.now() + 90_000;
+    let booted = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) throw new Error(`Part G server exited early with code ${child.exitCode}`);
+      try {
+        const res = await fetch(`${BASE_G}/api/ping`);
+        if (res.ok) {
+          booted = true;
+          break;
+        }
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    assert(booted, g('Part G server booted on the scratch port (3223)'));
+    assert(realLessonIds.length === 22, g(`paid registry carries exactly 22 real lessons (got ${realLessonIds.length})`));
+    const firstLesson = realLessonIds[0];
+
+    // Signed-out: every certificate/progress route requires auth.
+    assert((await post('/api/paid/progress/lesson', null, { lessonId: firstLesson })).status === 401,
+      g('signed-out POST /api/paid/progress/lesson → 401'));
+    assert((await post('/api/paid/progress/mock', null, { mockId: 'mock-mcq-full', scorePct: 80 })).status === 401,
+      g('signed-out POST /api/paid/progress/mock → 401'));
+    assert((await fetch(`${BASE_G}/api/paid/certificate`)).status === 401,
+      g('signed-out GET /api/paid/certificate → 401'));
+    assert((await post('/api/paid/certificate/issue', null, { displayName: 'X' })).status === 401,
+      g('signed-out POST /api/paid/certificate/issue → 401'));
+    assert((await fetch(`${BASE_G}/api/paid/certificate/pdf`)).status === 401,
+      g('signed-out GET /api/paid/certificate/pdf → 401'));
+
+    // Unentitled signed-in user.
+    const outLesson = await post('/api/paid/progress/lesson', OUTSIDER, { lessonId: firstLesson });
+    const outLessonJson: any = await outLesson.json();
+    assert(outLesson.status === 403 && outLessonJson.error === 'NOT_ENTITLED',
+      g('unentitled POST progress/lesson (real lesson) → 403 NOT_ENTITLED'));
+    const outMock = await post('/api/paid/progress/mock', OUTSIDER, { mockId: 'mock-mcq-full', scorePct: 80 });
+    assert(outMock.status === 403 && (await outMock.json()).error === 'NOT_ENTITLED',
+      g('unentitled POST progress/mock (mock-mcq-full, 80) → 403 NOT_ENTITLED'));
+    const outCert = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(OUTSIDER) });
+    const outCertJson: any = await outCert.json();
+    assert(outCert.status === 200, g('unentitled GET /api/paid/certificate → 200 (status route never 403s)'));
+    assert(outCertJson.certificate?.completedCount === 0, g('unentitled certificate completedCount === 0'));
+    assert(outCertJson.certificate?.totalLessons === 22, g('unentitled certificate totalLessons === 22'));
+    assert(outCertJson.certificate?.eligible === false, g('unentitled certificate eligible === false'));
+    assert(outCertJson.certificate?.issued === null, g('unentitled certificate issued === null'));
+    const outIssue = await post('/api/paid/certificate/issue', OUTSIDER, { displayName: 'X' });
+    assert(outIssue.status === 403 && (await outIssue.json()).error === 'NOT_ENTITLED',
+      g('unentitled POST certificate/issue → 403 NOT_ENTITLED'));
+    const outPdf = await fetch(`${BASE_G}/api/paid/certificate/pdf`, { headers: token(OUTSIDER) });
+    const outPdfText = await outPdf.text();
+    assert(outPdf.status === 404 && JSON.parse(outPdfText).error === 'NO_CERTIFICATE',
+      g('unentitled GET certificate/pdf → 404 NO_CERTIFICATE'));
+    assert(
+      !(outPdf.headers.get('content-type') || '').includes('application/pdf') && !outPdfText.startsWith('%PDF-'),
+      g('certificate/pdf refusal is JSON, not PDF bytes')
+    );
+
+    // Public verify before any issue — honest 404s, no auth needed.
+    const verifyUnknown = await fetch(`${BASE_G}/api/verify/EEM-ABCDEFGH`);
+    assert(verifyUnknown.status === 404 && (await verifyUnknown.json()).error === 'NOT_FOUND',
+      g('public GET /api/verify/EEM-ABCDEFGH with NO auth → 404 NOT_FOUND'));
+    const verifyGarbage = await fetch(`${BASE_G}/api/verify/garbage`);
+    assert(verifyGarbage.status === 404 && (await verifyGarbage.json()).error === 'NOT_FOUND',
+      g("public GET /api/verify/garbage (malformed) → 404 NOT_FOUND"));
+
+    // Grant the test user the real product via the real admin route.
+    const grant = await post('/api/admin/entitlements/grant', 'fixture-admin', { uid: LEARNER, productId: PRODUCT });
+    assert(grant.status === 200, g(`admin grants '${PRODUCT}' to the test learner → 200`));
+
+    // Entitled progress: unknown lesson, then idempotent recording.
+    const unknownLesson = await post('/api/paid/progress/lesson', LEARNER, { lessonId: 'no-such-paid-lesson' });
+    assert(unknownLesson.status === 404 && (await unknownLesson.json()).error === 'UNKNOWN_LESSON',
+      g('entitled POST progress/lesson with unknown id → 404 UNKNOWN_LESSON'));
+    const mark1 = await post('/api/paid/progress/lesson', LEARNER, { lessonId: firstLesson });
+    const mark1Json: any = await mark1.json();
+    assert(mark1.status === 200 && mark1Json.alreadyRecorded === false,
+      g('entitled POST progress/lesson (real id) → 200 alreadyRecorded false'));
+    const mark2 = await post('/api/paid/progress/lesson', LEARNER, { lessonId: firstLesson });
+    assert(mark2.status === 200 && (await mark2.json()).alreadyRecorded === true,
+      g('repeat POST progress/lesson → 200 alreadyRecorded true'));
+    const certAfter1 = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
+    const certAfter1Json: any = await certAfter1.json();
+    assert(certAfter1Json.certificate?.completedCount === 1, g('GET certificate → completedCount 1'));
+
+    // Mock validation.
+    assert((await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: 101 })).status === 400,
+      g('POST progress/mock with scorePct 101 → 400'));
+    assert((await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: '80' })).status === 400,
+      g("POST progress/mock with scorePct '80' (string) → 400"));
+    const unknownMock = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-nope', scorePct: 80 });
+    const unknownMockJson: any = await unknownMock.json().catch(() => null);
+    assert(
+      unknownMock.status === 400 && ['UNKNOWN_MOCK', 'INVALID_MOCK_RESULT'].includes(unknownMockJson?.error),
+      g('POST progress/mock with unknown mockId → 400 (UNKNOWN_MOCK / INVALID_MOCK_RESULT)')
+    );
+    const viva = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-viva-paid', scorePct: 100 });
+    const vivaJson: any = await viva.json();
+    assert(viva.status === 200 && vivaJson.record?.passed === false,
+      g('viva mock at 100 → 200 with record.passed === false (no authored pass mark)'));
+    const certAfterViva = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
+    assert((await certAfterViva.json()).certificate?.mockPass === false,
+      g('GET certificate → mockPass still false after the viva attempt'));
+
+    // Issue too early.
+    const earlyIssue = await post('/api/paid/certificate/issue', LEARNER, { displayName: 'Test Learner' });
+    const earlyIssueJson: any = await earlyIssue.json();
+    assert(earlyIssue.status === 403 && earlyIssueJson.error === 'NOT_ELIGIBLE',
+      g('issue before the rule is met → 403 NOT_ELIGIBLE'));
+    assert(earlyIssueJson.eligibility?.completedCount === 1,
+      g('NOT_ELIGIBLE body carries eligibility with completedCount === 1'));
+
+    // Complete the remaining 21 lessons.
+    let remainingOk = true;
+    for (const id of realLessonIds.slice(1)) {
+      const r = await post('/api/paid/progress/lesson', LEARNER, { lessonId: id });
+      if (r.status !== 200) remainingOk = false;
+    }
+    assert(remainingOk, g('remaining 21 lessons each marked complete → 200'));
+    const certFull = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
+    const certFullJson: any = await certFull.json();
+    assert(certFullJson.certificate?.completedCount === 22, g('GET certificate → completedCount 22'));
+    assert(certFullJson.certificate?.capstoneCompleted === true, g('GET certificate → capstoneCompleted true'));
+    assert(certFullJson.certificate?.eligible === false, g('GET certificate → eligible still false (no mock pass yet)'));
+
+    // A real mock pass flips eligibility.
+    const mockPassRes = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: 80 });
+    const mockPassJson: any = await mockPassRes.json();
+    assert(mockPassRes.status === 200 && mockPassJson.record?.passed === true,
+      g("POST progress/mock 'mock-mcq-full' at 80 → 200 record.passed true"));
+    const certEligible = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
+    assert((await certEligible.json()).certificate?.eligible === true, g('GET certificate → eligible true'));
+
+    // Issue: blank name refused; padded name collapsed; re-issue stable.
+    const blankIssue = await post('/api/paid/certificate/issue', LEARNER, { displayName: '   ' });
+    assert(blankIssue.status === 400 && (await blankIssue.json()).error === 'INVALID_NAME',
+      g("issue with displayName '   ' → 400 INVALID_NAME"));
+    const issue = await post('/api/paid/certificate/issue', LEARNER, { displayName: '  Test   Learner ' });
+    const issueJson: any = await issue.json();
+    assert(issue.status === 200 && issueJson.certificate?.displayName === 'Test Learner',
+      g("issue with '  Test   Learner ' → 200, displayName collapsed to 'Test Learner'"));
+    const verifyId: string = issueJson.certificate?.verifyId || '';
+    assert(/^EEM-[A-Z2-9]{8}$/.test(verifyId), g(`issued verifyId matches /^EEM-[A-Z2-9]{8}$/ (got ${verifyId})`));
+    const reissue = await post('/api/paid/certificate/issue', LEARNER, { displayName: 'Test Learner' });
+    const reissueJson: any = await reissue.json();
+    assert(reissue.status === 200 && reissueJson.alreadyIssued === true, g('re-issue → 200 alreadyIssued true'));
+    assert(reissueJson.certificate?.verifyId === verifyId, g('re-issue returns the SAME verifyId'));
+
+    // Public verify: exact public shape, no uid leak, case-insensitive.
+    const verify = await fetch(`${BASE_G}/api/verify/${verifyId}`);
+    const verifyText = await verify.text();
+    const verifyJson: any = JSON.parse(verifyText);
+    assert(verify.status === 200 && verifyJson.success === true, g('public verify of the issued ID with NO auth → 200'));
+    assert(
+      JSON.stringify(Object.keys(verifyJson.certificate || {}).sort()) ===
+        JSON.stringify(['courseTitle', 'displayName', 'issuedDate']),
+      g("public verify certificate keys deep-equal ['courseTitle','displayName','issuedDate']")
+    );
+    assert(
+      verifyJson.disclaimer === 'Certificate of completion — not an accredited qualification',
+      g('public verify carries the certificate disclaimer')
+    );
+    assert(!verifyText.includes(LEARNER), g('public verify response does NOT contain the uid'));
+    const verifyLower = await fetch(`${BASE_G}/api/verify/${verifyId.toLowerCase()}`);
+    assert(verifyLower.status === 200, g('public verify with a lowercase ID → 200'));
+
+    // Certificate PDF for the entitled holder.
+    const certPdf = await fetch(`${BASE_G}/api/paid/certificate/pdf`, { headers: token(LEARNER) });
+    const certPdfBytes = new Uint8Array(await certPdf.arrayBuffer());
+    const certPdfHead = new TextDecoder().decode(certPdfBytes.slice(0, 5));
+    assert(certPdf.status === 200, g('entitled GET certificate/pdf → 200'));
+    assert((certPdf.headers.get('content-type') || '').includes('application/pdf'),
+      g('certificate PDF content-type is application/pdf'));
+    assert(certPdfHead === '%PDF-', g(`certificate PDF body starts with %PDF- (got "${certPdfHead}")`));
+    assert((certPdf.headers.get('content-disposition') || '').includes(verifyId),
+      g('certificate PDF Content-Disposition contains the verifyId'));
+
+    // Revoke: the PDF and further progress recording close again.
+    const revoke = await post('/api/admin/entitlements/revoke', 'fixture-admin', { uid: LEARNER, productId: PRODUCT });
+    assert(revoke.status === 200, g('admin revoke of the learner → 200'));
+    const pdfAfterRevoke = await fetch(`${BASE_G}/api/paid/certificate/pdf`, { headers: token(LEARNER) });
+    assert(pdfAfterRevoke.status === 403, g('after revoke, GET certificate/pdf → 403'));
+    const lessonAfterRevoke = await post('/api/paid/progress/lesson', LEARNER, { lessonId: firstLesson });
+    assert(lessonAfterRevoke.status === 403, g('after revoke, POST progress/lesson → 403'));
+  } catch (err) {
+    console.error('\n--- Part G server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Part C — the bundle proof
 // ---------------------------------------------------------------------------
 
@@ -722,6 +982,7 @@ async function main() {
     await partD(tmpDir);
     await partE(tmpDir);
     await partF(tmpDir);
+    await partG(tmpDir);
     partC();
     console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
     process.exit(0);

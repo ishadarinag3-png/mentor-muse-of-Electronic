@@ -29,6 +29,13 @@
  *      import error family, the one-reload-per-window loop-safety rule,
  *      and withChunkHeal's clear-on-success. Pure logic, no dist/ need;
  *      appended at the end, all existing suites untouched.)
+ *  13. certificate core scripts/runCertificateCoreTests.ts (Paid Course
+ *      Phase T3 wiring, 2026-11-22: the completion store, the eligibility
+ *      rule — all lessons + a capstone + a recorded mock pass — verify-ID
+ *      issuance and the certificate PDF, proven in-process against the
+ *      JSON backends. The HTTP surface of the same machinery is proven
+ *      by the paid-entitlements suite's Part G. Appended at the end,
+ *      all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -56,6 +63,7 @@ const suites = [
   { name: 'verifyRelease', cmd: tsx, args: ['scripts/verifyRelease2_1Final.ts'] },
   { name: 'paid entitlements (T1)', cmd: tsx, args: ['scripts/runPaidEntitlementsTests.ts'] },
   { name: 'chunk self-heal (2026-11-22)', cmd: tsx, args: ['scripts/runChunkHealTests.ts'] },
+  { name: 'certificate core (T3)', cmd: tsx, args: ['scripts/runCertificateCoreTests.ts'] },
 ];
 
 const results = [];
