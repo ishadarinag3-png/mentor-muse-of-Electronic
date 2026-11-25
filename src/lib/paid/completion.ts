@@ -387,6 +387,14 @@ export async function markLessonComplete(
  * history. Mocks with no authored pass mark (the self-checked viva mock)
  * are recorded with passed=false — they can never satisfy the
  * certificate's mock-pass rule, by design (plan §1.5/§4.4).
+ *
+ * REM-001 (2026-11-25): this function TRUSTS the scorePct it is given —
+ * it is a recording seam, not a grader. Since the REM-001 fix, the only
+ * HTTP-reachable caller is mockAttempts.ts submitMockAttempt(), which
+ * computes the score server-side from submitted answers; the old route
+ * that let clients report their own score (POST /api/paid/progress/mock)
+ * has been removed. In-process callers (tests) remain responsible for
+ * the scores they pass.
  */
 export async function recordMockPass(
   uid: string,

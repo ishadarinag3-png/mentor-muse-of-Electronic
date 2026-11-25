@@ -24,10 +24,13 @@ import { getAuthIdToken, type User } from '../../lib/firebase';
 import {
   fetchExamPack,
   fetchExamPackPdf,
-  postMockResult,
+  MockAttemptError,
+  startMockAttempt,
+  submitMockAttempt,
   type ExamPackFull,
   type ExamPackMetadata,
-  type PaidMcqQuestion,
+  type MockAttemptResult,
+  type PaidMcqAttemptQuestion,
   type PaidMockComposition,
   type PaidVivaQuestion,
 } from './paidApi';
@@ -36,10 +39,13 @@ import {
 // only metadata (counts, set titles, mock compositions); the questions
 // and answers themselves are fetched from /api/paid/exampack, which
 // serves them to entitled users only. Nothing here is fetched while the
-// learner is locked out, and practise answers live in memory only. A
-// submitted timed MCQ mock's score is recorded on the account (POST
-// /api/paid/progress/mock) toward the certificate's mock-pass requirement;
-// viva mocks are self-checked and stay unrecorded.
+// learner is locked out, and practise answers live in memory only.
+// Timed MCQ mocks run as SERVER-GRADED attempts (REM-001): starting a
+// mock asks the server to draw the questions — they arrive without the
+// answer key — and submitting sends the answers back for server
+// grading; only the server's verdict is recorded toward the
+// certificate's mock-pass requirement. Viva mocks are self-checked and
+// stay unrecorded.
 
 const backButtonClass =
   'px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors';
@@ -90,8 +96,9 @@ type LoadState =
   | { status: 'loaded'; pack: ExamPackFull };
 
 interface MockMcqItem {
-  question: PaidMcqQuestion;
-  setTitle: string;
+  /** A question as served for a graded attempt — it has NO answer key
+   *  (no correctIndex/explanation/hint) until the server grades. */
+  question: PaidMcqAttemptQuestion;
 }
 
 interface MockVivaItem {
@@ -117,18 +124,22 @@ export const PaidExamPackSection: React.FC<{
   const [practiseAnswers, setPractiseAnswers] = useState<Record<string, number>>({});
   const [practiseShowHint, setPractiseShowHint] = useState(false);
 
-  // Mock runs.
+  // Mock runs. A timed MCQ mock is a server-graded attempt (REM-001):
+  // the questions arrive without the answer key, and the phase tracks
+  // the attempt lifecycle — answering → submitting → graded, or the
+  // honest dead ends (expired window / submission failed), in which
+  // nothing is graded or recorded.
   const [mockMcqItems, setMockMcqItems] = useState<MockMcqItem[] | null>(null);
   const [mockMcqAnswers, setMockMcqAnswers] = useState<Record<number, number>>({});
   const [mockIndex, setMockIndex] = useState(0);
-  const [mockSubmitted, setMockSubmitted] = useState(false);
-  // Timed MCQ mock results are recorded on the account (certificate
-  // progress); practise answers and viva mocks stay unrecorded.
-  const [mockRecordStatus, setMockRecordStatus] = useState<
-    'idle' | 'recording' | 'recorded' | 'failed'
-  >('idle');
-  const mockRunCounterRef = useRef(0);
-  const postedMockRunRef = useRef<string | null>(null);
+  const [mockAttemptId, setMockAttemptId] = useState<string | null>(null);
+  const [mockPhase, setMockPhase] = useState<
+    'answering' | 'submitting' | 'graded' | 'expired' | 'failed'
+  >('answering');
+  const [mockResult, setMockResult] = useState<MockAttemptResult | null>(null);
+  const [mockStartBusyId, setMockStartBusyId] = useState<string | null>(null);
+  const [mockStartError, setMockStartError] = useState<string | null>(null);
+  const mockSubmittingRef = useRef(false);
   const [mockVivaItems, setMockVivaItems] = useState<MockVivaItem[] | null>(null);
   const [mockVivaIndex, setMockVivaIndex] = useState(0);
   const [mockVivaRevealed, setMockVivaRevealed] = useState(false);
@@ -156,11 +167,46 @@ export const PaidExamPackSection: React.FC<{
     setMockVivaRevealed(false);
   }, [mockVivaIndex, view]);
 
+  // Submit the current MCQ attempt for server grading. Guarded so the
+  // manual button, the timer auto-submit and a double tap can never
+  // submit twice (the server also refuses a second submit).
+  const submitMockRun = async () => {
+    if (view.kind !== 'mock-mcq' || !mockAttemptId || !mockMcqItems) return;
+    if (mockSubmittingRef.current) return;
+    mockSubmittingRef.current = true;
+    const mockId = view.mockId;
+    const attemptId = mockAttemptId;
+    const answers = mockMcqItems.map((_, i) => {
+      const v = mockMcqAnswers[i];
+      return typeof v === 'number' ? v : null;
+    });
+    setMockPhase('submitting');
+    try {
+      const token = await getAuthIdToken();
+      if (!token) {
+        throw new MockAttemptError('UNAUTHENTICATED', 401, 'Please sign in again to submit the mock.');
+      }
+      const result = await submitMockAttempt(token, mockId, attemptId, answers);
+      setMockResult(result);
+      setMockPhase('graded');
+    } catch (err) {
+      // ATTEMPT_EXPIRED: the window (limit + grace) closed before the
+      // answers were graded — the run honestly counts for nothing.
+      if (err instanceof MockAttemptError && err.code === 'ATTEMPT_EXPIRED') {
+        setMockPhase('expired');
+      } else {
+        setMockPhase('failed');
+      }
+    } finally {
+      mockSubmittingRef.current = false;
+    }
+  };
+
   // Mock countdown. Runs only while a mock view is open (and, for MCQ,
-  // until it is submitted); leaving the view clears the interval, which
-  // abandons the run.
+  // while the attempt is still being answered); leaving the view clears
+  // the interval, which abandons the run.
   const timerActive =
-    (view.kind === 'mock-mcq' && mockMcqItems !== null && !mockSubmitted) ||
+    (view.kind === 'mock-mcq' && mockMcqItems !== null && mockPhase === 'answering') ||
     (view.kind === 'mock-viva' && mockVivaItems !== null);
   useEffect(() => {
     if (!timerActive) return;
@@ -170,41 +216,20 @@ export const PaidExamPackSection: React.FC<{
     return () => window.clearInterval(id);
   }, [timerActive]);
 
-  // An MCQ mock auto-submits when its time runs out.
+  // An MCQ mock auto-submits for grading when its time runs out.
   useEffect(() => {
-    if (view.kind === 'mock-mcq' && mockMcqItems !== null && !mockSubmitted && secondsLeft === 0) {
-      setMockSubmitted(true);
+    if (
+      view.kind === 'mock-mcq' &&
+      mockMcqItems !== null &&
+      mockPhase === 'answering' &&
+      secondsLeft === 0
+    ) {
+      void submitMockRun();
     }
-  }, [view.kind, mockMcqItems, mockSubmitted, secondsLeft]);
-
-  // Record a submitted timed MCQ mock exactly once per run. The score is
-  // computed exactly as the result view computes it; the server stores it
-  // as client-reported (there is no server re-grading by design).
-  useEffect(() => {
-    if (!mockSubmitted || view.kind !== 'mock-mcq' || mockMcqItems === null) return;
-    const runKey = `${view.mockId}#${mockRunCounterRef.current}`;
-    if (postedMockRunRef.current === runKey) return;
-    postedMockRunRef.current = runKey;
-    const total = mockMcqItems.length;
-    if (total === 0) return;
-    const score = mockMcqItems.reduce(
-      (n, item, i) => n + (mockMcqAnswers[i] === item.question.correctIndex ? 1 : 0),
-      0
-    );
-    const percent = Math.round((score / total) * 100);
-    const mockId = view.mockId;
-    setMockRecordStatus('recording');
-    (async () => {
-      try {
-        const token = await getAuthIdToken();
-        if (!token) throw new Error('No sign-in token available.');
-        await postMockResult(token, mockId, percent);
-        setMockRecordStatus('recorded');
-      } catch {
-        setMockRecordStatus('failed');
-      }
-    })();
-  }, [mockSubmitted, view, mockMcqItems, mockMcqAnswers]);
+    // submitMockRun is re-created per render; the phase/seconds guards
+    // plus the submitting ref make this safe to run on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.kind, mockMcqItems, mockPhase, secondsLeft]);
 
   const openPack = async () => {
     setLoad({ status: 'loading' });
@@ -226,9 +251,11 @@ export const PaidExamPackSection: React.FC<{
     setView({ kind: 'home' });
     setMockMcqItems(null);
     setMockVivaItems(null);
-    setMockSubmitted(false);
-    setMockRecordStatus('idle');
-    postedMockRunRef.current = null;
+    setMockAttemptId(null);
+    setMockResult(null);
+    setMockPhase('answering');
+    setMockStartError(null);
+    mockSubmittingRef.current = false;
   };
 
   const openVivaFlash = (setId: string) => {
@@ -248,25 +275,45 @@ export const PaidExamPackSection: React.FC<{
     setPractiseShowHint(false);
   };
 
-  const startMockMcq = (mock: PaidMockComposition) => {
-    if (!pack) return;
-    const items: MockMcqItem[] = [];
-    for (const draw of mock.draws) {
-      const set = pack.mcqSets.find((s) => s.id === draw.setId);
-      if (!set) continue;
-      for (const question of shuffle(set.questions).slice(0, draw.count)) {
-        items.push({ question, setTitle: set.title });
+  // Start a timed MCQ mock as a server-graded attempt: the SERVER draws
+  // the questions and returns them without the answer key. If the
+  // attempt cannot be started, the mock does not run at all — there is
+  // no local fallback grading for certificate mocks.
+  const startMockMcq = async (mock: PaidMockComposition) => {
+    if (mockStartBusyId) return;
+    setMockStartError(null);
+    setMockStartBusyId(mock.id);
+    try {
+      const token = await getAuthIdToken();
+      if (!token) {
+        throw new MockAttemptError('UNAUTHENTICATED', 401, 'Please sign in again to start the mock.');
       }
+      const attempt = await startMockAttempt(token, mock.id);
+      if (attempt.questions.length === 0) {
+        throw new Error('The server returned no questions for this mock — please try again.');
+      }
+      setMockMcqItems(attempt.questions.map((question) => ({ question })));
+      setMockAttemptId(attempt.attemptId);
+      setMockResult(null);
+      setMockMcqAnswers({});
+      setMockIndex(0);
+      setMockPhase('answering');
+      // The on-screen countdown is the authored limit, measured from the
+      // server's start time (the server's own deadline adds a short
+      // submission grace on top — see mockAttempts.ts).
+      const startedMs = Date.parse(attempt.startedAt);
+      const elapsedSec = Number.isFinite(startedMs)
+        ? Math.max(0, Math.round((Date.now() - startedMs) / 1000))
+        : 0;
+      setSecondsLeft(Math.max(0, mock.timeLimitMinutes * 60 - elapsedSec));
+      setView({ kind: 'mock-mcq', mockId: mock.id });
+    } catch (err) {
+      setMockStartError(
+        err instanceof Error ? err.message : 'The mock could not be started — please try again.'
+      );
+    } finally {
+      setMockStartBusyId(null);
     }
-    setMockMcqItems(items);
-    setMockMcqAnswers({});
-    setMockIndex(0);
-    setMockSubmitted(false);
-    setMockRecordStatus('idle');
-    mockRunCounterRef.current += 1;
-    postedMockRunRef.current = null;
-    setSecondsLeft(mock.timeLimitMinutes * 60);
-    setView({ kind: 'mock-mcq', mockId: mock.id });
   };
 
   const startMockViva = (mock: PaidMockComposition) => {
@@ -635,87 +682,110 @@ export const PaidExamPackSection: React.FC<{
     if (!mock || !mockMcqItems || mockMcqItems.length === 0) return null;
     const total = mockMcqItems.length;
 
-    if (mockSubmitted) {
-      const score = mockMcqItems.reduce(
-        (n, item, i) => n + (mockMcqAnswers[i] === item.question.correctIndex ? 1 : 0),
-        0
-      );
-      const percent = Math.round((score / total) * 100);
-      const passed =
-        typeof mock.passPercent === 'number' ? percent >= mock.passPercent : null;
+    // The attempt has been submitted (or its window closed): everything
+    // shown here comes from the SERVER's grading response — the client
+    // never held the answer key, so it cannot compute a score itself.
+    if (mockPhase === 'graded' || mockPhase === 'expired' || mockPhase === 'failed') {
+      if (mockPhase === 'graded' && mockResult) {
+        const feedbackById = new Map(mockResult.feedback.map((f) => [f.questionId, f]));
+        return (
+          <div className="space-y-6">
+            {backToExamPackButton}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
+              <h3 className="text-xl sm:text-2xl font-bold font-serif text-white tracking-tight">
+                Mock result — {mock.title}
+              </h3>
+              <p className="text-base sm:text-lg text-slate-200">
+                You scored {mockResult.correctCount} of {mockResult.totalQuestions} (
+                {mockResult.scorePct}%)
+              </p>
+              {typeof mockResult.passPercent === 'number' && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-sm text-slate-300">
+                    Pass mark: {mockResult.passPercent}%
+                  </span>
+                  <span
+                    className={`px-3 py-1 text-xs font-bold rounded-full border ${
+                      mockResult.passed
+                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                        : 'bg-red-500/10 border-red-500/40 text-red-300'
+                    }`}
+                  >
+                    {mockResult.passed ? 'PASS' : 'FAIL'}
+                  </span>
+                </div>
+              )}
+              <p data-testid="mock-record-status" className="text-xs sm:text-sm text-slate-400">
+                Graded by the server and recorded on your account — a pass counts toward your
+                certificate's mock-test requirement.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {mockMcqItems.map((item, i) => {
+                const q = item.question;
+                const fb = feedbackById.get(q.id);
+                const yours = fb ? fb.chosenIndex : null;
+                const correctIndex = fb ? fb.correctIndex : 0;
+                const correct = fb ? fb.correct : false;
+                return (
+                  <div
+                    key={`${q.id}-${i}`}
+                    className={`bg-slate-900 border rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm ${
+                      correct ? 'border-emerald-500/40' : 'border-red-500/30'
+                    }`}
+                  >
+                    <p className="text-base sm:text-lg font-medium text-white">
+                      <span className="text-amber-300 font-bold mr-2">Q{i + 1}.</span>
+                      {q.question}
+                    </p>
+                    <p className="text-[11px] text-slate-500">From: {q.setTitle}</p>
+                    <div className="space-y-1.5 text-sm sm:text-base">
+                      <p className={correct ? 'text-emerald-300' : 'text-red-300'}>
+                        <span className="font-bold">Your answer: </span>
+                        {yours !== null && yours !== undefined
+                          ? `${OPTION_LETTERS[yours] || yours + 1}. ${q.options[yours]}`
+                          : 'Not answered'}
+                      </p>
+                      <p className="text-emerald-300">
+                        <span className="font-bold">Correct answer: </span>
+                        {OPTION_LETTERS[correctIndex] || correctIndex + 1}.{' '}
+                        {q.options[correctIndex]}
+                      </p>
+                    </div>
+                    {fb && (
+                      <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                        {fb.explanation}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <button type="button" onClick={backHome} className={secondaryButtonClass}>
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Exam Pack</span>
+            </button>
+          </div>
+        );
+      }
+
+      // Expired / failed: no grading happened, so there is honestly no
+      // score to show — only the explanation and a way back.
       return (
         <div className="space-y-6">
           {backToExamPackButton}
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
             <h3 className="text-xl sm:text-2xl font-bold font-serif text-white tracking-tight">
-              Mock result — {mock.title}
+              {mockPhase === 'expired' ? 'Mock not graded' : 'Submission failed'} — {mock.title}
             </h3>
-            <p className="text-base sm:text-lg text-slate-200">
-              You scored {score} of {total} ({percent}%)
-            </p>
-            {typeof mock.passPercent === 'number' && (
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm text-slate-300">Pass mark: {mock.passPercent}%</span>
-                <span
-                  className={`px-3 py-1 text-xs font-bold rounded-full border ${
-                    passed
-                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                      : 'bg-red-500/10 border-red-500/40 text-red-300'
-                  }`}
-                >
-                  {passed ? 'PASS' : 'FAIL'}
-                </span>
-              </div>
-            )}
-            <p data-testid="mock-record-status" className="text-xs sm:text-sm text-slate-400">
-              {mockRecordStatus === 'recording'
-                ? 'Recording this result for your certificate progress…'
-                : mockRecordStatus === 'recorded'
-                  ? "This result has been recorded on your account — a pass counts toward your certificate's mock-test requirement."
-                  : mockRecordStatus === 'failed'
-                    ? 'This result could not be recorded (connection problem), so it is shown here only.'
-                    : 'Mock results are recorded on your account for your certificate progress.'}
+            <p data-testid="mock-record-status" className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              {mockPhase === 'expired'
+                ? 'The submission window for this attempt closed before your answers were graded, so this run was not graded and nothing was recorded. Start a new mock when you are ready.'
+                : 'Your answers could not be submitted (connection problem), so this run was not graded and nothing was recorded. Check your connection and start a new mock.'}
             </p>
           </div>
-
-          <div className="space-y-4">
-            {mockMcqItems.map((item, i) => {
-              const q = item.question;
-              const yours = mockMcqAnswers[i];
-              const correct = yours === q.correctIndex;
-              return (
-                <div
-                  key={`${q.id}-${i}`}
-                  className={`bg-slate-900 border rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm ${
-                    correct ? 'border-emerald-500/40' : 'border-red-500/30'
-                  }`}
-                >
-                  <p className="text-base sm:text-lg font-medium text-white">
-                    <span className="text-amber-300 font-bold mr-2">Q{i + 1}.</span>
-                    {q.question}
-                  </p>
-                  <p className="text-[11px] text-slate-500">From: {item.setTitle}</p>
-                  <div className="space-y-1.5 text-sm sm:text-base">
-                    <p className={correct ? 'text-emerald-300' : 'text-red-300'}>
-                      <span className="font-bold">Your answer: </span>
-                      {yours !== undefined
-                        ? `${OPTION_LETTERS[yours] || yours + 1}. ${q.options[yours]}`
-                        : 'Not answered'}
-                    </p>
-                    <p className="text-emerald-300">
-                      <span className="font-bold">Correct answer: </span>
-                      {OPTION_LETTERS[q.correctIndex] || q.correctIndex + 1}.{' '}
-                      {q.options[q.correctIndex]}
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm text-slate-300">
-                    {q.explanation}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
           <button type="button" onClick={backHome} className={secondaryButtonClass}>
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Exam Pack</span>
@@ -753,7 +823,7 @@ export const PaidExamPackSection: React.FC<{
             <h3 className="text-xl sm:text-2xl font-bold font-serif text-white tracking-tight">
               {mock.title}
             </h3>
-            <p className="text-xs text-slate-400">{item.setTitle}</p>
+            <p className="text-xs text-slate-400">{item.question.setTitle}</p>
           </div>
 
           <p className="text-base sm:text-lg font-medium text-white">{q.question}</p>
@@ -811,14 +881,20 @@ export const PaidExamPackSection: React.FC<{
 
           <button
             type="button"
-            onClick={() => setMockSubmitted(true)}
-            className={`${primaryButtonClass} w-full`}
+            onClick={() => void submitMockRun()}
+            disabled={mockPhase === 'submitting'}
+            className={`${primaryButtonClass} w-full disabled:opacity-50`}
           >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Submit mock</span>
+            {mockPhase === 'submitting' ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4" />
+            )}
+            <span>{mockPhase === 'submitting' ? 'Grading…' : 'Submit mock'}</span>
           </button>
           <p className="text-xs text-slate-500">
-            Leaving this view abandons the run — nothing is saved.
+            Your answers are graded by the server when you submit, and the result is recorded for
+            your certificate. Leaving this view abandons the run — nothing is saved.
           </p>
         </div>
       </div>
@@ -1200,6 +1276,12 @@ export const PaidExamPackSection: React.FC<{
       {/* MOCK TESTS */}
       <div className="space-y-3">
         <h3 className="text-base sm:text-lg font-bold font-serif text-white">Mock tests</h3>
+        {mockStartError && (
+          <p className="text-sm text-red-300 inline-flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{mockStartError}</span>
+          </p>
+        )}
         <div className="grid gap-3">
           {pack.mocks.map((mock) => (
             <div
@@ -1233,12 +1315,25 @@ export const PaidExamPackSection: React.FC<{
               </div>
               <button
                 type="button"
-                onClick={() => (mock.kind === 'mcq' ? startMockMcq(mock) : startMockViva(mock))}
-                className={primaryButtonClass}
+                onClick={() =>
+                  mock.kind === 'mcq' ? void startMockMcq(mock) : startMockViva(mock)
+                }
+                disabled={mockStartBusyId === mock.id}
+                className={`${primaryButtonClass} disabled:opacity-50`}
               >
-                <Timer className="w-4 h-4" />
-                <span>Start mock</span>
+                {mockStartBusyId === mock.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Timer className="w-4 h-4" />
+                )}
+                <span>{mockStartBusyId === mock.id ? 'Starting…' : 'Start mock'}</span>
               </button>
+              {mock.kind === 'mcq' && typeof mock.passPercent === 'number' && (
+                <p className="text-xs text-slate-500">
+                  Graded by the server — the questions are drawn when you start, and your answers
+                  are marked on submission.
+                </p>
+              )}
             </div>
           ))}
         </div>

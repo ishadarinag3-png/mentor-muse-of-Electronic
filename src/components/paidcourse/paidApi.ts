@@ -411,32 +411,150 @@ export async function postLessonComplete(
   return { alreadyRecorded: data.alreadyRecorded === true };
 }
 
-export async function postMockResult(
+/* ---------------- Server-graded mock attempts (REM-001) ---------------- */
+// Since the REM-001 fix, a timed MCQ mock runs as a server attempt: the
+// server draws the questions and returns them WITHOUT the answer key
+// (no correctIndex / explanation / hint fields exist on these shapes),
+// and grading happens on the server when the answers are submitted.
+// There is deliberately no client-side score posting anymore — the old
+// POST /api/paid/progress/mock route has been removed server-side.
+
+/** One question as served for a graded attempt — key-free by design. */
+export interface PaidMcqAttemptQuestion {
+  id: string;
+  lessonId: string;
+  question: string;
+  options: string[];
+  difficulty: PaidMcqDifficulty;
+  setTitle: string;
+}
+
+export interface MockAttemptStart {
+  attemptId: string;
+  mockId: string;
+  title: string;
+  timeLimitMinutes: number;
+  passPercent: number | null;
+  startedAt: string;
+  expiresAt: string;
+  questions: PaidMcqAttemptQuestion[];
+}
+
+/** Per-question feedback — available only after the server has graded. */
+export interface MockAttemptFeedback {
+  questionId: string;
+  chosenIndex: number | null;
+  correctIndex: number;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface MockAttemptResult {
+  attemptId: string;
+  mockId: string;
+  totalQuestions: number;
+  correctCount: number;
+  scorePct: number;
+  passPercent: number | null;
+  passed: boolean;
+  submittedAt: string;
+  feedback: MockAttemptFeedback[];
+}
+
+/** An attempt-API failure carrying the server's error code (e.g.
+ *  ATTEMPT_EXPIRED) so the UI can answer honestly per failure kind. */
+export class MockAttemptError extends Error {
+  code: string;
+  status: number;
+  constructor(code: string, status: number, message: string) {
+    super(message);
+    this.name = 'MockAttemptError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+async function attemptError(res: Response, fallback: string): Promise<MockAttemptError> {
+  const data = await readJson(res);
+  return new MockAttemptError(
+    data && typeof data.error === 'string' ? data.error : 'MOCK_ATTEMPT_FAILED',
+    res.status,
+    messageFrom(data, fallback)
+  );
+}
+
+export async function startMockAttempt(
   token: string,
-  mockId: string,
-  scorePct: number
-): Promise<{ passed: boolean; passPercent: number | null }> {
+  mockId: string
+): Promise<MockAttemptStart> {
   let res: Response;
   try {
-    res = await fetch('/api/paid/progress/mock', {
+    res = await fetch(`/api/paid/exampack/mocks/${encodeURIComponent(mockId)}/attempt`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ mockId, scorePct }),
+      body: JSON.stringify({}),
     });
   } catch {
-    throw new Error('Network error — the mock result could not be recorded.');
+    throw new MockAttemptError('NETWORK', 0, 'Network error — the mock attempt could not be started.');
   }
+  if (!res.ok) throw await attemptError(res, 'Failed to start the mock attempt.');
   const data = await readJson(res);
-  if (!res.ok || !data || data.success !== true || !data.record) {
-    throw new Error(messageFrom(data, 'Failed to record the mock result.'));
+  if (!data || data.success !== true || !data.attempt) {
+    throw new MockAttemptError('MOCK_ATTEMPT_FAILED', res.status, 'Failed to start the mock attempt.');
   }
-  const record = data.record as Record<string, unknown>;
+  const attempt = data.attempt as Record<string, unknown>;
   return {
-    passed: record.passed === true,
-    passPercent: typeof record.passPercent === 'number' ? record.passPercent : null,
+    attemptId: String(attempt.id || ''),
+    mockId: String(attempt.mockId || mockId),
+    title: String(attempt.title || ''),
+    timeLimitMinutes: typeof attempt.timeLimitMinutes === 'number' ? attempt.timeLimitMinutes : 0,
+    passPercent: typeof attempt.passPercent === 'number' ? attempt.passPercent : null,
+    startedAt: String(attempt.startedAt || ''),
+    expiresAt: String(attempt.expiresAt || ''),
+    questions: Array.isArray(attempt.questions)
+      ? (attempt.questions as PaidMcqAttemptQuestion[])
+      : [],
+  };
+}
+
+export async function submitMockAttempt(
+  token: string,
+  mockId: string,
+  attemptId: string,
+  answers: (number | null)[]
+): Promise<MockAttemptResult> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/paid/exampack/mocks/${encodeURIComponent(mockId)}/submit`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ attemptId, answers }),
+    });
+  } catch {
+    throw new MockAttemptError('NETWORK', 0, 'Network error — your answers could not be submitted for grading.');
+  }
+  if (!res.ok) throw await attemptError(res, 'Failed to grade the mock attempt.');
+  const data = await readJson(res);
+  if (!data || data.success !== true || !data.result) {
+    throw new MockAttemptError('MOCK_ATTEMPT_FAILED', res.status, 'Failed to grade the mock attempt.');
+  }
+  const result = data.result as Record<string, unknown>;
+  return {
+    attemptId: String(result.attemptId || attemptId),
+    mockId: String(result.mockId || mockId),
+    totalQuestions: typeof result.totalQuestions === 'number' ? result.totalQuestions : 0,
+    correctCount: typeof result.correctCount === 'number' ? result.correctCount : 0,
+    scorePct: typeof result.scorePct === 'number' ? result.scorePct : 0,
+    passPercent: typeof result.passPercent === 'number' ? result.passPercent : null,
+    passed: result.passed === true,
+    submittedAt: String(result.submittedAt || ''),
+    feedback: Array.isArray(result.feedback) ? (result.feedback as MockAttemptFeedback[]) : [],
   };
 }
 
