@@ -40,16 +40,29 @@ process.env.EEM_UNIT_TEST = '1';
 // generated PDF (page count checked with pdf-lib).
 //
 // Part G proves the Paid Course Phase T3 certificate wiring: the
-// progress routes (lesson + mock) refuse signed-out (401) and
-// unentitled (403) callers and record idempotently for entitled ones;
-// the certificate status route serves any signed-in user (zero state
-// when unentitled); issuing is refused until the full rule is met
-// (all 22 lessons + a capstone + a recorded mock pass), then succeeds
-// once with a whitespace-collapsed name and a well-formed verify ID;
-// the PUBLIC verify route exposes ONLY displayName/courseTitle/
-// issuedDate (never the uid) and resolves a lowercase-typed ID; the
-// certificate PDF is served to the entitled holder and refused (403)
-// after the entitlement is revoked.
+// progress/lesson route refuses signed-out (401) and unentitled (403)
+// callers and records idempotently for entitled ones; the certificate
+// status route serves any signed-in user (zero state when unentitled);
+// issuing is refused until the full rule is met (all 22 lessons + a
+// capstone + a mock pass), then succeeds once with a
+// whitespace-collapsed name and a well-formed verify ID; the PUBLIC
+// verify route exposes ONLY displayName/courseTitle/issuedDate (never
+// the uid) and resolves a lowercase-typed ID; the certificate PDF is
+// served to the entitled holder and refused (403) after the entitlement
+// is revoked. Since the REM-001 fix, Part G's mock pass is earned
+// through a genuine server-graded attempt (the client-reported
+// POST /api/paid/progress/mock route is removed and asserted 404).
+//
+// Part H proves the REM-001 fix itself (server-side grading): the
+// audit's certificate-forgery reproduction now fails at the mock step;
+// a claimed score is refused at the door (404); the attempt response
+// carries no answer-key material; wrong answers grade to the true
+// score (0%); a genuine all-correct attempt passes and carries the
+// learner to an issued, publicly verifiable certificate; attempt theft
+// (another user submitting your attempt), mock mismatch, malformed
+// answers and resubmission are all refused; and an attempt whose
+// window has closed (limit + grace) is refused ATTEMPT_EXPIRED and
+// records nothing.
 //
 // The HTTP part boots the REAL server (tsx server.ts) on a scratch port
 // with a throwaway JSON entitlement store. Auth tokens of the form
@@ -701,6 +714,7 @@ async function partG(tmpDir: string) {
       ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-g.json'),
       COMPLETION_STORE_PATH: path.join(tmpDir, 'completion-g.json'),
       CERTIFICATES_STORE_PATH: path.join(tmpDir, 'certificates-g.json'),
+      MOCK_ATTEMPTS_STORE_PATH: path.join(tmpDir, 'mock-attempts-g.json'),
       ADMIN_UIDS: 'fixture-admin',
       SQL_HOST: '',
       SQL_USER: '',
@@ -751,8 +765,11 @@ async function partG(tmpDir: string) {
     // Signed-out: every certificate/progress route requires auth.
     assert((await post('/api/paid/progress/lesson', null, { lessonId: firstLesson })).status === 401,
       g('signed-out POST /api/paid/progress/lesson → 401'));
-    assert((await post('/api/paid/progress/mock', null, { mockId: 'mock-mcq-full', scorePct: 80 })).status === 401,
-      g('signed-out POST /api/paid/progress/mock → 401'));
+    // REM-001: the client-reported score route is REMOVED — it answers
+    // 404 for everyone, signed out included (there is no route left to
+    // authenticate against). Part H proves the replacement flow.
+    assert((await post('/api/paid/progress/mock', null, { mockId: 'mock-mcq-full', scorePct: 80 })).status === 404,
+      g('signed-out POST /api/paid/progress/mock → 404 (route removed by REM-001)'));
     assert((await fetch(`${BASE_G}/api/paid/certificate`)).status === 401,
       g('signed-out GET /api/paid/certificate → 401'));
     assert((await post('/api/paid/certificate/issue', null, { displayName: 'X' })).status === 401,
@@ -766,8 +783,8 @@ async function partG(tmpDir: string) {
     assert(outLesson.status === 403 && outLessonJson.error === 'NOT_ENTITLED',
       g('unentitled POST progress/lesson (real lesson) → 403 NOT_ENTITLED'));
     const outMock = await post('/api/paid/progress/mock', OUTSIDER, { mockId: 'mock-mcq-full', scorePct: 80 });
-    assert(outMock.status === 403 && (await outMock.json()).error === 'NOT_ENTITLED',
-      g('unentitled POST progress/mock (mock-mcq-full, 80) → 403 NOT_ENTITLED'));
+    assert(outMock.status === 404,
+      g('unentitled POST progress/mock (mock-mcq-full, 80) → 404 (route removed by REM-001)'));
     const outCert = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(OUTSIDER) });
     const outCertJson: any = await outCert.json();
     assert(outCert.status === 200, g('unentitled GET /api/paid/certificate → 200 (status route never 403s)'));
@@ -814,24 +831,16 @@ async function partG(tmpDir: string) {
     const certAfter1Json: any = await certAfter1.json();
     assert(certAfter1Json.certificate?.completedCount === 1, g('GET certificate → completedCount 1'));
 
-    // Mock validation.
-    assert((await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: 101 })).status === 400,
-      g('POST progress/mock with scorePct 101 → 400'));
-    assert((await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: '80' })).status === 400,
-      g("POST progress/mock with scorePct '80' (string) → 400"));
-    const unknownMock = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-nope', scorePct: 80 });
-    const unknownMockJson: any = await unknownMock.json().catch(() => null);
-    assert(
-      unknownMock.status === 400 && ['UNKNOWN_MOCK', 'INVALID_MOCK_RESULT'].includes(unknownMockJson?.error),
-      g('POST progress/mock with unknown mockId → 400 (UNKNOWN_MOCK / INVALID_MOCK_RESULT)')
-    );
-    const viva = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-viva-paid', scorePct: 100 });
-    const vivaJson: any = await viva.json();
-    assert(viva.status === 200 && vivaJson.record?.passed === false,
-      g('viva mock at 100 → 200 with record.passed === false (no authored pass mark)'));
-    const certAfterViva = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
-    assert((await certAfterViva.json()).certificate?.mockPass === false,
-      g('GET certificate → mockPass still false after the viva attempt'));
+    // REM-001: a claimed score is refused at the door — the route is
+    // gone even for an entitled caller with a well-formed body, and no
+    // mock result exists afterwards. (Input validation for the new
+    // attempt endpoints — unknown mock, viva refusal, malformed
+    // answers — is proven in Part H.)
+    assert((await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: 100 })).status === 404,
+      g('entitled POST progress/mock claiming 100 → 404 (route removed by REM-001)'));
+    const certAfterClaim = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
+    assert((await certAfterClaim.json()).certificate?.mockPass === false,
+      g('GET certificate → mockPass still false after the refused claim'));
 
     // Issue too early.
     const earlyIssue = await post('/api/paid/certificate/issue', LEARNER, { displayName: 'Test Learner' });
@@ -854,11 +863,25 @@ async function partG(tmpDir: string) {
     assert(certFullJson.certificate?.capstoneCompleted === true, g('GET certificate → capstoneCompleted true'));
     assert(certFullJson.certificate?.eligible === false, g('GET certificate → eligible still false (no mock pass yet)'));
 
-    // A real mock pass flips eligibility.
-    const mockPassRes = await post('/api/paid/progress/mock', LEARNER, { mockId: 'mock-mcq-full', scorePct: 80 });
+    // A genuine server-graded mock pass flips eligibility: start an
+    // attempt, answer every served question correctly (the key is
+    // looked up in-process from the Exam Pack data — the HTTP attempt
+    // response itself carries no key, as Part H proves), submit.
+    const { EXAM_PACK_MCQ_SETS } = await import('../src/lib/paid/exampack/examPackData.ts');
+    const keyById = new Map<string, number>();
+    for (const s of EXAM_PACK_MCQ_SETS) for (const q of s.questions) keyById.set(q.id, q.correctIndex);
+    const attemptRes = await post('/api/paid/exampack/mocks/mock-mcq-full/attempt', LEARNER, {});
+    const attemptJson: any = await attemptRes.json();
+    assert(attemptRes.status === 200 && attemptJson.attempt?.questions?.length === 20,
+      g('POST exampack attempt (mock-mcq-full) → 200 with 20 served questions'));
+    const correctAnswers = (attemptJson.attempt.questions as any[]).map((q) => keyById.get(q.id));
+    const mockPassRes = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: attemptJson.attempt.id,
+      answers: correctAnswers,
+    });
     const mockPassJson: any = await mockPassRes.json();
-    assert(mockPassRes.status === 200 && mockPassJson.record?.passed === true,
-      g("POST progress/mock 'mock-mcq-full' at 80 → 200 record.passed true"));
+    assert(mockPassRes.status === 200 && mockPassJson.result?.passed === true && mockPassJson.result?.scorePct === 100,
+      g('server-graded submit (all correct) → 200 result.passed true at 100%'));
     const certEligible = await fetch(`${BASE_G}/api/paid/certificate`, { headers: token(LEARNER) });
     assert((await certEligible.json()).certificate?.eligible === true, g('GET certificate → eligible true'));
 
@@ -915,6 +938,301 @@ async function partG(tmpDir: string) {
     assert(lessonAfterRevoke.status === 403, g('after revoke, POST progress/lesson → 403'));
   } catch (err) {
     console.error('\n--- Part G server log tail ---\n' + serverLog.slice(-3000));
+    throw err;
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 500));
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Part H — REM-001 server-side grading (real server, port 3224)
+// ---------------------------------------------------------------------------
+
+const TEST_PORT_H = 3224;
+const BASE_H = `http://127.0.0.1:${TEST_PORT_H}`;
+
+async function partH(tmpDir: string) {
+  console.log('\n--- Part H: REM-001 server-side grading (real server, separate port) ---');
+  const { PAID_LESSONS } = await import('../src/lib/paid/paidLessons.ts');
+  const { EXAM_PACK_MCQ_SETS } = await import('../src/lib/paid/exampack/examPackData.ts');
+  const realLessonIds: string[] = PAID_LESSONS.filter((l: any) => !l.isFixture).map((l: any) => l.id);
+  const keyById = new Map<string, { correctIndex: number; optionCount: number }>();
+  for (const s of EXAM_PACK_MCQ_SETS) {
+    for (const q of s.questions) keyById.set(q.id, { correctIndex: q.correctIndex, optionCount: q.options.length });
+  }
+
+  let hN = 0;
+  const h = (desc: string) => `H${++hN}: ${desc}`;
+
+  const attemptsPath = path.join(tmpDir, 'mock-attempts-h.json');
+  const tsx = path.join(projectRoot, 'node_modules', '.bin', 'tsx');
+  const child = spawn(tsx, ['server.ts'], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      PORT: String(TEST_PORT_H),
+      NODE_ENV: 'development',
+      EEM_UNIT_TEST: '1',
+      ENTITLEMENTS_STORE_PATH: path.join(tmpDir, 'entitlements-h.json'),
+      COMPLETION_STORE_PATH: path.join(tmpDir, 'completion-h.json'),
+      CERTIFICATES_STORE_PATH: path.join(tmpDir, 'certificates-h.json'),
+      MOCK_ATTEMPTS_STORE_PATH: attemptsPath,
+      ADMIN_UIDS: 'fixture-admin',
+      SQL_HOST: '',
+      SQL_USER: '',
+      SQL_PASSWORD: '',
+      SQL_DB_NAME: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  child.stdout?.on('data', (d) => (serverLog += d));
+  child.stderr?.on('data', (d) => (serverLog += d));
+
+  const token = (uid: string) => ({
+    Authorization: `Bearer eem-test-token:${uid}`,
+    'Content-Type': 'application/json',
+  });
+  const post = (urlPath: string, uid: string | null, body: unknown) =>
+    fetch(`${BASE_H}${urlPath}`, {
+      method: 'POST',
+      headers: uid ? token(uid) : { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const certOf = async (uid: string) => {
+    const res = await fetch(`${BASE_H}/api/paid/certificate`, { headers: token(uid) });
+    return (await res.json()).certificate;
+  };
+
+  const PRODUCT = 'arduino-circuit-projects';
+  const FORGER = 'rem-forger';
+  const LEARNER = 'rem-learner';
+  const THIEF = 'rem-thief';
+  const LATE = 'rem-late';
+  const OUTSIDER = 'rem-outsider';
+
+  try {
+    const deadline = Date.now() + 90_000;
+    let booted = false;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) throw new Error(`Part H server exited early with code ${child.exitCode}`);
+      try {
+        const res = await fetch(`${BASE_H}/api/ping`);
+        if (res.ok) {
+          booted = true;
+          break;
+        }
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    assert(booted, h('Part H server booted on the scratch port (3224)'));
+
+    // Grant the four working users the real product via the admin route.
+    for (const uid of [FORGER, LEARNER, THIEF, LATE]) {
+      const grant = await post('/api/admin/entitlements/grant', 'fixture-admin', { uid, productId: PRODUCT });
+      assert(grant.status === 200, h(`admin grants '${PRODUCT}' to ${uid} → 200`));
+    }
+
+    // (a) The audit's REM-001 reproduction, step for step, now FAILS at
+    // the mock step: the claimed 100% is refused at the door (404), so
+    // even with all 22 lessons self-marked the certificate rule cannot
+    // be met and issuing refuses.
+    const claim = await post('/api/paid/progress/mock', FORGER, { mockId: 'mock-mcq-full', scorePct: 100 });
+    assert(claim.status === 404, h('REM-001 reproduction: POST progress/mock claiming scorePct=100 → 404 (route removed)'));
+    let lessonsOk = true;
+    for (const id of realLessonIds) {
+      const r = await post('/api/paid/progress/lesson', FORGER, { lessonId: id });
+      if (r.status !== 200) lessonsOk = false;
+    }
+    assert(lessonsOk && realLessonIds.length === 22, h('forger self-marks all 22 lessons → 200 each (lesson self-marking unchanged, by design)'));
+    const forgerCert = await certOf(FORGER);
+    assert(forgerCert?.completedCount === 22 && forgerCert?.mockPass === false && forgerCert?.eligible === false,
+      h('forger certificate state: 22/22 lessons, mockPass false, eligible false'));
+    const forgeIssue = await post('/api/paid/certificate/issue', FORGER, { displayName: 'Probe Forged Cert' });
+    assert(forgeIssue.status === 403 && (await forgeIssue.json()).error === 'NOT_ELIGIBLE',
+      h('REM-001 reproduction: certificate issue from claims only → 403 NOT_ELIGIBLE (no forged certificate)'));
+
+    // Attempt-endpoint boundaries.
+    assert((await post('/api/paid/exampack/mocks/mock-mcq-full/attempt', null, {})).status === 401,
+      h('signed-out POST attempt → 401'));
+    const outAttempt = await post('/api/paid/exampack/mocks/mock-mcq-full/attempt', OUTSIDER, {});
+    assert(outAttempt.status === 403 && (await outAttempt.json()).error === 'NOT_ENTITLED',
+      h('unentitled POST attempt → 403 NOT_ENTITLED'));
+    const unknownAttempt = await post('/api/paid/exampack/mocks/mock-nope/attempt', LEARNER, {});
+    assert(unknownAttempt.status === 404 && (await unknownAttempt.json()).error === 'UNKNOWN_MOCK',
+      h('POST attempt for unknown mock → 404 UNKNOWN_MOCK'));
+    const vivaAttempt = await post('/api/paid/exampack/mocks/mock-viva-paid/attempt', FORGER, {});
+    assert(vivaAttempt.status === 400 && (await vivaAttempt.json()).error === 'MOCK_NOT_GRADED',
+      h('POST attempt for the self-checked viva mock → 400 MOCK_NOT_GRADED (never server-graded)'));
+    assert((await certOf(FORGER))?.mockPass === false,
+      h('viva refusal leaves mockPass false (the viva can never satisfy the rule)'));
+
+    // (f) The attempt response carries NO answer-key material, and its
+    // questions are exactly the key-free shape.
+    const createRes = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/attempt', LEARNER, {});
+    const createText = await createRes.text();
+    const createJson: any = JSON.parse(createText);
+    assert(createRes.status === 200, h('LEARNER starts mock-mcq-p1-focus attempt → 200'));
+    const served: any[] = createJson.attempt?.questions || [];
+    assert(served.length === 15, h(`attempt serves the composition's 15 questions (got ${served.length})`));
+    assert(!createText.includes('"correctIndex"'), h('attempt response contains NO "correctIndex" key anywhere'));
+    assert(!createText.includes('"explanation"'), h('attempt response contains NO "explanation" key anywhere'));
+    assert(!createText.includes('"hint"'), h('attempt response contains NO "hint" key anywhere'));
+    const allowedKeys = JSON.stringify(['difficulty', 'id', 'lessonId', 'options', 'question', 'setTitle']);
+    assert(
+      served.every((q) => JSON.stringify(Object.keys(q).sort()) === allowedKeys),
+      h('every served question has EXACTLY the key-free field set {difficulty,id,lessonId,options,question,setTitle}')
+    );
+    assert(
+      served.every((q) => Array.isArray(q.options) && q.options.length >= 2 && typeof q.question === 'string'),
+      h('served questions are usable (question text + full options present)')
+    );
+
+    // (c) Wrong answers grade to the TRUE score: all-wrong → 0%, no pass.
+    const wrongAnswers = served.map((q) => {
+      const k = keyById.get(q.id)!;
+      return (k.correctIndex + 1) % k.optionCount;
+    });
+    const wrongSubmit = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/submit', LEARNER, {
+      attemptId: createJson.attempt.id,
+      answers: wrongAnswers,
+    });
+    const wrongJson: any = await wrongSubmit.json();
+    assert(wrongSubmit.status === 200, h('all-wrong submit → 200 (graded, not refused)'));
+    assert(wrongJson.result?.scorePct === 0 && wrongJson.result?.correctCount === 0,
+      h(`all-wrong grades to the true score: scorePct 0, correctCount 0 (got ${wrongJson.result?.scorePct}/${wrongJson.result?.correctCount})`));
+    assert(wrongJson.result?.passed === false, h('all-wrong result passed === false'));
+    assert(
+      Array.isArray(wrongJson.result?.feedback) &&
+        wrongJson.result.feedback.length === 15 &&
+        wrongJson.result.feedback.every((f: any) => f.correct === false),
+      h('feedback covers all 15 questions, every one marked incorrect')
+    );
+    assert((await certOf(LEARNER))?.mockPass === false, h('after the 0% attempt, certificate mockPass still false'));
+
+    // (d) Attempt theft + mismatch + malformed submissions.
+    const attempt2Res = await post('/api/paid/exampack/mocks/mock-mcq-full/attempt', LEARNER, {});
+    const attempt2Json: any = await attempt2Res.json();
+    assert(attempt2Res.status === 200 && attempt2Json.attempt?.questions?.length === 20,
+      h('LEARNER starts mock-mcq-full attempt → 200 with 20 questions'));
+    const attempt2Id: string = attempt2Json.attempt.id;
+    const served2: any[] = attempt2Json.attempt.questions;
+    const correctAnswers2 = served2.map((q) => keyById.get(q.id)!.correctIndex);
+
+    const theft = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', THIEF, {
+      attemptId: attempt2Id,
+      answers: correctAnswers2,
+    });
+    assert(theft.status === 403 && (await theft.json()).error === 'ATTEMPT_NOT_OWNED',
+      h("THIEF submitting LEARNER's attempt (with all-correct answers) → 403 ATTEMPT_NOT_OWNED"));
+    const mismatch = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/submit', LEARNER, {
+      attemptId: attempt2Id,
+      answers: correctAnswers2,
+    });
+    assert(mismatch.status === 400 && (await mismatch.json()).error === 'ATTEMPT_MOCK_MISMATCH',
+      h('submitting an attempt under a different mock → 400 ATTEMPT_MOCK_MISMATCH'));
+    const badIndex = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: attempt2Id,
+      answers: [999, ...correctAnswers2.slice(1)],
+    });
+    assert(badIndex.status === 400 && (await badIndex.json()).error === 'INVALID_ANSWERS',
+      h('answer index 999 (out of range) → 400 INVALID_ANSWERS'));
+    const badShape = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: attempt2Id,
+      answers: 'all-correct-trust-me',
+    });
+    assert(badShape.status === 400 && (await badShape.json()).error === 'INVALID_ANSWERS',
+      h('answers as a string → 400 INVALID_ANSWERS'));
+    const ghost = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: 'att_00000000-0000-0000-0000-000000000000',
+      answers: correctAnswers2,
+    });
+    assert(ghost.status === 404 && (await ghost.json()).error === 'ATTEMPT_NOT_FOUND',
+      h('submitting a non-existent attempt → 404 ATTEMPT_NOT_FOUND'));
+
+    // (b) The genuine pass: the owner submits all-correct answers and
+    // the server-graded pass satisfies the mock condition end-to-end.
+    const passSubmit = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: attempt2Id,
+      answers: correctAnswers2,
+    });
+    const passJson: any = await passSubmit.json();
+    assert(passSubmit.status === 200, h('owner submits the attempt after the refused attacks → 200 (attempt survived them)'));
+    assert(passJson.result?.scorePct === 100 && passJson.result?.passed === true,
+      h(`genuine all-correct submit → scorePct 100, passed true (got ${passJson.result?.scorePct})`));
+    assert(
+      Array.isArray(passJson.result?.feedback) &&
+        passJson.result.feedback.length === 20 &&
+        passJson.result.feedback.every(
+          (f: any) => f.correct === true && typeof f.correctIndex === 'number' && typeof f.explanation === 'string'
+        ),
+      h('post-submit feedback discloses correctIndex + explanation per question (key revealed only after grading)')
+    );
+
+    // (e) Resubmission of the closed attempt is refused.
+    const resubmit = await post('/api/paid/exampack/mocks/mock-mcq-full/submit', LEARNER, {
+      attemptId: attempt2Id,
+      answers: correctAnswers2,
+    });
+    assert(resubmit.status === 409 && (await resubmit.json()).error === 'ATTEMPT_CLOSED',
+      h('resubmitting the graded attempt → 409 ATTEMPT_CLOSED'));
+
+    // End-to-end: lessons + the graded pass → issue → public verify.
+    let learnerLessonsOk = true;
+    for (const id of realLessonIds) {
+      const r = await post('/api/paid/progress/lesson', LEARNER, { lessonId: id });
+      if (r.status !== 200) learnerLessonsOk = false;
+    }
+    assert(learnerLessonsOk, h('LEARNER marks all 22 lessons → 200 each'));
+    const learnerCert = await certOf(LEARNER);
+    assert(learnerCert?.mockPass === true && learnerCert?.eligible === true,
+      h('LEARNER certificate state: mockPass true (server-graded), eligible true'));
+    const issue = await post('/api/paid/certificate/issue', LEARNER, { displayName: 'Remediation Learner' });
+    const issueJson: any = await issue.json();
+    assert(issue.status === 200 && /^EEM-[A-Z2-9]{8}$/.test(issueJson.certificate?.verifyId || ''),
+      h(`certificate issued on the graded pass → 200, verifyId ${issueJson.certificate?.verifyId}`));
+    const verify = await fetch(`${BASE_H}/api/verify/${issueJson.certificate?.verifyId}`);
+    assert(verify.status === 200 && (await verify.json()).certificate?.displayName === 'Remediation Learner',
+      h('public verify of the honestly earned certificate → 200'));
+
+    // (g) The late rule: an attempt whose window (limit + grace) has
+    // closed is refused ATTEMPT_EXPIRED and records nothing. The
+    // attempt's expiresAt is moved into the past in the JSON store —
+    // the store is re-read on every operation, so the server sees it.
+    const lateRes = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/attempt', LATE, {});
+    const lateJson: any = await lateRes.json();
+    assert(lateRes.status === 200, h('LATE starts an attempt → 200'));
+    const lateServed: any[] = lateJson.attempt.questions;
+    const lateCorrect = lateServed.map((q) => keyById.get(q.id)!.correctIndex);
+    const storeData = JSON.parse(fs.readFileSync(attemptsPath, 'utf-8'));
+    const stored = (storeData.attempts as any[]).find((a) => a.id === lateJson.attempt.id);
+    assert(!!stored && stored.status === 'open', h('the open attempt is present in the store before tampering'));
+    stored.expiresAt = new Date(Date.now() - 60_000).toISOString();
+    fs.writeFileSync(attemptsPath, JSON.stringify(storeData, null, 2), 'utf-8');
+    const lateSubmit = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/submit', LATE, {
+      attemptId: lateJson.attempt.id,
+      answers: lateCorrect,
+    });
+    assert(lateSubmit.status === 410 && (await lateSubmit.json()).error === 'ATTEMPT_EXPIRED',
+      h('submitting after the window closed (all-correct answers) → 410 ATTEMPT_EXPIRED'));
+    const lateAgain = await post('/api/paid/exampack/mocks/mock-mcq-p1-focus/submit', LATE, {
+      attemptId: lateJson.attempt.id,
+      answers: lateCorrect,
+    });
+    assert(lateAgain.status === 410 && (await lateAgain.json()).error === 'ATTEMPT_EXPIRED',
+      h('the expired attempt stays refused on a second submit → 410'));
+    const lateCert = await certOf(LATE);
+    assert(lateCert?.mockPass === false && lateCert?.completedCount === 0,
+      h('the expired attempt recorded NOTHING (mockPass false, no progress)'));
+    const storeAfter = JSON.parse(fs.readFileSync(attemptsPath, 'utf-8'));
+    const storedAfter = (storeAfter.attempts as any[]).find((a) => a.id === lateJson.attempt.id);
+    assert(storedAfter?.status === 'expired', h('the attempt is closed as expired in the store'));
+  } catch (err) {
+    console.error('\n--- Part H server log tail ---\n' + serverLog.slice(-3000));
     throw err;
   } finally {
     child.kill('SIGTERM');
@@ -983,6 +1301,7 @@ async function main() {
     await partE(tmpDir);
     await partF(tmpDir);
     await partG(tmpDir);
+    await partH(tmpDir);
     partC();
     console.log(`\nPAID ENTITLEMENT TESTS: ${passCount} passed, 0 failed`);
     process.exit(0);

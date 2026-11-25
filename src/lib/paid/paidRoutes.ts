@@ -40,8 +40,23 @@
 //   POST /api/paid/progress/lesson    requireAuth → record one paid
 //                                     lesson complete (completion.ts
 //                                     enforces entitlement itself).
-//   POST /api/paid/progress/mock      requireAuth → record one mock-test
-//                                     attempt (score is client-reported).
+//   POST /api/paid/exampack/mocks/:mockId/attempt
+//                                     requireAuth + entitlement → start
+//                                     a SERVER-GRADED mock attempt
+//                                     (mockAttempts.ts): the server draws
+//                                     the questions and returns them
+//                                     WITHOUT the answer key.
+//   POST /api/paid/exampack/mocks/:mockId/submit
+//                                     requireAuth → submit answers for
+//                                     the caller's own open attempt; the
+//                                     server grades them and records
+//                                     the result via recordMockPass().
+//                                     (REM-001: the old POST
+//                                     /api/paid/progress/mock, which
+//                                     recorded a client-reported score,
+//                                     is REMOVED — a claimed number can
+//                                     no longer satisfy the certificate's
+//                                     mock rule.)
 //   GET  /api/paid/certificate        requireAuth → completion state +
 //                                     eligibility + issued certificate
 //                                     summary (any signed-in user; an
@@ -92,7 +107,8 @@ import {
 } from './exampack/examPackData.ts';
 import { getExamPackPdfBytes } from './exampack/examPackPdf.ts';
 import { getPaidNotesPdfBytes } from './paidNotesPdf.ts';
-import { getCompletionState, markLessonComplete, recordMockPass } from './completion.ts';
+import { getCompletionState, markLessonComplete } from './completion.ts';
+import { createMockAttempt, submitMockAttempt } from './mockAttempts.ts';
 import {
   CERTIFICATE_DISCLAIMER,
   evaluateEligibility,
@@ -476,38 +492,110 @@ export function registerPaidRoutes(app: Express): void {
     }
   });
 
-  // Paid Course Phase T3 — record one mock-test attempt for the caller.
-  // TRUST NOTE: scores are client-reported; accept and record them as
-  // reported — the server does NOT re-grade the mock here.
-  app.post('/api/paid/progress/mock', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+  // REMEDIATION FIX REM-001 — start a server-graded mock attempt. The
+  // server draws the questions (mockAttempts.ts) and returns them
+  // WITHOUT the answer key: no correctIndex, no explanation, no hint is
+  // serialised on this path. Only the pass-mark MCQ mocks can be
+  // started; the self-checked viva mock is refused (MOCK_NOT_GRADED).
+  app.post('/api/paid/exampack/mocks/:mockId/attempt', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
     try {
-      const body = (req.body || {}) as Record<string, unknown>;
-      const mockId = typeof body.mockId === 'string' ? body.mockId.trim() : '';
-      const scorePct = body.scorePct;
-      if (
-        !mockId ||
-        typeof scorePct !== 'number' ||
-        !Number.isFinite(scorePct) ||
-        scorePct < 0 ||
-        scorePct > 100
-      ) {
+      const mockId = String(req.params.mockId || '').trim().slice(0, 120);
+      if (!mockId || !LESSON_ID_PATTERN.test(mockId)) {
         return res.status(400).json({
           success: false,
-          error: 'INVALID_MOCK_RESULT',
-          message: 'A mockId (non-empty string) and a numeric scorePct between 0 and 100 are required.',
+          error: 'INVALID_MOCK_ID',
+          message: 'Invalid mock identifier format.',
         });
       }
-      const result = await recordMockPass(req.user!.uid, mockId, scorePct);
+      const result = await createMockAttempt(req.user!.uid, mockId);
       if (!result.ok) {
-        const status = result.error === 'NOT_ENTITLED' ? 403 : 400;
+        const status =
+          result.error === 'NOT_ENTITLED' ? 403 : result.error === 'UNKNOWN_MOCK' ? 404 : 400;
         return res.status(status).json({ success: false, error: result.error, message: result.message });
       }
-      return res.json({ success: true, record: result.record });
+      return res.json({
+        success: true,
+        attempt: {
+          id: result.attempt.id,
+          mockId: result.attempt.mockId,
+          title: result.mock.title,
+          timeLimitMinutes: result.mock.timeLimitMinutes,
+          passPercent: typeof result.mock.passPercent === 'number' ? result.mock.passPercent : null,
+          startedAt: result.attempt.startedAt,
+          expiresAt: result.attempt.expiresAt,
+          questions: result.questions,
+        },
+      });
     } catch (err: any) {
       return res.status(500).json({
         success: false,
-        error: 'PROGRESS_MOCK_FAILED',
-        message: getSafeClientErrorMessage(err, 'Failed to record the mock result.'),
+        error: 'MOCK_ATTEMPT_CREATE_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to start the mock attempt.'),
+      });
+    }
+  });
+
+  // REMEDIATION FIX REM-001 — submit answers for grading. The attempt
+  // must be the caller's own, still open, and inside its window
+  // (startedAt + authored limit + 5-minute grace; see mockAttempts.ts).
+  // The server grades against the key and records the result through
+  // recordMockPass() — the score in the certificate rule is now always
+  // one the server computed from submitted answers. Per-question
+  // feedback (correct answers + explanations) is returned only now,
+  // after the attempt is closed.
+  app.post('/api/paid/exampack/mocks/:mockId/submit', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const mockId = String(req.params.mockId || '').trim().slice(0, 120);
+      if (!mockId || !LESSON_ID_PATTERN.test(mockId)) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_MOCK_ID',
+          message: 'Invalid mock identifier format.',
+        });
+      }
+      const body = (req.body || {}) as Record<string, unknown>;
+      const attemptId = typeof body.attemptId === 'string' ? body.attemptId.trim() : '';
+      if (!attemptId || attemptId.length > 120) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_ATTEMPT',
+          message: 'An attemptId (non-empty string) is required.',
+        });
+      }
+      const result = await submitMockAttempt(req.user!.uid, mockId, attemptId, body.answers);
+      if (!result.ok) {
+        const status =
+          result.error === 'ATTEMPT_NOT_FOUND'
+            ? 404
+            : result.error === 'ATTEMPT_NOT_OWNED' || result.error === 'NOT_ENTITLED'
+              ? 403
+              : result.error === 'ATTEMPT_CLOSED'
+                ? 409
+                : result.error === 'ATTEMPT_EXPIRED'
+                  ? 410
+                  : 400;
+        return res.status(status).json({ success: false, error: result.error, message: result.message });
+      }
+      return res.json({
+        success: true,
+        result: {
+          attemptId: result.attempt.id,
+          mockId: result.attempt.mockId,
+          totalQuestions: result.totalQuestions,
+          correctCount: result.correctCount,
+          scorePct: result.scorePct,
+          passPercent: result.passPercent,
+          passed: result.passed,
+          submittedAt: result.attempt.submittedAt,
+          feedback: result.feedback,
+        },
+        record: result.record,
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'MOCK_ATTEMPT_SUBMIT_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to grade the mock attempt.'),
       });
     }
   });
