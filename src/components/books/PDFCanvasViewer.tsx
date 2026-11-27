@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PDFDocumentRef, loadPDFDocument, renderPDFPageToCanvas, searchPDFDocument, cancelCanvasRender } from '../../lib/books/pdfUtils';
 import { getBookPDF, hasBookPDF } from '../../lib/books/pdfStorage';
+import { getAuthIdToken } from '../../lib/firebase';
 import { HighlightManager } from './HighlightManager';
 
 interface PDFCanvasViewerProps {
@@ -175,6 +176,29 @@ export const PDFCanvasViewer: React.FC<PDFCanvasViewerProps> = ({
 
       if (localData) {
         source = localData;
+      } else if (pdfUrl && pdfUrl.startsWith('/api/books/documents/')) {
+        // 2a. Owned server documents sit behind an authenticated route that
+        // PDF.js cannot send an Authorization header to, so fetch the bytes
+        // with the caller's Firebase ID token and hand PDF.js the buffer
+        // (same path as the IndexedDB branch above, incl. the stale-load
+        // guard and the %PDF- magic-byte check below).
+        const idToken = await getAuthIdToken();
+        if (!idToken) {
+          throw new Error('Sign-in required to read this server document.');
+        }
+        const res = await fetch(pdfUrl, {
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        if (currentLoadGen !== docLoadGenerationRef.current) {
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`Server document request failed (${res.status}).`);
+        }
+        source = await res.arrayBuffer();
+        if (currentLoadGen !== docLoadGenerationRef.current) {
+          return;
+        }
       } else if (pdfUrl) {
         // 2. Pass remote/static URL directly to PDF.js so it can use HTTP Range (206 Partial Content)
         // streaming instead of downloading the entire PDF into an ArrayBuffer upfront (PERF-02)
