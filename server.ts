@@ -54,6 +54,7 @@ import {
   listPersistedDocuments
 } from './src/db/users.ts';
 import { registerPaidRoutes } from './src/lib/paid/paidRoutes.ts';
+import { runDatabaseMigrations } from './src/db/migrate.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -1769,6 +1770,14 @@ async function startServer() {
     console.log('🔒 [server] Serving mode: PRODUCTION — serving the prebuilt dist/ bundle.');
   } else {
     console.warn('⚠️ [server] Serving mode: DEVELOPMENT (Vite dev middleware) — DEV-gated test UIs are ENABLED; do not treat this instance as production.');
+  }
+
+  // REM-011: provision/upgrade all tables before any store or registry
+  // sync touches the DB; the runner is fail-soft so a DB problem logs
+  // loudly but never takes the site down — matching the existing boot
+  // posture.
+  if (process.env.SQL_HOST) {
+    await runDatabaseMigrations();
   }
 
   if (process.env.SQL_HOST) {

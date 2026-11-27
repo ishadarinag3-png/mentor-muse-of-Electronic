@@ -42,6 +42,14 @@
  *      PDF integrity, per-user quota, static-exposure removal, admin
  *      bypass and legacy public/books migration. Appended at the end,
  *      all existing suites untouched.)
+ *  15. db migrations scripts/runDbMigrationTests.ts (REM-011: the
+ *      migration runner provisions a throwaway Postgres database, the
+ *      migrated shape matches src/db/schema.ts, a second run is
+ *      idempotent, and the paid/users stores round-trip against the
+ *      migrated DB. Self-skips with exit 0 when no test Postgres is
+ *      configured (MIGRATION_TEST_SQL_HOST unset), so the default gate
+ *      stays green on machines without Postgres. Appended at the end,
+ *      all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -71,6 +79,7 @@ const suites = [
   { name: 'chunk self-heal (2026-11-22)', cmd: tsx, args: ['scripts/runChunkHealTests.ts'] },
   { name: 'certificate core (T3)', cmd: tsx, args: ['scripts/runCertificateCoreTests.ts'] },
   { name: 'book uploads security (REM-002/003/004)', cmd: tsx, args: ['scripts/runBookUploadSecurityTests.ts'] },
+  { name: 'db migrations (REM-011, self-skips without a test Postgres)', cmd: tsx, args: ['scripts/runDbMigrationTests.ts'] },
 ];
 
 const results = [];
