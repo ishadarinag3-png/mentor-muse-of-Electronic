@@ -170,6 +170,23 @@ export const LESSON_ARD_17_OBSTACLE_ROBOT: ArduinoLesson = {
         'The behaviour of sketch S21 as a flow: drive while ahead is more than 25 cm; on an obstacle, stop, look left at 160°, look right at 20°, compare the two distances, and pivot 600 ms toward the larger one — a starting time you tune on your own chassis. A sensor timeout honestly reads as 400 cm (nothing in range), never as a wall at zero.',
       diagramId: 'ard-p-robot-scan-decide',
     },
+    {
+      id: 'ard-l17-v4',
+      kind: 'PHOTO',
+      placement: 'APPLICATION',
+      title: 'Two DC motors, one Uno, one L298N — the drive drawn out',
+      caption:
+        'A drawn wiring illustration of the finished robot drive: an Arduino Uno on the left wired to the red L298N module in the middle, driving two DC motors (top right and bottom right) from a 5–12 V supply — the same two-power-domain layout as this lesson\'s wiring diagram, with the Uno\'s logic and the motors\' supply kept separate. Illustration: Quel.soler, Wikimedia Commons, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Dosmotorsl298n.jpg',
+      photo: {
+        src: '/photos/ard-l17-motors.jpg',
+        alt: 'Drawn wiring illustration: an Arduino Uno wired to a red L298N motor driver module driving two grey DC motors from a 5 to 12 volt supply',
+        fileName: 'Dosmotorsl298n.jpg',
+        credit: 'Quel.soler',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dosmotorsl298n.jpg',
+      },
+    },
   ],
   practicalInterpretation: [
     'Separate supplies with a common ground is the transferable skill here, not the robot: any load that starts, stalls or switches heavily (motors, solenoids, big LED arrays) gets its own supply path, the controller keeps a clean one, and the grounds join at one deliberate point.',

@@ -133,6 +133,23 @@ export const LESSON_ARD_18_UPLOAD_TROUBLESHOOTING: ArduinoLesson = {
   },
   visuals: [
     {
+      id: 'ard-l18-v3',
+      kind: 'PHOTO',
+      placement: 'INTRO',
+      title: 'The CH340G bridge chip, close up — the clone board\'s doorman',
+      caption:
+        'A close-up photograph of the chip that makes most clone boards work: the WCH CH340G USB-to-serial bridge (marked on its package, top) with the silver 12 MHz crystal beside it — the two parts that decide whether your computer sees a port at all. If this chip has no driver, no port appears and no upload can start. Photo: Retired electrician, Wikimedia Commons, CC0 — https://commons.wikimedia.org/wiki/File:Noname_clone_of_Arduino_Uno_-_CH340G_USB_controller.jpg',
+      photo: {
+        src: '/photos/ard-l18-clone.jpg',
+        alt: 'Close-up photograph of a WCH CH340G USB-to-serial bridge chip and a silver 12 megahertz crystal on a blue Arduino Uno clone board',
+        fileName: 'Noname clone of Arduino Uno - CH340G USB controller.jpg',
+        credit: 'Retired electrician',
+        license: 'CC0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Noname_clone_of_Arduino_Uno_-_CH340G_USB_controller.jpg',
+      },
+    },
+    {
       id: 'ard-l18-v1',
       kind: 'PROCESS',
       placement: 'THEORY',
@@ -148,7 +165,7 @@ export const LESSON_ARD_18_UPLOAD_TROUBLESHOOTING: ArduinoLesson = {
       placement: 'MECHANISM',
       title: 'The USB-serial path drawn as wiring',
       caption:
-        'The same chain drawn as a wiring path from PC to flash: USB port, data cable, the bridge chip (ATmega16U2 on a genuine Uno appearing as ttyACM/COM, CH340 on clones appearing as ttyUSB), the UART crossing onto D0/D1, and into the bootloader\'s flash — with the standing callout: keep D0/D1 free while uploading. This lesson is diagrams-only by design: there is no learner circuit to photograph, and the one photo that would have shown a clone board belongs to Lesson 3\'s board guide.',
+        'The same chain drawn as a wiring path from PC to flash: USB port, data cable, the bridge chip (ATmega16U2 on a genuine Uno appearing as ttyACM/COM, CH340 on clones appearing as ttyUSB), the UART crossing onto D0/D1, and into the bootloader\'s flash — with the standing callout: keep D0/D1 free while uploading. There is no learner circuit to photograph in this lesson, so the one real photograph is the close-up of the CH340G bridge chip at the top — the part that decides whether a clone board shows a port at all.',
       diagramId: 'ard-d-usb-serial-path',
     },
   ],

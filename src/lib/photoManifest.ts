@@ -160,6 +160,20 @@ export const PHOTO_MANIFEST: Record<string, PhotoManifestEntry> = {
     "webpWidth": 900,
     "webpHeight": 1233
   },
+  "/photos/ard-l17-motors.jpg": {
+    "width": 768,
+    "height": 432,
+    "webp": "/photos/ard-l17-motors.webp",
+    "webpWidth": 768,
+    "webpHeight": 432
+  },
+  "/photos/ard-l18-clone.jpg": {
+    "width": 652,
+    "height": 652,
+    "webp": "/photos/ard-l18-clone.webp",
+    "webpWidth": 652,
+    "webpHeight": 652
+  },
   "/photos/ch1-l01-led-bulbs.jpg": {
     "width": 1024,
     "height": 582,
