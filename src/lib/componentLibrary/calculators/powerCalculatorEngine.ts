@@ -178,6 +178,14 @@ export function calculateLdoHeadroom(p: {
   if (!pos(p.vinMinV) || !pos(p.vinMaxV) || p.vinMaxV < p.vinMinV || !pos(p.voutV) || !nonNeg(p.ioutA) || !pos(p.dropoutV) || !nonNeg(p.iqMa)) {
     return { ...bad, error: 'Vin(max) must be >= Vin(min) > 0; Vout > 0; dropout must be > 0; currents must be >= 0.' };
   }
+  // REM-007 domain check: an LDO can only step DOWN. With Vout at or above Vin(min)
+  // there is no headroom to regulate with, and the arithmetic below would return
+  // physically impossible results marked valid (the audit reproduced efficiency
+  // 166.5% and dissipation −1.997 W for Vin 3 V → Vout 5 V). The sibling linear
+  // calculator (Calculator 2) has always rejected this domain; this one now does too.
+  if (p.voutV >= p.vinMinV) {
+    return { ...bad, error: 'Vout must be below Vin(min): an LDO can only step DOWN — it cannot boost, and it cannot regulate an output at or above its lowest input voltage. Past that boundary the efficiency would exceed 100% and the dissipation would go negative, which are physically impossible. Raise Vin(min) or lower Vout.' };
+  }
   const iqA = p.iqMa * 1e-3;
   const headroomV = p.vinMinV - p.voutV;
   const dropoutMarginV = headroomV - p.dropoutV;
@@ -186,6 +194,13 @@ export function calculateLdoHeadroom(p: {
   const effAt = (vin: number) => (p.ioutA > 0 ? ((p.voutV * p.ioutA) / (vin * (p.ioutA + iqA))) * 100 : 0);
   const efficiencyAtVinMinPercent = effAt(p.vinMinV);
   const efficiencyAtVinMaxPercent = effAt(p.vinMaxV);
+  // REM-007 backstop: with Vout < Vin(min) <= Vin(max) and Iq >= 0, efficiency is
+  // bounded by Vout/Vin < 100% and dissipation is a sum of non-negative terms, so
+  // this can never fire — if a future change broke that structure, refuse the
+  // result rather than present impossible physics as valid.
+  if (!(worstCaseDissipationW >= 0) || efficiencyAtVinMinPercent > 100 || efficiencyAtVinMaxPercent > 100) {
+    return { ...bad, error: 'Internal check failed: the computed efficiency/dissipation left the physically possible range for an LDO (efficiency <= 100%, dissipation >= 0). Please report this input set.' };
+  }
   if (!dropoutOk) warnings.push(`Headroom ${headroomV.toFixed(3)} V is BELOW the entered dropout ${p.dropoutV.toFixed(3)} V: at Vin(min) the regulator drops out and Vout follows Vin down (minus the drop). Raise Vin(min), lower Vout, or choose a lower-dropout part.`);
   else if (dropoutMarginV < 0.3) warnings.push(`Dropout margin is only ${dropoutMarginV.toFixed(3)} V: regulation holds on DC, but PSRR near dropout is poor and tolerance/temperature corners may eat the margin. Prefer ≥ 0.3–0.5 V class margin where the source allows it.`);
   return {
