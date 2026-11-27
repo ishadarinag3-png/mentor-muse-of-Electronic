@@ -17,6 +17,7 @@ import {
   isValidPdfBuffer 
 } from './pdfStorage';
 import { calculateSHA256 } from '../offline/cryptoUtils';
+import { getAuthIdToken } from '../firebase';
 import * as pdfjsLib from 'pdfjs-dist';
 import './pdfUtils'; // Ensure worker initialization
 
@@ -417,7 +418,15 @@ export async function resolveBookForReading(
   if (record.pdfResource?.url || record.pdfUrl) {
     const url = record.pdfResource?.url || record.pdfUrl!;
     try {
-      const res = await fetch(url, { method: 'HEAD' });
+      // Owned server documents live behind an authenticated route, so their
+      // existence check needs the caller's Firebase ID token; all other URLs
+      // keep the plain unauthenticated HEAD check.
+      const headers: Record<string, string> = {};
+      if (url.startsWith('/api/books/documents/')) {
+        const idToken = await getAuthIdToken();
+        if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      }
+      const res = await fetch(url, { method: 'HEAD', headers });
       if (res.ok) {
         return {
           success: true,

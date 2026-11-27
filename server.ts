@@ -4,13 +4,31 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { Transform } from 'stream';
 import { pipeline } from 'stream/promises';
-import { 
-  getServerRegistryList, 
-  verifyBookServerStatus, 
+import {
+  getServerRegistryList,
+  verifyBookServerStatus,
   runServerRetrievalTest,
   updateBookDocumentIdentity,
+  getBookDocumentIdentity,
+  removeBookDocumentIdentity,
   syncRegistryWithDatabase
 } from './src/lib/books/serverBookRegistry';
+import {
+  createDocument as createUserDocument,
+  getDocumentByBookId,
+  listDocumentsByOwner,
+  deleteDocument as deleteUserDocument,
+  checkUploadQuota,
+  validatePdfFile,
+  validatePdfBuffer,
+  migrateLegacyPublicBooks,
+  getBookUploadsDir,
+  privateStorageUri,
+  resolvePrivateKeyPath,
+  ensureBookUploadsDir,
+  isBookAdminUid,
+  type UserDocumentRecord
+} from './src/lib/books/userDocuments.ts';
 import { runPhase1DiagnosticSuite } from './src/lib/books/phase1DiagnosticSuite';
 import { runPhase2DiagnosticSuite } from './src/lib/books/phase2DiagnosticSuite';
 import { executeResearchQuery } from './src/lib/ai/serverResearchEngine';
@@ -33,7 +51,7 @@ import {
   getOrCreateUser,
   getUserStudyStateByUid,
   saveUserStudyState,
-  upsertDocumentMetadata
+  listPersistedDocuments
 } from './src/db/users.ts';
 import { registerPaidRoutes } from './src/lib/paid/paidRoutes.ts';
 
@@ -389,6 +407,51 @@ async function hasValidAuthToken(req: Request): Promise<boolean> {
   }
 }
 
+// REM-002/003/004: resolve the caller's uid from a Bearer token without
+// rejecting the request (used by routes whose auth requirement depends on
+// the resource, e.g. book status for owned vs seeded books). Mirrors
+// requireAuth, including its EEM_UNIT_TEST test seam.
+async function getVerifiedUid(req: Request): Promise<string | null> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice('Bearer '.length);
+  if (
+    process.env.EEM_UNIT_TEST === '1' &&
+    process.env.NODE_ENV !== 'production' &&
+    token.startsWith('eem-test-token:')
+  ) {
+    const testUid = token.slice('eem-test-token:'.length).trim();
+    return testUid || null;
+  }
+  try {
+    const decoded = await adminAuth.verifyIdToken(token);
+    return decoded.uid || null;
+  } catch {
+    return null;
+  }
+}
+
+// REM-002/003/004: user uploads are served only through this authenticated
+// route — never from a static directory.
+function bookDocumentContentUrl(bookId: string): string {
+  return `/api/books/documents/${bookId}/content`;
+}
+
+function toDocumentListItem(record: UserDocumentRecord) {
+  return {
+    bookId: record.bookId,
+    documentId: record.documentId,
+    filename: record.filename,
+    url: bookDocumentContentUrl(record.bookId),
+    mimeType: record.mimeType,
+    fileSizeBytes: record.byteLength,
+    sha256: record.sha256,
+    pageCount: record.pageCount,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt
+  };
+}
+
 // FA-075: the public (unauthenticated) provider shape. The status UI
 // renders id/name/category/status/diagnostic and the active-provider id;
 // default model names are internal detail and are only included for
@@ -668,7 +731,7 @@ app.get('/api/system-health', async (_req: Request, res: Response) => {
     const t0 = performance.now();
     let localPdfCount = 0;
     try {
-      const booksDir = path.join(process.cwd(), 'public', 'books');
+      const booksDir = getBookUploadsDir();
       if (fs.existsSync(booksDir)) {
         localPdfCount = fs.readdirSync(booksDir).filter(f => f.toLowerCase().endsWith('.pdf')).length;
       }
@@ -751,8 +814,11 @@ app.get('/api/ai/providers', async (req: Request, res: Response) => {
 });
 
 // Phase 1: Real Server Book Registry
+// REM-002/003/004: identities with a non-null ownerUid are private user
+// uploads and are excluded from this unauthenticated catalog list; the
+// seeded catalog is unchanged.
 app.get('/api/books/registry', (_req: Request, res: Response) => {
-  const list = getServerRegistryList();
+  const list = getServerRegistryList().filter((b) => !b.ownerUid);
   res.json({
     success: true,
     count: list.length,
@@ -816,6 +882,27 @@ app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
         message: 'Invalid book identifier format.'
       });
     }
+    // REM-002/003/004: an owned (user-uploaded) book's status is private —
+    // only its owner or an admin may see it; everyone else gets the same
+    // 404 envelope as an unknown book (no existence leak). Seeded
+    // identities (ownerUid null) behave exactly as before.
+    const identityPeek = getBookDocumentIdentity(rawBookId);
+    if (identityPeek && identityPeek.ownerUid) {
+      const callerUid = await getVerifiedUid(req);
+      if (
+        !callerUid ||
+        (callerUid !== identityPeek.ownerUid && !isBookAdminUid(callerUid))
+      ) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: `Book '${rawBookId}' was not found in the server document registry.`,
+          bookId: rawBookId,
+          verificationState: 'NOT_FOUND',
+          identity: null
+        });
+      }
+    }
     const status = await verifyBookServerStatus(rawBookId);
     // FA-078: a book the server does not know is a real 404 with the
     // standard error envelope, not a 200 carrying NOT_FOUND. The client
@@ -844,7 +931,7 @@ app.get('/api/books/:bookId/status', async (req: Request, res: Response) => {
 // Phase 1: Server Live Retrieval Test (Rate Limited)
 // FA-004: this is a diagnostic, not a learner feature — it always requires
 // a verified Firebase ID token, regardless of provider configuration.
-app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, requireAuth, async (req: Request, res: Response) => {
+app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const rawBookId = String(req.params.bookId || '').trim().slice(0, 120);
     if (!rawBookId || !/^[a-zA-Z0-9._-]+$/.test(rawBookId)) {
@@ -853,6 +940,25 @@ app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, requireAuth, async 
         error: 'INVALID_BOOK_ID',
         message: 'Invalid book identifier format.'
       });
+    }
+    // REM-003: retrieval returns content grounded in the document, so for
+    // an owned (user-uploaded) book it is a read: only the owner or an
+    // admin may run it; everyone else gets the same 404 envelope as an
+    // unknown book (no existence leak). Seeded identities (ownerUid
+    // null) behave exactly as before.
+    const identityPeek = getBookDocumentIdentity(rawBookId);
+    if (identityPeek && identityPeek.ownerUid) {
+      const callerUid = req.user!.uid;
+      if (callerUid !== identityPeek.ownerUid && !isBookAdminUid(callerUid)) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: `Book '${rawBookId}' was not found in the server document registry.`,
+          bookId: rawBookId,
+          verificationState: 'NOT_FOUND',
+          identity: null
+        });
+      }
     }
     const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
     const query = (rawQuery || 'What are the main principles and formulas in this document?').slice(0, MAX_RESEARCH_QUERY_LENGTH);
@@ -867,33 +973,23 @@ app.post('/api/books/:bookId/retrieval-test', aiRateLimiter, requireAuth, async 
   }
 });
 
-// Document Discovery Endpoint: Scans server book directory for real PDF documents
-app.get('/api/books/discover', (_req: Request, res: Response) => {
+// Document Discovery Endpoint
+// REM-002/003/004: this used to be UNAUTHENTICATED and enumerated every
+// file in the publicly served books directory. It now requires auth and
+// returns only the CALLER's own private documents, in the same response
+// shape (url now points at the authenticated content route).
+app.get('/api/books/discover', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const booksDir = path.join(process.cwd(), 'public', 'books');
-    if (!fs.existsSync(booksDir)) {
-      fs.mkdirSync(booksDir, { recursive: true });
-    }
-
-    const files = fs.readdirSync(booksDir);
-    const documents = files
-      .filter(f => f.toLowerCase().endsWith('.pdf'))
-      .map(filename => {
-        const filePath = path.join(booksDir, filename);
-        const stats = fs.statSync(filePath);
-        const fileBuffer = fs.readFileSync(filePath);
-        const sha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex');
-
-        return {
-          filename,
-          url: `/books/${filename}`,
-          mimeType: 'application/pdf',
-          fileSizeBytes: stats.size,
-          sha256,
-          updatedAt: stats.mtime.toISOString(),
-          createdAt: stats.birthtime.toISOString()
-        };
-      });
+    const records = await listDocumentsByOwner(req.user!.uid);
+    const documents = records.map(record => ({
+      filename: record.filename,
+      url: bookDocumentContentUrl(record.bookId),
+      mimeType: record.mimeType,
+      fileSizeBytes: record.byteLength,
+      sha256: record.sha256,
+      updatedAt: record.updatedAt,
+      createdAt: record.createdAt
+    }));
 
     res.json({
       success: true,
@@ -905,6 +1001,112 @@ app.get('/api/books/discover', (_req: Request, res: Response) => {
       success: false,
       error: 'DISCOVERY_FAILED',
       message: getSafeClientErrorMessage(err, 'Failed to scan document repository.')
+    });
+  }
+});
+
+// REM-002/003/004: list the caller's own uploaded documents (metadata only).
+app.get('/api/books/documents', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const records = await listDocumentsByOwner(req.user!.uid);
+    const documents = records.map(toDocumentListItem);
+    res.json({
+      success: true,
+      count: documents.length,
+      documents
+    });
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'DOCUMENTS_LIST_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to list documents.')
+    });
+  }
+});
+
+// REM-002/003/004: serve one private document binary. Ownership policy: a
+// document the caller does not own answers 404, exactly like a document
+// that does not exist — no existence leak. Admins may read any document.
+// res.sendFile honours Range requests (Accept-Ranges: bytes).
+app.get('/api/books/documents/:bookId/content', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const bookId = String(req.params.bookId || '').trim();
+    const record = await getDocumentByBookId(bookId);
+    const callerUid = req.user!.uid;
+    if (!record || (record.ownerUid !== callerUid && !isBookAdminUid(callerUid))) {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: 'Document not found.'
+      });
+    }
+
+    let filePath: string;
+    try {
+      filePath = resolvePrivateKeyPath(record.storageKey);
+    } catch {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: 'Document not found.'
+      });
+    }
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: 'Document not found.'
+      });
+    }
+
+    const safeDisplayName = record.filename.replace(/["\r\n]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${safeDisplayName}"`);
+    res.setHeader('Accept-Ranges', 'bytes');
+    return res.sendFile(filePath);
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: 'DOCUMENT_FETCH_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to fetch document.')
+    });
+  }
+});
+
+// REM-002/003/004: delete one of the caller's documents (file + record +
+// registry identity). Same ownership/404 policy as the content route.
+app.delete('/api/books/documents/:bookId', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const bookId = String(req.params.bookId || '').trim();
+    const record = await getDocumentByBookId(bookId);
+    const callerUid = req.user!.uid;
+    if (!record || (record.ownerUid !== callerUid && !isBookAdminUid(callerUid))) {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: 'Document not found.'
+      });
+    }
+
+    try {
+      const filePath = resolvePrivateKeyPath(record.storageKey);
+      try {
+        fs.unlinkSync(filePath);
+      } catch (unlinkErr: any) {
+        if (unlinkErr?.code !== 'ENOENT') throw unlinkErr;
+      }
+    } catch {
+      // A bad storage key must not block record deletion.
+    }
+    await deleteUserDocument(bookId);
+    removeBookDocumentIdentity(bookId);
+
+    return res.json({ success: true });
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: 'DOCUMENT_DELETE_FAILED',
+      message: getSafeClientErrorMessage(err, 'Failed to delete document.')
     });
   }
 });
@@ -929,9 +1131,10 @@ function resolveSafeBookPath(booksDir: string, filename: string): string {
 
 // Document Upload Endpoint (Binary Stream, up to 100 MB, Rate Limited)
 // FA-003: uploading textbooks is an operator action, not a learner feature.
-// requireAuth closes the confirmed anonymous-upload hole (files land in a
-// publicly served directory). Signed-in uploads keep working: the client
-// upload service attaches the Firebase ID token.
+// requireAuth closes the confirmed anonymous-upload hole. Signed-in
+// uploads keep working: the client upload service attaches the Firebase
+// ID token. (REM-002/003/004: files now land in private storage — see
+// userDocuments.ts — not in a publicly served directory.)
 app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
   const MAX_BYTES = 100 * 1024 * 1024; // Exactly 100 MB limit (104,857,600 bytes)
 
@@ -951,17 +1154,17 @@ app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthR
     });
   }
 
-  const booksDir = path.join(process.cwd(), 'public', 'books');
-  if (!fs.existsSync(booksDir)) {
-    fs.mkdirSync(booksDir, { recursive: true });
-  }
-
-  const safeFilename = normalizePdfFilename(rawFilename);
-  let tempFilePath: string;
+  // REM-002/003/004: uploads land in the PRIVATE uploads dir under an
+  // unguessable UUID storage key — never in public/books and never under
+  // the caller's filename (which previously let one user overwrite
+  // another's same-name file in a publicly served directory).
+  const uploadsDir = ensureBookUploadsDir();
+  const displayFilename = normalizePdfFilename(rawFilename);
+  const storageKey = crypto.randomUUID();
+  const tempFilePath = path.join(uploadsDir, `.temp_${storageKey}`);
   let finalFilePath: string;
   try {
-    tempFilePath = resolveSafeBookPath(booksDir, `.temp_${Date.now()}_${safeFilename}`);
-    finalFilePath = resolveSafeBookPath(booksDir, safeFilename);
+    finalFilePath = resolvePrivateKeyPath(storageKey);
   } catch {
     return res.status(400).json({
       success: false,
@@ -993,29 +1196,36 @@ app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthR
     .then(async () => {
       if (isAborted) return;
       try {
-        if (fs.existsSync(finalFilePath)) {
-          fs.unlinkSync(finalFilePath);
-        }
-        fs.renameSync(tempFilePath, finalFilePath);
-
-        const stats = fs.statSync(finalFilePath);
+        const tempStats = fs.statSync(tempFilePath);
         const sha256 = hash.digest('hex');
 
-        // Magic bytes validation: Check first 5 bytes for %PDF-
-        const fd = fs.openSync(finalFilePath, 'r');
-        const headerBuf = Buffer.alloc(5);
-        fs.readSync(fd, headerBuf, 0, 5, 0);
-        fs.closeSync(fd);
-
-        if (headerBuf.toString('ascii') !== '%PDF-') {
-          fs.unlinkSync(finalFilePath);
+        // REM-002/003/004: validation is magic bytes AND a real pdf-lib
+        // parse with at least one page (validatePdfFile does both).
+        const validation = await validatePdfFile(tempFilePath);
+        if (!validation.ok) {
+          try { fs.unlinkSync(tempFilePath); } catch (_) {}
           return res.status(400).json({
             success: false,
-            code: 'INVALID_PDF_HEADER',
-            error: 'INVALID_PDF_HEADER',
-            message: 'File header does not match valid PDF magic bytes (%PDF-).'
+            code: 'INVALID_PDF',
+            error: 'INVALID_PDF',
+            message: 'File is not a valid, readable PDF document.'
           });
         }
+
+        // REM-002/003/004: per-user quota (count + total bytes).
+        const quota = await checkUploadQuota(req.user!.uid, tempStats.size);
+        if (!quota.ok) {
+          try { fs.unlinkSync(tempFilePath); } catch (_) {}
+          return res.status(403).json({
+            success: false,
+            code: 'UPLOAD_QUOTA_EXCEEDED',
+            error: 'UPLOAD_QUOTA_EXCEEDED',
+            message: quota.reason
+          });
+        }
+
+        fs.renameSync(tempFilePath, finalFilePath);
+        const stats = fs.statSync(finalFilePath);
 
         // IMPORTANT (Part 6 Rule): A file upload never automatically means RETRIEVAL_VERIFIED!
         let ragStatus: 'AVAILABLE' | 'INDEXING' | 'UNAVAILABLE' = 'UNAVAILABLE';
@@ -1042,43 +1252,42 @@ app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthR
           }
         }
 
-        const bookId = safeFilename.replace(/\.pdf$/i, '');
-        const documentId = remoteFileSearchDocumentId || `doc-${sha256.slice(0, 16)}`;
+        // REM-002/003/004: the ownership record is the source of truth for
+        // who may read/delete this document (Postgres when SQL_HOST is
+        // set, JSON store otherwise — see userDocuments.ts).
+        const record = await createUserDocument({
+          ownerUid: req.user!.uid,
+          filename: displayFilename,
+          mimeType: 'application/pdf',
+          byteLength: stats.size,
+          sha256,
+          pageCount: validation.pageCount,
+          indexingStatus: indexingState,
+          storageKey
+        });
+        const bookId = record.bookId;
+        const documentId = remoteFileSearchDocumentId || record.documentId;
 
         updateBookDocumentIdentity(bookId, {
           bookId,
           documentId,
-          filename: safeFilename,
+          filename: displayFilename,
           mimeType: 'application/pdf',
           byteLength: stats.size,
           sha256,
-          indexingStatus: indexingState
+          actualPageCount: validation.pageCount,
+          indexingStatus: indexingState,
+          ownerUid: req.user!.uid,
+          storageUri: privateStorageUri(storageKey)
         });
-
-        if (process.env.SQL_HOST) {
-          void upsertDocumentMetadata({
-            documentId,
-            bookId,
-            ownerUid: req.user?.uid || null,
-            filename: safeFilename,
-            mimeType: 'application/pdf',
-            byteLength: stats.size,
-            sha256,
-            storageBackend: 'local',
-            storageUri: `/books/${safeFilename}`,
-            uploadStatus: 'UPLOADED',
-            indexingStatus: indexingState,
-            remoteDocumentName: remoteFileSearchDocumentId
-          }).catch(() => {});
-        }
 
         res.json({
           success: true,
           document: {
             bookId,
             documentId,
-            filename: safeFilename,
-            url: `/books/${safeFilename}`,
+            filename: displayFilename,
+            url: bookDocumentContentUrl(bookId),
             mimeType: 'application/pdf',
             fileSizeBytes: stats.size,
             sha256,
@@ -1086,7 +1295,7 @@ app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthR
             indexingStatus: indexingState,
             ragStatus,
             remoteFileSearchDocumentId,
-            updatedAt: stats.mtime.toISOString()
+            updatedAt: record.updatedAt
           }
         });
       } catch (err: any) {
@@ -1125,7 +1334,7 @@ app.post('/api/books/upload-stream', uploadRateLimiter, requireAuth, (req: AuthR
 
 // Legacy Base64 JSON Upload Endpoint (for small files, Rate Limited & Magic-Header Verified)
 // FA-003: requireAuth, same as the streaming upload route above.
-app.post('/api/books/upload', uploadRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
+app.post('/api/books/upload', uploadRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const { filename, base64Data } = req.body || {};
     if (!filename || typeof filename !== 'string' || !base64Data || typeof base64Data !== 'string') {
@@ -1156,61 +1365,81 @@ app.post('/api/books/upload', uploadRateLimiter, requireAuth, (req: AuthRequest,
       });
     }
 
-    const booksDir = path.join(process.cwd(), 'public', 'books');
-    if (!fs.existsSync(booksDir)) {
-      fs.mkdirSync(booksDir, { recursive: true });
+    // REM-002/003/004: magic bytes alone are not enough — the buffer must
+    // actually parse as a PDF with at least one page.
+    const validation = await validatePdfBuffer(buffer);
+    if (!validation.ok) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PDF',
+        error: 'INVALID_PDF',
+        message: 'File is not a valid, readable PDF document.'
+      });
     }
 
-    const safeFilename = normalizePdfFilename(filename);
-    const filePath = resolveSafeBookPath(booksDir, safeFilename);
+    // REM-002/003/004: per-user quota (count + total bytes).
+    const quota = await checkUploadQuota(req.user!.uid, buffer.length);
+    if (!quota.ok) {
+      return res.status(403).json({
+        success: false,
+        code: 'UPLOAD_QUOTA_EXCEEDED',
+        error: 'UPLOAD_QUOTA_EXCEEDED',
+        message: quota.reason
+      });
+    }
+
+    // REM-002/003/004: write to the PRIVATE uploads dir under a UUID
+    // storage key — never to public/books, never under the caller's name.
+    ensureBookUploadsDir();
+    const displayFilename = normalizePdfFilename(filename);
+    const storageKey = crypto.randomUUID();
+    const filePath = resolvePrivateKeyPath(storageKey);
 
     fs.writeFileSync(filePath, buffer);
 
     const stats = fs.statSync(filePath);
     const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
-    const bookId = safeFilename.replace(/\.pdf$/i, '');
-    const documentId = `doc-${sha256.slice(0, 16)}`;
+
+    const record = await createUserDocument({
+      ownerUid: req.user!.uid,
+      filename: displayFilename,
+      mimeType: 'application/pdf',
+      byteLength: stats.size,
+      sha256,
+      pageCount: validation.pageCount,
+      indexingStatus: 'UPLOADED',
+      storageKey
+    });
+    const bookId = record.bookId;
+    const documentId = record.documentId;
 
     updateBookDocumentIdentity(bookId, {
       bookId,
       documentId,
-      filename: safeFilename,
+      filename: displayFilename,
       mimeType: 'application/pdf',
       byteLength: stats.size,
       sha256,
-      indexingStatus: 'UPLOADED'
+      actualPageCount: validation.pageCount,
+      indexingStatus: 'UPLOADED',
+      ownerUid: req.user!.uid,
+      storageUri: privateStorageUri(storageKey)
     });
-
-    if (process.env.SQL_HOST) {
-      void upsertDocumentMetadata({
-        documentId,
-        bookId,
-        ownerUid: req.user?.uid || null,
-        filename: safeFilename,
-        mimeType: 'application/pdf',
-        byteLength: stats.size,
-        sha256,
-        storageBackend: 'local',
-        storageUri: `/books/${safeFilename}`,
-        uploadStatus: 'UPLOADED',
-        indexingStatus: 'UPLOADED'
-      }).catch(() => {});
-    }
 
     res.json({
       success: true,
       document: {
         bookId,
         documentId,
-        filename: safeFilename,
-        url: `/books/${safeFilename}`,
+        filename: displayFilename,
+        url: bookDocumentContentUrl(bookId),
         mimeType: 'application/pdf',
         fileSizeBytes: stats.size,
         sha256,
         uploadStatus: 'UPLOADED',
         indexingStatus: 'UPLOADED',
         ragStatus: 'UNAVAILABLE',
-        updatedAt: stats.mtime.toISOString()
+        updatedAt: record.updatedAt
       }
     });
   } catch (err: any) {
@@ -1543,24 +1772,46 @@ async function startServer() {
   }
 
   if (process.env.SQL_HOST) {
-    void syncRegistryWithDatabase();
+    await syncRegistryWithDatabase();
   }
 
-  const booksStaticDir = path.join(process.cwd(), 'public', 'books');
-  if (!fs.existsSync(booksStaticDir)) {
-    fs.mkdirSync(booksStaticDir, { recursive: true });
-  }
-  app.use(
-    '/books',
-    express.static(booksStaticDir, {
-      acceptRanges: true,
-      setHeaders: (res) => {
-        res.setHeader('Accept-Ranges', 'bytes');
-        res.setHeader(
-          'Access-Control-Expose-Headers',
-          'Accept-Ranges, Content-Range, Content-Length, Content-Encoding'
-        );
+  // REM-002/003/004: migrate any PDFs still sitting in the legacy public
+  // books directory into private, owner-recorded storage BEFORE serving.
+  // Runs unconditionally (the JSON store covers the no-Postgres case) and
+  // never throws the boot.
+  await migrateLegacyPublicBooks({
+    listIdentities: () =>
+      getServerRegistryList().map((b) => ({
+        bookId: b.bookId,
+        filename: b.filename,
+        ownerUid: b.ownerUid ?? null
+      })),
+    updateIdentity: (bookId, updates) => {
+      updateBookDocumentIdentity(bookId, {
+        ownerUid: updates.ownerUid,
+        storageUri: updates.storageUri,
+        filename: updates.filename
+      });
+    },
+    findDbOwnerByFilename: async (filename) => {
+      if (!process.env.SQL_HOST) return null;
+      try {
+        const persisted = await listPersistedDocuments();
+        return persisted.find((d) => d.filename === filename)?.ownerUid ?? null;
+      } catch {
+        return null;
       }
+    }
+  });
+
+  // REM-002/003/004: /books is NO LONGER a static mount — book files are
+  // served only through the authenticated document API. Any direct hit on
+  // the old public path is a plain 404.
+  app.use('/books', (_req: Request, res: Response) =>
+    res.status(404).json({
+      success: false,
+      error: 'NOT_FOUND',
+      message: 'Book files are served through the authenticated document API.'
     })
   );
 

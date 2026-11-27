@@ -114,6 +114,13 @@ export interface RealDocumentIdentity {
   indexingStatus: RAGVerificationState;
   lastRetrievalVerificationAt?: string | null;
   isTestFixture?: boolean;
+  /** REM-002/003/004: owner of a user-uploaded document (Firebase uid).
+   *  Null/absent for system-seeded catalog books, which stay public. */
+  ownerUid?: string | null;
+  /** REM-002/003/004: where the binary lives. User uploads use
+   *  `private://uploads/<storageKey>.pdf` and are served only through the
+   *  authenticated document API; seeded books keep their legacy URI. */
+  storageUri?: string | null;
 }
 
 export type MetadataStatus = 'AVAILABLE' | 'MISSING' | 'UNAVAILABLE';

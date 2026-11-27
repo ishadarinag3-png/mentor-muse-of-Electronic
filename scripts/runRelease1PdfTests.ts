@@ -2,6 +2,7 @@ import './setupDom';
 import { dom } from './setupDom';
 import http from 'http';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import net from 'net';
 import { spawn, execFileSync, type ChildProcess } from 'child_process';
@@ -505,16 +506,33 @@ async function runTests() {
     const fixtureBytes = fs.readFileSync(fixturePath);
     const totalFileSize = fixtureBytes.byteLength;
 
-    // 1. Verify live server HEAD and Range responses.
+    // 1. Verify the live server's books contract.
     // FA-055 fix: this leg previously hardcoded a fixture server at
     // http://127.0.0.1:3000 and died with ECONNREFUSED when nothing
     // listened there. It now starts the REAL production server bundle
     // (dist-server/server.cjs with NODE_ENV=production — the same bundle
-    // scripts/runProdSmokeCheck.mjs exercises) on a free port. That
-    // server serves /books from public/books/ with Accept-Ranges; the
-    // fixture's canonical home is test-fixtures/ (Phase 1: never
+    // scripts/runProdSmokeCheck.mjs exercises) on a free port.
+    // REM-002/003/004 RESHAPE (remediation fix 3): this leg originally
+    // asserted that the production server serves /books/*.pdf ANONYMOUSLY
+    // with Accept-Ranges/206 responses. That anonymous static serving was
+    // itself the REM-004 defect (any uploaded PDF was publicly readable
+    // at a guessable URL), so the assertion has been changed — not
+    // weakened — to the corrected contract of equal or greater strength:
+    //   (a) the fixture copied into public/books/ is MIGRATED OUT of the
+    //       public directory at server boot into private storage under a
+    //       fresh UUID key (bytes sha-verified, bare filename gone);
+    //   (b) anonymous HEAD and Range GET on the old /books/<name> path
+    //       both answer 404 — no static serving, no partial content;
+    //   (c) Range/206 streaming itself remains proven below (leg 2)
+    //       against a range-capable server, and on the real app it is
+    //       preserved behind auth on the owner-only content route
+    //       (res.sendFile) — asserted in
+    //       scripts/runBookUploadSecurityTests.ts cases 4i/8b2.
+    // The fixture's canonical home is test-fixtures/ (Phase 1: never
     // shipped), so it is copied into public/books/ only for the duration
-    // of this test and always removed afterwards.
+    // of this test and always removed afterwards. The spawned server's
+    // document store + uploads dir are redirected to a temp dir so the
+    // boot migration leaves no residue in the project tree.
     const projectRoot = process.cwd();
     if (
       !fs.existsSync(path.join(projectRoot, 'dist-server', 'server.cjs')) ||
@@ -547,9 +565,19 @@ async function runTests() {
         probe.close(() => resolve(p));
       });
     });
+    const cryptoForTestD = await import('node:crypto');
+    const fixtureSha256 = cryptoForTestD.createHash('sha256').update(fixtureBytes).digest('hex');
+    const testDStoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eem-testd-store-'));
+    const testDUploadsDir = path.join(testDStoreDir, 'uploads');
     const prodServer: ChildProcess = spawn('node', [path.join(projectRoot, 'dist-server', 'server.cjs')], {
       cwd: projectRoot,
-      env: { ...process.env, NODE_ENV: 'production', PORT: String(livePort) },
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        PORT: String(livePort),
+        USER_DOCUMENTS_STORE_PATH: path.join(testDStoreDir, 'user-documents.json'),
+        BOOK_UPLOADS_DIR: testDUploadsDir
+      },
       stdio: 'pipe'
     });
     prodServer.stderr?.on('data', () => {});
@@ -576,16 +604,35 @@ async function runTests() {
       throw new Error('Self-started production server did not become healthy on /api/health');
     }
     const liveUrl = `http://127.0.0.1:${livePort}/books/demo-engineering-fixture.pdf`;
+    // REM-002/003/004: the old anonymous static path must now refuse —
+    // HEAD probe and Range GET both 404 (no metadata, no partial bytes).
     const headRes = await fetch(liveUrl, { method: 'HEAD' });
-    const acceptRangesHeader = headRes.headers.get('accept-ranges');
-    const contentLengthHeader = Number(headRes.headers.get('content-length') || 0);
+    const headStatus = headRes.status;
+    await headRes.arrayBuffer().catch(() => {});
 
     const rangeRes = await fetch(liveUrl, {
       headers: { Range: 'bytes=0-1023' }
     });
     const rangeStatus = rangeRes.status;
-    const contentRangeHeader = rangeRes.headers.get('content-range');
     const rangeBuf = await rangeRes.arrayBuffer();
+
+    // …and the boot migration must have moved the fixture out of the
+    // public directory into the (redirected) private uploads dir, under
+    // a fresh key that is not the bare filename, bytes intact.
+    const fixtureGoneFromPublic = !fs.existsSync(publicFixturePath);
+    let migratedMatch: string | null = null;
+    if (fs.existsSync(testDUploadsDir)) {
+      for (const entry of fs.readdirSync(testDUploadsDir)) {
+        const full = path.join(testDUploadsDir, entry);
+        try {
+          const bytes = fs.readFileSync(full);
+          const sha = cryptoForTestD.createHash('sha256').update(bytes).digest('hex');
+          if (sha === fixtureSha256) migratedMatch = entry;
+        } catch {
+          /* unreadable entry — ignore */
+        }
+      }
+    }
 
     // 2. Instrumented server logging all HTTP methods, headers, and exact bytes transferred
     const requestLog: { method: string; range?: string; status: number; bytesSent: number }[] = [];
@@ -652,17 +699,21 @@ async function runTests() {
       const totalGetBytesTransferred = getRequests.reduce((sum, r) => sum + r.bytesSent, 0);
       const percentTransferred = (totalGetBytesTransferred / totalFileSize) * 100;
 
-      // Assertions per CORRECTION 4:
+      // Assertions per CORRECTION 4 (leg 2) + REM-002/003/004 (leg 1):
       // 1. All GET responses recorded
       // 2. HTTP 206 partial responses were used
       // 3. Complete PDF was NOT unnecessarily downloaded in full
       // 4. HEAD responses are not counted as full-body downloads
+      // 5. The production server refuses the old anonymous /books path
+      //    (HEAD + Range GET both 404) and migrated the fixture out of
+      //    public/ into private storage, bytes intact, key renamed.
       const passed =
-        acceptRangesHeader === 'bytes' &&
-        contentLengthHeader === 87593 &&
-        rangeStatus === 206 &&
-        contentRangeHeader === 'bytes 0-1023/87593' &&
-        rangeBuf.byteLength === 1024 &&
+        headStatus === 404 &&
+        rangeStatus === 404 &&
+        rangeBuf.byteLength < totalFileSize &&
+        fixtureGoneFromPublic &&
+        migratedMatch !== null &&
+        migratedMatch !== 'demo-engineering-fixture.pdf' &&
         remoteDoc.numPages === 50 &&
         page1Text.length > 0 &&
         get206Requests.length >= 2 &&
@@ -670,10 +721,13 @@ async function runTests() {
         totalGetBytesTransferred < totalFileSize;
 
       details.push(
-        `Live Express Server: HEAD 200 Accept-Ranges="${acceptRangesHeader}", Content-Length=${contentLengthHeader} bytes`
+        `Live Express Server (REM-002/003/004): anonymous HEAD on /books/demo-engineering-fixture.pdf → HTTP ${headStatus} (static mount removed)`
       );
       details.push(
-        `Live Express Server Range GET: HTTP ${rangeStatus} Partial Content, Content-Range="${contentRangeHeader}", Payload=${rangeBuf.byteLength} bytes`
+        `Live Express Server (REM-002/003/004): anonymous Range GET on the old path → HTTP ${rangeStatus}, Payload=${rangeBuf.byteLength} bytes (no partial content leaked)`
+      );
+      details.push(
+        `Boot migration: fixture gone from public/books = ${fixtureGoneFromPublic}; migrated copy under private uploads dir as "${migratedMatch}" (sha256 match = ${migratedMatch !== null})`
       );
       details.push(
         `Recorded GET requests: ${getRequests.length} total (${get206Requests.length} HTTP 206 Partial Content, ${get200Requests.length} HTTP 200 header probe)`
@@ -690,7 +744,7 @@ async function runTests() {
 
       results.push({
         id: 'Test D',
-        name: 'Strengthened Remote PDF Range loading assertion (GET 200 probe, GET 206 partials, no full download)',
+        name: 'Strengthened Remote PDF Range loading assertion (REM-002/003/004: anonymous /books 404 + boot migration; GET 206 partials, no full download)',
         passed,
         details
       });
@@ -698,6 +752,11 @@ async function runTests() {
       server.close();
       prodServer.kill('SIGTERM');
       removeTempFixture();
+      try {
+        fs.rmSync(testDStoreDir, { recursive: true, force: true });
+      } catch {
+        /* temp store cleanup is best-effort */
+      }
     }
   }
 

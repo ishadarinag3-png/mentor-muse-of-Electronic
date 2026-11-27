@@ -165,6 +165,130 @@ export async function listPersistedDocuments() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Document-record helpers for the private user-document store
+// (REM-002/003/004 — src/lib/books/userDocuments.ts Postgres backend).
+// These operate on the existing `documents` table; user uploads are stored
+// with storageBackend 'private-local' and a `private://uploads/<key>.pdf`
+// storageUri, from which the storage key is recovered by the caller.
+// ---------------------------------------------------------------------------
+
+export interface DocumentRecordInput {
+  documentId: string;
+  bookId: string;
+  ownerUid?: string | null;
+  filename: string;
+  mimeType?: string;
+  byteLength: number;
+  sha256: string;
+  storageBackend?: string;
+  storageUri: string;
+  uploadStatus: string;
+  indexingStatus: string;
+  actualPageCount?: number | null;
+}
+
+export async function insertDocumentRecord(doc: DocumentRecordInput) {
+  try {
+    const result = await db
+      .insert(documents)
+      .values({
+        documentId: doc.documentId,
+        bookId: doc.bookId,
+        ownerUid: doc.ownerUid || null,
+        filename: doc.filename,
+        mimeType: doc.mimeType || 'application/pdf',
+        byteLength: doc.byteLength,
+        sha256: doc.sha256,
+        storageBackend: doc.storageBackend || 'private-local',
+        storageUri: doc.storageUri,
+        uploadStatus: doc.uploadStatus,
+        indexingStatus: doc.indexingStatus,
+        actualPageCount: doc.actualPageCount ?? null,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: documents.bookId,
+        set: {
+          documentId: doc.documentId,
+          ownerUid: doc.ownerUid || null,
+          filename: doc.filename,
+          mimeType: doc.mimeType || 'application/pdf',
+          byteLength: doc.byteLength,
+          sha256: doc.sha256,
+          storageBackend: doc.storageBackend || 'private-local',
+          storageUri: doc.storageUri,
+          uploadStatus: doc.uploadStatus,
+          indexingStatus: doc.indexingStatus,
+          actualPageCount: doc.actualPageCount ?? null,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+
+    return result[0];
+  } catch (error) {
+    console.error('Database query failed in insertDocumentRecord:', error);
+    throw new Error('Failed to insert document record.', { cause: error });
+  }
+}
+
+export async function getDocumentRecordByBookId(bookId: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.bookId, bookId));
+    return rows[0] || null;
+  } catch (error) {
+    console.error('Database query failed in getDocumentRecordByBookId:', error);
+    throw new Error('Failed to query document record by bookId.', { cause: error });
+  }
+}
+
+export async function listDocumentRecordsByOwnerUid(ownerUid: string) {
+  try {
+    return await db
+      .select()
+      .from(documents)
+      .where(eq(documents.ownerUid, ownerUid));
+  } catch (error) {
+    console.error('Database query failed in listDocumentRecordsByOwnerUid:', error);
+    throw new Error('Failed to list document records by owner.', { cause: error });
+  }
+}
+
+export async function deleteDocumentRecord(bookId: string) {
+  try {
+    const result = await db
+      .delete(documents)
+      .where(eq(documents.bookId, bookId))
+      .returning();
+    return result[0] || null;
+  } catch (error) {
+    console.error('Database query failed in deleteDocumentRecord:', error);
+    throw new Error('Failed to delete document record.', { cause: error });
+  }
+}
+
+/** Alias kept for callers that think in metadata terms. */
+export async function deleteDocumentMetadata(bookId: string) {
+  return deleteDocumentRecord(bookId);
+}
+
+export async function findDocumentRecordByFilename(filename: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.filename, filename));
+    return rows[0] || null;
+  } catch (error) {
+    console.error('Database query failed in findDocumentRecordByFilename:', error);
+    throw new Error('Failed to find document record by filename.', { cause: error });
+  }
+}
+
 export async function getPersistedDocumentByBookId(bookId: string) {
   try {
     const rows = await db

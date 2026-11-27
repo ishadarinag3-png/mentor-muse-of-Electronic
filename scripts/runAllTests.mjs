@@ -36,6 +36,12 @@
  *      JSON backends. The HTTP surface of the same machinery is proven
  *      by the paid-entitlements suite's Part G. Appended at the end,
  *      all existing suites untouched.)
+ *  14. book uploads security scripts/runBookUploadSecurityTests.ts
+ *      (REM-002/003/004, 2026-11-25: private per-user upload storage —
+ *      anonymous refusals, cross-user isolation, same-name collision,
+ *      PDF integrity, per-user quota, static-exposure removal, admin
+ *      bypass and legacy public/books migration. Appended at the end,
+ *      all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -64,6 +70,7 @@ const suites = [
   { name: 'paid entitlements (T1)', cmd: tsx, args: ['scripts/runPaidEntitlementsTests.ts'] },
   { name: 'chunk self-heal (2026-11-22)', cmd: tsx, args: ['scripts/runChunkHealTests.ts'] },
   { name: 'certificate core (T3)', cmd: tsx, args: ['scripts/runCertificateCoreTests.ts'] },
+  { name: 'book uploads security (REM-002/003/004)', cmd: tsx, args: ['scripts/runBookUploadSecurityTests.ts'] },
 ];
 
 const results = [];

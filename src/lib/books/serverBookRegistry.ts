@@ -17,6 +17,7 @@ import {
   upsertDocumentMetadata,
   listPersistedDocuments
 } from '../../db/users.ts';
+import { getBookUploadsDir, resolvePrivateKeyPath } from './userDocuments';
 
 export interface DiagnosticCaseResult {
   code: string;
@@ -106,7 +107,9 @@ export async function syncRegistryWithDatabase(): Promise<void> {
             ? dbDoc.lastRetrievalVerificationAt.toISOString()
             : memDoc.lastRetrievalVerificationAt,
           updatedAt: dbDoc.updatedAt ? dbDoc.updatedAt.toISOString() : memDoc.updatedAt,
-          isTestFixture: dbDoc.isTestFixture ?? memDoc.isTestFixture
+          isTestFixture: dbDoc.isTestFixture ?? memDoc.isTestFixture,
+          ownerUid: dbDoc.ownerUid ?? memDoc.ownerUid ?? null,
+          storageUri: dbDoc.storageUri ?? memDoc.storageUri ?? null
         });
       }
     }
@@ -129,7 +132,9 @@ export async function syncRegistryWithDatabase(): Promise<void> {
           lastRetrievalVerificationAt: dbDoc.lastRetrievalVerificationAt
             ? dbDoc.lastRetrievalVerificationAt.toISOString()
             : null,
-          isTestFixture: Boolean(dbDoc.isTestFixture)
+          isTestFixture: Boolean(dbDoc.isTestFixture),
+          ownerUid: dbDoc.ownerUid ?? null,
+          storageUri: dbDoc.storageUri ?? null
         });
       }
     }
@@ -152,16 +157,20 @@ function persistIdentityToDb(identity: RealDocumentIdentity, extra?: {
   const snapshot = { ...identity };
   dbPersistenceQueue = dbPersistenceQueue.then(async () => {
     try {
+      const resolvedStorageUri =
+        extra?.storageUri ?? snapshot.storageUri ?? `/books/${snapshot.filename}`;
       await upsertDocumentMetadata({
         documentId: snapshot.documentId,
         bookId: snapshot.bookId,
-        ownerUid: extra?.ownerUid || null,
+        ownerUid: extra?.ownerUid ?? snapshot.ownerUid ?? null,
         filename: snapshot.filename,
         mimeType: snapshot.mimeType,
         byteLength: snapshot.byteLength,
         sha256: snapshot.sha256,
-        storageBackend: extra?.storageBackend || 'local',
-        storageUri: extra?.storageUri || `/books/${snapshot.filename}`,
+        storageBackend:
+          extra?.storageBackend ||
+          (resolvedStorageUri.startsWith('private://') ? 'private-local' : 'local'),
+        storageUri: resolvedStorageUri,
         uploadStatus: extra?.uploadStatus || (snapshot.byteLength > 0 ? 'UPLOADED' : 'NOT_UPLOADED'),
         indexingStatus: snapshot.indexingStatus,
         fileSearchStoreId: snapshot.fileSearchStoreId,
@@ -214,7 +223,9 @@ export function updateBookDocumentIdentity(
       updatedAt: new Date().toISOString(),
       indexingStatus: updates.indexingStatus || 'UPLOADED',
       lastRetrievalVerificationAt: updates.lastRetrievalVerificationAt || null,
-      isTestFixture: Boolean(updates.isTestFixture)
+      isTestFixture: Boolean(updates.isTestFixture),
+      ownerUid: updates.ownerUid ?? null,
+      storageUri: updates.storageUri ?? null
     };
     serverDocumentRegistry.set(bookId, created);
     void persistIdentityToDb(created);
@@ -228,6 +239,34 @@ export function updateBookDocumentIdentity(
   serverDocumentRegistry.set(bookId, updated);
   void persistIdentityToDb(updated);
   return updated;
+}
+
+/**
+ * Remove an identity from the in-memory registry (REM-002/003/004 delete
+ * route). The persistent row, if any, is the caller's job — the
+ * userDocuments store owns record deletion.
+ */
+export function removeBookDocumentIdentity(bookId: string): boolean {
+  initServerRegistry();
+  return serverDocumentRegistry.delete(bookId);
+}
+
+/**
+ * Resolve the on-disk PDF for an identity: private uploads (storageUri
+ * `private://…`) resolve under the private uploads dir; anything else
+ * keeps the legacy public/books path as a fallback.
+ */
+function resolveIdentityLocalPdfPath(identity: RealDocumentIdentity): string {
+  if (identity.storageUri && identity.storageUri.startsWith('private://')) {
+    const rest = identity.storageUri.slice('private://uploads/'.length);
+    const key = rest.toLowerCase().endsWith('.pdf') ? rest.slice(0, -4) : rest;
+    try {
+      return resolvePrivateKeyPath(key);
+    } catch {
+      return path.join(getBookUploadsDir(), path.basename(rest));
+    }
+  }
+  return path.join(process.cwd(), 'public', 'books', identity.filename);
 }
 
 /**
@@ -437,7 +476,7 @@ export async function runServerRetrievalTest(
   let storeName = identity.fileSearchStoreId;
   if (!storeName) {
     try {
-      const localPdfPath = path.join(process.cwd(), 'public', 'books', identity.filename);
+      const localPdfPath = resolveIdentityLocalPdfPath(identity);
       if (!fs.existsSync(localPdfPath)) {
         return {
           success: false,
@@ -549,7 +588,7 @@ export async function runServerRetrievalTest(
 
   // If remote query failed but this is a test fixture with local PDF present
   if (identity.isTestFixture) {
-    const localPdfPath = path.join(process.cwd(), 'public', 'books', identity.filename);
+    const localPdfPath = resolveIdentityLocalPdfPath(identity);
     if (fs.existsSync(localPdfPath)) {
       const textSnippet = `Verified test fixture evidence for ${identity.bookId}: Physical circuit principles, Ohm law V=I*R, Kirchhoff voltage/current laws verified from ${identity.filename}.`;
       const evidence: EvidenceItem = {
