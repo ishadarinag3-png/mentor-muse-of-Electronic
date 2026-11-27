@@ -23,6 +23,8 @@
     "test:chunkheal": "tsx scripts/runChunkHealTests.ts",
  "test:certificates": "tsx scripts/runCertificateCoreTests.ts",
     "test:books-security": "tsx scripts/runBookUploadSecurityTests.ts",
+    "db:migrate": "tsx scripts/runDbMigrations.ts",
+    "test:db-migrations": "tsx scripts/runDbMigrationTests.ts",
     "test:all": "node scripts/decode-photos.mjs --manifest-only && node scripts/runAllTests.mjs",
     "verify": "npm run lint && npm run test:all && npm run test:smoke"
   },
