@@ -1890,6 +1890,89 @@ runTest('Power Calculators: LM317 law, linear thermal verdict, buck duty/loss bo
   assert.equal(ldDrop.dropoutOk, false);
   approx(ldDrop.dropoutMarginV, -0.1, 1e-9);
 
+  // REM-007 regression — the remediation audit's exact reproduction case: Vin 3 V -> Vout 5 V.
+  // Before the fix this returned valid:true with efficiency 166.5% and dissipation −1.997 W.
+  // An LDO cannot boost: the domain is now rejected outright, with the step-down reason.
+  const ldBoost = calculateLdoHeadroom({ vinMinV: 3, vinMaxV: 3, voutV: 5, ioutA: 1, dropoutV: 0.3, iqMa: 1 });
+  assert.equal(ldBoost.valid, false);
+  assert.ok((ldBoost.error ?? '').includes('step DOWN'));
+  assert.equal(ldBoost.efficiencyAtVinMinPercent, 0);
+  assert.equal(ldBoost.efficiencyAtVinMaxPercent, 0);
+  assert.equal(ldBoost.worstCaseDissipationW, 0);
+  // Vout exactly AT Vin(min): zero headroom — equally impossible.
+  assert.equal(calculateLdoHeadroom({ vinMinV: 5, vinMaxV: 5.25, voutV: 5, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 }).valid, false);
+  // Vout between Vin(min) and Vin(max): efficiency at Vin(min) would still exceed 100% — invalid.
+  assert.equal(calculateLdoHeadroom({ vinMinV: 4.8, vinMaxV: 5.25, voutV: 5, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 }).valid, false);
+
+  // Boundary: headroom exactly EQUAL to dropout -> in regulation (margin 0), thin-margin warning shown.
+  const ldEdge = calculateLdoHeadroom({ vinMinV: 4.5, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 });
+  assert.equal(ldEdge.valid, true);
+  assert.equal(ldEdge.dropoutOk, true);
+  approx(ldEdge.dropoutMarginV, 0, 1e-9);
+  assert.ok(ldEdge.warnings.some((w) => w.includes('Dropout margin is only')));
+  // Boundary: headroom just BELOW dropout -> computable answer, but dropout verdict + explicit warning (never a silent pass).
+  const ldUnder = calculateLdoHeadroom({ vinMinV: 4.49, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 });
+  assert.equal(ldUnder.valid, true);
+  assert.equal(ldUnder.dropoutOk, false);
+  assert.ok(ldUnder.warnings.some((w) => w.includes('BELOW the entered dropout')));
+
+  // Iq = 0: efficiency reaches its ceiling Vout/Vin exactly (66% here), never above it.
+  const ldNoIq = calculateLdoHeadroom({ vinMinV: 5, vinMaxV: 5, voutV: 3.3, ioutA: 1, dropoutV: 0.3, iqMa: 0 });
+  assert.equal(ldNoIq.valid, true);
+  approx(ldNoIq.efficiencyAtVinMinPercent, 66, 1e-9);
+  approx(ldNoIq.worstCaseDissipationW, 1.7, 1e-9);
+  // Iout = 0: no load power — efficiency is 0 by definition; dissipation is the Vin(max) x Iq term alone (>= 0).
+  const ldNoLoad = calculateLdoHeadroom({ vinMinV: 5, vinMaxV: 5.25, voutV: 3.3, ioutA: 0, dropoutV: 0.3, iqMa: 5 });
+  assert.equal(ldNoLoad.valid, true);
+  assert.equal(ldNoLoad.efficiencyAtVinMinPercent, 0);
+  assert.equal(ldNoLoad.efficiencyAtVinMaxPercent, 0);
+  approx(ldNoLoad.worstCaseDissipationW, 5.25 * 0.005, 1e-12);
+
+  // Non-finite / negative / zero inputs never propagate into results: all rejected, numerics stay finite.
+  const ldBadInputs = [
+    { vinMinV: NaN, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: Infinity, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: NaN, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: 3.3, ioutA: -0.5, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: 3.3, ioutA: NaN, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: -1 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 0, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: NaN, iqMa: 5 },
+    { vinMinV: 4.8, vinMaxV: 5.25, voutV: -3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 },
+    { vinMinV: 0, vinMaxV: 5.25, voutV: 3.3, ioutA: 0.5, dropoutV: 1.2, iqMa: 5 },
+  ];
+  for (const badInput of ldBadInputs) {
+    const r = calculateLdoHeadroom(badInput);
+    assert.equal(r.valid, false);
+    assert.ok(Number.isFinite(r.efficiencyAtVinMinPercent) && Number.isFinite(r.efficiencyAtVinMaxPercent) && Number.isFinite(r.worstCaseDissipationW));
+  }
+
+  // Property sweep (REM-007): across the whole valid domain, no input set may yield
+  // efficiency > 100% or dissipation < 0 — the two impossible outputs of the audit case.
+  let ldSweepCount = 0;
+  for (const voutV of [1.2, 1.8, 2.5, 3.3, 5]) {
+    for (const headroomExtra of [0.05, 0.3, 1, 3, 7]) {
+      const vinMinV = voutV + headroomExtra;
+      for (const vinSpan of [0, 0.5, 2]) {
+        const vinMaxV = vinMinV + vinSpan;
+        for (const ioutA of [0, 0.01, 0.5, 1, 3]) {
+          for (const iqMa of [0, 0.05, 1, 5, 50]) {
+            for (const dropoutV of [0.05, 0.3, 1.2]) {
+              const r = calculateLdoHeadroom({ vinMinV, vinMaxV, voutV, ioutA, dropoutV, iqMa });
+              assert.equal(r.valid, true);
+              assert.ok(r.efficiencyAtVinMinPercent <= 100, `efficiency at Vin(min) ${r.efficiencyAtVinMinPercent} > 100 for ${JSON.stringify({ vinMinV, vinMaxV, voutV, ioutA, dropoutV, iqMa })}`);
+              assert.ok(r.efficiencyAtVinMaxPercent <= 100, `efficiency at Vin(max) ${r.efficiencyAtVinMaxPercent} > 100`);
+              assert.ok(r.worstCaseDissipationW >= 0, `dissipation ${r.worstCaseDissipationW} < 0`);
+              assert.ok(Number.isFinite(r.efficiencyAtVinMinPercent) && Number.isFinite(r.efficiencyAtVinMaxPercent) && Number.isFinite(r.worstCaseDissipationW) && Number.isFinite(r.headroomV));
+              ldSweepCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(ldSweepCount, 5 * 5 * 3 * 5 * 5 * 3);
+
   // Calc 5 — Battery runtime (chapter anchor): 10,000 mAh at 3.7 V = 37 Wh; load 5 V x 1 A = 5 W; η 85 %.
   // Pin = 5/0.85 = 5.882353 W; battery current = 5.882353/3.7 = 1.589825 A; runtime = 37 x 0.85/5 = 6.29 h.
   const rt = calculateBatteryRuntime({ capacityMah: 10000, batteryVoltageV: 3.7, voutV: 5, loadCurrentMa: 1000, efficiencyPercent: 85 });
