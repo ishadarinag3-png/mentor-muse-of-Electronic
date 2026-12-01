@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "node scripts/decode-photos.mjs && tsx scripts/generate-sitemap.ts && tsx scripts/generate-notes-pdf.ts && vite build && node scripts/compress-dist.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs",
+    "build": "node scripts/decode-photos.mjs && node scripts/decode-icons.mjs && tsx scripts/generate-sitemap.ts && tsx scripts/generate-notes-pdf.ts && vite build && node scripts/compress-dist.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs",
     "generate:sitemap": "tsx scripts/generate-sitemap.ts",
     "generate:notes": "tsx scripts/generate-notes-pdf.ts",
     "preview": "vite preview",

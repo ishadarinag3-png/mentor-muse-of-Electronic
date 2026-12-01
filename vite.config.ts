@@ -81,7 +81,7 @@ export default defineConfig({
       manifest: {
         id: '/',
         name: 'Electronics Engineering Mentor',
-        short_name: 'EE Mentor',
+        short_name: 'Electronics Mentor',
         description:
           'An AI-powered Electronics Engineering Mentor for learning, circuit analysis, practical lab tools, troubleshooting, and hardware design.',
         theme_color: '#020617', // slate-950
@@ -93,27 +93,21 @@ export default defineConfig({
         scope: '/',
         icons: [
           {
-            src: '/icon.svg',
+            src: '/icon-192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon.svg',
+            src: '/icon-512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any',
-          },
-          {
-            src: '/icon.svg',
+            src: '/icon-maskable-512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'maskable',
           },
         ],
