@@ -50,6 +50,15 @@
  *      configured (MIGRATION_TEST_SQL_HOST unset), so the default gate
  *      stays green on machines without Postgres. Appended at the end,
  *      all existing suites untouched.)
+ *  16. calculator dimensions scripts/runCalculatorDimensionTests.ts
+ *      (REM-006/REM-017, 2026-12-01: the calculator engine's
+ *      dimensional validation is real — an exhaustive dispatch sweep
+ *      proves every formula accepts correct-dimension inputs with an
+ *      earned valid: true and rejects any single wrong-dimension
+ *      unit — and both unit parsers throw on unknown units instead
+ *      of silently normalising to ×1, with table-driven proof that
+ *      every legitimate unit converts identically. Appended at the
+ *      end, all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -80,6 +89,7 @@ const suites = [
   { name: 'certificate core (T3)', cmd: tsx, args: ['scripts/runCertificateCoreTests.ts'] },
   { name: 'book uploads security (REM-002/003/004)', cmd: tsx, args: ['scripts/runBookUploadSecurityTests.ts'] },
   { name: 'db migrations (REM-011, self-skips without a test Postgres)', cmd: tsx, args: ['scripts/runDbMigrationTests.ts'] },
+  { name: 'calculator dimensions (REM-006/REM-017)', cmd: tsx, args: ['scripts/runCalculatorDimensionTests.ts'] },
 ];
 
 const results = [];
