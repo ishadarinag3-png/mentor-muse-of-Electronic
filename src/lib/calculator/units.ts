@@ -117,7 +117,18 @@ export const UNIT_DIMENSIONS: Record<Unit, Dimension> = {
 };
 
 export function normalize(value: number, unit: Unit): number {
-  const factor = UNIT_FACTORS[unit] ?? 1;
+  // REM-006 / REM-017 (2026-12-01): an unrecognised unit used to fall
+  // back to a ×1 factor (`?? 1`), so a typo'd or unsupported unit
+  // silently corrupted every downstream number. Unknown units are
+  // now a hard error. Every key of UNIT_FACTORS (the parser's whole
+  // legitimate vocabulary) converts with exactly the same factor as
+  // before — only the unknown case changed.
+  const factor = UNIT_FACTORS[unit];
+  if (factor === undefined) {
+    throw new Error(
+      `Unknown unit '${unit}': no SI conversion factor is defined for it, so the value cannot be normalised safely.`
+    );
+  }
   return value * factor;
 }
 

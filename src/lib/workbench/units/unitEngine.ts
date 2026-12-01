@@ -50,6 +50,16 @@ export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Rec
       'Ω': 1,
       'ohm': 1,
       'Ohm': 1,
+      // REM-006 / REM-017 (2026-12-01): 'R'/'r' are the long-standing
+      // electronics shorthand for ohms (see parseEngineeringValue's
+      // R-notation branch and the prefix parser's R special case),
+      // but they were never real aliases — '10R' only "worked"
+      // through the old silent ×1 fall-through, in whatever dimension
+      // the caller happened to request. They are now genuine aliases
+      // with their true factor (1), so the numbers are unchanged and
+      // the dimension is honestly RESISTANCE.
+      'R': 1,
+      'r': 1,
       'kΩ': 1e3,
       'kOhm': 1e3,
       'MΩ': 1e6,
@@ -214,7 +224,16 @@ export const DIMENSION_UNITS: Record<UnitDimension, { base: string; aliases: Rec
 export function toSIValue(value: number, unit: string, dimension: UnitDimension): number {
   if (isNaN(value)) return NaN;
   const dim = DIMENSION_UNITS[dimension];
-  if (!dim) return value;
+  // REM-006 / REM-017 (2026-12-01): the two identity fall-throughs
+  // below (unknown dimension, and unknown unit after alias + prefix
+  // parsing) used to return the raw value — a silent ×1 that also
+  // accepted a unit from the WRONG dimension (e.g. 'kV' read as
+  // resistance). Both are now hard errors. Every alias and every
+  // prefix construction that resolved before resolves to exactly
+  // the same SI value as before; only the unknown case changed.
+  if (!dim) {
+    throw new Error(`Unknown dimension '${dimension}': no unit table is defined for it, so the value cannot be converted safely.`);
+  }
 
   const mult = dim.aliases[unit];
   if (mult !== undefined) {
@@ -232,7 +251,9 @@ export function toSIValue(value: number, unit: string, dimension: UnitDimension)
     }
   }
 
-  return value;
+  throw new Error(
+    `Unknown unit '${unit}' for dimension ${dimension}: the unit is not recognised as a ${dimension} unit, so the value cannot be converted safely.`
+  );
 }
 
 /**
@@ -407,7 +428,16 @@ export function parseQuantityString(
       const rest = unitPart.slice(p.length);
       for (const [dimKey, dimData] of Object.entries(DIMENSION_UNITS)) {
         const dim = dimKey as UnitDimension;
-        if (rest === dimData.base || dimData.aliases[rest] !== undefined || rest === 'R' || rest === 'r' || rest === 'ohm' || rest === 'Ohm') {
+        // REM-006 / REM-017 (2026-12-01): the bare R/r/ohm/Ohm
+        // special cases used to match the FIRST dimension scanned
+        // (VOLTAGE), so '10kR' was labelled a voltage. They are
+        // resistance spellings, so they now match only the Ω-based
+        // dimensions. The numeric result is unchanged (× prefix × 1);
+        // only the dimension label is corrected.
+        const isResistanceSpelling =
+          (dim === 'RESISTANCE' || dim === 'IMPEDANCE') &&
+          (rest === 'R' || rest === 'r' || rest === 'ohm' || rest === 'Ohm');
+        if (rest === dimData.base || dimData.aliases[rest] !== undefined || isResistanceSpelling) {
           const baseMult = dimData.aliases[rest] || 1;
           const siVal = rawValue * factor * baseMult;
           return {
@@ -421,22 +451,17 @@ export function parseQuantityString(
     }
   }
 
-  // Default fallback if dimension is known
-  if (defaultDimension) {
-    const siVal = toSIValue(rawValue, unitPart, defaultDimension);
-    return {
-      valueSI: siVal,
-      unit: unitPart,
-      rawValue,
-      dimension: defaultDimension
-    };
-  }
-
-  return {
-    valueSI: rawValue,
-    unit: unitPart,
-    rawValue,
-    dimension: undefined
-  };
+  // REM-006 / REM-017 (2026-12-01): the unit matched no alias, base
+  // or prefix construction in any dimension. The old code fell back
+  // to returning the raw value (a silent ×1), stamped with the
+  // caller's requested dimension when one was given — so '10 zork'
+  // was accepted "as" a resistance. (Any unit toSIValue could have
+  // resolved for the requested dimension is already resolved by the
+  // scans above, so nothing legitimate reaches this point.) Unknown
+  // units are now a hard error, matching this function's existing
+  // throw-on-unparseable idiom.
+  throw new Error(
+    `Unknown unit '${unitPart}' in quantity "${input}": the unit is not recognised, so the value cannot be converted safely.`
+  );
 }
 
