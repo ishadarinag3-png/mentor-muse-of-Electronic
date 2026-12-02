@@ -21,6 +21,14 @@
 //    the last note is the workbench validation's numericalResidual (the
 //    max of its matrix/KCL/KVL residuals) — the canonical engine does not
 //    expose separate KCL and KVL residuals.
+//  - REM-008 (2026-12-02): the engine's safetyNotices are forwarded
+//    verbatim in the new `safetyNotices` field, any engine status
+//    notes beyond its four standard summary lines (unsupported
+//    components, AC-source, conditioning) are appended to statusNotes,
+//    and validation gains `complete` (REM-021) — false whenever an
+//    element was excluded from the solve. Before this, the adapter
+//    dropped every warning: an unmodelled device vanished silently
+//    and validation reported full success for a partial solve.
 //  - One deliberate, documented difference: a singular circuit matrix now
 //    throws the canonical engine's SINGULAR_MATRIX error instead of
 //    returning NaN node voltages (the old code never checked the detailed
@@ -138,6 +146,32 @@ export function solveMNA_DC(circuit: Circuit): CircuitAnalysisResult {
   const totalPowerGenerated = res.validation.powerGenerated;
   const totalPowerDissipated = res.validation.powerDissipated;
 
+  // REM-008: forward the engine's warnings instead of dropping them.
+  // The engine's first four status notes are its standard summary
+  // (solve size, KCL, KVL, power balance) — already represented by
+  // the engineering-format notes below — so only the conditional
+  // notes that follow them (unsupported components, AC sources
+  // analysed as DC, ill-conditioning) are appended; nothing the
+  // engine reports is lost, and a clean circuit's notes are
+  // unchanged. The component names inside the forwarded notices and
+  // notes are the engineering component ids, because the workbench
+  // components above carry name = id.
+  const ENGINE_SUMMARY_NOTE_PREFIXES = [
+    'MNA solved',
+    'KCL Conservation:',
+    'KVL Loop Consistency:',
+    'Power Balance:'
+  ];
+  const extraEngineNotes = res.statusNotes.filter(
+    note => !ENGINE_SUMMARY_NOTE_PREFIXES.some(prefix => note.startsWith(prefix))
+  );
+
+  // REM-021: the solve is complete only if every element was
+  // modelled. Forward the engine's flag, and fail closed if an
+  // unsupported-component notice is present regardless.
+  const hasUnsupported = res.safetyNotices.some(n => n.hazard === 'UNSUPPORTED_COMPONENT_TYPE');
+  const complete = (res.validation.complete ?? true) && !hasUnsupported;
+
   return {
     mode: 'DC',
     solverType: 'NUMERICAL',
@@ -148,13 +182,16 @@ export function solveMNA_DC(circuit: Circuit): CircuitAnalysisResult {
       `Numerical DC MNA Solver Completed.`,
       `Power Generated: ${(totalPowerGenerated * 1000).toFixed(2)} mW`,
       `Power Dissipated: ${(totalPowerDissipated * 1000).toFixed(2)} mW`,
-      `Max KCL/KVL Residual: ${(res.validation.numericalResidual ?? 0).toExponential(2)} A/V`
+      `Max KCL/KVL Residual: ${(res.validation.numericalResidual ?? 0).toExponential(2)} A/V`,
+      ...extraEngineNotes
     ],
+    safetyNotices: res.safetyNotices,
     validation: {
       kclValid: res.validation.kclValid,
       kvlValid: res.validation.kvlValid,
       powerBalanced: res.validation.powerBalanced,
-      powerError: res.validation.powerError
+      powerError: res.validation.powerError,
+      complete
     }
   };
 }

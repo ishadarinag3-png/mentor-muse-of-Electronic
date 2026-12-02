@@ -162,6 +162,13 @@ export interface WorkbenchAnalysisResult {
     powerDissipated: number;
     powerError: number;
     numericalResidual?: number;
+    // REM-021: false when part of the circuit was excluded from the
+    // solve (e.g. component types the DC MNA solver does not stamp),
+    // so an all-true kcl/kvl/power result cannot be read as "the
+    // whole circuit was solved". Set by solveCircuitMNA; the
+    // analytical solvers model their entire input by construction
+    // and leave it undefined.
+    complete?: boolean;
   };
   engineeringInterpretation: string;
 }
