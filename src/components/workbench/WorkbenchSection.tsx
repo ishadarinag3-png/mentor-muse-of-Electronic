@@ -407,6 +407,16 @@ Please explain the physical mechanisms and engineering design takeaways without 
               <span className={`text-xs font-mono px-2 py-0.5 rounded border ${solution.validation?.powerBalanced ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}`}>
                 PWR: {solution.validation?.powerBalanced ? 'BALANCED' : 'DIFF'}
               </span>
+              {/* REM-021: shown only when part of the circuit was excluded
+                  from the solve — the KCL/PWR badges above describe just
+                  the modelled subset. The excluded parts are named in the
+                  safety notices on the Telemetry tab. Clean solves render
+                  exactly as before (no badge). */}
+              {solution.validation?.complete === false && (
+                <span className="text-xs font-mono px-2 py-0.5 rounded border bg-amber-500/10 text-amber-300 border-amber-500/30">
+                  MODEL: PARTIAL
+                </span>
+              )}
             </div>
           </div>
 

@@ -59,6 +59,14 @@
  *      of silently normalising to ×1, with table-driven proof that
  *      every legitimate unit converts identically. Appended at the
  *      end, all existing suites untouched.)
+ *  17. adapter warnings scripts/runAdapterWarningTests.ts
+ *      (REM-008/REM-021, 2026-12-02: the engineering adapter now
+ *      forwards the MNA solver's safetyNotices and conditional
+ *      status notes instead of dropping them, and both the engine
+ *      and the adapter report validation.complete — false whenever
+ *      an element was excluded from the solve — with clean-circuit
+ *      results pinned byte-identical to the pre-fix baselines.
+ *      Appended at the end, all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -90,6 +98,7 @@ const suites = [
   { name: 'book uploads security (REM-002/003/004)', cmd: tsx, args: ['scripts/runBookUploadSecurityTests.ts'] },
   { name: 'db migrations (REM-011, self-skips without a test Postgres)', cmd: tsx, args: ['scripts/runDbMigrationTests.ts'] },
   { name: 'calculator dimensions (REM-006/REM-017)', cmd: tsx, args: ['scripts/runCalculatorDimensionTests.ts'] },
+  { name: 'adapter warnings (REM-008/REM-021)', cmd: tsx, args: ['scripts/runAdapterWarningTests.ts'] },
 ];
 
 const results = [];

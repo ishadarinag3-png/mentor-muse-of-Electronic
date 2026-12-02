@@ -453,7 +453,12 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
       powerGenerated: totalPowerGenerated,
       powerDissipated: totalPowerDissipated,
       powerError,
-      numericalResidual: Math.max(solveRes.residualNorm, maxKclResidual, maxKvlResidual)
+      numericalResidual: Math.max(solveRes.residualNorm, maxKclResidual, maxKvlResidual),
+      // REM-021: the KCL/KVL/power checks above are computed solely
+      // from the stamped subset. When unsupported components were
+      // excluded (C3-31(e) collects them), the solve is NOT complete
+      // and must not be read as "the whole circuit was solved".
+      complete: unsupportedComponents.length === 0
     },
     engineeringInterpretation: `Circuit reached steady-state DC equilibrium across ${numNodes + 1} nodes with total system power transfer of ${formatEngineeringSI(totalPowerDissipated, 'W')}.`
   };
