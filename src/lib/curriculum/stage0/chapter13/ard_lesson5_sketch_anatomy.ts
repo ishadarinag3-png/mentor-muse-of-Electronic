@@ -227,7 +227,7 @@ export const LESSON_ARD_5_SKETCH_ANATOMY: ArduinoLesson = {
       question: 'A red LED (Vf ≈ 2.0 V) is wired from a 5 V pin through a 220 Ω resistor to GND. What current flows, and is it within the Uno\'s per-pin guidance?',
       options: [
         'About 22.7 mA — just over the guidance, risky.',
-        'About 13.6 mA — within the 20 mA guidance. ✓',
+        'About 13.6 mA — within the 20 mA guidance.',
         'About 5 mA — too dim to see.',
         'About 2.0 mA — the LED voltage becomes the current.',
       ],
