@@ -1,12 +1,13 @@
 // src/lib/workbench/persistence/workbenchStore.ts
 import { WorkbenchSaveState } from '../types';
 import { safeSetItem } from '../../safeStorage';
+import { scopedStorageKey } from '../../userStorage';
 
 const STORAGE_KEY = 'eem_workbench_saved_circuits_v1';
 
 export function getSavedWorkbenchCircuits(): WorkbenchSaveState[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(scopedStorageKey(STORAGE_KEY));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -33,12 +34,12 @@ export function saveWorkbenchCircuit(presetId: string, presetName: string, compo
   const updated = [newState, ...existing.filter(item => item.id !== newState.id)].slice(0, 20); // Keep last 20
   // FA-029: guarded write — a quota/blocked-storage failure can no longer
   // throw into the click handler; it surfaces via the safe-storage notice.
-  safeSetItem(STORAGE_KEY, JSON.stringify(updated));
+  safeSetItem(scopedStorageKey(STORAGE_KEY), JSON.stringify(updated));
   return newState;
 }
 
 export function deleteSavedWorkbenchCircuit(id: string): void {
   const existing = getSavedWorkbenchCircuits();
   const filtered = existing.filter(item => item.id !== id);
-  safeSetItem(STORAGE_KEY, JSON.stringify(filtered));
+  safeSetItem(scopedStorageKey(STORAGE_KEY), JSON.stringify(filtered));
 }

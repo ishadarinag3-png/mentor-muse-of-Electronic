@@ -15,6 +15,7 @@ import {
   Calculator as CalcIcon
 } from 'lucide-react';
 import { queryMentorAI, AskAIMessage } from '../../lib/ai/aiClient';
+import { scopedStorageKey } from '../../lib/userStorage';
 import { MathTextRenderer } from '../common/MathRenderer';
 
 interface MentorSectionProps {
@@ -48,7 +49,7 @@ How can I assist your engineering work today?`
 function loadMentorMessages(): AskAIMessage[] {
   try {
     if (typeof window === 'undefined') return [WELCOME_MESSAGE];
-    const raw = sessionStorage.getItem(MENTOR_MESSAGES_KEY);
+    const raw = sessionStorage.getItem(scopedStorageKey(MENTOR_MESSAGES_KEY));
     if (!raw) return [WELCOME_MESSAGE];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [WELCOME_MESSAGE];
@@ -78,7 +79,7 @@ export const MentorSection: React.FC<MentorSectionProps> = ({
   // FA-011b: persist every change for the rest of the browser session.
   useEffect(() => {
     try {
-      sessionStorage.setItem(MENTOR_MESSAGES_KEY, JSON.stringify(messages));
+      sessionStorage.setItem(scopedStorageKey(MENTOR_MESSAGES_KEY), JSON.stringify(messages));
     } catch {
       // sessionStorage full/blocked — the chat keeps working in memory
     }

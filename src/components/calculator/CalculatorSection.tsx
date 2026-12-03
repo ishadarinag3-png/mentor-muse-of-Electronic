@@ -17,6 +17,7 @@ import { registry } from '../../lib/calculator/engine';
 import { CalculationInput, CalculationEngineResult, FormulaCategory, Unit } from '../../lib/calculator/types';
 import { MathRenderer, MathTextRenderer, MathEngineMode, getPreferredMathEngine, setPreferredMathEngine } from '../common/MathRenderer';
 import { safeSetItem } from '../../lib/safeStorage';
+import { scopedStorageKey } from '../../lib/userStorage';
 
 // FA-011c: calculator inputs persist per formula in localStorage (same
 // draft pattern as the lesson reader), so a refresh or tab switch does
@@ -60,7 +61,7 @@ function loadCalculatorDraft(): CalculatorDraft {
   const empty: CalculatorDraft = { formulaId: 'ohms_law_v', sigFigs: 4, inputsByFormula: {} };
   try {
     if (typeof window === 'undefined') return empty;
-    const raw = localStorage.getItem(CALCULATOR_DRAFT_KEY);
+    const raw = localStorage.getItem(scopedStorageKey(CALCULATOR_DRAFT_KEY));
     if (!raw) return empty;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return empty;
@@ -196,7 +197,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
         [selectedFormulaId]: inputValues
       }
     };
-    safeSetItem(CALCULATOR_DRAFT_KEY, JSON.stringify(draftRef.current));
+    safeSetItem(scopedStorageKey(CALCULATOR_DRAFT_KEY), JSON.stringify(draftRef.current));
   }, [inputValues, selectedFormulaId, sigFigs]);
 
   // Recalculate automatically when inputs change.

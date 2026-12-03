@@ -1,6 +1,59 @@
 import { db } from './index.ts';
 import { users, documents, userStudyState } from './schema.ts';
 import { eq } from 'drizzle-orm';
+import {
+  mergeStudyState,
+  sanitizeStudyStateData,
+  sanitizeStudyStateMeta,
+  type StudyStateData,
+  type StudyStateMeta,
+} from '../lib/studyState/mergeStudyState.ts';
+
+// ---------------------------------------------------------------------------
+// Study-state row parsing (REM-027 / Fix 9): the JSON columns are untrusted
+// on read exactly as they are on write — every parse goes through the
+// shared sanitizers in mergeStudyState.ts, so a corrupt or legacy blob
+// degrades to salvageable entries instead of throwing.
+// ---------------------------------------------------------------------------
+
+type StudyStateRow = typeof userStudyState.$inferSelect;
+
+function parseJsonColumn(raw: string | null | undefined, fallback: string): unknown {
+  try {
+    return JSON.parse(raw || fallback);
+  } catch {
+    try {
+      return JSON.parse(fallback);
+    } catch {
+      return null;
+    }
+  }
+}
+
+export function parseStudyStateDataFromRow(row: StudyStateRow): StudyStateData {
+  return sanitizeStudyStateData({
+    completedLessons: parseJsonColumn(row.completedLessonsJson, '[]'),
+    bookmarks: parseJsonColumn(row.bookmarksJson, '{}'),
+    lastReadPages: parseJsonColumn(row.lastReadPagesJson, '{}'),
+    notes: parseJsonColumn(row.notesJson, '{}'),
+  });
+}
+
+export function parseStudyStateMetaFromRow(row: StudyStateRow): StudyStateMeta {
+  return sanitizeStudyStateMeta(parseJsonColumn((row as { metaJson?: string }).metaJson, '{}'));
+}
+
+export function parseStudyStateRow(row: StudyStateRow): {
+  data: StudyStateData;
+  meta: StudyStateMeta;
+  updatedAt: StudyStateRow['updatedAt'];
+} {
+  return {
+    data: parseStudyStateDataFromRow(row),
+    meta: parseStudyStateMetaFromRow(row),
+    updatedAt: row.updatedAt,
+  };
+}
 
 export async function getOrCreateUser(uid: string, email: string, displayName?: string | null) {
   try {
@@ -42,6 +95,17 @@ export async function getUserStudyStateByUid(uid: string) {
   }
 }
 
+export async function getUserStudyStateSnapshotByUid(uid: string) {
+  try {
+    const row = await getUserStudyStateByUid(uid);
+    if (!row) return null;
+    return parseStudyStateRow(row);
+  } catch (error) {
+    console.error('Database query failed in getUserStudyStateSnapshotByUid:', error);
+    throw new Error('Failed to load user study state snapshot.', { cause: error });
+  }
+}
+
 export async function saveUserStudyState(params: {
   uid: string;
   email: string;
@@ -50,29 +114,64 @@ export async function saveUserStudyState(params: {
   bookmarks: Record<string, number[]>;
   lastReadPages: Record<string, number>;
   notes: Record<string, any[]>;
+  meta?: unknown;
+  replace?: boolean;
 }) {
   try {
     const userRecord = await getOrCreateUser(params.uid, params.email, params.displayName);
+
+    // REM-027: incoming state is sanitized before it is stored or merged —
+    // the client is never trusted to send well-shaped blobs.
+    const incomingData = sanitizeStudyStateData({
+      completedLessons: params.completedLessons || [],
+      bookmarks: params.bookmarks || {},
+      lastReadPages: params.lastReadPages || {},
+      notes: params.notes || {},
+    });
+    const incomingMeta = sanitizeStudyStateMeta(params.meta);
+
+    let dataToPersist = incomingData;
+    let metaToPersist = incomingMeta;
+
+    if (!params.replace) {
+      // REM-027: default save MERGES with the stored row instead of the
+      // old blind whole-blob overwrite, so a stale device can no longer
+      // erase newer progress from another device. Incoming is side `a`
+      // and stored is side `b`, so the stored row wins exact note-content
+      // ties (mergeStudyState's documented tie-break).
+      const existing = await getUserStudyStateByUid(params.uid);
+      if (existing) {
+        const merged = mergeStudyState(
+          { data: incomingData, meta: incomingMeta },
+          {
+            data: parseStudyStateDataFromRow(existing),
+            meta: parseStudyStateMetaFromRow(existing),
+          },
+        );
+        dataToPersist = merged.data;
+        metaToPersist = merged.meta;
+      }
+    }
+
+    const values = {
+      completedLessonsJson: JSON.stringify(dataToPersist.completedLessons),
+      bookmarksJson: JSON.stringify(dataToPersist.bookmarks),
+      lastReadPagesJson: JSON.stringify(dataToPersist.lastReadPages),
+      notesJson: JSON.stringify(dataToPersist.notes),
+      metaJson: JSON.stringify(metaToPersist),
+      updatedAt: new Date(),
+    };
+
     const result = await db
       .insert(userStudyState)
       .values({
         userId: userRecord.id,
         uid: params.uid,
-        completedLessonsJson: JSON.stringify(params.completedLessons || []),
-        bookmarksJson: JSON.stringify(params.bookmarks || {}),
-        lastReadPagesJson: JSON.stringify(params.lastReadPages || {}),
-        notesJson: JSON.stringify(params.notes || {}),
-        updatedAt: new Date(),
+        ...values,
       })
       .onConflictDoUpdate({
         target: userStudyState.uid,
-        set: {
-          completedLessonsJson: JSON.stringify(params.completedLessons || []),
-          bookmarksJson: JSON.stringify(params.bookmarks || {}),
-          lastReadPagesJson: JSON.stringify(params.lastReadPages || {}),
-          notesJson: JSON.stringify(params.notes || {}),
-          updatedAt: new Date(),
-        },
+        set: values,
       })
       .returning();
 

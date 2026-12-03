@@ -37,6 +37,7 @@ import {
   setThemePreference
 } from '../../lib/themeService';
 import { safeGetItem } from '../../lib/safeStorage';
+import { scopedStorageKey } from '../../lib/userStorage';
 
 interface SidePanelProps {
   isOpen: boolean;
@@ -182,7 +183,10 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   // drawer open so ticks reflect lessons completed since the last open.
   const readComponentCompleted = (): string[] => {
     try {
-      const raw = safeGetItem(COMPONENT_COMPLETED_STORAGE_KEY);
+      // REM-024: resolve through the active per-user scope at read time —
+      // guests read the legacy key unchanged; a signed-in learner's ticks
+      // come from their own namespaced store, not the device guest store.
+      const raw = safeGetItem(scopedStorageKey(COMPONENT_COMPLETED_STORAGE_KEY));
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed)
         ? parsed.filter((x): x is string => typeof x === 'string')

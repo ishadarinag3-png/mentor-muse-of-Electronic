@@ -1,5 +1,6 @@
 import { ConceptMasteryLevel, ConceptMasteryRecord } from './types';
 import { safeSetItem } from '../safeStorage';
+import { scopedStorageKey, USER_SCOPE_CHANGED_EVENT } from '../userStorage';
 
 export type { ConceptMasteryLevel, ConceptMasteryRecord };
 
@@ -8,12 +9,28 @@ const STORAGE_KEY = 'eem_concept_mastery_v1';
 // In-memory cache synced with localStorage
 let inMemoryCache: Record<string, ConceptMasteryRecord> | null = null;
 
+// FIX 9 (REM-024): reads/writes resolve the per-user scoped key at
+// access time. When the scope changes, the in-memory cache is dropped
+// so the next read reloads from the newly active user's key (guests
+// keep reading the legacy base key, unchanged).
+export function reloadConceptMasteryFromStorage(): void {
+  inMemoryCache = null;
+}
+
+if (typeof window !== 'undefined') {
+  try {
+    window.addEventListener(USER_SCOPE_CHANGED_EVENT, reloadConceptMasteryFromStorage);
+  } catch {
+    // listener registration must never break module load
+  }
+}
+
 function loadFromStorage(): Record<string, ConceptMasteryRecord> {
   if (inMemoryCache) return inMemoryCache;
   if (typeof window === 'undefined') return {};
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(scopedStorageKey(STORAGE_KEY));
     if (!raw) {
       inMemoryCache = {};
       return inMemoryCache;
@@ -31,7 +48,7 @@ function persistToStorage(): void {
   if (typeof window === 'undefined' || !inMemoryCache) return;
   // FA-029: failures surface via the shared safe-storage notice, not a
   // silent console.warn.
-  safeSetItem(STORAGE_KEY, JSON.stringify(inMemoryCache));
+  safeSetItem(scopedStorageKey(STORAGE_KEY), JSON.stringify(inMemoryCache));
 }
 
 function transientDefault(conceptId: string, conceptName?: string): ConceptMasteryRecord {
@@ -196,7 +213,7 @@ export function resetAllConceptMastery(): void {
   inMemoryCache = {};
   if (typeof window !== 'undefined') {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(scopedStorageKey(STORAGE_KEY));
     } catch (e) {
       console.warn('Failed to clear storage:', e);
     }

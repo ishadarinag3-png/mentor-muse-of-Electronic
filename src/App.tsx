@@ -92,6 +92,25 @@ const TRACKER_STORAGE_KEYS = [
   'elec_daily_goal_target_lessons'
 ] as const;
 import { safeSetItem, safeRemoveItem, STORAGE_FAILURE_EVENT } from './lib/safeStorage';
+import {
+  STUDY_META_KEY,
+  adoptLegacyLearningState,
+  scopedStorageKey,
+  setActiveStorageUid
+} from './lib/userStorage';
+import {
+  emptyStudyStateMeta,
+  mergeStudyState,
+  diffStudyStateMeta,
+  sanitizeStudyStateMeta,
+  type StudyStateData,
+  type StudyStateMeta
+} from './lib/studyState/mergeStudyState';
+import {
+  fetchStudyStateSnapshot,
+  pushStudyStateSnapshot,
+  type StudyStateSnapshot
+} from './lib/studyState/studyStateSync';
 import { getDisplayPreferences, applyDisplayPreferencesToDOM } from './lib/themeService';
 
 // FA-058: map Firebase Auth error codes to short, human reasons for the
@@ -151,10 +170,14 @@ const parseStoredJson = (key: string): unknown => {
   }
 };
 
-const loadCompletedLessonIds = (): string[] => {
+// REM-024 / FIX 9: the four loaders take the storage key to read, so the
+// same shape validation serves the guest (legacy) keys and each
+// signed-in user's scoped keys. The defaults are the legacy literals,
+// so module-init / guest behaviour is byte-identical to before.
+const loadCompletedLessonIds = (key: string = 'elec_completed_lessons'): string[] => {
   let saved: string | null = null;
   try {
-    saved = localStorage.getItem('elec_completed_lessons');
+    saved = localStorage.getItem(key);
   } catch {
     return [];
   }
@@ -172,8 +195,8 @@ const loadCompletedLessonIds = (): string[] => {
   }
 };
 
-const loadBookBookmarks = (): Record<string, number[]> => {
-  const parsed = parseStoredJson('elec_book_bookmarks');
+const loadBookBookmarks = (key: string = 'elec_book_bookmarks'): Record<string, number[]> => {
+  const parsed = parseStoredJson(key);
   if (!isPlainRecord(parsed)) return {};
   const out: Record<string, number[]> = {};
   for (const [bookId, pages] of Object.entries(parsed)) {
@@ -186,8 +209,8 @@ const loadBookBookmarks = (): Record<string, number[]> => {
   return out;
 };
 
-const loadLastReadPages = (): Record<string, number> => {
-  const parsed = parseStoredJson('elec_last_read_pages');
+const loadLastReadPages = (key: string = 'elec_last_read_pages'): Record<string, number> => {
+  const parsed = parseStoredJson(key);
   if (!isPlainRecord(parsed)) return {};
   const out: Record<string, number> = {};
   for (const [bookId, page] of Object.entries(parsed)) {
@@ -196,8 +219,8 @@ const loadLastReadPages = (): Record<string, number> => {
   return out;
 };
 
-const loadBookNotes = (): Record<string, BookNote[]> => {
-  const parsed = parseStoredJson('elec_book_notes');
+const loadBookNotes = (key: string = 'elec_book_notes'): Record<string, BookNote[]> => {
+  const parsed = parseStoredJson(key);
   if (!isPlainRecord(parsed)) return {};
   const out: Record<string, BookNote[]> = {};
   for (const [bookId, notes] of Object.entries(parsed)) {
@@ -209,6 +232,16 @@ const loadBookNotes = (): Record<string, BookNote[]> => {
     }
   }
   return out;
+};
+
+// FIX 9: the sync metadata (per-key change timestamps for the merge)
+// is stored per scope under the scoped STUDY_META_KEY. Anything absent
+// or corrupt recovers to an empty meta — sync then treats every local
+// key as never-changed, which merges conservatively (union / local
+// presence) instead of crashing.
+const loadStudyStateMeta = (uid: string | null): StudyStateMeta => {
+  const parsed = parseStoredJson(scopedStorageKey(STUDY_META_KEY, uid));
+  return parsed === undefined ? emptyStudyStateMeta() : sanitizeStudyStateMeta(parsed);
 };
 
 // ---------------------------------------------------------------------------
@@ -663,25 +696,227 @@ export const App: React.FC = () => {
 
   const [notes, setNotes] = useState<Record<string, BookNote[]>>(loadBookNotes);
 
+  // FIX 9 (REM-013/REM-024): per-user storage scope + study-state sync.
+  // scopeUidRef mirrors currentUser?.uid for the save effects below:
+  // they resolve the scoped key from the ref AT WRITE TIME, so a write
+  // always lands in the scope that is active when it runs. The initial
+  // scope is guest (null), so a never-signed-in session reads and
+  // writes the legacy keys exactly as before — no fetch calls, same
+  // keys, same values.
+  const scopeUidRef = useRef<string | null>(null);
+  const studyMetaRef = useRef<StudyStateMeta>(emptyStudyStateMeta());
+  const prevStudyDataRef = useRef<StudyStateData | null>(null);
+  const studyDataRef = useRef<StudyStateData>({
+    completedLessons: completedLessonIds,
+    bookmarks,
+    lastReadPages,
+    notes
+  });
+  studyDataRef.current = {
+    completedLessons: completedLessonIds,
+    bookmarks,
+    lastReadPages,
+    notes
+  };
+  const syncReadyRef = useRef(false);
+  const syncWarnedRef = useRef(false);
+  const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const persistStudyMeta = useCallback(() => {
+    safeSetItem(
+      scopedStorageKey(STUDY_META_KEY, scopeUidRef.current),
+      JSON.stringify(studyMetaRef.current)
+    );
+  }, []);
+
+  const warnSyncOnce = useCallback((err: unknown) => {
+    if (syncWarnedRef.current) return;
+    syncWarnedRef.current = true;
+    console.warn(
+      '[studyStateSync] Server sync unavailable; keeping local study state only.',
+      err
+    );
+  }, []);
+
+  // Apply an authoritative/merged snapshot: the prev-data ref is set
+  // BEFORE the state setters, so the change-driven push effect sees the
+  // applied data as its baseline and does not echo it back to the
+  // server. The four save effects persist it to the scoped keys.
+  const applyStudySnapshot = useCallback(
+    (snapshot: StudyStateSnapshot) => {
+      prevStudyDataRef.current = snapshot.data;
+      studyMetaRef.current = snapshot.meta;
+      persistStudyMeta();
+      setCompletedLessonIds(snapshot.data.completedLessons);
+      setBookmarks(snapshot.data.bookmarks);
+      setLastReadPages(snapshot.data.lastReadPages);
+      setNotes(snapshot.data.notes);
+    },
+    [persistStudyMeta]
+  );
+
   // Save changes to LocalStorage. FA-029: all four effects write through
   // the shared safe-storage helper — a throwing setItem (quota/blocked)
   // can no longer crash the effect; the failure surfaces once via the
-  // storage notice banner instead.
+  // storage notice banner instead. FIX 9: the key is the CURRENT
+  // scope's key — the legacy literal for guests, `__u_<uid>`-scoped
+  // when signed in.
   useEffect(() => {
-    safeSetItem('elec_completed_lessons', JSON.stringify(completedLessonIds));
+    safeSetItem(scopedStorageKey('elec_completed_lessons', scopeUidRef.current), JSON.stringify(completedLessonIds));
   }, [completedLessonIds]);
 
   useEffect(() => {
-    safeSetItem('elec_book_bookmarks', JSON.stringify(bookmarks));
+    safeSetItem(scopedStorageKey('elec_book_bookmarks', scopeUidRef.current), JSON.stringify(bookmarks));
   }, [bookmarks]);
 
   useEffect(() => {
-    safeSetItem('elec_last_read_pages', JSON.stringify(lastReadPages));
+    safeSetItem(scopedStorageKey('elec_last_read_pages', scopeUidRef.current), JSON.stringify(lastReadPages));
   }, [lastReadPages]);
 
   useEffect(() => {
-    safeSetItem('elec_book_notes', JSON.stringify(notes));
+    safeSetItem(scopedStorageKey('elec_book_notes', scopeUidRef.current), JSON.stringify(notes));
   }, [notes]);
+
+  // FIX 9: scope transitions. Runs when the signed-in user changes:
+  //  - sign-in: adopt the legacy guest state into this user's scope
+  //    (first signed-in user only — see adoptLegacyLearningState),
+  //    load the four datasets + meta from the scoped keys, then
+  //    converge with the server (fetch -> merge -> apply -> push ->
+  //    apply the authoritative result). Any failure is fail-soft:
+  //    local scoped state is kept, sync is marked ready anyway, and a
+  //    single console.warn is emitted per sign-in. Nothing blocks or
+  //    errors the UI. (Until a database is configured — REM-005 — the
+  //    production route answers 500; that is expected and harmless.)
+  //  - sign-out: reload the four datasets from the LEGACY keys, so the
+  //    guest state is exactly what it was before sign-in.
+  // The initial guest mount (null -> null) returns immediately.
+  useEffect(() => {
+    const uid = currentUser?.uid ?? null;
+    if (uid === scopeUidRef.current) return;
+    if (pushTimerRef.current) {
+      clearTimeout(pushTimerRef.current);
+      pushTimerRef.current = null;
+    }
+    syncReadyRef.current = false;
+
+    if (!uid) {
+      // Sign-out: back to the guest scope.
+      scopeUidRef.current = null;
+      setActiveStorageUid(null);
+      const guestData: StudyStateData = {
+        completedLessons: loadCompletedLessonIds(),
+        bookmarks: loadBookBookmarks(),
+        lastReadPages: loadLastReadPages(),
+        notes: loadBookNotes()
+      };
+      prevStudyDataRef.current = guestData;
+      studyMetaRef.current = loadStudyStateMeta(null);
+      setCompletedLessonIds(guestData.completedLessons);
+      setBookmarks(guestData.bookmarks);
+      setLastReadPages(guestData.lastReadPages);
+      setNotes(guestData.notes);
+      return;
+    }
+
+    // Sign-in. Adoption runs BEFORE setActiveStorageUid dispatches
+    // 'ee-user-scope-changed', so listeners reloading on that event
+    // (Component Library, mastery cache) read the adopted scoped keys,
+    // not the empty pre-adoption ones.
+    scopeUidRef.current = uid;
+    adoptLegacyLearningState(uid);
+    setActiveStorageUid(uid);
+    const localData: StudyStateData = {
+      completedLessons: loadCompletedLessonIds(scopedStorageKey('elec_completed_lessons', uid)),
+      bookmarks: loadBookBookmarks(scopedStorageKey('elec_book_bookmarks', uid)),
+      lastReadPages: loadLastReadPages(scopedStorageKey('elec_last_read_pages', uid)),
+      notes: loadBookNotes(scopedStorageKey('elec_book_notes', uid))
+    };
+    prevStudyDataRef.current = localData;
+    studyMetaRef.current = loadStudyStateMeta(uid);
+    syncWarnedRef.current = false;
+    setCompletedLessonIds(localData.completedLessons);
+    setBookmarks(localData.bookmarks);
+    setLastReadPages(localData.lastReadPages);
+    setNotes(localData.notes);
+
+    void (async () => {
+      try {
+        const server = await fetchStudyStateSnapshot();
+        if (scopeUidRef.current !== uid) return;
+        if (server) {
+          const merged = mergeStudyState(
+            { data: localData, meta: studyMetaRef.current },
+            server
+          );
+          applyStudySnapshot(merged);
+          try {
+            const returned = await pushStudyStateSnapshot(merged);
+            if (scopeUidRef.current !== uid) return;
+            if (JSON.stringify(returned) !== JSON.stringify(merged)) {
+              applyStudySnapshot(returned);
+            }
+          } catch (err) {
+            warnSyncOnce(err);
+          }
+        }
+      } catch (err) {
+        if (scopeUidRef.current === uid) warnSyncOnce(err);
+      } finally {
+        if (scopeUidRef.current === uid) syncReadyRef.current = true;
+      }
+    })();
+  }, [currentUser, applyStudySnapshot, warnSyncOnce]);
+
+  // FIX 9: change-driven push. On every dataset change while signed in
+  // (and after the sign-in convergence has run): stamp the changed keys
+  // into the meta, persist the meta, and debounce-push the snapshot.
+  // The server's returned snapshot is applied only when it differs
+  // from the current local data. Failures keep local state untouched —
+  // it is always the source of truth. The first invocation after each
+  // scope load only initialises the prev-data baseline.
+  useEffect(() => {
+    const current: StudyStateData = {
+      completedLessons: completedLessonIds,
+      bookmarks,
+      lastReadPages,
+      notes
+    };
+    const prev = prevStudyDataRef.current;
+    if (!prev) {
+      prevStudyDataRef.current = current;
+      return;
+    }
+    if (JSON.stringify(prev) === JSON.stringify(current)) return;
+    prevStudyDataRef.current = current;
+    if (!scopeUidRef.current || !syncReadyRef.current) return;
+
+    studyMetaRef.current = diffStudyStateMeta(prev, current, studyMetaRef.current, Date.now());
+    persistStudyMeta();
+
+    if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = setTimeout(() => {
+      pushTimerRef.current = null;
+      const uidAtPush = scopeUidRef.current;
+      if (!uidAtPush) return;
+      void pushStudyStateSnapshot({
+        data: studyDataRef.current,
+        meta: studyMetaRef.current
+      })
+        .then((returned) => {
+          if (scopeUidRef.current !== uidAtPush) return;
+          if (JSON.stringify(returned.data) !== JSON.stringify(studyDataRef.current)) {
+            applyStudySnapshot(returned);
+          } else if (JSON.stringify(returned.meta) !== JSON.stringify(studyMetaRef.current)) {
+            studyMetaRef.current = returned.meta;
+            persistStudyMeta();
+          }
+        })
+        .catch((err) => {
+          // Debounced, so at most one warn per burst of changes.
+          console.warn('[studyStateSync] Push failed; local study state kept.', err);
+        });
+    }, 2000);
+  }, [completedLessonIds, bookmarks, lastReadPages, notes, persistStudyMeta, applyStudySnapshot]);
 
   // Handlers for Study
   const handleStartLesson = (lesson: CurriculumLesson) => {
@@ -757,15 +992,39 @@ export const App: React.FC = () => {
   // confirm copy): book bookmarks / notes / last-read pages, and
   // theme/settings.
   const handleResetProgress = useCallback(() => {
+    // FIX 9: every learning key is resolved in the CURRENT scope, so a
+    // signed-in user's reset clears their scoped stores (the guest
+    // stores are untouched), and a guest's reset is byte-identical to
+    // before. Baseline the prev-data ref to the cleared snapshot first,
+    // so the change-driven push effect does not re-push (and thereby
+    // re-union) the completions this reset is clearing.
+    const clearedData: StudyStateData = {
+      ...studyDataRef.current,
+      completedLessons: []
+    };
+    prevStudyDataRef.current = clearedData;
     setCompletedLessonIds([]);
-    safeSetItem('elec_completed_lessons', JSON.stringify([]));
+    safeSetItem(scopedStorageKey('elec_completed_lessons', scopeUidRef.current), JSON.stringify([]));
     for (const key of TRACKER_STORAGE_KEYS) {
       safeRemoveItem(key);
     }
-    safeRemoveItem('elec_component_completed_lessons');
-    safeRemoveItem('elec_component_bookmarks');
-    safeRemoveItem('elec_component_notes');
-    safeRemoveItem('eem_concept_mastery_v1');
+    safeRemoveItem(scopedStorageKey('elec_component_completed_lessons', scopeUidRef.current));
+    safeRemoveItem(scopedStorageKey('elec_component_bookmarks', scopeUidRef.current));
+    safeRemoveItem(scopedStorageKey('elec_component_notes', scopeUidRef.current));
+    safeRemoveItem(scopedStorageKey('eem_concept_mastery_v1', scopeUidRef.current));
+    // FIX 9: when signed in, clear the server copy of completions too.
+    // replace:true — a normal merge would union the server's
+    // completions straight back. Bookmarks / notes / last-read pages
+    // are intentionally KEPT by reset (see the comment above), so they
+    // are pushed at their current values. Fire-and-forget, fail-soft.
+    if (scopeUidRef.current) {
+      void pushStudyStateSnapshot(
+        { data: clearedData, meta: studyMetaRef.current },
+        { replace: true }
+      ).catch((err) => {
+        console.warn('[studyStateSync] Reset push failed; local reset kept.', err);
+      });
+    }
     // Clear the mastery module's in-memory cache too (same module
     // instance the Course tab uses), so cleared records cannot be
     // re-persisted by a later attempt in this session.
