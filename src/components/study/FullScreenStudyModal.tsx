@@ -44,6 +44,7 @@ import { CurriculumRegistry } from '../../lib/curriculum/curriculumRegistry';
 import { hasVerifiedDocument } from '../../lib/books/sourceTruthLayer';
 import { recordConceptAttempt, getConceptMastery } from '../../lib/curriculum/masteryStore';
 import { safeSetItem, safeRemoveItem } from '../../lib/safeStorage';
+import { scopedStorageKey } from '../../lib/userStorage';
 import { useModalFocus } from '../../lib/useModalFocus';
 
 // FA-011a: in-progress practice work is persisted per lesson in
@@ -70,7 +71,7 @@ const EMPTY_DRAFT: LessonDraft = {
 function loadAllLessonDrafts(): Record<string, LessonDraft> {
   try {
     if (typeof window === 'undefined') return {};
-    const raw = localStorage.getItem(LESSON_DRAFTS_KEY);
+    const raw = localStorage.getItem(scopedStorageKey(LESSON_DRAFTS_KEY));
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
@@ -118,9 +119,9 @@ function persistLessonDraft(lessonId: string, draft: LessonDraft): void {
     all[lessonId] = draft;
   }
   if (Object.keys(all).length === 0) {
-    safeRemoveItem(LESSON_DRAFTS_KEY);
+    safeRemoveItem(scopedStorageKey(LESSON_DRAFTS_KEY));
   } else {
-    safeSetItem(LESSON_DRAFTS_KEY, JSON.stringify(all));
+    safeSetItem(scopedStorageKey(LESSON_DRAFTS_KEY), JSON.stringify(all));
   }
 }
 
@@ -129,9 +130,9 @@ function clearLessonDraft(lessonId: string): void {
   if (!(lessonId in all)) return;
   delete all[lessonId];
   if (Object.keys(all).length === 0) {
-    safeRemoveItem(LESSON_DRAFTS_KEY);
+    safeRemoveItem(scopedStorageKey(LESSON_DRAFTS_KEY));
   } else {
-    safeSetItem(LESSON_DRAFTS_KEY, JSON.stringify(all));
+    safeSetItem(scopedStorageKey(LESSON_DRAFTS_KEY), JSON.stringify(all));
   }
 }
 

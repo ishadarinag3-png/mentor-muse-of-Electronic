@@ -18,6 +18,7 @@ import { loadMcqBank, type McqBank, type McqQuestion, type McqSet } from '../../
 import { buildVivaSets, type VivaSet } from '../../lib/mcq/vivaData';
 import { MathTextRenderer } from '../common/MathRenderer';
 import { sanitizeLessonText } from '../../lib/curriculum/validationEngine';
+import { scopedStorageKey } from '../../lib/userStorage';
 
 // GAP-FILL PHASE 2A: practice state is session-scoped only (same pattern
 // as MentorSection's FA-011b sessionStorage persistence) — answers live
@@ -43,7 +44,7 @@ interface McqSessionState {
 function loadMcqSession(): McqSessionState | null {
   try {
     if (typeof window === 'undefined') return null;
-    const raw = sessionStorage.getItem(MCQ_SESSION_KEY);
+    const raw = sessionStorage.getItem(scopedStorageKey(MCQ_SESSION_KEY));
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) return null;
@@ -163,9 +164,9 @@ export const McqSection: React.FC = () => {
     try {
       if (activeSetId) {
         const state: McqSessionState = { setId: activeSetId, mode, currentIndex, answers };
-        sessionStorage.setItem(MCQ_SESSION_KEY, JSON.stringify(state));
+        sessionStorage.setItem(scopedStorageKey(MCQ_SESSION_KEY), JSON.stringify(state));
       } else {
-        sessionStorage.removeItem(MCQ_SESSION_KEY);
+        sessionStorage.removeItem(scopedStorageKey(MCQ_SESSION_KEY));
       }
     } catch {
       // sessionStorage full/blocked — practice keeps working in memory

@@ -63,7 +63,7 @@ The Electronics Engineering Mentor is a full-stack TypeScript web application se
 2. **`documents`**:
    - `id` (serial PK), `document_id` (Unique Text), `book_id` (Unique Text), `owner_uid` (nullable; set for user uploads), `filename`, `mime_type`, `byte_length`, `sha256`, `storage_backend` (`local` | `gcs`), `storage_uri`, `upload_status`, `indexing_status`, `file_search_store_id`, `remote_document_name`, `actual_page_count`, `last_retrieval_verification_at`, `error_message`, `is_test_fixture`, `created_at`, `updated_at`.
 3. **`user_study_state`**:
-   - `id` (serial PK), `user_id` (FK -> `users.id`), `uid` (Unique Text), `completed_lessons_json`, `bookmarks_json`, `last_read_pages_json`, `notes_json`, `updated_at`. (Defined in the schema; client-side sync to this table is not yet wired — see README note / FA-008.)
+   - `id` (serial PK), `user_id` (FK -> `users.id`), `uid` (Unique Text), `completed_lessons_json`, `bookmarks_json`, `last_read_pages_json`, `notes_json`, `meta_json`, `updated_at`. (Client-side sync to this table is wired — REMEDIATION FIX 9 / REM-013: signed-in clients GET the row on sign-in, merge it with their per-user local state via `src/lib/studyState/mergeStudyState.ts` — per-key latest-wins with deletion tombstones, union for completed lessons, `meta_json` holding the per-key change timestamps — and PUT the merged snapshot back, with debounced pushes on later changes. Sync is fail-soft and activates only when a database is configured; guests never sync and keep the legacy unscoped localStorage keys. See README note / FA-008.)
 
 ---
 

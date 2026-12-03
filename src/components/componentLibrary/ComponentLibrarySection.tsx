@@ -59,9 +59,45 @@ import {
   Calculator as CalculatorIcon,
 } from 'lucide-react';
 
+import { scopedStorageKey } from '../../lib/userStorage';
+
 export const COMPONENT_COMPLETED_LESSONS_STORAGE_KEY = 'elec_component_completed_lessons';
 export const COMPONENT_BOOKMARKS_STORAGE_KEY = 'elec_component_bookmarks';
 export const COMPONENT_NOTES_STORAGE_KEY = 'elec_component_notes';
+export const COMPONENT_QUIZ_DRAFTS_STORAGE_KEY = 'eem_component_quiz_drafts_v1';
+
+// FIX 9 (REM-024): the exported constants stay the BASE keys (other
+// modules and backups reference them); every actual read/write below
+// resolves the per-user scoped key at access time via
+// scopedStorageKey(base) — guests get the base key unchanged.
+function readStoredJson<T>(baseKey: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(scopedStorageKey(baseKey));
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readQuizDrafts(): {
+  answers: Record<string, number>;
+  submitted: Record<string, boolean>;
+} {
+  const parsed = readStoredJson<{
+    answers?: unknown;
+    submitted?: unknown;
+  } | null>(COMPONENT_QUIZ_DRAFTS_STORAGE_KEY, null);
+  return {
+    answers:
+      parsed && typeof parsed.answers === 'object' && parsed.answers !== null
+        ? (parsed.answers as Record<string, number>)
+        : {},
+    submitted:
+      parsed && typeof parsed.submitted === 'object' && parsed.submitted !== null
+        ? (parsed.submitted as Record<string, boolean>)
+        : {},
+  };
+}
 
 export type ComponentLibrarySubTab =
   | 'lessons'
@@ -124,65 +160,34 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   const [isLoadingChapter, setIsLoadingChapter] = useState<boolean>(true);
 
   // Isolated Component Library Progress, Bookmarks, and Personal Notes
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(COMPONENT_COMPLETED_LESSONS_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
+    readStoredJson<string[]>(COMPONENT_COMPLETED_LESSONS_STORAGE_KEY, []),
+  );
 
-  const [bookmarkedLessonIds, setBookmarkedLessonIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(COMPONENT_BOOKMARKS_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [bookmarkedLessonIds, setBookmarkedLessonIds] = useState<string[]>(() =>
+    readStoredJson<string[]>(COMPONENT_BOOKMARKS_STORAGE_KEY, []),
+  );
 
-  const [personalNotes, setPersonalNotes] = useState<ComponentPersonalNote[]>(() => {
-    try {
-      const raw = localStorage.getItem(COMPONENT_NOTES_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [personalNotes, setPersonalNotes] = useState<ComponentPersonalNote[]>(() =>
+    readStoredJson<ComponentPersonalNote[]>(COMPONENT_NOTES_STORAGE_KEY, []),
+  );
 
   const [noteTitleDraft, setNoteTitleDraft] = useState<string>('');
   const [noteContentDraft, setNoteContentDraft] = useState<string>('');
 
   // Quiz state — FA-011c: persisted with the same draft pattern as the
   // lesson reader, so a refresh does not wipe quiz answers.
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(() => {
-    try {
-      const raw = localStorage.getItem('eem_component_quiz_drafts_v1');
-      const parsed = raw ? JSON.parse(raw) : null;
-      return parsed && typeof parsed.answers === 'object' && parsed.answers !== null
-        ? parsed.answers
-        : {};
-    } catch {
-      return {};
-    }
-  });
-  const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>(() => {
-    try {
-      const raw = localStorage.getItem('eem_component_quiz_drafts_v1');
-      const parsed = raw ? JSON.parse(raw) : null;
-      return parsed && typeof parsed.submitted === 'object' && parsed.submitted !== null
-        ? parsed.submitted
-        : {};
-    } catch {
-      return {};
-    }
-  });
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(
+    () => readQuizDrafts().answers,
+  );
+  const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>(
+    () => readQuizDrafts().submitted,
+  );
 
   useEffect(() => {
     try {
       localStorage.setItem(
-        'eem_component_quiz_drafts_v1',
+        scopedStorageKey(COMPONENT_QUIZ_DRAFTS_STORAGE_KEY),
         JSON.stringify({ answers: quizAnswers, submitted: quizSubmitted }),
       );
     } catch {
@@ -200,6 +205,29 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
     };
     window.addEventListener('ee-progress-reset', onReset);
     return () => window.removeEventListener('ee-progress-reset', onReset);
+  }, []);
+
+  // FIX 9 (REM-024): when the storage scope changes (sign-in/sign-out),
+  // reload this section's stores from the newly active scoped keys —
+  // the persist effects below then write those values back under the
+  // same scope, never the previous user's.
+  useEffect(() => {
+    const onScopeChange = () => {
+      setCompletedLessonIds(
+        readStoredJson<string[]>(COMPONENT_COMPLETED_LESSONS_STORAGE_KEY, []),
+      );
+      setBookmarkedLessonIds(
+        readStoredJson<string[]>(COMPONENT_BOOKMARKS_STORAGE_KEY, []),
+      );
+      setPersonalNotes(
+        readStoredJson<ComponentPersonalNote[]>(COMPONENT_NOTES_STORAGE_KEY, []),
+      );
+      const drafts = readQuizDrafts();
+      setQuizAnswers(drafts.answers);
+      setQuizSubmitted(drafts.submitted);
+    };
+    window.addEventListener('ee-user-scope-changed', onScopeChange);
+    return () => window.removeEventListener('ee-user-scope-changed', onScopeChange);
   }, []);
 
   // Sync external initialLessonId if navigated from Global Search
@@ -576,7 +604,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   useEffect(() => {
     try {
       localStorage.setItem(
-        COMPONENT_COMPLETED_LESSONS_STORAGE_KEY,
+        scopedStorageKey(COMPONENT_COMPLETED_LESSONS_STORAGE_KEY),
         JSON.stringify(completedLessonIds),
       );
     } catch {
@@ -587,7 +615,7 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
   useEffect(() => {
     try {
       localStorage.setItem(
-        COMPONENT_BOOKMARKS_STORAGE_KEY,
+        scopedStorageKey(COMPONENT_BOOKMARKS_STORAGE_KEY),
         JSON.stringify(bookmarkedLessonIds),
       );
     } catch {
@@ -597,7 +625,10 @@ export const ComponentLibrarySection: React.FC<ComponentLibrarySectionProps> = (
 
   useEffect(() => {
     try {
-      localStorage.setItem(COMPONENT_NOTES_STORAGE_KEY, JSON.stringify(personalNotes));
+      localStorage.setItem(
+        scopedStorageKey(COMPONENT_NOTES_STORAGE_KEY),
+        JSON.stringify(personalNotes),
+      );
     } catch {
       // ignore
     }

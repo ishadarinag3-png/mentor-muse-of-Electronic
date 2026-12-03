@@ -47,6 +47,7 @@ export const userStudyState = pgTable('user_study_state', {
   bookmarksJson: text('bookmarks_json').notNull().default('{}'),
   lastReadPagesJson: text('last_read_pages_json').notNull().default('{}'),
   notesJson: text('notes_json').notNull().default('{}'),
+  metaJson: text('meta_json').notNull().default('{}'),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 

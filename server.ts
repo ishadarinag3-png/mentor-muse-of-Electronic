@@ -50,6 +50,8 @@ import { adminAuth } from './src/lib/firebase-admin.ts';
 import {
   getOrCreateUser,
   getUserStudyStateByUid,
+  getUserStudyStateSnapshotByUid,
+  parseStudyStateRow,
   saveUserStudyState,
   listPersistedDocuments
 } from './src/db/users.ts';
@@ -147,8 +149,9 @@ app.get('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Resp
 
     await getOrCreateUser(uid, email, name);
     const stateRow = await getUserStudyStateByUid(uid);
+    const snapshot = stateRow ? await getUserStudyStateSnapshotByUid(uid) : null;
 
-    if (!stateRow) {
+    if (!stateRow || !snapshot) {
       return res.json({
         success: true,
         hasPersistedState: false,
@@ -156,14 +159,18 @@ app.get('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Resp
       });
     }
 
+    // REM-027 / Fix 9: the response carries the sanitized per-key sync
+    // meta alongside the datasets so the client can merge (and honour
+    // deletion tombstones) instead of blindly overwriting.
     return res.json({
       success: true,
       hasPersistedState: true,
       state: {
-        completedLessons: JSON.parse(stateRow.completedLessonsJson || '[]'),
-        bookmarks: JSON.parse(stateRow.bookmarksJson || '{}'),
-        lastReadPages: JSON.parse(stateRow.lastReadPagesJson || '{}'),
-        notes: JSON.parse(stateRow.notesJson || '{}'),
+        completedLessons: snapshot.data.completedLessons,
+        bookmarks: snapshot.data.bookmarks,
+        lastReadPages: snapshot.data.lastReadPages,
+        notes: snapshot.data.notes,
+        meta: snapshot.meta,
         updatedAt: stateRow.updatedAt
       }
     });
@@ -182,7 +189,7 @@ app.put('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Resp
     const email = req.user!.email || 'user@example.com';
     const name = req.user!.name || null;
 
-    const { completedLessons, bookmarks, lastReadPages, notes } = req.body || {};
+    const { completedLessons, bookmarks, lastReadPages, notes, meta, replace } = req.body || {};
 
     const saved = await saveUserStudyState({
       uid,
@@ -191,12 +198,33 @@ app.put('/api/user/study-state', requireAuth, async (req: AuthRequest, res: Resp
       completedLessons: Array.isArray(completedLessons) ? completedLessons.slice(0, 500) : [],
       bookmarks: bookmarks && typeof bookmarks === 'object' ? bookmarks : {},
       lastReadPages: lastReadPages && typeof lastReadPages === 'object' ? lastReadPages : {},
-      notes: notes && typeof notes === 'object' ? notes : {}
+      notes: notes && typeof notes === 'object' ? notes : {},
+      meta,
+      replace: replace === true
     });
+
+    // REM-027 / Fix 9: answer with the MERGED authoritative snapshot so
+    // the client converges on what the server actually stored (another
+    // device's newer keys survive this save and come back in `state`).
+    const snapshot = saved ? parseStudyStateRow(saved) : null;
 
     return res.json({
       success: true,
-      updatedAt: saved?.updatedAt || new Date().toISOString()
+      updatedAt: saved?.updatedAt || new Date().toISOString(),
+      state: snapshot
+        ? {
+            completedLessons: snapshot.data.completedLessons,
+            bookmarks: snapshot.data.bookmarks,
+            lastReadPages: snapshot.data.lastReadPages,
+            notes: snapshot.data.notes
+          }
+        : {
+            completedLessons: [],
+            bookmarks: {},
+            lastReadPages: {},
+            notes: {}
+          },
+      meta: snapshot ? snapshot.meta : { bookmarks: {}, lastReadPages: {}, notes: {}, updatedAt: 0 }
     });
   } catch (err: any) {
     return res.status(500).json({

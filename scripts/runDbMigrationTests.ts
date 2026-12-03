@@ -188,6 +188,13 @@ async function main(): Promise<number> {
     const usersUid = await column('users', 'uid');
     assert(usersUid?.data_type === 'text' && usersUid?.is_nullable === 'NO', 'B: users.uid is text NOT NULL');
 
+    const studyMetaJson = await column('user_study_state', 'meta_json');
+    assert(
+      studyMetaJson?.data_type === 'text' && studyMetaJson?.is_nullable === 'NO' &&
+        String(studyMetaJson?.column_default ?? '').includes("'{}'"),
+      'B: user_study_state.meta_json is text NOT NULL with default \'{}\' (0001_study_state_meta)',
+    );
+
     const docId = await indexDef('documents_document_id_unique');
     assert(!!docId && docId.includes('UNIQUE') && docId.includes('document_id'), 'B: documents.document_id has a unique index');
     const bookIdIdx = await indexDef('documents_book_id_unique');
@@ -293,8 +300,8 @@ async function main(): Promise<number> {
       (await q(`SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations`))[0]?.count ?? 0,
     );
     assert(
-      migCountBefore === 1 && migCountAfter === 1,
-      `C: drizzle.__drizzle_migrations still holds exactly 1 row after the second run (before ${migCountBefore}, after ${migCountAfter})`,
+      migCountBefore === 2 && migCountAfter === 2,
+      `C: drizzle.__drizzle_migrations still holds exactly 2 rows after the second run (before ${migCountBefore}, after ${migCountAfter})`,
     );
 
     // --- Part D: store round-trips ---------------------------------------------

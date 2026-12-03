@@ -77,6 +77,13 @@
  *      is pinned so a dead link can never silently fall back to
  *      Ohm's law again. Appended at the end, all existing suites
  *      untouched.)
+ *  19. study state sync scripts/runStudyStateSyncTests.ts
+ *      (REM-013/027/024, 2026-12-03: the Fix 9 sync cluster — pure
+ *      merge/diff of study state, per-user storage scoping and legacy
+ *      adoption, the server store against a real throwaway Postgres
+ *      (self-skips when no test Postgres is configured), the sync
+ *      client with stubbed deps, and backup compatibility for scoped
+ *      keys. Appended at the end, all existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -110,6 +117,7 @@ const suites = [
   { name: 'calculator dimensions (REM-006/REM-017)', cmd: tsx, args: ['scripts/runCalculatorDimensionTests.ts'] },
   { name: 'adapter warnings (REM-008/REM-021)', cmd: tsx, args: ['scripts/runAdapterWarningTests.ts'] },
   { name: 'link integrity (REM-009)', cmd: tsx, args: ['scripts/runLinkIntegrityTests.ts'] },
+  { name: 'study state sync (REM-013/027/024, self-skips Part C without a test Postgres)', cmd: tsx, args: ['scripts/runStudyStateSyncTests.ts'] },
 ];
 
 const results = [];
