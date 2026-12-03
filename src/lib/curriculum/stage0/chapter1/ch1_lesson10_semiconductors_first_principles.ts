@@ -37,7 +37,6 @@ export const LESSON_10_SEMICONDUCTORS_FIRST_PRINCIPLES: CurriculumLesson = {
       ],
       workedSubstitution: 'q = 1.602e-19 C, n_i = 1.5e10 cm^-3, mu_n = 1350, mu_p = 480 => sigma = (1.602e-19) * (1.5e10) * (1350 + 480) = 4.395 x 10^-6 (Ohm·cm)^-1',
       result: '4.40 x 10^-6 (\\Omega\\cdot cm)^-1',
-      calculatorFormulaId: 'semiconductor_conductivity'
     },
     {
       id: 'eq-mass-action-law',

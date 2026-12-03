@@ -36,7 +36,7 @@ export const LESSON_8_CONDUCTORS: CurriculumLesson = {
       ],
       workedSubstitution: 'rho = 1.68e-8 Ohm·m (Copper), L = 10.0 m, A = 1.5 mm^2 (1.5e-6 m^2) => R = (1.68e-8 * 10.0) / 1.5e-6 = 0.112 Ohms',
       result: '0.112 \\Omega',
-      calculatorFormulaId: 'wire_resistance_rho'
+      calculatorFormulaId: 'resistance_geometry_formula'
     },
     {
       id: 'eq-drift-velocity',

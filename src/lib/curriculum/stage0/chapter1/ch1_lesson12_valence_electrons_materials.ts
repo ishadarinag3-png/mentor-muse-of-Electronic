@@ -36,7 +36,6 @@ export const LESSON_12_VALENCE_ELECTRONS_MATERIALS: CurriculumLesson = {
       ],
       workedSubstitution: 'For 4H-SiC vs Si: E_crit is 10x higher => E_crit^3 is 1000x higher => BFOM_SiC approx 400x to 500x that of Silicon',
       result: '500x Power Efficiency vs Si',
-      calculatorFormulaId: 'baliga_power_fom'
     },
     {
       id: 'eq-work-function-contact',

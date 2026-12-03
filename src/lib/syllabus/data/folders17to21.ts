@@ -20,7 +20,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     relatedComponents: ['Precision Shunts (0.01Ω 0.1%)', 'Instrumentation Amp (INA128)', 'Wheatstone Strain Gauges', '10X Passive Probes'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'wheatstone_bridge', name: 'Wheatstone Bridge Differential Output', equation: 'Vout = Vin * (R3/(R3+R4) - R2/(R1+R2))', description: 'Calculates small bridge offset from sensor resistance change' }
+      { formulaId: 'voltage_divider', name: 'Wheatstone Bridge Differential Output', equation: 'Vout = Vin * (R3/(R3+R4) - R2/(R1+R2))', description: 'Calculates small bridge offset from sensor resistance change' }
     ],
     workbenchPresets: [
       { presetId: 'wheatstone-bridge-balance', name: 'Wheatstone Bridge Sensor Interface', category: 'Precision Instrumentation', description: 'Simulate strain gauge balance and instrumentation amplifier gain' }
@@ -231,7 +231,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     relatedComponents: ['L298N / DRV8833 H-Bridge', 'BLDC Motor + Hall Sensors', 'Rotary Optical Encoders', 'MPU6050 Gyro/Accel', 'Op-Amp PID Networks'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'propagation_delay', name: 'PID Loop Update Period & Latency Budget', equation: 'T_loop <= 1 / (10 * f_system_bandwidth)', description: 'Calculates maximum allowable digital control loop execution interval' }
+      { name: 'PID Loop Update Period & Latency Budget', equation: 'T_loop <= 1 / (10 * f_system_bandwidth)', description: 'Calculates maximum allowable digital control loop execution interval' }
     ],
     workbenchPresets: [
       { presetId: 'opamp-inverting-dc', name: 'Analog PID Controller Circuit', category: 'Operational Amplifiers', description: 'Simulate op-amp summing amplifier with proportional, integral, and derivative branches' }
@@ -439,7 +439,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     relatedComponents: ['Xilinx Artix-7 / Spartan-7', 'Gowin GW1N FPGA', 'Lattice iCE40UP5K', '25MHz Low-Jitter Oscillator'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'propagation_delay', name: 'FPGA Setup & Hold Slack Calculation', equation: 'Slack_setup = T_clk - (T_cq + T_comb + T_setup)', description: 'Evaluates positive or negative timing slack for Static Timing Analysis' }
+      { name: 'FPGA Setup & Hold Slack Calculation', equation: 'Slack_setup = T_clk - (T_cq + T_comb + T_setup)', description: 'Evaluates positive or negative timing slack for Static Timing Analysis' }
     ],
     workbenchPresets: [
       { presetId: 'rc-transient-curve', name: 'Metastability Resolution Dynamics', category: 'Transient Analysis', description: 'Simulate flip-flop bistable latch balance at the metastable knife-edge' }
@@ -651,7 +651,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     relatedComponents: ['ADS1115 16-Bit I2C ADC', 'MCP4725 12-Bit DAC', 'Precision Voltage Reference (REF5025)', 'R-2R Resistor Network'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'adc_snr_enob', name: 'Theoretical ADC SNR & ENOB', equation: 'SNR_dB = 6.02 * N + 1.76; ENOB = (SINAD - 1.76) / 6.02', description: 'Calculates ideal quantization noise floor and effective number of bits' }
+      { name: 'Theoretical ADC SNR & ENOB', equation: 'SNR_dB = 6.02 * N + 1.76; ENOB = (SINAD - 1.76) / 6.02', description: 'Calculates ideal quantization noise floor and effective number of bits' }
     ],
     workbenchPresets: [
       { presetId: 'thevenin-norton-equiv', name: 'R-2R Resistor Ladder DAC Network', category: 'DC Analysis', description: 'Simulate bit-weighted DAC output voltage using Thevenin equivalents' }
@@ -854,7 +854,7 @@ export const FOLDERS_17_TO_21: SyllabusFolder[] = [
     relatedComponents: ['Silicon PIN Photodiode (BPW34)', 'Optocoupler (6N137 High-Speed)', 'Red Laser Diode (650nm)', 'TOSLINK Fiber Transmitter/Receiver'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'photodiode_responsivity', name: 'Photodiode Photocurrent (Iph = R_resp * P_opt)', equation: 'Iph = R * P_opt', description: 'Calculates generated photocurrent from incident optical power' }
+      { name: 'Photodiode Photocurrent (Iph = R_resp * P_opt)', equation: 'Iph = R * P_opt', description: 'Calculates generated photocurrent from incident optical power' }
     ],
     workbenchPresets: [
       { presetId: 'opamp-inverting-dc', name: 'Photodiode Transimpedance Amplifier (TIA)', category: 'Operational Amplifiers', description: 'Simulate current-to-voltage conversion, feedback resistance, and phase compensation cap' }

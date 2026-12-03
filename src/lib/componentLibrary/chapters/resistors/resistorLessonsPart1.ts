@@ -76,7 +76,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
           'Operating frequency is low enough that parasitic series inductance L_s and shunt capacitance C_p are negligible.',
         ],
         linkedCalculatorId: 'calc-res-01-ohms-law-power',
-        linkedAppCalculatorFormulaId: 'ohms-law',
+        linkedAppCalculatorFormulaId: 'ohms_law_v',
       },
       {
         id: 'eq-res-02-pouillet-law',
@@ -136,7 +136,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-01-led-current-limiter'],
     calculatorIds: ['calc-res-01-ohms-law-power'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['dc-led-ballast'],
     datasheetFocusParameters: ['Nominal Resistance (R)', 'Tolerance (%)', 'Temperature Coefficient (TCR)'],
     commonMistakes: [
@@ -283,7 +283,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-01-led-current-limiter'],
     calculatorIds: ['calc-res-01-ohms-law-power', 'calc-res-02-power-derating'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['dc-led-ballast'],
     datasheetFocusParameters: ['Rated Power (P70)', 'Category Temperature Range', 'Maximum Working Voltage (RCWV)', 'Max Overload Voltage'],
     commonMistakes: [
@@ -361,7 +361,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
         engineeringNotes: 'Maintain at least 1.5 V–2.0 V across R_LED so normal V_S and V_F tolerances do not cause large brightness shifts.',
         operatingAssumptions: ['V_S > N · V_F.'],
         linkedCalculatorId: 'calc-res-04-led-series-parallel',
-        linkedAppCalculatorFormulaId: 'led-resistor',
+        linkedAppCalculatorFormulaId: 'led_resistor',
       },
       {
         id: 'eq-res-06-zener-limiter',
@@ -447,7 +447,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-01-led-current-limiter'],
     calculatorIds: ['calc-res-04-led-series-parallel', 'calc-res-02-power-derating'],
-    linkedAppCalculatorFormulaIds: ['led-resistor'],
+    linkedAppCalculatorFormulaIds: ['led_resistor'],
     linkedWorkbenchPresetIds: ['dc-led-ballast'],
     datasheetFocusParameters: ['Pulse Overload Curve', 'Fusible Breaking Capacity', 'Rated Power'],
     commonMistakes: [
@@ -530,7 +530,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
         engineeringNotes: 'Always include R_L when evaluating divider accuracy.',
         operatingAssumptions: ['Load is linear and referenced to the same ground node as R2.'],
         linkedCalculatorId: 'calc-res-03-voltage-divider-loading',
-        linkedAppCalculatorFormulaId: 'voltage-divider',
+        linkedAppCalculatorFormulaId: 'loaded_voltage_divider',
       },
       {
         id: 'eq-res-08-smps-feedback',
@@ -589,7 +589,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-02-voltage-divider-loaded'],
     calculatorIds: ['calc-res-03-voltage-divider-loading', 'calc-res-07-series-parallel-network'],
-    linkedAppCalculatorFormulaIds: ['voltage-divider'],
+    linkedAppCalculatorFormulaIds: ['loaded_voltage_divider'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider'],
     datasheetFocusParameters: ['Tolerance (±0.1% vs ±1%)', 'TCR Tracking (ppm/°C)', 'Voltage Coefficient of Resistance (VCR)'],
     commonMistakes: [
@@ -719,7 +719,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-03-digital-pull-up', 'diag-res-04-digital-pull-down'],
     calculatorIds: ['calc-res-01-ohms-law-power'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider'],
     datasheetFocusParameters: ['Tolerance (±1% or ±5%)', 'Resistor Array Package (4×0603 Isolated)'],
     commonMistakes: [
@@ -816,7 +816,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
         ],
         engineeringNotes: 'Both gain forms use the same R_f / R_in resistor pair: non-inverting gain is 1 + R_f/R_in, inverting gain is −R_f/R_in (the minus sign is the 180° phase inversion). At f = f_c, output amplitude is 0.7071 of input and phase shift is -45° (low-pass).',
         operatingAssumptions: ['Op-amp open-loop gain A_OL >> A_v at signal frequency; unloaded RC filter output.'],
-        linkedAppCalculatorFormulaId: 'rc-time-constant',
+        linkedAppCalculatorFormulaId: 'rc_time_constant',
       },
     ],
     workedCalculations: [
@@ -863,7 +863,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-05-bjt-base-bias', 'diag-res-06-mosfet-gate-drive', 'diag-res-07-rc-lowpass-filter'],
     calculatorIds: ['calc-res-01-ohms-law-power', 'calc-res-03-voltage-divider-loading'],
-    linkedAppCalculatorFormulaIds: ['rc-time-constant', 'bjt-bias', 'opamp-gain'],
+    linkedAppCalculatorFormulaIds: ['rc_time_constant', 'bjt_collector_current', 'opamp_inverting', 'non_inverting_opamp'],
     linkedWorkbenchPresetIds: ['rc-low-pass-filter', 'bjt-common-emitter'],
     datasheetFocusParameters: ['Pulse Handling (for R_G)', 'Low Current Noise & TCR (for Op-Amp Feedback)'],
     commonMistakes: [
@@ -1000,7 +1000,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-07-rc-lowpass-filter'],
     calculatorIds: ['calc-res-02-power-derating', 'calc-res-07-series-parallel-network'],
-    linkedAppCalculatorFormulaIds: ['rc-time-constant'],
+    linkedAppCalculatorFormulaIds: ['rc_time_constant'],
     linkedWorkbenchPresetIds: ['rc-low-pass-filter'],
     datasheetFocusParameters: ['Max Working Voltage (V_max)', 'Single-Pulse Energy Rating (Joules)', 'Flameproof Coating (UL94 V-0)'],
     commonMistakes: [
@@ -1095,7 +1095,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
         ],
         engineeringNotes: 'For quarter-bridge strain gauge R_x = R + ΔR with R1=R2=R3=R, V_G ≈ V_ex · (ΔR / 4R).',
         operatingAssumptions: ['High-impedance differential amplifier across bridge output nodes.'],
-        linkedAppCalculatorFormulaId: 'wheatstone-bridge',
+        linkedAppCalculatorFormulaId: 'voltage_divider',
       },
     ],
     workedCalculations: [
@@ -1142,7 +1142,7 @@ export const RESISTOR_LESSONS_PART_1: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-08-kelvin-current-shunt'],
     calculatorIds: ['calc-res-08-kelvin-shunt-sense'],
-    linkedAppCalculatorFormulaIds: ['wheatstone-bridge'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v', 'power_i2r'],
     linkedWorkbenchPresetIds: ['wheatstone-bridge-sensor'],
     datasheetFocusParameters: ['Resistance Tolerance (±0.1% to ±1%)', 'Low TCR (±15 to ±50 ppm/°C)', 'Thermal EMF (µV/°C against copper)'],
     commonMistakes: [

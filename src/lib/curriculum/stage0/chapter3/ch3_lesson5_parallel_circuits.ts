@@ -35,7 +35,7 @@ export const ch3_lesson5_parallel_circuits: CurriculumLesson = {
       ],
       workedSubstitution: '1/R_eq = 1/100 + 1/200 + 1/600 = 0.010 + 0.005 + 0.00167 = 0.01667 S => R_eq = 60.0 Ω',
       result: '60.0 Ω',
-      calculatorFormulaId: 'parallel-resistors'
+      calculatorFormulaId: 'parallel_resistors'
     },
     {
       id: 'eq-ch3-5-two-resistors',

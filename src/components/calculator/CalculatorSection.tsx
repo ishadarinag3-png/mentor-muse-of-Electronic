@@ -50,7 +50,10 @@ function parseRawInput(raw: string): number | null {
 const UNIT_DISPLAY_LABELS: Record<string, string> = {
   ohm: 'Ω', kOhm: 'kΩ', MOhm: 'MΩ', mOhm: 'mΩ', Gohm: 'GΩ',
   uV: 'µV', uA: 'µA', uF: 'µF', uH: 'µH', us: 'µs',
-  uW: 'µW', uJ: 'µJ', uC: 'µC', uS: 'µS'
+  uW: 'µW', uJ: 'µJ', uC: 'µC', uS: 'µS',
+  // REM-009: display labels for the units the new Stage-0 formulas use.
+  degC: '°C', perDegC: '/°C', 'degC/W': '°C/W', 'A/m2': 'A/m²', 'A/mm2': 'A/mm²',
+  per_m3: '/m³', 'ohm*m': 'Ω·m', m2: 'm²', mm2: 'mm²'
 };
 
 function loadCalculatorDraft(): CalculatorDraft {
@@ -105,7 +108,16 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
   const [initialDraft] = useState<CalculatorDraft>(loadCalculatorDraft);
   const draftRef = React.useRef<CalculatorDraft>(initialDraft);
   const [selectedFormulaId, setSelectedFormulaId] = useState<string>(
-    initialFormulaId || initialDraft.formulaId || 'ohms_law_v'
+    initialFormulaId && FORMULA_REGISTRY[initialFormulaId]
+      ? initialFormulaId
+      : initialDraft.formulaId || 'ohms_law_v'
+  );
+  // REM-009 (2026-12-03): an unresolvable lesson -> calculator link
+  // used to be silently ignored and Ohm's law substituted. The
+  // requested-but-missing id is now surfaced in an explicit notice
+  // (rendered above the calculator) while a valid formula is shown.
+  const [unavailableFormulaId, setUnavailableFormulaId] = useState<string | null>(
+    initialFormulaId && !FORMULA_REGISTRY[initialFormulaId] ? initialFormulaId : null
   );
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -121,8 +133,13 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
   };
 
   useEffect(() => {
-    if (initialFormulaId && FORMULA_REGISTRY[initialFormulaId]) {
+    if (!initialFormulaId) return;
+    if (FORMULA_REGISTRY[initialFormulaId]) {
       setSelectedFormulaId(initialFormulaId);
+      setUnavailableFormulaId(null);
+    } else {
+      // REM-009: never silently substitute another formula — say so.
+      setUnavailableFormulaId(initialFormulaId);
     }
   }, [initialFormulaId]);
 
@@ -314,6 +331,27 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
         </div>
       </div>
 
+      {/* REM-009: explicit "formula not available" state — shown when a
+          lesson linked to a formula id this calculator does not have,
+          instead of silently substituting Ohm's law. */}
+      {unavailableFormulaId && (
+        <div role="alert" className="flex items-start gap-3 bg-red-500/10 border border-red-500/40 rounded-2xl px-5 py-4">
+          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="flex-1 text-sm text-red-200">
+            <span className="font-bold">Formula not available.</span>{' '}
+            The lesson linked to the formula <span className="font-mono text-red-300">'{unavailableFormulaId}'</span>,
+            which is not part of this calculator. You are viewing <span className="font-semibold">{activeFormula.name}</span> instead —
+            pick any formula from the list to continue.
+          </div>
+          <button
+            onClick={() => setUnavailableFormulaId(null)}
+            className="shrink-0 px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 text-xs font-bold transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* 2. Main Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
@@ -358,7 +396,7 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({
                 <button
                   key={formula.id}
                   id={`select-formula-${formula.id}`}
-                  onClick={() => setSelectedFormulaId(formula.id)}
+                  onClick={() => { setSelectedFormulaId(formula.id); setUnavailableFormulaId(null); }}
                   className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col ${
                     isSelected
                       ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 shadow-sm'

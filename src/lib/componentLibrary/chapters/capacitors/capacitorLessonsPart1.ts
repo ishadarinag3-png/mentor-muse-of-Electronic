@@ -179,7 +179,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
       'calc-cap-03-rc-time-constant',
       'calc-cap-05-capacitive-reactance',
     ],
-    linkedAppCalculatorFormulaIds: ['capacitive-reactance', 'rc-time-constant'],
+    linkedAppCalculatorFormulaIds: ['ac_impedance_cap', 'rc_time_constant'],
     linkedWorkbenchPresetIds: [],
     datasheetFocusParameters: ['Nominal Capacitance (C)', 'Rated DC Voltage (V_R)', 'ESR', 'ESL', 'Leakage Current'],
     commonMistakes: [
@@ -630,7 +630,7 @@ export const CAPACITOR_LESSONS_PART_1: ComponentLesson[] = [
     ],
     diagramIds: ['diag-cap-03-parasitic-esr-esl-impedance'],
     calculatorIds: ['calc-cap-13-rlc-resonance-srf', 'calc-cap-14-esr-ripple-heating', 'calc-cap-05-capacitive-reactance'],
-    linkedAppCalculatorFormulaIds: ['resonant-frequency'],
+    linkedAppCalculatorFormulaIds: ['rlc_resonance_freq'],
     linkedWorkbenchPresetIds: [],
     datasheetFocusParameters: ['Nominal C & Tolerance', 'Rated DC/AC Voltage', 'Ripple Current I_rms', 'ESR & ESL', 'Dissipation Factor tan δ', 'Dielectric Absorption', 'SRF'],
     commonMistakes: [

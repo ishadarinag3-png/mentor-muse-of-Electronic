@@ -574,8 +574,8 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     relatedComponents: ['Ceramic Capacitor', 'Electrolytic Capacitor', '1N4148 Diode', '1N4007 Diode', 'Inductor Choke', 'SPDT Switch'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'rc_cutoff_freq', name: 'RC Cutoff Frequency (fc = 1 / (2πRC))', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculates -3dB cutoff frequency for RC filter' },
-      { formulaId: 'cap_reactance', name: 'Capacitive Reactance (Xc = 1 / (2πfC))', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Calculates AC impedance of a capacitor' }
+      { formulaId: 'rc_cutoff', name: 'RC Cutoff Frequency (fc = 1 / (2πRC))', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculates -3dB cutoff frequency for RC filter' },
+      { formulaId: 'ac_impedance_cap', name: 'Capacitive Reactance (Xc = 1 / (2πfC))', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Calculates AC impedance of a capacitor' }
     ],
     workbenchPresets: [
       { presetId: 'rc-transient-curve', name: 'RC Step Response (Charging & Discharging)', category: 'Transient Analysis', description: 'Real-time capacitor exponential charge and discharge dynamics' },
@@ -661,7 +661,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     realWorldAnalogy: 'A hydraulic water accumulator or an elevated water tank buffering sudden toilet flushes so tap pressure does not drop.',
                     realWorldApplication: 'Power supply decoupling capacitors placed next to microcontrollers, audio tone controls, and camera flash units.',
                     calculatorRef: {
-                      formulaId: 'rc_cutoff_freq',
+                      formulaId: 'rc_cutoff',
                       name: 'RC Filter Cutoff Frequency',
                       equation: 'fc = 1 / (2πRC)',
                       description: 'Calculate frequency where capacitive reactance equals resistance.'
@@ -834,7 +834,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       practicalMetaphor: 'ਜਿਵੇਂ ਤੇਜ਼ ਚੱਲਦੇ ਪਾਣੀ ਦਾ ਵਾਲਵ ਇਕਦਮ ਬੰਦ ਕਰਨ ਤੇ ਪਾਈਪ ਵਿੱਚ ਝਟਕਾ (water hammer) ਲੱਗਦਾ ਹੈ।'
                     },
                     calculatorRef: {
-                      formulaId: 'cap_reactance',
+                      formulaId: 'ac_impedance_cap',
                       name: 'Inductive Reactance (XL = 2πfL)',
                       equation: 'XL = 2 * pi * f * L',
                       description: 'Calculate AC impedance of an inductor.'
@@ -1161,7 +1161,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     relatedBooks: [],
     calculators: [
       { formulaId: 'voltage_divider', name: 'Voltage Divider Equation', equation: 'Vout = Vin * (R2 / (R1 + R2))', description: 'Calculates unloaded divider output voltage' },
-      { formulaId: 'thevenin_r', name: 'Thévenin Equivalent Resistance', equation: 'Rth = R1 || R2', description: 'Calculates internal output impedance of a divider' }
+      { formulaId: 'parallel_resistors', name: 'Thévenin Equivalent Resistance', equation: 'Rth = R1 || R2', description: 'Calculates internal output impedance of a divider' }
     ],
     workbenchPresets: [
       { presetId: 'basic-dc-divider', name: 'Loaded Voltage Divider', category: 'DC Analysis', description: 'Analyze voltage sag when a load resistor is attached' },
@@ -1385,8 +1385,8 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     relatedComponents: ['2N3904 NPN BJT', '2N3906 PNP BJT', '2N7000 N-Ch MOSFET', 'IRFZ44N Power MOSFET', '1N4148 Diode'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'bjt_beta', name: 'BJT Collector Current (Ic = β × Ib)', equation: 'Ic = beta * Ib', description: 'Calculates transistor collector current in forward-active mode' },
-      { formulaId: 'mosfet_conduction_loss', name: 'MOSFET Conduction Loss (P = Id² × Rds_on)', equation: 'P = Id^2 * Rds_on', description: 'Evaluates switch power dissipation' }
+      { formulaId: 'bjt_collector_current', name: 'BJT Collector Current (Ic = β × Ib)', equation: 'Ic = beta * Ib', description: 'Calculates transistor collector current in forward-active mode' },
+      { formulaId: 'mosfet_switching', name: 'MOSFET Conduction Loss (P = Id² × Rds_on)', equation: 'P = Id^2 * Rds_on', description: 'Evaluates switch power dissipation' }
     ],
     workbenchPresets: [
       { presetId: 'bjt-common-emitter', name: 'BJT Common Emitter Voltage Amplifier', category: 'Semiconductor Analysis', description: 'Voltage gain, quiescent operating point (Q-point), and clipping' },
@@ -1471,7 +1471,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     realWorldAnalogy: 'A light switch with no moving parts: applying a tiny voltage electrostatic field connects the two power contacts together.',
                     realWorldApplication: 'Motor speed control via PWM, automotive solenoid drivers, 3D printer heated beds, DC-DC converter switching.',
                     calculatorRef: {
-                      formulaId: 'mosfet_conduction_loss',
+                      formulaId: 'mosfet_switching',
                       name: 'MOSFET Conduction Loss',
                       equation: 'P = Id² * Rds(on)',
                       description: 'Calculate switch thermal power dissipation.'
@@ -1663,12 +1663,6 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       punjabiExplanation: 'BJT (ਜਿਵੇਂ 2N3904) ਇੱਕ ਕਰੰਟ-ਕੰਟਰੋਲਡ ਕੰਪੋਨੈਂਟ ਹੈ। ਛੋਟਾ ਜਿਹਾ ਬੇਸ ਕਰੰਟ ਵੱਡੇ ਕੁਲੈਕਟਰ ਕਰੰਟ ਨੂੰ ਕੰਟਰੋਲ ਕਰਦਾ ਹੈ। ਕਾਮਨ-ਐਮੀਟਰ ਸਰਕਟ ਵਿੱਚ ਚਾਰ ਰੇਜ਼ਿਸਟਰ ਲਗਾ ਕੇ ਅਸੀਂ Q-ਪੁਆਇੰਟ (ਸ਼ਾਂਤ ਸਥਿਤੀ ਵੋਲਟੇਜ) ਨੂੰ ਸਪਲਾਈ ਦੇ ਅੱਧ (Vcc/2) ਤੇ ਸੈੱਟ ਕਰਦੇ ਹਾਂ, ਤਾਂ ਜੋ ਆਡੀਓ ਸਿਗਨਲ ਬਿਨਾਂ ਕੱਟੇ (distortion-free) ਪੂਰਾ ਐਂਪਲੀਫਾਈ ਹੋਵੇ।',
                       practicalMetaphor: 'ਜਿਵੇਂ ਝੂਲੇ ਨੂੰ ਬਿਲਕੁਲ ਵਿਚਕਾਰ ਸੰਤੁਲਿਤ ਕਰਨਾ ਤਾਂ ਜੋ ਉਹ ਦੋਵੇਂ ਪਾਸੇ ਬਰਾਬਰ ਝੂਲ ਸਕੇ।'
                     },
-                    calculatorRef: {
-                      formulaId: 'bjt_ce_gain',
-                      name: 'Common-Emitter Voltage Gain (Av ≈ -Rc / Re)',
-                      equation: 'Av = -Rc / Re',
-                      description: 'Calculate small-signal voltage gain set by collector and emitter resistors.'
-                    },
                     workbenchRef: {
                       presetId: 'bjt-common-emitter-ac',
                       name: 'BJT Common-Emitter AC Amplifier',
@@ -1832,9 +1826,9 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
     relatedComponents: ['LM358 Dual Op-Amp', 'TL072 JFET Op-Amp', 'LM324 Quad Op-Amp', 'OP07 Precision Op-Amp', 'LM393 Comparator'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'opamp_inv_gain', name: 'Inverting Op-Amp Gain (Av = -Rf / Rin)', equation: 'Av = -Rf / Rin', description: 'Calculates closed-loop voltage gain of inverting amplifier' },
-      { formulaId: 'opamp_noninv_gain', name: 'Non-Inverting Op-Amp Gain (Av = 1 + Rf / Rin)', equation: 'Av = 1 + (Rf / Rin)', description: 'Calculates closed-loop voltage gain of non-inverting amplifier' },
-      { formulaId: 'opamp_slew_rate', name: 'Full-Power Bandwidth (f_max = SR / (2πVp))', equation: 'fmax = SR / (2 * pi * Vp)', description: 'Determines highest undistorted sinusoidal frequency' }
+      { formulaId: 'opamp_inverting', name: 'Inverting Op-Amp Gain (Av = -Rf / Rin)', equation: 'Av = -Rf / Rin', description: 'Calculates closed-loop voltage gain of inverting amplifier' },
+      { formulaId: 'non_inverting_opamp', name: 'Non-Inverting Op-Amp Gain (Av = 1 + Rf / Rin)', equation: 'Av = 1 + (Rf / Rin)', description: 'Calculates closed-loop voltage gain of non-inverting amplifier' },
+      { name: 'Full-Power Bandwidth (f_max = SR / (2πVp))', equation: 'fmax = SR / (2 * pi * Vp)', description: 'Determines highest undistorted sinusoidal frequency' }
     ],
     workbenchPresets: [
       { presetId: 'inverting-opamp-ac', name: 'Inverting Op-Amp Circuit', category: 'Operational Amplifiers', description: 'Closed-loop AC gain, virtual ground node, clipping, and phase inversion' },
@@ -1918,7 +1912,7 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                     realWorldAnalogy: 'Cruise control in a car: the engine adjusts throttle to keep actual speed matched exactly to target speed.',
                     realWorldApplication: 'Audio preamps, sensor signal conditioning, active audio equalizers, analog computers, precision rectifiers.',
                     calculatorRef: {
-                      formulaId: 'opamp_inv_gain',
+                      formulaId: 'opamp_inverting',
                       name: 'Inverting Op-Amp Gain',
                       equation: 'Av = -Rf / Rin',
                       description: 'Calculate voltage gain set by external resistors.'
@@ -2102,12 +2096,6 @@ export const FOLDERS_01_TO_05: SyllabusFolder[] = [
                       simpleEnglish: 'A circuit that uses positive feedback to prevent rapid chattering when reading noisy sensor signals.',
                       punjabiExplanation: 'ਜਦੋਂ ਕੋਈ ਸੈਂਸਰ (ਜਿਵੇਂ ਲਾਈਟ ਸੈਂਸਰ LDR) ਹੌਲੀ-ਹੌਲੀ ਹਨੇਰੇ ਤੋਂ ਰੌਸ਼ਨੀ ਵੱਲ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਬਿਜਲਈ ਸ਼ੋਰ (noise) ਕਾਰਨ ਸਧਾਰਨ ਕੰਪੈਰੇਟਰ ਦੀ ਆਊਟਪੁੱਟ ਸੈਂਕੜੇ ਵਾਰ ਆਨ-ਆਫ (chatter) ਹੋਣ ਲੱਗ ਪੈਂਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਰਿਲੇਅ ਖਰਾਬ ਹੋ ਸਕਦੀ ਹੈ। Schmitt Trigger ਵਿੱਚ ਪਾਜ਼ੇਟਿਵ ਫੀਡਬੈਕ ਲਗਾ ਕੇ ਅਸੀਂ ਦੋ ਵੱਖਰੇ ਥ੍ਰੈਸ਼ਹੋਲਡ ਬਣਾਉਂਦੇ ਹਾਂ — ਇੱਕ ਚਾਲੂ ਕਰਨ ਲਈ (UTP) ਅਤੇ ਇੱਕ ਬੰਦ ਕਰਨ ਲਈ (LTP)। ਇਸ ਵੋਲਟੇਜ ਫ਼ਰਕ ਨੂੰ ਹਿਸਟੈਰੇਸਿਸ (Hysteresis) ਕਹਿੰਦੇ ਹਨ।',
                       practicalMetaphor: 'ਦਰਵਾਜ਼ੇ ਦੇ ਚੁੰਬਕੀ ਲੈਚ ਵਾਂਗ: ਦਰਵਾਜ਼ਾ ਖੋਲ੍ਹਣ ਲਈ ਜ਼ੋਰ ਲਗਾਉਣਾ ਪੈਂਦਾ ਹੈ, ਪਰ ਬੰਦ ਹੋਣ ਤੇ ਉਹ ਝੱਟ ਚਿਪਕ ਜਾਂਦਾ ਹੈ ਅਤੇ ਹਵਾ ਨਾਲ ਖੜਕਦਾ ਨਹੀਂ।'
-                    },
-                    calculatorRef: {
-                      formulaId: 'schmitt_hysteresis',
-                      name: 'Schmitt Trigger Hysteresis (Vh = UTP - LTP)',
-                      equation: 'Vh = Vsat * (R1 / (R1 + R2))',
-                      description: 'Calculate hysteresis deadband voltage gap.'
                     },
                     workbenchRef: {
                       presetId: 'schmitt-trigger-ac',

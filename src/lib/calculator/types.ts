@@ -11,7 +11,20 @@ export type Unit =
   | 'C' | 'mC' | 'uC' | 'µC' | 'Ah' | 'mAh'
   | 'S' | 'mS' | 'uS' | 'µS'
   | 'ratio' | '%' | 'dB' | 'bits' | 'code' | 'DIMENSIONLESS'
-  | 'm' | 'mm' | 'm2' | 'mm2' | 'ohm*m';
+  | 'm' | 'mm' | 'm2' | 'mm2' | 'ohm*m'
+  // REM-009 (2026-12-03): units for the physical quantities the
+  // Stage-0 lessons actually teach (force, electric field,
+  // temperature, thermal resistance, current density, carrier
+  // density, velocity) so their formulas can be registered and
+  // linked instead of dead-ending. Temperature is only ever used
+  // differenced (T - T0) or added to a rise (Ta + P·Rθ), so the
+  // Celsius scale factor of 1 is exact for every registered use.
+  | 'N' | 'mN'
+  | 'V/m' | 'kV/mm'
+  | 'degC' | 'perDegC' | 'degC/W'
+  | 'A/m2' | 'A/mm2'
+  | 'per_m3'
+  | 'm/s';
 
 export type Dimension =
   | 'VOLTAGE'
@@ -28,7 +41,16 @@ export type Dimension =
   | 'DIMENSIONLESS'
   | 'LENGTH'
   | 'AREA'
-  | 'RESISTIVITY';
+  | 'RESISTIVITY'
+  // REM-009 (2026-12-03): see the Unit union note above.
+  | 'FORCE'
+  | 'ELECTRIC_FIELD'
+  | 'TEMPERATURE'
+  | 'TEMP_COEFF'
+  | 'THERMAL_RESISTANCE'
+  | 'CURRENT_DENSITY'
+  | 'CARRIER_DENSITY'
+  | 'VELOCITY';
 
 export type FormulaCategory =
   | 'ELECTRICAL_BASICS'

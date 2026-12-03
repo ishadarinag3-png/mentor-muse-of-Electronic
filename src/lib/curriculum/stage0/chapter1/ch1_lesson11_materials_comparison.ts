@@ -36,7 +36,7 @@ export const LESSON_11_MATERIALS_COMPARISON: CurriculumLesson = {
       ],
       workedSubstitution: 'R_0 = 100.0 Ohm (Copper, alpha = +0.00393 /°C), Delta_T = 60°C => R(80°C) = 100 * [1 + (0.00393 * 60)] = 100 * 1.2358 = 123.58 Ohms',
       result: '123.6 \\Omega',
-      calculatorFormulaId: 'temp_coeff_resistance'
+      calculatorFormulaId: 'temp_resistance_linear'
     },
     {
       id: 'eq-semiconductor-arrhenius',

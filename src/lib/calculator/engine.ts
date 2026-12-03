@@ -1343,6 +1343,645 @@ export function calcTheveninToNorton(vthInput: CalculationInput, rthInput: Calcu
   return finalizeResult('thevenin_to_norton', IN, 'A', `IN = ${Vth_val} / ${Rth_val}`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
 }
 
+// ---------------------------------------------------------------------
+// REM-009 (2026-12-03): engine bindings for the Stage-0 formulas
+// registered in formulaRegistry.ts so lesson -> calculator links
+// resolve. Each function follows the house pattern exactly:
+// validateInputValue -> validateFormulaDimensions (REM-006) ->
+// normalize -> domain guard -> finalizeResult with the earned
+// dimensionalValidation. Constants: e and eps0 are the exact SI
+// defining values used by the lessons themselves.
+// ---------------------------------------------------------------------
+
+const ELEMENTARY_CHARGE_C = 1.602176634e-19;
+const VACUUM_PERMITTIVITY_F_PER_M = 8.8541878128e-12;
+
+// 40. Charge Quantization (Q = n * e)
+export function calcChargeQuantization(nInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(nInput, 'Number of Elementary Charges (n)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('charge_q_ne', [
+    { input: nInput, symbol: 'n', label: 'Number of Elementary Charges (n)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const n = normalize(nInput.value, nInput.unit);
+  const Q = n * ELEMENTARY_CHARGE_C;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `n = ${n} elementary charges, e = ${ELEMENTARY_CHARGE_C} C` },
+    { stepNumber: 2, label: 'Charge Quantization Formula', description: 'Q = n × e' },
+    { stepNumber: 3, label: 'Substitution', description: `Q = (${n}) × (${ELEMENTARY_CHARGE_C} C) = ${Q} C`, intermediateResult: `${Q} C` }
+  ];
+
+  return finalizeResult('charge_q_ne', Q, 'C', `Q = (${n}) * (${ELEMENTARY_CHARGE_C} C)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 41. Coulomb's Law (F = q1*q2 / (4*pi*eps0*eps_r*r^2))
+export function calcCoulombsLaw(q1Input: CalculationInput, q2Input: CalculationInput, rInput: CalculationInput, epsRInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(q1Input, 'Charge q1') || validateInputValue(q2Input, 'Charge q2') || validateInputValue(rInput, 'Distance (r)') || validateInputValue(epsRInput, 'Relative Permittivity (eps_r)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('coulombs_law', [
+    { input: q1Input, symbol: 'q1', label: 'Charge q1' },
+    { input: q2Input, symbol: 'q2', label: 'Charge q2' },
+    { input: rInput, symbol: 'r', label: 'Distance (r)' },
+    { input: epsRInput, symbol: 'eps_r', label: 'Relative Permittivity (eps_r)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const q1 = normalize(q1Input.value, q1Input.unit);
+  const q2 = normalize(q2Input.value, q2Input.unit);
+  const r = normalize(rInput.value, rInput.unit);
+  const epsR = normalize(epsRInput.value, epsRInput.unit);
+
+  if (r <= 0) return { success: false, error: 'Separation distance r must be greater than zero.' };
+  if (epsR <= 0) return { success: false, error: 'Relative permittivity eps_r must be positive (1.0 for vacuum).' };
+
+  const F = Math.abs(q1 * q2) / (4 * Math.PI * VACUUM_PERMITTIVITY_F_PER_M * epsR * r * r);
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `q1 = ${q1} C, q2 = ${q2} C, r = ${r} m, eps_r = ${epsR}, eps_0 = ${VACUUM_PERMITTIVITY_F_PER_M} F/m` },
+    { stepNumber: 2, label: "Coulomb's Law", description: 'F = |q1·q2| / (4π·eps_0·eps_r·r²)' },
+    { stepNumber: 3, label: 'Substitution', description: `F = (${Math.abs(q1 * q2)}) / (4π × ${VACUUM_PERMITTIVITY_F_PER_M} × ${epsR} × ${r}^2) = ${F} N`, intermediateResult: `${F} N` }
+  ];
+
+  return finalizeResult('coulombs_law', F, 'N', `F = |${q1} * ${q2}| / (4 * pi * ${VACUUM_PERMITTIVITY_F_PER_M} * ${epsR} * ${r}^2)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 42. Electric Field (E = F / q0)
+export function calcElectricField(fInput: CalculationInput, qInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(fInput, 'Force (F)') || validateInputValue(qInput, 'Test Charge (q0)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('electric_field_f_q', [
+    { input: fInput, symbol: 'F', label: 'Force (F)' },
+    { input: qInput, symbol: 'q0', label: 'Test Charge (q0)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const F = normalize(fInput.value, fInput.unit);
+  const q = normalize(qInput.value, qInput.unit);
+
+  if (q === 0) return { success: false, error: 'Test charge q0 cannot be zero.' };
+
+  const E = Math.abs(F / q);
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `F = ${F} N, q0 = ${q} C` },
+    { stepNumber: 2, label: 'Electric Field Definition', description: 'E = F / q0' },
+    { stepNumber: 3, label: 'Substitution', description: `E = (${F} N) / (${q} C) = ${E} V/m (magnitude)`, intermediateResult: `${E} V/m` }
+  ];
+
+  return finalizeResult('electric_field_f_q', E, 'V/m', `E = (${F} N) / (${q} C)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 43. Dielectric Breakdown Voltage (V = E * d)
+export function calcBreakdownVoltage(eInput: CalculationInput, dInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(eInput, 'Dielectric Strength (E)') || validateInputValue(dInput, 'Thickness (d)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('breakdown_voltage', [
+    { input: eInput, symbol: 'E', label: 'Dielectric Strength (E)' },
+    { input: dInput, symbol: 'd', label: 'Thickness (d)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const E = normalize(eInput.value, eInput.unit);
+  const d = normalize(dInput.value, dInput.unit);
+
+  if (E < 0 || d < 0) return { success: false, error: 'Dielectric strength and thickness cannot be negative.' };
+
+  const V = E * d;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `E = ${E} V/m, d = ${d} m` },
+    { stepNumber: 2, label: 'Breakdown Voltage Formula', description: 'V_breakdown = E_breakdown × d' },
+    { stepNumber: 3, label: 'Substitution', description: `V = (${E} V/m) × (${d} m) = ${V} V`, intermediateResult: `${V} V` }
+  ];
+
+  return finalizeResult('breakdown_voltage', V, 'V', `V = (${E} V/m) * (${d} m)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 44. Parallel-Plate Capacitance (C = eps_r * eps_0 * A / d)
+export function calcParallelPlateCapacitance(epsRInput: CalculationInput, aInput: CalculationInput, dInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(epsRInput, 'Relative Permittivity (eps_r)') || validateInputValue(aInput, 'Plate Area (A)') || validateInputValue(dInput, 'Plate Separation (d)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('capacitance_parallel_plate', [
+    { input: epsRInput, symbol: 'eps_r', label: 'Relative Permittivity (eps_r)' },
+    { input: aInput, symbol: 'A', label: 'Plate Area (A)' },
+    { input: dInput, symbol: 'd', label: 'Plate Separation (d)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const epsR = normalize(epsRInput.value, epsRInput.unit);
+  const A = normalize(aInput.value, aInput.unit);
+  const d = normalize(dInput.value, dInput.unit);
+
+  if (epsR <= 0) return { success: false, error: 'Relative permittivity eps_r must be positive.' };
+  if (A < 0) return { success: false, error: 'Plate area cannot be negative.' };
+  if (d <= 0) return { success: false, error: 'Plate separation d must be greater than zero.' };
+
+  const C = epsR * VACUUM_PERMITTIVITY_F_PER_M * A / d;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `eps_r = ${epsR}, A = ${A} m^2, d = ${d} m, eps_0 = ${VACUUM_PERMITTIVITY_F_PER_M} F/m` },
+    { stepNumber: 2, label: 'Parallel-Plate Formula', description: 'C = eps_r × eps_0 × A / d' },
+    { stepNumber: 3, label: 'Substitution', description: `C = (${epsR} × ${VACUUM_PERMITTIVITY_F_PER_M} × ${A}) / ${d} = ${C} F`, intermediateResult: `${C} F` }
+  ];
+
+  return finalizeResult('capacitance_parallel_plate', C, 'F', `C = (${epsR} * ${VACUUM_PERMITTIVITY_F_PER_M} * ${A} m^2) / (${d} m)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 45. Voltage as Work per Unit Charge (V = W / Q)
+export function calcVoltageWork(wInput: CalculationInput, qInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(wInput, 'Work (W)') || validateInputValue(qInput, 'Charge (Q)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('voltage_work_formula', [
+    { input: wInput, symbol: 'W', label: 'Work (W)' },
+    { input: qInput, symbol: 'Q', label: 'Charge (Q)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const W = normalize(wInput.value, wInput.unit);
+  const Q = normalize(qInput.value, qInput.unit);
+
+  if (Q === 0) return { success: false, error: 'Charge Q cannot be zero.' };
+
+  const V = W / Q;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `W = ${W} J, Q = ${Q} C` },
+    { stepNumber: 2, label: 'Potential Definition', description: 'V = W / Q (1 V = 1 J/C)' },
+    { stepNumber: 3, label: 'Substitution', description: `V = (${W} J) / (${Q} C) = ${V} V`, intermediateResult: `${V} V` }
+  ];
+
+  return finalizeResult('voltage_work_formula', V, 'V', `V = (${W} J) / (${Q} C)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 46. Energy Stored in a Capacitor (U = 0.5 * C * V^2)
+export function calcCapacitorEnergy(cInput: CalculationInput, vInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(cInput, 'Capacitance (C)') || validateInputValue(vInput, 'Voltage (V)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('energy_stored_capacitor', [
+    { input: cInput, symbol: 'C', label: 'Capacitance (C)' },
+    { input: vInput, symbol: 'V', label: 'Voltage (V)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const C = normalize(cInput.value, cInput.unit);
+  const V = normalize(vInput.value, vInput.unit);
+
+  if (C < 0) return { success: false, error: 'Capacitance cannot be negative.' };
+
+  const U = 0.5 * C * V * V;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `C = ${C} F, V = ${V} V` },
+    { stepNumber: 2, label: 'Capacitor Energy Formula', description: 'U = ½ × C × V²' },
+    { stepNumber: 3, label: 'Substitution', description: `U = 0.5 × (${C} F) × (${V} V)^2 = ${U} J`, intermediateResult: `${U} J` }
+  ];
+
+  return finalizeResult('energy_stored_capacitor', U, 'J', `U = 0.5 * (${C} F) * (${V} V)^2`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 47. Resistance from Geometry (R = rho * L / A)
+export function calcResistanceGeometry(rhoInput: CalculationInput, lInput: CalculationInput, aInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(rhoInput, 'Resistivity (rho)') || validateInputValue(lInput, 'Length (L)') || validateInputValue(aInput, 'Area (A)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('resistance_geometry_formula', [
+    { input: rhoInput, symbol: 'rho', label: 'Resistivity (rho)' },
+    { input: lInput, symbol: 'L', label: 'Length (L)' },
+    { input: aInput, symbol: 'A', label: 'Area (A)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const rho = normalize(rhoInput.value, rhoInput.unit);
+  const L = normalize(lInput.value, lInput.unit);
+  const A = normalize(aInput.value, aInput.unit);
+
+  if (rho < 0 || L < 0) return { success: false, error: 'Resistivity and length cannot be negative.' };
+  if (A <= 0) return { success: false, error: 'Cross-sectional area A must be greater than zero.' };
+
+  const R = rho * L / A;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `rho = ${rho} ohm*m, L = ${L} m, A = ${A} m^2` },
+    { stepNumber: 2, label: 'Geometry Formula', description: 'R = rho × L / A' },
+    { stepNumber: 3, label: 'Substitution', description: `R = (${rho} × ${L}) / ${A} = ${R} Ω`, intermediateResult: `${R} Ω` }
+  ];
+
+  return finalizeResult('resistance_geometry_formula', R, 'ohm', `R = (${rho} ohm*m * ${L} m) / (${A} m^2)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 48. Resistivity Definition (rho = R * A / L)
+export function calcResistivityDefinition(rInput: CalculationInput, aInput: CalculationInput, lInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(rInput, 'Resistance (R)') || validateInputValue(aInput, 'Area (A)') || validateInputValue(lInput, 'Length (L)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('resistivity_definition', [
+    { input: rInput, symbol: 'R', label: 'Resistance (R)' },
+    { input: aInput, symbol: 'A', label: 'Area (A)' },
+    { input: lInput, symbol: 'L', label: 'Length (L)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const R = normalize(rInput.value, rInput.unit);
+  const A = normalize(aInput.value, aInput.unit);
+  const L = normalize(lInput.value, lInput.unit);
+
+  if (R < 0 || A < 0) return { success: false, error: 'Resistance and area cannot be negative.' };
+  if (L <= 0) return { success: false, error: 'Length L must be greater than zero.' };
+
+  const rho = R * A / L;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `R = ${R} Ω, A = ${A} m^2, L = ${L} m` },
+    { stepNumber: 2, label: 'Resistivity Definition', description: 'rho = R × A / L' },
+    { stepNumber: 3, label: 'Substitution', description: `rho = (${R} × ${A}) / ${L} = ${rho} ohm*m`, intermediateResult: `${rho} ohm*m` }
+  ];
+
+  return finalizeResult('resistivity_definition', rho, 'ohm*m', `rho = (${R} ohm * ${A} m^2) / (${L} m)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 49. Conductance (G = 1 / R)
+export function calcConductance(rInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(rInput, 'Resistance (R)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('conductance_definition', [
+    { input: rInput, symbol: 'R', label: 'Resistance (R)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const R = normalize(rInput.value, rInput.unit);
+
+  if (R <= 0) return { success: false, error: 'Resistance must be greater than zero (a perfect short has infinite conductance).' };
+
+  const G = 1 / R;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `R = ${R} Ω` },
+    { stepNumber: 2, label: 'Conductance Definition', description: 'G = 1 / R' },
+    { stepNumber: 3, label: 'Substitution', description: `G = 1 / (${R} Ω) = ${G} S`, intermediateResult: `${G} S` }
+  ];
+
+  return finalizeResult('conductance_definition', G, 'S', `G = 1 / (${R} ohm)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 50. Average Current (I = Q / t)
+export function calcAverageCurrent(qInput: CalculationInput, tInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(qInput, 'Charge (Q)') || validateInputValue(tInput, 'Time (t)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('current_average', [
+    { input: qInput, symbol: 'Q', label: 'Charge (Q)' },
+    { input: tInput, symbol: 't', label: 'Time (t)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const Q = normalize(qInput.value, qInput.unit);
+  const t = normalize(tInput.value, tInput.unit);
+
+  if (t <= 0) return { success: false, error: 'Time interval t must be greater than zero.' };
+
+  const I = Q / t;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `Q = ${Q} C, t = ${t} s` },
+    { stepNumber: 2, label: 'Average Current Definition', description: 'I_avg = Q / t' },
+    { stepNumber: 3, label: 'Substitution', description: `I = (${Q} C) / (${t} s) = ${I} A`, intermediateResult: `${I} A` }
+  ];
+
+  return finalizeResult('current_average', I, 'A', `I = (${Q} C) / (${t} s)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 51. Current Density (J = I / A)
+export function calcCurrentDensity(iInput: CalculationInput, aInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(iInput, 'Current (I)') || validateInputValue(aInput, 'Area (A)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('current_density', [
+    { input: iInput, symbol: 'I', label: 'Current (I)' },
+    { input: aInput, symbol: 'A', label: 'Area (A)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const I = normalize(iInput.value, iInput.unit);
+  const A = normalize(aInput.value, aInput.unit);
+
+  if (A <= 0) return { success: false, error: 'Cross-sectional area A must be greater than zero.' };
+
+  const J = I / A;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `I = ${I} A, A = ${A} m^2` },
+    { stepNumber: 2, label: 'Current Density Definition', description: 'J = I / A' },
+    { stepNumber: 3, label: 'Substitution', description: `J = (${I} A) / (${A} m^2) = ${J} A/m2`, intermediateResult: `${J} A/m2` }
+  ];
+
+  return finalizeResult('current_density', J, 'A/m2', `J = (${I} A) / (${A} m^2)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 52. Drift Velocity (v = I / (n * e * A))
+export function calcDriftVelocity(iInput: CalculationInput, nInput: CalculationInput, aInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(iInput, 'Current (I)') || validateInputValue(nInput, 'Carrier Density (n)') || validateInputValue(aInput, 'Area (A)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('drift_velocity', [
+    { input: iInput, symbol: 'I', label: 'Current (I)' },
+    { input: nInput, symbol: 'n', label: 'Carrier Density (n)' },
+    { input: aInput, symbol: 'A', label: 'Area (A)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const I = normalize(iInput.value, iInput.unit);
+  const n = normalize(nInput.value, nInput.unit);
+  const A = normalize(aInput.value, aInput.unit);
+
+  if (n <= 0) return { success: false, error: 'Carrier density n must be positive.' };
+  if (A <= 0) return { success: false, error: 'Cross-sectional area A must be greater than zero.' };
+
+  const v = I / (n * ELEMENTARY_CHARGE_C * A);
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `I = ${I} A, n = ${n} /m^3, A = ${A} m^2, e = ${ELEMENTARY_CHARGE_C} C` },
+    { stepNumber: 2, label: 'Drift Velocity Formula', description: 'v_d = I / (n × e × A)' },
+    { stepNumber: 3, label: 'Substitution', description: `v_d = (${I}) / (${n} × ${ELEMENTARY_CHARGE_C} × ${A}) = ${v} m/s`, intermediateResult: `${v} m/s` }
+  ];
+
+  return finalizeResult('drift_velocity', v, 'm/s', `v = (${I} A) / (${n} * ${ELEMENTARY_CHARGE_C} C * ${A} m^2)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 53. DC Electrical Energy (W = V * I * t)
+export function calcDcEnergy(vInput: CalculationInput, iInput: CalculationInput, tInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(vInput, 'Voltage (V)') || validateInputValue(iInput, 'Current (I)') || validateInputValue(tInput, 'Time (t)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('dc_energy_formula', [
+    { input: vInput, symbol: 'V', label: 'Voltage (V)' },
+    { input: iInput, symbol: 'I', label: 'Current (I)' },
+    { input: tInput, symbol: 't', label: 'Time (t)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const V = normalize(vInput.value, vInput.unit);
+  const I = normalize(iInput.value, iInput.unit);
+  const t = normalize(tInput.value, tInput.unit);
+
+  if (t < 0) return { success: false, error: 'Time duration cannot be negative.' };
+
+  const W = V * I * t;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `V = ${V} V, I = ${I} A, t = ${t} s` },
+    { stepNumber: 2, label: 'Energy Formula', description: 'W = V × I × t = P × t' },
+    { stepNumber: 3, label: 'Substitution', description: `W = (${V} × ${I} × ${t}) = ${W} J`, intermediateResult: `${W} J` }
+  ];
+
+  return finalizeResult('dc_energy_formula', W, 'J', `W = (${V} V) * (${I} A) * (${t} s)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 54. Voltage from Power & Resistance (V = sqrt(P * R))
+export function calcVoltageFromPR(pInput: CalculationInput, rInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(pInput, 'Power (P)') || validateInputValue(rInput, 'Resistance (R)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('voltage_from_pr', [
+    { input: pInput, symbol: 'P', label: 'Power (P)' },
+    { input: rInput, symbol: 'R', label: 'Resistance (R)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const P = normalize(pInput.value, pInput.unit);
+  const R = normalize(rInput.value, rInput.unit);
+
+  if (P < 0 || R < 0) return { success: false, error: 'Power and resistance cannot be negative for a passive load.' };
+
+  const V = Math.sqrt(P * R);
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `P = ${P} W, R = ${R} Ω` },
+    { stepNumber: 2, label: 'Ohm-Power Wheel', description: 'V = sqrt(P × R)' },
+    { stepNumber: 3, label: 'Substitution', description: `V = sqrt(${P} × ${R}) = ${V} V`, intermediateResult: `${V} V` }
+  ];
+
+  return finalizeResult('voltage_from_pr', V, 'V', `V = sqrt((${P} W) * (${R} ohm))`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 55. Current from Power & Resistance (I = sqrt(P / R))
+export function calcCurrentFromPR(pInput: CalculationInput, rInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(pInput, 'Power (P)') || validateInputValue(rInput, 'Resistance (R)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('current_from_pr', [
+    { input: pInput, symbol: 'P', label: 'Power (P)' },
+    { input: rInput, symbol: 'R', label: 'Resistance (R)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const P = normalize(pInput.value, pInput.unit);
+  const R = normalize(rInput.value, rInput.unit);
+
+  if (P < 0) return { success: false, error: 'Power cannot be negative for a passive load.' };
+  if (R <= 0) return { success: false, error: 'Resistance must be greater than zero.' };
+
+  const I = Math.sqrt(P / R);
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `P = ${P} W, R = ${R} Ω` },
+    { stepNumber: 2, label: 'Ohm-Power Wheel', description: 'I = sqrt(P / R)' },
+    { stepNumber: 3, label: 'Substitution', description: `I = sqrt(${P} / ${R}) = ${I} A`, intermediateResult: `${I} A` }
+  ];
+
+  return finalizeResult('current_from_pr', I, 'A', `I = sqrt((${P} W) / (${R} ohm))`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 56. Resistance from Voltage & Power (R = V^2 / P)
+export function calcResistanceFromVP(vInput: CalculationInput, pInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(vInput, 'Voltage (V)') || validateInputValue(pInput, 'Power (P)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('resistance_from_vp', [
+    { input: vInput, symbol: 'V', label: 'Voltage (V)' },
+    { input: pInput, symbol: 'P', label: 'Power (P)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const V = normalize(vInput.value, vInput.unit);
+  const P = normalize(pInput.value, pInput.unit);
+
+  if (P <= 0) return { success: false, error: 'Power must be greater than zero.' };
+
+  const R = (V * V) / P;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `V = ${V} V, P = ${P} W` },
+    { stepNumber: 2, label: 'Ohm-Power Wheel', description: 'R = V² / P' },
+    { stepNumber: 3, label: 'Substitution', description: `R = (${V}^2) / ${P} = ${R} Ω`, intermediateResult: `${R} Ω` }
+  ];
+
+  return finalizeResult('resistance_from_vp', R, 'ohm', `R = (${V} V)^2 / (${P} W)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 57. Terminal Voltage of a Real Source (V_T = EMF - I * R_int)
+export function calcTerminalVoltage(emfInput: CalculationInput, iInput: CalculationInput, rIntInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(emfInput, 'EMF') || validateInputValue(iInput, 'Load Current (I)') || validateInputValue(rIntInput, 'Internal Resistance (Rint)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('terminal_voltage_emf', [
+    { input: emfInput, symbol: 'EMF', label: 'EMF' },
+    { input: iInput, symbol: 'I', label: 'Load Current (I)' },
+    { input: rIntInput, symbol: 'Rint', label: 'Internal Resistance (Rint)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const EMF = normalize(emfInput.value, emfInput.unit);
+  const I = normalize(iInput.value, iInput.unit);
+  const Rint = normalize(rIntInput.value, rIntInput.unit);
+
+  if (Rint < 0) return { success: false, error: 'Internal resistance cannot be negative.' };
+
+  const VT = EMF - I * Rint;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `EMF = ${EMF} V, I = ${I} A, Rint = ${Rint} Ω` },
+    { stepNumber: 2, label: 'Real Source Model', description: 'V_T = EMF − I × R_int' },
+    { stepNumber: 3, label: 'Substitution', description: `V_T = ${EMF} − (${I} × ${Rint}) = ${VT} V`, intermediateResult: `${VT} V` }
+  ];
+
+  return finalizeResult('terminal_voltage_emf', VT, 'V', `V_T = (${EMF} V) - (${I} A) * (${Rint} ohm)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 58. Total Loop Current (I = EMF / (R_int + 2*R_wire + R_load))
+export function calcLoopCurrent(emfInput: CalculationInput, rIntInput: CalculationInput, rWireInput: CalculationInput, rLoadInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(emfInput, 'EMF') || validateInputValue(rIntInput, 'Internal Resistance (Rint)') || validateInputValue(rWireInput, 'Wire Resistance (Rwire)') || validateInputValue(rLoadInput, 'Load Resistance (Rload)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('loop_current', [
+    { input: emfInput, symbol: 'EMF', label: 'EMF' },
+    { input: rIntInput, symbol: 'Rint', label: 'Internal Resistance (Rint)' },
+    { input: rWireInput, symbol: 'Rwire', label: 'Wire Resistance (Rwire)' },
+    { input: rLoadInput, symbol: 'Rload', label: 'Load Resistance (Rload)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const EMF = normalize(emfInput.value, emfInput.unit);
+  const Rint = normalize(rIntInput.value, rIntInput.unit);
+  const Rwire = normalize(rWireInput.value, rWireInput.unit);
+  const Rload = normalize(rLoadInput.value, rLoadInput.unit);
+
+  if (Rint < 0 || Rwire < 0 || Rload < 0) return { success: false, error: 'Resistances cannot be negative.' };
+  const Rtotal = Rint + 2 * Rwire + Rload;
+  if (Rtotal <= 0) return { success: false, error: 'Total loop resistance must be greater than zero.' };
+
+  const I = EMF / Rtotal;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `EMF = ${EMF} V, Rint = ${Rint} Ω, Rwire = ${Rwire} Ω (x2), Rload = ${Rload} Ω` },
+    { stepNumber: 2, label: 'Series Loop Total', description: `R_total = Rint + 2·Rwire + Rload = ${Rtotal} Ω` },
+    { stepNumber: 3, label: 'Substitution', description: `I = (${EMF} V) / (${Rtotal} Ω) = ${I} A`, intermediateResult: `${I} A` }
+  ];
+
+  return finalizeResult('loop_current', I, 'A', `I = (${EMF} V) / (${Rtotal} ohm)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 59. Resistance vs Temperature (R(T) = R0 * (1 + alpha * (T - T0)))
+export function calcTempResistance(r0Input: CalculationInput, alphaInput: CalculationInput, tOpInput: CalculationInput, tRefInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(r0Input, 'Reference Resistance (R0)') || validateInputValue(alphaInput, 'Temperature Coefficient (alpha)') || validateInputValue(tOpInput, 'Operating Temperature (T)') || validateInputValue(tRefInput, 'Reference Temperature (T0)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('temp_resistance_linear', [
+    { input: r0Input, symbol: 'R0', label: 'Reference Resistance (R0)' },
+    { input: alphaInput, symbol: 'alpha', label: 'Temperature Coefficient (alpha)' },
+    { input: tOpInput, symbol: 'T_op', label: 'Operating Temperature (T)' },
+    { input: tRefInput, symbol: 'T_ref', label: 'Reference Temperature (T0)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const R0 = normalize(r0Input.value, r0Input.unit);
+  const alpha = normalize(alphaInput.value, alphaInput.unit);
+  const Top = normalize(tOpInput.value, tOpInput.unit);
+  const Tref = normalize(tRefInput.value, tRefInput.unit);
+
+  if (R0 < 0) return { success: false, error: 'Reference resistance cannot be negative.' };
+
+  const R = R0 * (1 + alpha * (Top - Tref));
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `R0 = ${R0} Ω, alpha = ${alpha} /°C, T = ${Top} °C, T0 = ${Tref} °C, dT = ${Top - Tref} °C` },
+    { stepNumber: 2, label: 'Linear Temperature Model', description: 'R(T) = R0 × [1 + alpha × (T − T0)]' },
+    { stepNumber: 3, label: 'Substitution', description: `R = ${R0} × [1 + ${alpha} × ${Top - Tref}] = ${R} Ω`, intermediateResult: `${R} Ω` }
+  ];
+
+  return finalizeResult('temp_resistance_linear', R, 'ohm', `R = (${R0} ohm) * (1 + (${alpha} /degC) * (${Top - Tref} degC))`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 60. Thermal Ohm's Law (T_J = T_A + P * R_theta_JA)
+export function calcThermalOhmsLaw(pInput: CalculationInput, rThetaInput: CalculationInput, taInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(pInput, 'Power (P)') || validateInputValue(rThetaInput, 'Thermal Resistance (Rtheta)') || validateInputValue(taInput, 'Ambient Temperature (Ta)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('thermal_ohms_law', [
+    { input: pInput, symbol: 'P', label: 'Power (P)' },
+    { input: rThetaInput, symbol: 'Rtheta', label: 'Thermal Resistance (Rtheta)' },
+    { input: taInput, symbol: 'Ta', label: 'Ambient Temperature (Ta)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const P = normalize(pInput.value, pInput.unit);
+  const Rtheta = normalize(rThetaInput.value, rThetaInput.unit);
+  const Ta = normalize(taInput.value, taInput.unit);
+
+  if (P < 0 || Rtheta < 0) return { success: false, error: 'Power and thermal resistance cannot be negative.' };
+
+  const Tj = Ta + P * Rtheta;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `P = ${P} W, Rtheta = ${Rtheta} °C/W, Ta = ${Ta} °C` },
+    { stepNumber: 2, label: "Thermal Ohm's Law", description: 'dT = P × R_theta_JA; T_J = T_A + dT' },
+    { stepNumber: 3, label: 'Substitution', description: `T_J = ${Ta} + (${P} × ${Rtheta}) = ${Tj} °C (rise ${P * Rtheta} °C)`, intermediateResult: `${Tj} °C` }
+  ];
+
+  return finalizeResult('thermal_ohms_law', Tj, 'degC', `T_J = (${Ta} degC) + (${P} W) * (${Rtheta} degC/W)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 61. Two-Wire Measurement Error (R_meas = R_DUT + 2*R_lead + 2*R_contact)
+export function calcTwoWireError(rDutInput: CalculationInput, rLeadInput: CalculationInput, rContactInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(rDutInput, 'DUT Resistance (RDUT)') || validateInputValue(rLeadInput, 'Lead Resistance (Rlead)') || validateInputValue(rContactInput, 'Contact Resistance (Rcontact)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('two_wire_error', [
+    { input: rDutInput, symbol: 'RDUT', label: 'DUT Resistance (RDUT)' },
+    { input: rLeadInput, symbol: 'Rlead', label: 'Lead Resistance (Rlead)' },
+    { input: rContactInput, symbol: 'Rcontact', label: 'Contact Resistance (Rcontact)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const RDUT = normalize(rDutInput.value, rDutInput.unit);
+  const Rlead = normalize(rLeadInput.value, rLeadInput.unit);
+  const Rcontact = normalize(rContactInput.value, rContactInput.unit);
+
+  if (RDUT < 0 || Rlead < 0 || Rcontact < 0) return { success: false, error: 'Resistances cannot be negative.' };
+
+  const Rmeas = RDUT + 2 * Rlead + 2 * Rcontact;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `RDUT = ${RDUT} Ω, Rlead = ${Rlead} Ω, Rcontact = ${Rcontact} Ω` },
+    { stepNumber: 2, label: 'Two-Wire Series Model', description: 'R_meas = R_DUT + 2·R_lead + 2·R_contact' },
+    { stepNumber: 3, label: 'Substitution', description: `R_meas = ${RDUT} + ${2 * Rlead} + ${2 * Rcontact} = ${Rmeas} Ω`, intermediateResult: `${Rmeas} Ω` }
+  ];
+
+  return finalizeResult('two_wire_error', Rmeas, 'ohm', `R_meas = (${RDUT}) + 2*(${Rlead}) + 2*(${Rcontact}) ohm`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
+// 62. Voltage Between Two Points (V_AB = V_A - V_B)
+export function calcVoltageTwoPoints(vaInput: CalculationInput, vbInput: CalculationInput, sigFigs = 4): CalculationEngineResult {
+  const err = validateInputValue(vaInput, 'Potential at A (VA)') || validateInputValue(vbInput, 'Potential at B (VB)');
+  if (err) return { success: false, error: err };
+
+  const dimCheck = validateFormulaDimensions('voltage_two_points', [
+    { input: vaInput, symbol: 'VA', label: 'Potential at A (VA)' },
+    { input: vbInput, symbol: 'VB', label: 'Potential at B (VB)' }
+  ]);
+  if (!dimCheck.valid) return { success: false, error: dimCheck.error };
+
+  const VA = normalize(vaInput.value, vaInput.unit);
+  const VB = normalize(vbInput.value, vbInput.unit);
+
+  const VAB = VA - VB;
+  const trace: TraceStep[] = [
+    { stepNumber: 1, label: 'Unit Normalization', description: `VA = ${VA} V, VB = ${VB} V (same reference)` },
+    { stepNumber: 2, label: 'Double-Subscript Relation', description: 'V_AB = V_A − V_B (and V_BA = −V_AB)' },
+    { stepNumber: 3, label: 'Substitution', description: `V_AB = ${VA} − ${VB} = ${VAB} V`, intermediateResult: `${VAB} V` }
+  ];
+
+  return finalizeResult('voltage_two_points', VAB, 'V', `V_AB = (${VA} V) - (${VB} V)`, sigFigs, trace, [], [], { dimensionalValidation: dimCheck });
+}
+
 export const registry: Record<string, { requiredInputs: string[]; func: (inputs: Record<string, CalculationInput>, sigFigs?: number) => CalculationEngineResult }> = {
   'ohms_law_v': {
     requiredInputs: ['I', 'R'],
@@ -1517,5 +2156,98 @@ export const registry: Record<string, { requiredInputs: string[]; func: (inputs:
   'thevenin_to_norton': {
     requiredInputs: ['Vth', 'Rth'],
     func: (i, sf) => calcTheveninToNorton(i['Vth'], i['Rth'], sf)
+  },
+  // REM-009 (2026-12-03): bindings for the registered Stage-0 formulas.
+  'charge_q_ne': {
+    requiredInputs: ['n'],
+    func: (i, sf) => calcChargeQuantization(i['n'], sf)
+  },
+  'coulombs_law': {
+    requiredInputs: ['q1', 'q2', 'r', 'eps_r'],
+    func: (i, sf) => calcCoulombsLaw(i['q1'], i['q2'], i['r'], i['eps_r'], sf)
+  },
+  'electric_field_f_q': {
+    requiredInputs: ['F', 'q0'],
+    func: (i, sf) => calcElectricField(i['F'], i['q0'], sf)
+  },
+  'breakdown_voltage': {
+    requiredInputs: ['E', 'd'],
+    func: (i, sf) => calcBreakdownVoltage(i['E'], i['d'], sf)
+  },
+  'capacitance_parallel_plate': {
+    requiredInputs: ['eps_r', 'A', 'd'],
+    func: (i, sf) => calcParallelPlateCapacitance(i['eps_r'], i['A'], i['d'], sf)
+  },
+  'voltage_work_formula': {
+    requiredInputs: ['W', 'Q'],
+    func: (i, sf) => calcVoltageWork(i['W'], i['Q'], sf)
+  },
+  'energy_stored_capacitor': {
+    requiredInputs: ['C', 'V'],
+    func: (i, sf) => calcCapacitorEnergy(i['C'], i['V'], sf)
+  },
+  'resistance_geometry_formula': {
+    requiredInputs: ['rho', 'L', 'A'],
+    func: (i, sf) => calcResistanceGeometry(i['rho'], i['L'], i['A'], sf)
+  },
+  'resistivity_definition': {
+    requiredInputs: ['R', 'A', 'L'],
+    func: (i, sf) => calcResistivityDefinition(i['R'], i['A'], i['L'], sf)
+  },
+  'conductance_definition': {
+    requiredInputs: ['R'],
+    func: (i, sf) => calcConductance(i['R'], sf)
+  },
+  'current_average': {
+    requiredInputs: ['Q', 't'],
+    func: (i, sf) => calcAverageCurrent(i['Q'], i['t'], sf)
+  },
+  'current_density': {
+    requiredInputs: ['I', 'A'],
+    func: (i, sf) => calcCurrentDensity(i['I'], i['A'], sf)
+  },
+  'drift_velocity': {
+    requiredInputs: ['I', 'n', 'A'],
+    func: (i, sf) => calcDriftVelocity(i['I'], i['n'], i['A'], sf)
+  },
+  'dc_energy_formula': {
+    requiredInputs: ['V', 'I', 't'],
+    func: (i, sf) => calcDcEnergy(i['V'], i['I'], i['t'], sf)
+  },
+  'voltage_from_pr': {
+    requiredInputs: ['P', 'R'],
+    func: (i, sf) => calcVoltageFromPR(i['P'], i['R'], sf)
+  },
+  'current_from_pr': {
+    requiredInputs: ['P', 'R'],
+    func: (i, sf) => calcCurrentFromPR(i['P'], i['R'], sf)
+  },
+  'resistance_from_vp': {
+    requiredInputs: ['V', 'P'],
+    func: (i, sf) => calcResistanceFromVP(i['V'], i['P'], sf)
+  },
+  'terminal_voltage_emf': {
+    requiredInputs: ['EMF', 'I', 'Rint'],
+    func: (i, sf) => calcTerminalVoltage(i['EMF'], i['I'], i['Rint'], sf)
+  },
+  'loop_current': {
+    requiredInputs: ['EMF', 'Rint', 'Rwire', 'Rload'],
+    func: (i, sf) => calcLoopCurrent(i['EMF'], i['Rint'], i['Rwire'], i['Rload'], sf)
+  },
+  'temp_resistance_linear': {
+    requiredInputs: ['R0', 'alpha', 'T_op', 'T_ref'],
+    func: (i, sf) => calcTempResistance(i['R0'], i['alpha'], i['T_op'], i['T_ref'], sf)
+  },
+  'thermal_ohms_law': {
+    requiredInputs: ['P', 'Rtheta', 'Ta'],
+    func: (i, sf) => calcThermalOhmsLaw(i['P'], i['Rtheta'], i['Ta'], sf)
+  },
+  'two_wire_error': {
+    requiredInputs: ['RDUT', 'Rlead', 'Rcontact'],
+    func: (i, sf) => calcTwoWireError(i['RDUT'], i['Rlead'], i['Rcontact'], sf)
+  },
+  'voltage_two_points': {
+    requiredInputs: ['VA', 'VB'],
+    func: (i, sf) => calcVoltageTwoPoints(i['VA'], i['VB'], sf)
   }
 };

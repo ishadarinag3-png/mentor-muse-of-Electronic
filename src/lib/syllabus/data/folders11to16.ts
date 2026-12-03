@@ -20,7 +20,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['UC3842 / UC3843 Current-Mode PWM IC', 'TL431 Adjustable Shunt Regulator', 'PC817 Optocoupler', 'EE25 / EFD20 Ferrite Core', 'High-Voltage MOSFET (600V)'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'thermal_resistance', name: 'Thermal Resistance & Heatsink Sizing', equation: 'Tj = Ta + Pd * RthJA', description: 'Calculate semiconductor operating junction temperature' }
+      { formulaId: 'thermal_ohms_law', name: 'Thermal Resistance & Heatsink Sizing', equation: 'Tj = Ta + Pd * RthJA', description: 'Calculate semiconductor operating junction temperature' }
     ],
     workbenchPresets: [
       { presetId: 'thevenin-norton-equiv', name: 'Power Supply Source Impedance', category: 'DC Analysis', description: 'Model output ripple, load regulation, and line regulation dynamics' }
@@ -241,7 +241,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['BFR93A RF BJT', 'SMA 50Ω Connectors', 'RF Inductors (High-Q wirewound)', 'C0G/NP0 RF Capacitors', 'Mini-Circuits RF Mixers'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'rf_wavelength', name: 'RF Wavelength & Electrical Length (λ = c / f)', equation: 'lambda = c / (f * sqrt(er))', description: 'Calculates physical signal wavelength in dielectric' }
+      { name: 'RF Wavelength & Electrical Length (λ = c / f)', equation: 'lambda = c / (f * sqrt(er))', description: 'Calculates physical signal wavelength in dielectric' }
     ],
     workbenchPresets: [
       { presetId: 'ac-impedance-phasor', name: 'RF Transmission Line & Complex Impedance', category: 'AC & Frequency', description: 'Analyze reflection coefficient, VSWR, and source-to-load matching' }
@@ -448,7 +448,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['NE602 / SA612 Double Balanced Mixer', 'CD4046 Phase-Locked Loop (PLL)', 'RTL-SDR USB Dongle', 'Varactor Diodes (BB910)', 'Crystal Oscillators'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'rf_wavelength', name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance — valid only with d in km and f in GHz (with d in km and f in MHz the constant is 32.45, not 92.45)' }
+      { name: 'Free-Space Path Loss (FSPL)', equation: 'FSPL_dB = 20*log10(d) + 20*log10(f) + 92.45', description: 'Calculates wireless signal attenuation over distance — valid only with d in km and f in GHz (with d in km and f in MHz the constant is 32.45, not 92.45)' }
     ],
     workbenchPresets: [
       { presetId: 'ac-impedance-phasor', name: 'Mixer Sum & Difference Frequency Spectra', category: 'AC & Frequency', description: 'Simulate RF and LO intermodulation products' }
@@ -664,7 +664,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['Silicon Wafers', 'Point-Contact Diodes', 'Varactor Diodes', 'Zener Diodes'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'thermal_voltage', name: 'Thermal Voltage (Vt = kT / q)', equation: 'Vt = (k * T) / q', description: 'Calculates thermal voltage at operating temperature (25.85 mV at 300K)' }
+      { name: 'Thermal Voltage (Vt = kT / q)', equation: 'Vt = (k * T) / q', description: 'Calculates thermal voltage at operating temperature (25.85 mV at 300K)' }
     ],
     workbenchPresets: [
       { presetId: 'diode-rectifier-dc', name: 'Shockley Diode I-V Exponential Characteristic', category: 'Semiconductor Analysis', description: 'Simulate I = Is * (e^(Vd/nVt) - 1) across temperature' }
@@ -746,12 +746,6 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
                     physicalIntuition: 'Think of an uphill ramp: electrons cannot roll up the hill by themselves. Applying external forward voltage lowers the height of the hill until electrons easily flood across.',
                     realWorldAnalogy: 'A one-way turnstile at a subway station with a heavy spring: you must push with at least a certain force (0.7V) to overcome the spring and pass through.',
                     realWorldApplication: 'Bandgap reference voltage sources (1.205V in every microchip), solar cells, photodiodes, light emitting diodes (LEDs).',
-                    calculatorRef: {
-                      formulaId: 'thermal_voltage',
-                      name: 'Thermal Voltage',
-                      equation: 'Vt = (k * T) / q',
-                      description: 'Calculate 25.85 mV thermal scale factor at 300K.'
-                    },
                     workbenchRef: {
                       presetId: 'diode-rectifier-dc',
                       name: 'Shockley Diode I-V Curve',
@@ -884,7 +878,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['Open-Source SkyWater 130nm PDK', 'MOSIS IC Test Chips', 'Standard Cell Inverter Layouts'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'propagation_delay', name: 'Inverter Propagation Delay & RC Fanout', equation: 'tp = 0.69 * R_eff * C_load', description: 'Calculates digital gate switching delay' }
+      { formulaId: 'rc_time_constant', name: 'Inverter Propagation Delay & RC Fanout', equation: 'tp = 0.69 * R_eff * C_load', description: 'Calculates digital gate switching delay' }
     ],
     workbenchPresets: [
       { presetId: 'rc-transient-curve', name: 'CMOS Inverter Dynamic Switching & Parasitics', category: 'Transient Analysis', description: 'Model gate capacitance charging through PMOS/NMOS channel resistance' }
@@ -1096,7 +1090,7 @@ export const FOLDERS_11_TO_16: SyllabusFolder[] = [
     relatedComponents: ['SMD 0805 / 0603 / 0402 Passives', 'QFN / BGA Microcontroller ICs', 'FR4 Copper Clad Laminates', 'Thermal Interface Pads'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'microstrip_trace_width', name: 'Microstrip Characteristic Impedance (50 Ω Width)', equation: 'w = f(h, er, t, Zo)', description: 'Calculates required trace width for target impedance' }
+      { name: 'Microstrip Characteristic Impedance (50 Ω Width)', equation: 'w = f(h, er, t, Zo)', description: 'Calculates required trace width for target impedance' }
     ],
     workbenchPresets: [
       { presetId: 'thevenin-norton-equiv', name: 'PCB Trace Parasitic Resistance & Inductance', category: 'DC Analysis', description: 'Analyze voltage drops and high-frequency ringing across long traces' }

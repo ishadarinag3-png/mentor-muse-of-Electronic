@@ -36,7 +36,7 @@ export const LESSON_5_ELECTRIC_POTENTIAL: CurriculumLesson = {
       ],
       workedSubstitution: 'W = 24.0 J, q = 2.0 C => V = 24.0 J / 2.0 C = 12.0 Volts',
       result: '12.0 V',
-      calculatorFormulaId: 'electric_potential_definition'
+      calculatorFormulaId: 'voltage_work_formula'
     },
     {
       id: 'eq-node-potential-difference',
