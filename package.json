@@ -2,6 +2,9 @@
   "name": "electronics-engineering-mentor",
   "private": true,
   "version": "5.0.0",
+  "engines": {
+    "node": ">=24.15.0 <25.0.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

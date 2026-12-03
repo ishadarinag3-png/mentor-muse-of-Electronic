@@ -109,3 +109,14 @@ Every textbook in the library transitions through strict, verifiable states:
   engines and the locally tested runtime) with a watched deploy, or pin the
   Firebase packages to versions whose engines admit Node 20. Do not flip the
   pin without a deploy watch; Node 20 is proven in production today.
+- **Resolved (2026-12-03, REM-010):** the pin is now Node **24.22.1** — the
+  exact runtime the full local gate runs on — declared identically on every
+  surface: `render.yaml` (`NODE_VERSION: "24.22.1"`, the surface Render reads
+  first), `.nvmrc` and `.node-version` (`24.22.1`), and `package.json`
+  `engines` (`>=24.15.0 <25.0.0`, mirrored in `package-lock.json`). The
+  engines floor is the installed tree's true intersection: the `@firebase/*`
+  family requires `>=24.12.0` and `jsdom@31` / `w3c-xmlserializer@6` require
+  `^24.15.0` on the 24 line (their ranges skip Node 25, hence the `<25.0.0`
+  upper bound). The historical paragraphs above are kept as the record of
+  the mismatch; this bullet supersedes them. See
+  `REMEDIATION-FIX-NODE24-REPORT.md` in the audit folder.
