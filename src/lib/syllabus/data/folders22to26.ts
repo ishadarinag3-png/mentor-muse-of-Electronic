@@ -20,8 +20,8 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     relatedComponents: ['TVS Diode Array', 'Ferrite Bead', 'Common-Mode Choke', 'Gas Discharge Tube', 'Shielding Can'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'skin_depth', name: 'Skin Depth (δ)', equation: 'δ = sqrt(ρ / (π * f * µ))', description: 'Calculates high-frequency current depth in conductors' },
-      { formulaId: 'resonant_frequency', name: 'Resonant Frequency (LC)', equation: 'f0 = 1 / (2 * π * sqrt(L * C))', description: 'Calculates resonance of filtering components' }
+      { name: 'Skin Depth (δ)', equation: 'δ = sqrt(ρ / (π * f * µ))', description: 'Calculates high-frequency current depth in conductors' },
+      { formulaId: 'rlc_resonance_freq', name: 'Resonant Frequency (LC)', equation: 'f0 = 1 / (2 * π * sqrt(L * C))', description: 'Calculates resonance of filtering components' }
     ],
     workbenchPresets: [
       { presetId: 'passive-lowpass-rc', name: 'Differential and Common-Mode Filter', category: 'EMC Filters', description: 'Common mode attenuation network simulation' }
@@ -245,7 +245,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     relatedComponents: ['SMD Test Point', 'Fiducial Mark', 'Breakaway Tab', 'Conformal Coating'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'joules_law', name: 'Thermal Dissipation', equation: 'P = I^2 * R', description: 'Calculates heat dissipation on PCB traces' }
+      { formulaId: 'power_i2r', name: 'Thermal Dissipation', equation: 'P = I^2 * R', description: 'Calculates heat dissipation on PCB traces' }
     ],
     workbenchPresets: [
       { presetId: 'bjt-switch-saturation', name: 'Component Stress Analyzer', category: 'Reliability', description: 'Thermal derating of transistors under continuous load' }
@@ -469,7 +469,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     relatedComponents: ['GaN HEMT', 'SiC MOSFET', 'Memristor Array', 'Cryogenic CMOS ASIC'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'skin_depth', name: 'Carrier Mobility & Bandgap', equation: 'Eg = hc / λ', description: 'Bandgap energy calculation' }
+      { name: 'Carrier Mobility & Bandgap', equation: 'Eg = hc / λ', description: 'Bandgap energy calculation' }
     ],
     workbenchPresets: [
       { presetId: 'mosfet-switch-inductive', name: 'Wide-Bandgap High dV/dt Switching', category: 'Power', description: 'Fast switching transient simulation' }
@@ -917,7 +917,7 @@ export const FOLDERS_22_TO_26: SyllabusFolder[] = [
     relatedComponents: ['Breadboard', 'BNC-to-Alligator Cable', '10x Oscilloscope Passive Probe', 'SMD Hot Air Station', 'Soldering Iron'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'probe_attenuation', name: 'Oscilloscope 10x Probe Loading', equation: 'C_total = C_probe + C_in', description: 'Calculates capacitive circuit loading from scope probes' }
+      { formulaId: 'parallel_capacitors', name: 'Oscilloscope 10x Probe Loading', equation: 'C_total = C_probe + C_in', description: 'Calculates capacitive circuit loading from scope probes' }
     ],
     workbenchPresets: [
       { presetId: 'oscilloscope-ac-meas', name: 'Virtual Oscilloscope & Signal Generator', category: 'Laboratory', description: 'Interactive AC signal measurement and triggering workshop' }

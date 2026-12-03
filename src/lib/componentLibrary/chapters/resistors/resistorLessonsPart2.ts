@@ -110,7 +110,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-02-voltage-divider-loaded'],
     calculatorIds: ['calc-res-07-series-parallel-network'],
-    linkedAppCalculatorFormulaIds: ['voltage-divider'],
+    linkedAppCalculatorFormulaIds: ['voltage_divider'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider'],
     datasheetFocusParameters: ['Parasitic Inductance (< 1 nH)', 'Thin-Film Tolerance (±0.5% / ±1%)'],
     commonMistakes: [
@@ -223,7 +223,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-08-kelvin-current-shunt'],
     calculatorIds: ['calc-res-02-power-derating'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['wheatstone-bridge-sensor'],
     datasheetFocusParameters: ['TCR (ppm/°C)', 'Current Noise Index (dB)', 'Pulse Load Capability'],
     commonMistakes: [
@@ -339,7 +339,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-02-voltage-divider-loaded'],
     calculatorIds: ['calc-res-03-voltage-divider-loading'],
-    linkedAppCalculatorFormulaIds: ['voltage-divider'],
+    linkedAppCalculatorFormulaIds: ['voltage_divider'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider'],
     datasheetFocusParameters: ['Taper Law (Linear B vs Log A)', 'Contact Resistance Variation (CRV)', 'Rotational Life (Cycles)'],
     commonMistakes: [
@@ -465,7 +465,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-02-voltage-divider-loaded'],
     calculatorIds: ['calc-res-03-voltage-divider-loading'],
-    linkedAppCalculatorFormulaIds: ['voltage-divider'],
+    linkedAppCalculatorFormulaIds: ['voltage_divider'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider'],
     datasheetFocusParameters: ['NTC Beta Value β (K)', 'Dissipation Constant δ (mW/°C)', 'MOV Maximum Continuous Voltage (V_M(AC)/V_M(DC))', 'MOV Clamping Voltage (V_C)'],
     commonMistakes: [
@@ -590,7 +590,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-03-digital-pull-up'],
     calculatorIds: ['calc-res-02-power-derating'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['dc-led-ballast'],
     datasheetFocusParameters: ['Package Dimensions (Imperial vs Metric)', 'Package Power Rating vs Total Array Rating', 'R_θJC (°C/W)'],
     commonMistakes: [
@@ -714,7 +714,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-01-led-current-limiter'],
     calculatorIds: ['calc-res-05-color-code-decoder', 'calc-res-06-smd-marking-decoder'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['dc-led-ballast'],
     datasheetFocusParameters: ['Part Number Ordering Code', 'E24 vs E96 Value Availability', 'Zero-Ohm Jumper Current Rating'],
     commonMistakes: [
@@ -836,7 +836,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-08-kelvin-current-shunt'],
     calculatorIds: ['calc-res-02-power-derating', 'calc-res-08-kelvin-shunt-sense'],
-    linkedAppCalculatorFormulaIds: ['ohms-law'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v'],
     linkedWorkbenchPresetIds: ['rc-low-pass-filter'],
     datasheetFocusParameters: ['TCR (ppm/°C)', 'Voltage Coefficient (VCR ppm/V)', 'Noise Index (µV/V)', 'Load Life Stability (ΔR/R %)'],
     commonMistakes: [
@@ -962,7 +962,7 @@ export const RESISTOR_LESSONS_PART_2: readonly ComponentLesson[] = [
     ],
     diagramIds: ['diag-res-02-voltage-divider-loaded', 'diag-res-08-kelvin-current-shunt'],
     calculatorIds: ['calc-res-02-power-derating', 'calc-res-07-series-parallel-network'],
-    linkedAppCalculatorFormulaIds: ['ohms-law', 'voltage-divider'],
+    linkedAppCalculatorFormulaIds: ['ohms_law_v', 'voltage_divider'],
     linkedWorkbenchPresetIds: ['dc-voltage-divider', 'wheatstone-bridge-sensor'],
     datasheetFocusParameters: ['Endurance at 70°C (1000h/10000h)', 'Sulfur Resistance (ASTM B809)', 'Resistance to Soldering Heat'],
     commonMistakes: [

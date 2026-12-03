@@ -35,7 +35,7 @@ export const ch3_lesson4_series_circuits: CurriculumLesson = {
       ],
       workedSubstitution: 'R_eq = 100Ω + 220Ω + 470Ω = 790 Ω',
       result: '790 Ω',
-      calculatorFormulaId: 'series-resistors'
+      calculatorFormulaId: 'series_resistors'
     },
     {
       id: 'eq-ch3-4-voltage-dist',

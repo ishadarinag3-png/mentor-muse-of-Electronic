@@ -37,7 +37,7 @@ export const ch3_lesson8_current_division: CurriculumLesson = {
       ],
       workedSubstitution: 'I_1 = 10.0A * [ 30Ω / (10Ω + 30Ω) ] = 10.0A * (30/40) = 7.50 A; I_2 = 10.0A * (10/40) = 2.50 A',
       result: 'I1 = 7.50 A, I2 = 2.50 A',
-      calculatorFormulaId: 'current-divider'
+      calculatorFormulaId: 'current_divider'
     },
     {
       id: 'eq-ch3-8-cdiv-general',

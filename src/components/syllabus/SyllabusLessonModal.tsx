@@ -32,6 +32,7 @@ import {
   SafetyClassification 
 } from '../../lib/syllabus/types';
 import { getConceptMastery, recordConceptAttempt, setConceptMasteryLevel, ConceptMasteryRecord } from '../../lib/curriculum/masteryStore';
+import { FORMULA_REGISTRY } from '../../lib/calculator/formulaRegistry';
 import { getLessonContextById } from '../../lib/syllabus/syllabusRegistry';
 import { MathTextRenderer } from '../common/MathRenderer';
 import { VisualCard } from '../study/LessonVisuals';
@@ -693,11 +694,11 @@ export const SyllabusLessonModal: React.FC<SyllabusLessonModalProps> = ({
                     Grounded in first-principles electromagnetism with SI units, reference directions, and boundary limits.
                   </p>
                 </div>
-                {lesson.calculatorRef && onOpenCalculatorFormula && (
+                {lesson.calculatorRef && lesson.calculatorRef.formulaId && FORMULA_REGISTRY[lesson.calculatorRef.formulaId] && onOpenCalculatorFormula && (
                   <button
                     onClick={() => {
                       onClose();
-                      onOpenCalculatorFormula(lesson.calculatorRef!.formulaId);
+                      onOpenCalculatorFormula(lesson.calculatorRef!.formulaId!);
                     }}
                     className="px-3.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
                   >

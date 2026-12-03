@@ -35,7 +35,7 @@ export const LESSON_1_CHARGE_CIRCUIT_QUANTITY: CurriculumLesson = {
       ],
       workedSubstitution: 'n = 5.0 x 10^15 electrons deficit => Q = (5.0 x 10^15) * (1.602 x 10^-19 C) = +8.01 x 10^-4 C (+0.801 mC)',
       result: '+0.801 mC',
-      calculatorFormulaId: 'charge_quantization'
+      calculatorFormulaId: 'charge_q_ne'
     },
     {
       id: 'eq-charge-time-integral',

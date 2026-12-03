@@ -66,7 +66,12 @@ export interface SyllabusBookRef {
 }
 
 export interface SyllabusCalculatorRef {
-  formulaId: string;
+  // REM-009 (2026-12-03): optional — a reference-formula card whose
+  // formula has no honest equivalent in the interactive calculator
+  // carries no formulaId and renders without the "open" button
+  // (an explicit reference-only note is shown instead). Lesson
+  // calculatorRefs always carry a formulaId that resolves.
+  formulaId?: string;
   name: string;
   equation: string;
   description: string;

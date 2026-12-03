@@ -37,7 +37,7 @@ export const ch3_lesson7_voltage_divider: CurriculumLesson = {
       ],
       workedSubstitution: 'V_out = 12.0V * [ 10 kΩ / (20 kΩ + 10 kΩ) ] = 12.0V * (10 / 30) = 4.00 V',
       result: '4.00 Volts',
-      calculatorFormulaId: 'voltage-divider'
+      calculatorFormulaId: 'voltage_divider'
     },
     {
       id: 'eq-ch3-7-vdiv-quiescent',

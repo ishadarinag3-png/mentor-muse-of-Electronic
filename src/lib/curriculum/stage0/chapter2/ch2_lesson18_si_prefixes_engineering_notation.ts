@@ -35,7 +35,6 @@ export const LESSON_18_SI_PREFIXES_ENGINEERING_NOTATION: CurriculumLesson = {
       ],
       workedSubstitution: 'N = 0.000047 A => Scientific: 4.7 x 10^-5 A => Engineering: 47.0 x 10^-6 A = 47.0 µA',
       result: '47.0 µA',
-      calculatorFormulaId: 'engineering_notation'
     }
   ],
   derivationSteps: [

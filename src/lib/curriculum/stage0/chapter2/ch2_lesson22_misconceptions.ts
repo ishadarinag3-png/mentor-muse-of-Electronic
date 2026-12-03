@@ -48,7 +48,7 @@ export const LESSON_22_MISCONCEPTIONS: CurriculumLesson = {
       ],
       workedSubstitution: 'V_source = 5.0 V, R_load = 50.0 Ω, Supply Rating = 5.0 V / 10.0 A => I_drawn = 5.0 / 50.0 = 0.10 A (100 mA drawn from 10A supply)',
       result: '0.10 A drawn',
-      calculatorFormulaId: 'load_drawn_current'
+      calculatorFormulaId: 'ohms_law_i'
     }
   ],
   derivationSteps: [

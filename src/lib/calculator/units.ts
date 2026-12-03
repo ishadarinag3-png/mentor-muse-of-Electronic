@@ -96,7 +96,34 @@ export const UNIT_FACTORS: Record<Unit, number> = {
   'm2': 1,
   'mm2': 1e-6,
   'ohm*m': 1,
-  'DIMENSIONLESS': 1
+  'DIMENSIONLESS': 1,
+
+  // REM-009 (2026-12-03): quantities for the newly registered
+  // Stage-0 formulas. 'degC' has factor 1: every registered use
+  // differences two Celsius temperatures or adds a Celsius rise,
+  // where the offset cancels exactly.
+  // Force (Base: N)
+  'N': 1,
+  'mN': 1e-3,
+
+  // Electric field (Base: V/m)
+  'V/m': 1,
+  'kV/mm': 1e6,
+
+  // Temperature & thermal (Base: °C, /°C, °C/W)
+  'degC': 1,
+  'perDegC': 1,
+  'degC/W': 1,
+
+  // Current density (Base: A/m^2)
+  'A/m2': 1,
+  'A/mm2': 1e6,
+
+  // Carrier density (Base: carriers/m^3)
+  'per_m3': 1,
+
+  // Velocity (Base: m/s)
+  'm/s': 1
 };
 
 export const UNIT_DIMENSIONS: Record<Unit, Dimension> = {
@@ -113,7 +140,14 @@ export const UNIT_DIMENSIONS: Record<Unit, Dimension> = {
   'S': 'CONDUCTANCE', 'mS': 'CONDUCTANCE', 'uS': 'CONDUCTANCE', 'µS': 'CONDUCTANCE',
   'ratio': 'DIMENSIONLESS', '%': 'DIMENSIONLESS', 'dB': 'DIMENSIONLESS', 'bits': 'DIMENSIONLESS', 'code': 'DIMENSIONLESS',
   'm': 'LENGTH', 'mm': 'LENGTH', 'm2': 'AREA', 'mm2': 'AREA', 'ohm*m': 'RESISTIVITY',
-  'DIMENSIONLESS': 'DIMENSIONLESS'
+  'DIMENSIONLESS': 'DIMENSIONLESS',
+  // REM-009 (2026-12-03): dimensions for the units added above.
+  'N': 'FORCE', 'mN': 'FORCE',
+  'V/m': 'ELECTRIC_FIELD', 'kV/mm': 'ELECTRIC_FIELD',
+  'degC': 'TEMPERATURE', 'perDegC': 'TEMP_COEFF', 'degC/W': 'THERMAL_RESISTANCE',
+  'A/m2': 'CURRENT_DENSITY', 'A/mm2': 'CURRENT_DENSITY',
+  'per_m3': 'CARRIER_DENSITY',
+  'm/s': 'VELOCITY'
 };
 
 export function normalize(value: number, unit: Unit): number {
@@ -146,14 +180,17 @@ export function formatEngineering(val: number, baseUnit: Unit, sigFigs = 4): str
   else if (['s', 'ms', 'us', 'µs', 'ns'].includes(baseUnit)) unitRoot = 's';
   else if (['W', 'mW', 'uW', 'µW', 'kW'].includes(baseUnit)) unitRoot = 'W';
   else if (['J', 'mJ', 'uJ', 'µJ'].includes(baseUnit)) unitRoot = 'J';
+  // REM-009: a temperature prints as °C and never takes an SI prefix
+  // (handled by the plain-value branch below).
+  else if (baseUnit === 'degC') unitRoot = '°C';
 
   if (val === 0 || !isFinite(val) || isNaN(val)) {
     return `0 ${unitRoot}`;
   }
 
-  if (baseUnit === 'dB' || baseUnit === 'Wh' || baseUnit === 'h') {
+  if (baseUnit === 'dB' || baseUnit === 'Wh' || baseUnit === 'h' || baseUnit === 'degC') {
     const rounded = Number(val.toPrecision(sigFigs));
-    return `${rounded} ${baseUnit}`;
+    return `${rounded} ${unitRoot}`;
   }
 
   // C4-08 (D-CALC-014b): dimensionless results never take an SI

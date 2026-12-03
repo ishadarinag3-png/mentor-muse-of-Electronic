@@ -42,6 +42,7 @@ import {
   getSyllabusSummaryStats,
   getLessonContextById
 } from '../../lib/syllabus/syllabusRegistry';
+import { FORMULA_REGISTRY } from '../../lib/calculator/formulaRegistry';
 import { 
   SyllabusFolder, 
   SyllabusLessonNode, 
@@ -988,14 +989,21 @@ export const ElectronicsSyllabusSection: React.FC<ElectronicsSyllabusSectionProp
                     </div>
                   </div>
 
-                  {onOpenCalculatorFormula && (
+                  {onOpenCalculatorFormula && calc.formulaId && FORMULA_REGISTRY[calc.formulaId] ? (
                     <button
-                      onClick={() => onOpenCalculatorFormula(calc.formulaId)}
+                      onClick={() => onOpenCalculatorFormula(calc.formulaId!)}
                       className="w-full py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                     >
                       <span>Open in Interactive Calculator</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </button>
+                  ) : (
+                    /* REM-009: reference-only formula — no honest
+                       interactive-calculator equivalent exists, so the
+                       card says so instead of offering a dead button. */
+                    <p className="w-full py-2 rounded-xl bg-slate-800/40 text-slate-500 border border-slate-800 text-xs font-semibold text-center">
+                      Reference formula — not in the interactive calculator
+                    </p>
                   )}
                 </div>
               ))}

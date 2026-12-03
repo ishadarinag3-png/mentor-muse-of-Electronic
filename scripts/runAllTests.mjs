@@ -67,6 +67,16 @@
  *      an element was excluded from the solve — with clean-circuit
  *      results pinned byte-identical to the pre-fix baselines.
  *      Appended at the end, all existing suites untouched.)
+ *  18. link integrity scripts/runLinkIntegrityTests.ts
+ *      (REM-009, 2026-12-03: every lesson->calculator link in the
+ *      content (curriculum, component-library chapters, syllabus)
+ *      resolves to a registered formula with an engine binding;
+ *      the audit's 7 hand-verified links and the 23 newly
+ *      registered formulas are pinned against the lessons' own
+ *      worked examples, and the "formula not available" UI state
+ *      is pinned so a dead link can never silently fall back to
+ *      Ohm's law again. Appended at the end, all existing suites
+ *      untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -99,6 +109,7 @@ const suites = [
   { name: 'db migrations (REM-011, self-skips without a test Postgres)', cmd: tsx, args: ['scripts/runDbMigrationTests.ts'] },
   { name: 'calculator dimensions (REM-006/REM-017)', cmd: tsx, args: ['scripts/runCalculatorDimensionTests.ts'] },
   { name: 'adapter warnings (REM-008/REM-021)', cmd: tsx, args: ['scripts/runAdapterWarningTests.ts'] },
+  { name: 'link integrity (REM-009)', cmd: tsx, args: ['scripts/runLinkIntegrityTests.ts'] },
 ];
 
 const results = [];

@@ -36,7 +36,7 @@ export const LESSON_23_QUANTITATIVE_ESTIMATION: CurriculumLesson = {
       ],
       workedSubstitution: 'V = 3.3 V, R = 2.2 kΩ => I = 3.3 / 2.2 = 1.50 mA',
       result: '1.50 mA',
-      calculatorFormulaId: 'mental_current'
+      calculatorFormulaId: 'ohms_law_i'
     },
     {
       id: 'eq-mental-power-rule',

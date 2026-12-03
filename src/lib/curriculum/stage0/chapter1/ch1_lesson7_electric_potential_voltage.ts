@@ -36,7 +36,7 @@ export const LESSON_7_ELECTRIC_POTENTIAL_VOLTAGE: CurriculumLesson = {
       ],
       workedSubstitution: 'W = 24.0 J, q = 2.0 C => V = 24.0 / 2.0 = 12.0 Volts',
       result: '12.0 V',
-      calculatorFormulaId: 'potential_v_w_q'
+      calculatorFormulaId: 'voltage_work_formula'
     },
     {
       id: 'eq-potential-gradient-1d',

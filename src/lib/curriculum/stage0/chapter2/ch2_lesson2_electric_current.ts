@@ -36,7 +36,6 @@ export const LESSON_2_ELECTRIC_CURRENT: CurriculumLesson = {
       ],
       workedSubstitution: 'Q(t) = 4t^2 + 2t mC => i(t) = d/dt(4t^2 + 2t) = 8t + 2 mA. At t = 3s: i(3) = 8(3) + 2 = 26.0 mA',
       result: '26.0 mA',
-      calculatorFormulaId: 'current_derivative'
     },
     {
       id: 'eq-average-current',

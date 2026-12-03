@@ -20,8 +20,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     relatedComponents: ['Op-Amps (TL072, NE5532)', 'Film Capacitors', 'Precision Resistors'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'rc_cutoff_freq', name: 'Filter Cutoff Frequency (fc = 1 / 2πRC)', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculate -3dB corner frequency' },
-      { formulaId: 'cap_reactance', name: 'Capacitive Reactance (Xc = 1 / 2πfC)', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Determine impedance at test frequency' }
+      { formulaId: 'rc_cutoff', name: 'Filter Cutoff Frequency (fc = 1 / 2πRC)', equation: 'fc = 1 / (2 * pi * R * C)', description: 'Calculate -3dB corner frequency' },
+      { formulaId: 'ac_impedance_cap', name: 'Capacitive Reactance (Xc = 1 / 2πfC)', equation: 'Xc = 1 / (2 * pi * f * C)', description: 'Determine impedance at test frequency' }
     ],
     workbenchPresets: [
       { presetId: 'rc-filter-bode', name: 'RC Low-Pass Filter Bode Plot', category: 'AC & Frequency', description: 'Simulate amplitude attenuation (-20 dB/dec) and phase shift across frequency' }
@@ -103,7 +103,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                     realWorldAnalogy: 'A window screen: lets gentle fresh air (low frequencies) through, but blocks bugs (high-frequency noise).',
                     realWorldApplication: 'Anti-aliasing filters before ADC converters, audio tone controls, smoothing PWM outputs into analog DC voltages.',
                     calculatorRef: {
-                      formulaId: 'rc_cutoff_freq',
+                      formulaId: 'rc_cutoff',
                       name: 'RC Cutoff Frequency',
                       equation: 'fc = 1 / (2πRC)',
                       description: 'Calculate -3dB frequency point.'
@@ -268,12 +268,6 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       punjabiExplanation: 'ਪੈਸਿਵ RC ਫਿਲਟਰ ਸਿਰਫ -20 dB/decade ਦੀ ਦਰ ਨਾਲ ਸ਼ੋਰ ਘਟਾਉਂਦੇ ਹਨ, ਜੋ ਕਿ ਉੱਚ-ਗੁਣਵੱਤਾ ਵਾਲੇ ਆਡੀਓ ਜਾਂ ADC ਸੈਂਸਰਾਂ ਲਈ ਕਾਫੀ ਨਹੀਂ ਹੁੰਦਾ। Sallen-Key ਸਰਕਟ ਇੱਕ ਆਪ-ਐਂਪ (ਜਿਵੇਂ TL072) ਅਤੇ ਦੋ ਕੈਪੇਸਿਟਰਾਂ ਦੀ ਮਦਦ ਨਾਲ -40 dB/decade ਦੀ ਤੇਜ਼ ਢਲਾਣ (sharp roll-off) ਬਣਾਉਂਦਾ ਹੈ। ਇਹ ਬਿਨਾਂ ਕਿਸੇ ਭਾਰੇ ਇੰਡਕਟਰ ਦੇ ਪਾਸਬੈਂਡ ਨੂੰ ਬਿਲਕੁਲ ਸਪਾਟ (flat) ਰੱਖਦਾ ਹੈ।',
                       practicalMetaphor: 'ਦੋਹਰੀ ਛਾਣਣੀ ਵਾਂਗ, ਜਿੱਥੇ ਵੱਡੇ ਅਤੇ ਛੋਟੇ ਦੋਵੇਂ ਅਣਚਾਹੇ ਕਣ ਇੱਕੋ ਵਾਰ ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਰੋਕ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ।'
                     },
-                    calculatorRef: {
-                      formulaId: 'sallen_key_cutoff',
-                      name: 'Sallen-Key Cutoff (fc = 1 / (2π√(R1 R2 C1 C2)))',
-                      equation: 'fc = 1 / (2 * pi * sqrt(R1 * R2 * C1 * C2))',
-                      description: 'Calculate corner frequency for 2nd order active filter.'
-                    },
                     workbenchRef: {
                       presetId: 'sallen-key-lowpass',
                       name: 'Sallen-Key 2nd-Order Active Filter',
@@ -414,7 +408,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     relatedComponents: ['74HC00 Quad NAND', '74HC08 Quad AND', '74HC04 Hex Inverter', '74HC74 Dual D-Flip-Flop', '74HC595 Shift Register'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'propagation_delay', name: 'Digital Timing Budget', equation: 'T_clock >= T_cq + T_comb + T_setup', description: 'Calculates maximum reliable clock frequency' }
+      { name: 'Digital Timing Budget', equation: 'T_clock >= T_cq + T_comb + T_setup', description: 'Calculates maximum reliable clock frequency' }
     ],
     workbenchPresets: [
       { presetId: 'ohms-law-analyzer', name: 'Logic Level Voltage Analyzer', category: 'DC Analysis', description: 'Evaluate TTL (0.8V / 2.0V) and CMOS (1.5V / 3.5V) noise margins' }
@@ -651,7 +645,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       practicalMetaphor: 'ਦਰਵਾਜ਼ੇ ਦੀ ਕੁੰਡੀ ਵਾਂਗ: ਜਦੋਂ ਕੁੰਡੀ ਇੱਕ ਵਾਰ ਡਿੱਗ ਪੈਂਦੀ ਹੈ, ਤਾਂ ਦਰਵਾਜ਼ੇ ਦੇ ਖੜਕਣ ਨਾਲ ਉਹ ਵਾਪਸ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ।'
                     },
                     calculatorRef: {
-                      formulaId: 'debounce_rc_time',
+                      formulaId: 'rc_time_constant',
                       name: 'RC Debounce Time Constant (τ = R * C)',
                       equation: 'tau = R * C',
                       description: 'Calculate minimum delay to outlast contact bounce.'
@@ -795,7 +789,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     relatedComponents: ['74HC181 ALU', '62256 32Kx8 Static RAM', '28C64 EEPROM', 'Z80 / 6502 Microprocessors'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'propagation_delay', name: 'Bus Timing & Setup/Hold Budget', equation: 'T_clk >= T_co + T_comb + T_setup', description: 'Evaluate bus transfer timing margins' }
+      { name: 'Bus Timing & Setup/Hold Budget', equation: 'T_clk >= T_co + T_comb + T_setup', description: 'Evaluate bus transfer timing margins' }
     ],
     workbenchPresets: [
       { presetId: 'ohms-law-analyzer', name: 'Bus Pull-Up & Termination Impedance', category: 'DC Analysis', description: 'Assess open-drain bus pull-up rise times and RC time constant' }
@@ -1031,12 +1025,6 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       punjabiExplanation: 'ਡਿਜੀਟਲ ਚਿੱਪਾਂ ਵਿੱਚ ਫਲਿੱਪ-ਫਲਾਪ (Flip-Flop) ਕਲਾਕ ਟਿੱਕ (Clock edge) ਤੇ ਡਾਟਾ ਸੇਵ ਕਰਦੇ ਹਨ। ਜੇਕਰ ਬਾਹਰੋਂ ਆਉਣ ਵਾਲਾ ਸਿਗਨਲ ਬਿਲਕੁਲ ਉਸੇ ਨੈਨੋਸਕਿੰਟ ਤੇ ਬਦਲ ਜਾਵੇ, ਤਾਂ ਫਲਿੱਪ-ਫਲਾਪ ਉਲਝਣ ਵਿੱਚ ਪੈ ਜਾਂਦਾ ਹੈ ਅਤੇ 0 ਅਤੇ 1 ਦੇ ਵਿਚਕਾਰ ਅੱਧ-ਵਿਚਾਲੇ (ਜਿਵੇਂ 2.3V) ਫਸ ਜਾਂਦਾ ਹੈ। ਇਸਨੂੰ ਮੈਟਾਸਟੇਬਿਲਟੀ (Metastability) ਕਹਿੰਦੇ ਹਨ। ਇਸ ਤੋਂ ਬਚਣ ਲਈ ਲੜੀਵਾਰ ਦੋ ਫਲਿੱਪ-ਫਲਾਪ (Dual-Stage Synchronizer) ਵਰਤੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਸਿਸਟਮ ਕਰੈਸ਼ ਨਾ ਹੋਵੇ।',
                       practicalMetaphor: 'ਸਿੱਕਾ ਸੁੱਟਣ ਤੇ ਚਿੱਤ ਜਾਂ ਪੱਟ ਆਉਣ ਦੀ ਬਜਾਏ ਧਾਰ ਦੇ ਭਾਰ ਖੜ੍ਹਾ ਰਹਿ ਜਾਣਾ।'
                     },
-                    calculatorRef: {
-                      formulaId: 'mtbf_metastability',
-                      name: 'MTBF (Mean Time Between Failures) = e^(t_r/tau) / (T0 * f_clk * f_data)',
-                      equation: 'MTBF = exp(t_resolve / tau) / (T0 * f_clk * f_data)',
-                      description: 'Calculate statistical probability of synchronization failure.'
-                    },
                     workbenchRef: {
                       presetId: 'd-flip-flop-timing',
                       name: 'Flip-Flop Setup/Hold Timing Analyzer',
@@ -1172,7 +1160,7 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     relatedComponents: ['ATmega328P', 'STM32F401 / STM32F103 (BluePill)', 'ESP32-WROOM', 'Logic Level Shifter', '0.1µF Decoupling Caps'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'i2c_pullup', name: 'I2C Bus Pull-Up Sizing (Rp_min & Rp_max)', equation: 'Rp_max = tr / (0.8473 * Cb)', description: 'Calculates acceptable pull-up resistor range based on bus capacitance' }
+      { name: 'I2C Bus Pull-Up Sizing (Rp_min & Rp_max)', equation: 'Rp_max = tr / (0.8473 * Cb)', description: 'Calculates acceptable pull-up resistor range based on bus capacitance' }
     ],
     workbenchPresets: [
       { presetId: 'mosfet-switch-dc', name: 'Microcontroller GPIO MOSFET Driver', category: 'Semiconductor Analysis', description: 'Simulate 3.3V GPIO gate drive and PWM inductive switching' }
@@ -1424,12 +1412,6 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       punjabiExplanation: 'ਜੇਕਰ ਅਸੀਂ ਕੋਡ ਵਿੱਚ `delay()` ਲਗਾਉਂਦੇ ਹਾਂ, ਤਾਂ ਪ੍ਰੋਸੈਸਰ ਉਸ ਸਮੇਂ ਲਈ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸੌਂ ਜਾਂਦਾ ਹੈ ਅਤੇ ਕੋਈ ਹੋਰ ਬਟਨ ਜਾਂ ਸੈਂਸਰ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। ਮਾਈਕ੍ਰੋਕੰਟਰੋਲਰ ਦੇ ਅੰਦਰ ਇੱਕ ਵੱਖਰਾ ਡਿਜੀਟਲ ਕਾਊਂਟਰ (Hardware Timer) ਹੁੰਦਾ ਹੈ ਜੋ ਬਿਨਾਂ ਪ੍ਰੋਸੈਸਰ ਦੀ ਮਦਦ ਦੇ ਲੱਖਾਂ ਵਾਰ ਪ੍ਰਤੀ ਸੈਕਿੰਡ ਪਿੰਨ ਨੂੰ ਆਨ/ਆਫ ਕਰਕੇ PWM ਪੈਦਾ ਕਰਦਾ ਹੈ। ਇਸ ਨਾਲ ਮੋਟਰਾਂ ਦੀ ਰਫਤਾਰ ਜਾਂ LED ਦੀ ਚਮਕ ਬਿਨਾਂ ਕਿਸੇ ਰੁਕਾਵਟ ਦੇ ਕੰਟਰੋਲ ਹੁੰਦੀ ਹੈ।',
                       practicalMetaphor: 'ਵੱਖਰੇ ਪਾਣੀ ਦੇ ਘੜੀਆਲ ਵਾਂਗ, ਜੋ ਆਪਣੇ ਆਪ ਸਮੇਂ ਸਿਰ ਘੰਟੀ ਵਜਾਉਂਦਾ ਹੈ ਅਤੇ ਤੁਹਾਨੂੰ ਘੜੀ ਦੇਖਣ ਦੀ ਲੋੜ ਨਹੀਂ ਪੈਂਦੀ।'
                     },
-                    calculatorRef: {
-                      formulaId: 'timer_pwm_frequency',
-                      name: 'Timer PWM Frequency (f_pwm = f_clk / ((PSC + 1) * (ARR + 1)))',
-                      equation: 'f_pwm = f_clk / ((PSC + 1) * (ARR + 1))',
-                      description: 'Calculate timer frequency from clock, prescaler, and auto-reload.'
-                    },
                     workbenchRef: {
                       presetId: 'pwm-generator-timer',
                       name: 'Microcontroller Timer PWM Generator',
@@ -1584,8 +1566,8 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
     relatedComponents: ['IRFZ44N / IRLZ44N MOSFET', 'IR2104 Gate Driver IC', 'Schottky Diode (SS34, 1N5822)', 'Toroidal Inductor (100µH 3A)', 'Low-ESR Electrolytic Caps'],
     relatedBooks: [],
     calculators: [
-      { formulaId: 'buck_duty_cycle', name: 'Buck Converter Duty Cycle (D = Vout / Vin)', equation: 'D = Vout / Vin', description: 'Calculates continuous conduction mode switching duty cycle' },
-      { formulaId: 'thermal_resistance', name: 'Junction Temperature Rise (Tj = Ta + Pd × RthJA)', equation: 'Tj = Ta + (Pd * RthJA)', description: 'Evaluates silicon junction temperature and heatsink requirement' }
+      { name: 'Buck Converter Duty Cycle (D = Vout / Vin)', equation: 'D = Vout / Vin', description: 'Calculates continuous conduction mode switching duty cycle' },
+      { formulaId: 'thermal_ohms_law', name: 'Junction Temperature Rise (Tj = Ta + Pd × RthJA)', equation: 'Tj = Ta + (Pd * RthJA)', description: 'Evaluates silicon junction temperature and heatsink requirement' }
     ],
     workbenchPresets: [
       { presetId: 'mosfet-switch-dc', name: 'Power MOSFET Switching & Thermal Rise', category: 'Semiconductor Analysis', description: 'Conduction vs switching losses and thermal dissipation' }
@@ -1824,12 +1806,6 @@ export const FOLDERS_06_TO_10: SyllabusFolder[] = [
                       simpleEnglish: 'A switching circuit that increases DC voltage without using a transformer.',
                       punjabiExplanation: 'ਬੂਸਟ ਕਨਵਰਟਰ (Boost Converter) ਘੱਟ ਵੋਲਟੇਜ (ਜਿਵੇਂ 3.7V ਬੈਟਰੀ) ਨੂੰ ਵੱਧ ਵੋਲਟੇਜ (ਜਿਵੇਂ 5V ਜਾਂ 12V) ਵਿੱਚ ਬਦਲਦਾ ਹੈ। ਜਦੋਂ ਸਵਿੱਚ ਬੰਦ ਹੁੰਦਾ ਹੈ, ਇੰਡਕਟਰ ਵਿੱਚ ਕਰੰਟ ਵਗਦਾ ਹੈ ਅਤੇ ਚੁੰਬਕੀ ਊਰਜਾ ਜਮ੍ਹਾਂ ਹੁੰਦੀ ਹੈ। ਜਦੋਂ ਸਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਤਾਂ ਇੰਡਕਟਰ ਆਪਣੀ ਜਮ੍ਹਾਂ ਹੋਈ ਵੋਲਟੇਜ ਨੂੰ ਬੈਟਰੀ ਦੀ ਵੋਲਟੇਜ ਦੇ ਨਾਲ ਲੜੀਵਾਰ (Series) ਜੋੜ ਦਿੰਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਆਊਟਪੁੱਟ ਤੇ ਉੱਚੀ ਵੋਲਟੇਜ ਮਿਲਦੀ ਹੈ।',
                       practicalMetaphor: 'ਜਿਵੇਂ ਪਾਣੀ ਦੇ ਝਟਕੇ (Water Hammer) ਨਾਲ ਦਬਾਅ ਅਚਾਨਕ ਬਹੁਤ ਵੱਧ ਜਾਂਦਾ ਹੈ।'
-                    },
-                    calculatorRef: {
-                      formulaId: 'boost_duty_cycle',
-                      name: 'Boost Converter Voltage (Vout = Vin / (1 - D))',
-                      equation: 'Vout = Vin / (1 - D)',
-                      description: 'Calculate output voltage from input voltage and duty cycle.'
                     },
                     workbenchRef: {
                       presetId: 'boost-converter-sim',
