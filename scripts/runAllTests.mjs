@@ -84,6 +84,19 @@
  *      (self-skips when no test Postgres is configured), the sync
  *      client with stubbed deps, and backup compatibility for scoped
  *      keys. Appended at the end, all existing suites untouched.)
+ *  20. smaller items scripts/runSmallerItemsTests.ts
+ *      (REM-012/020/022/023 + fromSIValue, 2026-12-03: MNA branch
+ *      records keyed by id when a component name is duplicated —
+ *      unique-name circuits pinned byte-identical; fromSIValue throws
+ *      on unknown units instead of a silent ×1, with every
+ *      alias-resolved conversion pinned to value/multiplier; the five
+ *      paid stores recover from a transient first-use DDL failure
+ *      (fail-first-then-succeed against a throwaway Postgres,
+ *      self-skips without Postgres binaries); /api/health gains the
+ *      additive database readiness field in all three DB states; and
+ *      the backup/restore scripts round-trip the JSON stores and
+ *      uploads byte-identically. Appended at the end, all existing
+ *      suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -118,6 +131,7 @@ const suites = [
   { name: 'adapter warnings (REM-008/REM-021)', cmd: tsx, args: ['scripts/runAdapterWarningTests.ts'] },
   { name: 'link integrity (REM-009)', cmd: tsx, args: ['scripts/runLinkIntegrityTests.ts'] },
   { name: 'study state sync (REM-013/027/024, self-skips Part C without a test Postgres)', cmd: tsx, args: ['scripts/runStudyStateSyncTests.ts'] },
+  { name: 'smaller items (REM-012/020/022/023 + fromSIValue, Postgres parts self-skip without Postgres binaries)', cmd: tsx, args: ['scripts/runSmallerItemsTests.ts'] },
 ];
 
 const results = [];

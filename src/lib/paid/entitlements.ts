@@ -125,12 +125,14 @@ class JsonFileEntitlementStore implements EntitlementStore {
 class PostgresEntitlementStore implements EntitlementStore {
   private ready: Promise<void> | null = null;
 
-  // The repo has no migration runner wired into the app or the gate, so the
-  // table is created idempotently on first use, matching the Drizzle schema
-  // in src/db/schema.ts exactly.
+  // REM-011 (Fix 4) added the boot migration runner (src/db/migrate.ts),
+  // which provisions this table from the committed drizzle/ migrations
+  // when SQL_HOST is set. This idempotent lazy DDL remains as a fallback
+  // for direct store use (operator scripts, tests) outside the server
+  // boot path, matching the Drizzle schema in src/db/schema.ts exactly.
   private ensureReady(): Promise<void> {
     if (!this.ready) {
-      this.ready = (async () => {
+      const pending = (async () => {
         const { sql } = await import('drizzle-orm');
         const { db } = await import('../../db/index.ts');
         await db.execute(sql`
@@ -152,6 +154,16 @@ class PostgresEntitlementStore implements EntitlementStore {
           ON entitlements (uid, product_id)
         `);
       })();
+      this.ready = pending;
+      // REM-022: never cache a REJECTED promise. The original code
+      // cached the promise unconditionally, so one transient DDL
+      // failure (e.g. the DB briefly unreachable at first use) poisoned
+      // the store for the whole process lifetime. The rejection still
+      // propagates to the current caller; the cache is cleared so the
+      // next call retries the DDL.
+      pending.catch(() => {
+        if (this.ready === pending) this.ready = null;
+      });
     }
     return this.ready;
   }
