@@ -99,9 +99,12 @@ export function solveMNA_DC(circuit: Circuit): CircuitAnalysisResult {
   }
 
   // Translate the engineering circuit model to the workbench model.
-  // The component `name` is set to the engineering `id` because the
-  // workbench engine keys its result records by name; the adapter re-keys
-  // them back to the engineering `I_<id>` / `P_<id>` form below.
+  // The component `name` is set to the engineering `id`: the workbench
+  // engine keys its result records by name — or, since REM-020, by id
+  // for any name that occurs more than once — and engineering ids are
+  // unique, so with name = id the adapter's lookups by id below are
+  // exact under either rule. The adapter re-keys them to the
+  // engineering `I_<id>` / `P_<id>` form.
   const wbComponents: WorkbenchComponent[] = circuit.components.map(comp => ({
     id: comp.id,
     name: comp.id,

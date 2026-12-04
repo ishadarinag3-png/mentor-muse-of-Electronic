@@ -262,14 +262,41 @@ export function toSIValue(value: number, unit: string, dimension: UnitDimension)
 export function fromSIValue(siValue: number, targetUnit: string, dimension: UnitDimension): number {
   if (isNaN(siValue)) return NaN;
   const dim = DIMENSION_UNITS[dimension];
-  if (!dim) return siValue;
+  // Mirror of toSIValue's REM-006 / REM-017 hardening (2026-12-01),
+  // applied to this direction in the smaller-items bundle: the two
+  // identity fall-throughs below (unknown dimension, and unknown unit
+  // after alias + prefix parsing) used to return the SI value
+  // unchanged — a silent ×1 (e.g. fromSIValue(5, 'furlong',
+  // 'RESISTANCE') returned 5, and a prefixed target toSIValue accepts,
+  // such as 'GV', also came back unconverted). Both are now hard
+  // errors, with exactly toSIValue's resolution order (alias, then
+  // prefix + base/alias), so the pair round-trips:
+  // fromSIValue(toSIValue(v, u, d), u, d) === v for every unit
+  // toSIValue accepts. Every alias-resolved conversion returns exactly
+  // the same number as before; only the previously-silent cases change.
+  if (!dim) {
+    throw new Error(`Unknown dimension '${dimension}': no unit table is defined for it, so the value cannot be converted safely.`);
+  }
 
   const mult = dim.aliases[targetUnit];
-  if (mult !== undefined && mult !== 0) {
+  if (mult !== undefined) {
     return siValue / mult;
   }
 
-  return siValue;
+  // Fallback prefix parsing (same rule as toSIValue)
+  const cleanUnit = targetUnit.trim();
+  for (const [p, factor] of Object.entries(PREFIX_MULTIPLIERS)) {
+    if (p && cleanUnit.startsWith(p)) {
+      const base = cleanUnit.slice(p.length);
+      if (base === dim.base || dim.aliases[base] !== undefined) {
+        return siValue / factor;
+      }
+    }
+  }
+
+  throw new Error(
+    `Unknown unit '${targetUnit}' for dimension ${dimension}: the unit is not recognised as a ${dimension} unit, so the value cannot be converted safely.`
+  );
 }
 
 /**

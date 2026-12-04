@@ -248,6 +248,30 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
   const passiveBranchCurrents = new Map<string, number>();
   const branchCurrents: Record<string, number> = {};
   const powerDissipation: Record<string, number> = {};
+
+  // REM-020: branchCurrents / powerDissipation were keyed by component
+  // NAME, so two stamped components sharing a name silently overwrote
+  // each other — one branch vanished from the reported records while
+  // the (id-keyed) KCL/power totals still balanced, so nothing looked
+  // wrong. Keying rule now: a name that occurs once among the stamped
+  // components keys its branch exactly as before (every existing
+  // consumer and pinned result is unchanged); a name that occurs more
+  // than once keys EACH of its branches by the component's stable id
+  // instead, so every branch is reported. Ids are the engine's
+  // identity (the internal current map above is id-keyed already).
+  const nameCounts = new Map<string, number>();
+  for (const comp of components) {
+    if (MNA_SUPPORTED_TYPES.has(comp.type)) {
+      nameCounts.set(comp.name, (nameCounts.get(comp.name) ?? 0) + 1);
+    }
+  }
+  const duplicatedNames = [...nameCounts.entries()].filter(([, n]) => n > 1).map(([name]) => name);
+  const branchKey = (comp: WorkbenchComponent): string =>
+    (nameCounts.get(comp.name) ?? 0) > 1 ? comp.id : comp.name;
+  // Per-component absorbed power by id, for the overheating check
+  // below (which must not read the name-keyed record back — with
+  // duplicate names that read could pick the wrong branch).
+  const absorbedPowerById = new Map<string, number>();
   let maxKvlResidual = 0;
   let kvlValid = true;
 
@@ -261,8 +285,9 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
       const i = vDiff / comp.value; // Current from nodeA to nodeB (passive sign convention)
       const pAbsorbed = vDiff * i; // Always >= 0 for positive resistor
       passiveBranchCurrents.set(comp.id, i);
-      branchCurrents[comp.name] = i;
-      powerDissipation[comp.name] = pAbsorbed;
+      branchCurrents[branchKey(comp)] = i;
+      powerDissipation[branchKey(comp)] = pAbsorbed;
+      absorbedPowerById.set(comp.id, pAbsorbed);
       addDissipatedPower(pAbsorbed);
       addSignedBranchPower(pAbsorbed);
       const vMax = Math.max(Math.abs(vA), Math.abs(vB));
@@ -279,10 +304,11 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
       const iPassive = solveRes.solution[numNodes + vSrcIdx];
       passiveBranchCurrents.set(comp.id, iPassive);
       // Report magnitude of delivered current (from - to + terminal = -iPassive) for intuitive source display
-      branchCurrents[comp.name] = -iPassive;
+      branchCurrents[branchKey(comp)] = -iPassive;
 
       const pAbsorbed = vDiff * iPassive;
-      powerDissipation[comp.name] = pAbsorbed;
+      powerDissipation[branchKey(comp)] = pAbsorbed;
+      absorbedPowerById.set(comp.id, pAbsorbed);
       addSignedBranchPower(pAbsorbed);
       if (pAbsorbed < 0) {
         addGeneratedPower(Math.abs(pAbsorbed));
@@ -300,10 +326,11 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
       // comp.value flows from nodeA to nodeB
       const iPassive = comp.value;
       passiveBranchCurrents.set(comp.id, iPassive);
-      branchCurrents[comp.name] = comp.value;
+      branchCurrents[branchKey(comp)] = comp.value;
 
       const pAbsorbed = vDiff * iPassive;
-      powerDissipation[comp.name] = pAbsorbed;
+      powerDissipation[branchKey(comp)] = pAbsorbed;
+      absorbedPowerById.set(comp.id, pAbsorbed);
       addSignedBranchPower(pAbsorbed);
       if (pAbsorbed < 0) {
         addGeneratedPower(Math.abs(pAbsorbed));
@@ -396,7 +423,7 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
   }
   for (const comp of components) {
     if (comp.type === 'RESISTOR') {
-      const p = powerDissipation[comp.name] ?? 0;
+      const p = absorbedPowerById.get(comp.id) ?? 0;
       const rated = comp.ratedPower ?? 0.25;
       if (p > rated) {
         safetyNotices.push({
@@ -418,6 +445,11 @@ export function solveCircuitMNA(circuit: MNACircuitInput): WorkbenchAnalysisResu
   if (unsupportedComponents.length > 0) {
     statusNotes.push(
       `Unsupported Components: ${unsupportedComponents.map(c => `${c.name} (${c.type})`).join(', ')} — not stamped, excluded from the solution (see warnings).`
+    );
+  }
+  if (duplicatedNames.length > 0) {
+    statusNotes.push(
+      `Duplicate Component Names: ${duplicatedNames.map(n => `${n} (×${nameCounts.get(n)})`).join(', ')} — branch currents and power for those components are keyed by component id in the result records, so every branch is reported (REM-020).`
     );
   }
   if (hasACSource) {

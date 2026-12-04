@@ -299,11 +299,14 @@ class JsonFileMockAttemptStore implements MockAttemptStore {
 class PostgresMockAttemptStore implements MockAttemptStore {
   private ready: Promise<void> | null = null;
 
-  // No migration runner exists in this repo, so the table is created
-  // idempotently on first use (the T1/T3 precedent).
+  // REM-011 (Fix 4) added the boot migration runner (src/db/migrate.ts),
+  // which provisions this table from the committed drizzle/ migrations
+  // when SQL_HOST is set. This idempotent lazy DDL remains as a fallback
+  // for direct store use outside the server boot path (the T1/T3
+  // precedent).
   private ensureReady(): Promise<void> {
     if (!this.ready) {
-      this.ready = (async () => {
+      const pending = (async () => {
         const { sql } = await import('drizzle-orm');
         const { db } = await import('../../db/index.ts');
         await db.execute(sql`
@@ -323,6 +326,14 @@ class PostgresMockAttemptStore implements MockAttemptStore {
           )
         `);
       })();
+      this.ready = pending;
+      // REM-022: never cache a REJECTED promise — clear the cache on
+      // failure so the next call retries the DDL instead of replaying
+      // one transient failure for the process lifetime. The rejection
+      // still propagates to the current caller.
+      pending.catch(() => {
+        if (this.ready === pending) this.ready = null;
+      });
     }
     return this.ready;
   }

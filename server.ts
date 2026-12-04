@@ -57,6 +57,7 @@ import {
 } from './src/db/users.ts';
 import { registerPaidRoutes } from './src/lib/paid/paidRoutes.ts';
 import { runDatabaseMigrations } from './src/db/migrate.ts';
+import { checkDatabaseReadiness } from './src/db/index.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -611,12 +612,22 @@ app.get('/api/health', async (req: Request, res: Response) => {
   // diagnostic, active provider) without per-provider default model names.
   const authed = await hasValidAuthToken(req);
 
+  // REM-023: additive `database` field — whether Postgres is configured
+  // and, when it is, whether it answers a SELECT 1 (see
+  // checkDatabaseReadiness in src/db/index.ts; cached + time-boxed, no
+  // connection details). The app-level status stays 'ok' regardless:
+  // 'not-configured' is the legitimate JSON-fallback mode, and an
+  // unreachable DB must not fail Render's health check for an app that
+  // deliberately fails soft (REM-011 boot contract).
+  const database = await checkDatabaseReadiness();
+
   res.json({
     status: 'ok',
     activeProvider,
     configuredExternalProviders: configuredCount,
     hasGeminiKey: isGeminiConfiguredOnServer(),
     providers: authed ? providers : providers.map(toPublicProvider),
+    database,
     timestamp: new Date().toISOString()
   });
 });

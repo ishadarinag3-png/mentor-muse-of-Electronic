@@ -58,3 +58,69 @@ export const createPool = () => {
 const pool = createPool();
 
 export const db = drizzle(pool, { schema });
+
+// ---------------------------------------------------------------------------
+// REM-023 — database readiness for /api/health.
+//
+// Until now /api/health answered a static "ok" built from the AI
+// provider registry: nothing anywhere checked whether the app's actual
+// database was configured, let alone reachable, so Render's health
+// check proved only that Express was up. checkDatabaseReadiness()
+// reports honestly:
+//   - SQL_HOST unset/empty → { configured: false, status:
+//     'not-configured' } (the JSON-fallback mode — a legitimate state,
+//     reported plainly, and the pool is never touched);
+//   - SQL_HOST set → a real `SELECT 1` against the shared pool,
+//     'reachable' on success, 'unreachable' on any error or timeout.
+// The response carries NO connection details (no host, user, database
+// name or error text) — only the two fields above.
+//
+// Two protections for the health path: the probe is time-boxed
+// (default 2.5 s, well under the pool's 15 s connection timeout, so a
+// dead DB cannot stall the health endpoint), and results are cached
+// for 15 s so a down database is not connection-stormed by frequent
+// health checks (Render polls /api/health as its healthCheckPath).
+// ---------------------------------------------------------------------------
+
+export type DatabaseReadinessStatus = 'not-configured' | 'reachable' | 'unreachable';
+
+export interface DatabaseReadiness {
+  configured: boolean;
+  status: DatabaseReadinessStatus;
+}
+
+export const isDatabaseConfigured = (): boolean => Boolean(process.env.SQL_HOST?.trim());
+
+const DB_READINESS_TIMEOUT_MS = 2_500;
+const DB_READINESS_CACHE_MS = 15_000;
+let readinessCache: { at: number; value: DatabaseReadiness } | null = null;
+
+export async function checkDatabaseReadiness(
+  timeoutMs: number = DB_READINESS_TIMEOUT_MS,
+): Promise<DatabaseReadiness> {
+  if (!isDatabaseConfigured()) {
+    return { configured: false, status: 'not-configured' };
+  }
+  const now = Date.now();
+  if (readinessCache && now - readinessCache.at < DB_READINESS_CACHE_MS) {
+    return readinessCache.value;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let value: DatabaseReadiness;
+  try {
+    await Promise.race([
+      pool.query('SELECT 1'),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('database readiness probe timed out')), timeoutMs);
+        timer.unref?.();
+      }),
+    ]);
+    value = { configured: true, status: 'reachable' };
+  } catch {
+    value = { configured: true, status: 'unreachable' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  readinessCache = { at: Date.now(), value };
+  return value;
+}
