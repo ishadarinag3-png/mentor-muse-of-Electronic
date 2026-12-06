@@ -534,7 +534,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Course menu and topic tree"
-        className={`absolute left-0 top-0 h-full w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col overflow-y-auto transition-transform duration-300 ease-out ${
+        className={`absolute left-0 top-0 h-dvh w-[85vw] max-w-[340px] bg-slate-950 border-r border-slate-800 shadow-2xl flex flex-col overflow-y-auto transition-transform duration-300 ease-out ${
           isShown ? 'translate-x-0' : '-translate-x-[105%]'
         }`}
       >
@@ -608,25 +608,36 @@ export const SidePanel: React.FC<SidePanelProps> = ({
             Overview page. Per-lesson completion ticks inside the tree
             below are part of the list, not a progress window, and stay.) */}
 
-        {/* 3. Exhaustive lesson tree. min-h guarantees the tree a usable share of the
-            drawer on short viewports (Knight's iPhone report, 2026-11-18:
-            "side panel being concealed by other layer"). The drawer is a
-            fixed-height flex column whose other sections are all
-            shrink-0 (~643px at phone width: brand header with its 47px
-            safe-area padding, theme toggle + system note, progress,
-            quick links, Account & App, footer), so the flex-1 tree
-            absorbed the ENTIRE shortfall — at Chrome iOS's ~677px web
-            viewport it collapsed to ~35px (one clipped group row), and
-            to ~18px with the comfortable screen scale. No overlay was
-            involved and the colours were fine (16:1 contrast on paper):
-            the tree was squeezed out by the panel's own sections. With
-            the min-height, the sections below the tree overflow the
-            drawer instead, and the drawer's own overflow-y-auto (on the
-            aside) keeps them reachable by scrolling — on tall viewports
-            nothing overflows and the layout is exactly as before. */}
+        {/* 3. Exhaustive lesson tree. Layout history: the tree used to be
+            flex-1 with its OWN overflow-y-auto (a nested scroller inside
+            the scrolling drawer) plus a min-h-[180px] floor — the
+            2026-11-18 band-aid for the tree being squeezed to a sliver
+            by the drawer's ~643px of shrink-0 sections. Knight's phone
+            screenshot of 2026-12-06 showed that structure still broken
+            on mobile: the shrink-0 sections (brand header, theme, quick
+            links, Account & App, footer) left the tree only ~180-210px
+            of its ~1060px, so lesson rows were clipped at the tree box's
+            edge and lay geometrically UNDER the quick-links card (a tap
+            at a clipped row's position hit the card — the "link is not
+            working" half of the report); a touch drag scrolled only
+            whichever box it started in; the drawer itself had zero
+            scroll range (flex absorbed everything into the tree), and
+            the drawer's h-full sizing against the large viewport left
+            the footer / install button clipped behind the phone
+            browser's chrome with no safe-area bottom padding.
+            Fix (2026-12-06): below lg the drawer is ONE scrolling
+            column — the aside is the only scroller and the tree takes
+            its natural height in flow between the theme toggle and the
+            quick links, so every row is reachable by scrolling the
+            drawer and nothing sits on top of anything else. The drawer
+            height is h-dvh (dynamic viewport height) so its bottom
+            tracks the VISIBLE area on mobile browsers, and the footer
+            carries safe-area bottom padding. At lg+ the original
+            desktop layout is unchanged: the tree is flex-1 with its
+            internal scroll and the sections below stay pinned visible. */}
         <nav
           id="side-panel-topic-tree"
-          className="flex-1 min-h-[180px] overflow-y-auto mt-3 px-2 py-2 border-t border-slate-800"
+          className="mt-3 px-2 py-2 border-t border-slate-800 lg:flex-1 lg:min-h-[180px] lg:overflow-y-auto"
           aria-label="All lessons: Circuit Theory Course, Electronics Syllabus and Component Library"
         >
           {renderSectionHeader(
@@ -978,8 +989,11 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           </div>
         </div>
 
-        {/* 5. Footer: about / reset progress */}
-        <div className="shrink-0 px-4 py-3 border-t border-slate-800">
+        {/* 5. Footer: about / reset progress. Bottom padding honours the
+            mobile safe area so the drawer's last row is never hidden
+            behind the phone's home indicator / browser chrome when the
+            single-column drawer is scrolled to its end. */}
+        <div className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-slate-800">
           {confirmReset ? (
             <div
               id="side-panel-reset-confirm"

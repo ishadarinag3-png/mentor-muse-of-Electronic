@@ -44,6 +44,13 @@
  *      the nav, and a collapsed group must expand to reveal lessons.
  *      (§2d checks the tree's DOM at full height; it cannot see this
  *      failure — geometry at a short viewport is the point here.)
+ *   2p. Side-panel single-column regression (Knight's screenshot,
+ *      2026-12-06: the nav/account card cut the tree mid-row and the
+ *      drawer's bottom was clipped): at phone width the tree must NOT
+ *      be a nested scroller (natural height, overflow visible), the
+ *      drawer's sections must stack in flow without overlap, the
+ *      drawer itself must scroll (scroll range > 0), and scrolling it
+ *      to the end must bring the footer fully into the viewport.
  *   3. FA-002 regression: localStorage `elec_completed_lessons` seeded with
  *      wrong-type values ({"x":1}, 123, plus all four App stores seeded
  *      wrong-typed together) must NOT crash the app on reload.
@@ -906,6 +913,15 @@ async function main() {
     // the tree a min-height and lets the drawer itself scroll for the
     // overflow. These checks measure GEOMETRY + hit-testing, which is
     // exactly what §2d's DOM assertions cannot see.
+    // (2026-12-06: the drawer was restructured again after Knight's
+    // screenshot showed the min-height band-aid still clipped rows
+    // under the quick-links card — below lg the tree now takes its
+    // natural height in the drawer's single scrolling column, so
+    // navClientHeight here reads the tree's full in-flow height and
+    // the centre hit-probe targets the nav's VISIBLE band. The
+    // assertions themselves — height >= 100, contrast >= 3, hit-tests
+    // inside the nav, expansion reveals lessons — are unchanged. §2p
+    // pins the single-column structure itself.)
     for (const themeName of ['light', 'dark']) {
       const ctx = await browser.createBrowserContext();
       const page = await ctx.newPage();
@@ -962,9 +978,17 @@ async function main() {
             const hit = document.elementFromPoint(tr.x + tr.width / 2, tr.y + tr.height / 2);
             titleHitInside = !!hit && !!hit.closest('[id^="side-panel-group-"]');
           }
+          // Probe point: the centre of the nav's VISIBLE band. Since
+          // the 2026-12-06 single-column fix the tree takes its natural
+          // height in the drawer's flow, so at a short viewport the
+          // nav's geometric centre can sit below the fold; the property
+          // under test is unchanged — a visible point of the nav must
+          // hit-test inside the nav (nothing covering it).
+          const visTop = Math.max(navR.y, 0);
+          const visBottom = Math.min(navR.bottom, window.innerHeight);
           const centreHit = document.elementFromPoint(
             navR.x + navR.width / 2,
-            navR.y + navR.height / 2
+            Math.min(Math.max(navR.y + navR.height / 2, visTop + 2), visBottom - 2)
           );
           const firstLesson = nav.querySelector('[id^="side-panel-lesson-"]');
           let lessonHit = false;
@@ -2008,6 +2032,131 @@ async function main() {
         }
       } catch (err) {
         record('certificate journey: completed without harness error', false, String(err).slice(0, 180));
+      }
+      await ctx.close();
+    }
+
+    // 2p) Side-panel SINGLE-COLUMN regression (Knight's screenshot,
+    // 2026-12-06): the drawer's nav/account block rendered as a card
+    // cutting the lesson tree mid-row, and the drawer's bottom was
+    // clipped at the screen edge. Root structure: the tree was a
+    // flex-1 NESTED scroller (overflow-y-auto) squeezed to ~180-210px
+    // of its ~1060px by the drawer's shrink-0 sections; rows below
+    // the tree box's edge lay under the following card (hit-tests at
+    // their positions landed on the card — "link is not working");
+    // the drawer itself had zero scroll range; and h-full sizing
+    // against the large viewport plus no safe-area bottom padding
+    // left the footer/install button behind mobile browser chrome.
+    // The fix: below lg the drawer is one scrolling column (the aside
+    // scrolls; the tree takes its natural height in flow), the drawer
+    // height is h-dvh, and the footer pads for the safe area. At lg+
+    // the desktop layout (tree flex-1, internal scroll, pinned
+    // footer) is unchanged — §2g/§2d cover the tree, this section pins
+    // the phone structure geometrically.
+    {
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+      const errors = [];
+      wireErrors(page, errors);
+      try {
+        await gotoAndSettle(page, `${base}/`);
+        await page.tap('#side-panel-open-btn');
+        await new Promise((r) => setTimeout(r, 900));
+        const probe = await page.evaluate(() => {
+          const aside = document.getElementById('side-panel-drawer');
+          const nav = document.getElementById('side-panel-topic-tree');
+          if (!aside || !nav) return { missing: true };
+          const box = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom };
+          };
+          const header = aside.firstElementChild;
+          const theme = header ? header.nextElementSibling : null;
+          const quickBtn = document.getElementById('side-panel-link-overview');
+          const quick = quickBtn ? quickBtn.parentElement : null;
+          const storageBtn = document.getElementById('side-panel-storage-btn');
+          const account = storageBtn ? storageBtn.parentElement : null;
+          const aboutBtn = document.getElementById('side-panel-about-btn');
+          const footer = aboutBtn ? aboutBtn.parentElement.parentElement : null;
+          const boxes = [box(header), box(theme), box(nav), box(quick), box(account), box(footer)];
+          let inFlow = boxes.every(Boolean);
+          for (let i = 1; i < boxes.length && inFlow; i++) {
+            if (boxes[i].top < boxes[i - 1].bottom - 1) inFlow = false;
+          }
+          // First rows of the tree: none may extend past the tree's
+          // own box, and any row whose centre is on screen must
+          // hit-test to itself (not to a following section).
+          const navR = nav.getBoundingClientRect();
+          const rows = Array.from(nav.querySelectorAll('[id^="side-panel-lesson-"]')).slice(0, 4);
+          let rowsOk = rows.length > 0;
+          for (const row of rows) {
+            const r = row.getBoundingClientRect();
+            if (r.top < navR.top - 1 || r.bottom > navR.bottom + 1) rowsOk = false;
+            const cx = r.x + r.width / 2;
+            const cy = r.y + r.height / 2;
+            if (cy >= 0 && cy <= window.innerHeight) {
+              const hit = document.elementFromPoint(cx, cy);
+              if (!hit || (hit !== row && !row.contains(hit))) rowsOk = false;
+            }
+          }
+          return {
+            missing: false,
+            navOverflowY: getComputedStyle(nav).overflowY,
+            navClientHeight: nav.clientHeight,
+            navScrollHeight: nav.scrollHeight,
+            inFlow,
+            rowsOk,
+            asideScrollRange: aside.scrollHeight - aside.clientHeight,
+            asideHeight: Math.round(aside.getBoundingClientRect().height),
+            innerHeight: window.innerHeight,
+          };
+        });
+        const probeErrs = errors.filter((e) => e.startsWith('PAGEERROR'));
+        record(
+          'side panel single-column: tree in flow (not a nested scroller), sections stacked, rows uncut (phone)',
+          !probe.missing &&
+            probe.navOverflowY === 'visible' &&
+            probe.navScrollHeight <= probe.navClientHeight + 2 &&
+            probe.inFlow &&
+            probe.rowsOk &&
+            probe.asideScrollRange > 0 &&
+            Math.abs(probe.asideHeight - probe.innerHeight) <= 1 &&
+            probeErrs.length === 0,
+          probe.missing
+            ? 'drawer or tree not found'
+            : `overflowY=${probe.navOverflowY}, nav=${probe.navClientHeight}/${probe.navScrollHeight}, inFlow=${probe.inFlow}, rowsOk=${probe.rowsOk}, asideRange=${probe.asideScrollRange}, asideH=${probe.asideHeight}/${probe.innerHeight}`
+        );
+
+        // Scroll the ONE scroller (the drawer) to its end: the footer
+        // (about / reset) must come fully into the viewport.
+        const reach = await page.evaluate(() => {
+          const aside = document.getElementById('side-panel-drawer');
+          aside.scrollTop = aside.scrollHeight;
+          return new Promise((resolve) =>
+            setTimeout(() => {
+              const aboutBtn = document.getElementById('side-panel-about-btn');
+              const footer = aboutBtn ? aboutBtn.parentElement.parentElement : null;
+              const fr = footer ? footer.getBoundingClientRect() : null;
+              resolve({
+                footerVisible: !!fr && fr.top >= 0 && fr.bottom <= window.innerHeight + 1,
+                footerBottom: fr ? Math.round(fr.bottom) : null,
+                innerHeight: window.innerHeight,
+              });
+            }, 450)
+          );
+        });
+        record(
+          'side panel single-column: drawer scroll brings the footer fully into view (phone)',
+          reach.footerVisible,
+          `footerBottom=${reach.footerBottom} / innerHeight=${reach.innerHeight}`
+        );
+        if (screenshotDir) {
+          await page.screenshot({ path: join(screenshotDir, 'smoke-side-panel-single-column.png') });
+        }
+      } catch (err) {
+        record('side panel single-column: completed without harness error', false, String(err).slice(0, 180));
       }
       await ctx.close();
     }
