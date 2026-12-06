@@ -97,6 +97,23 @@
  *      the backup/restore scripts round-trip the JSON stores and
  *      uploads byte-identically. Appended at the end, all existing
  *      suites untouched.)
+ *  21. payments core scripts/runPaymentsCoreTests.ts
+ *      (Paid Course Phase T2 core, built 2026-11-22 as a standalone
+ *      suite and registered here by the T2 wiring stage, 2026-12-04:
+ *      the sale store state machine, webhook signature verification,
+ *      order creation through the injected HTTP seam, and the webhook
+ *      state machine — grant only the buyer, duplicates are no-ops,
+ *      refunds revoke — all in-process against throwaway JSON stores,
+ *      no network. Appended at the end, all existing suites untouched.)
+ *  22. payment wiring scripts/runPaymentWiringTests.ts
+ *      (Paid Course Phase T2 wiring, 2026-12-04: the checkout,
+ *      checkout-verify, payments-status and Razorpay webhook ROUTES
+ *      against the real server with the Orders API replaced by a local
+ *      stub — full grant/duplicate/refund flow, tampered signatures
+ *      refused with zero state change, the unconfigured server's
+ *      honest 503s, and the same flow against a throwaway Postgres
+ *      (self-skips without PG binaries). Appended at the end, all
+ *      existing suites untouched.)
  *
  * Phase 1/2 book diagnostics are already inside the master suite.
  *
@@ -132,6 +149,8 @@ const suites = [
   { name: 'link integrity (REM-009)', cmd: tsx, args: ['scripts/runLinkIntegrityTests.ts'] },
   { name: 'study state sync (REM-013/027/024, self-skips Part C without a test Postgres)', cmd: tsx, args: ['scripts/runStudyStateSyncTests.ts'] },
   { name: 'smaller items (REM-012/020/022/023 + fromSIValue, Postgres parts self-skip without Postgres binaries)', cmd: tsx, args: ['scripts/runSmallerItemsTests.ts'] },
+  { name: 'payments core (T2)', cmd: tsx, args: ['scripts/runPaymentsCoreTests.ts'] },
+  { name: 'payment wiring (T2, Postgres part self-skips without Postgres binaries)', cmd: tsx, args: ['scripts/runPaymentWiringTests.ts'] },
 ];
 
 const results = [];
