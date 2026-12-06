@@ -100,6 +100,19 @@ const defaultJsonParser = express.json({ limit: '512kb' });
 const defaultUrlencodedParser = express.urlencoded({ extended: true, limit: '512kb' });
 const uploadJsonParser = express.json({ limit: '50mb' });
 
+// Paid Course Phase T2: the Razorpay webhook signature is computed over
+// the EXACT raw request bytes, so this one path must bypass the JSON
+// parser entirely. The raw parser runs first for the webhook path only
+// (body-parser marks the request parsed, so the JSON/urlencoded parsers
+// below skip it); every other path is untouched.
+const webhookRawParser = express.raw({ type: '*/*', limit: '512kb' });
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.path === '/api/paid/webhooks/razorpay') {
+    return webhookRawParser(req, res, next);
+  }
+  return next();
+});
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.path === '/api/books/upload') {
     return uploadJsonParser(req, res, next);

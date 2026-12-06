@@ -627,6 +627,131 @@ export async function fetchVerifyCertificate(
   };
 }
 
+/* --------------------- Payments (T2 wiring) --------------------- */
+// The buy flow: the server creates the sale + Razorpay order, the
+// browser pays on Razorpay's own checkout, and the server's signed
+// webhook — never this client — grants access. These helpers only move
+// the payloads; the Key ID they carry is Razorpay's publishable key.
+
+export interface PaymentsStatus {
+  configured: boolean;
+  keyId: string | null;
+}
+
+export interface CheckoutSession {
+  keyId: string;
+  orderId: string;
+  amount: number; // paise
+  currency: string;
+  productId: string;
+  productTitle: string;
+  priceLabel: string;
+}
+
+export type CreateCheckoutResult =
+  | { kind: 'ok'; session: CheckoutSession }
+  | { kind: 'not-configured'; message: string }
+  | { kind: 'already-entitled'; message: string }
+  | { kind: 'unauthenticated' }
+  | { kind: 'error'; message: string };
+
+export async function fetchPaymentsStatus(): Promise<PaymentsStatus> {
+  const res = await fetch('/api/paid/payments/status');
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true || !data.payments) {
+    throw new Error(messageFrom(data, 'Failed to read the payments status.'));
+  }
+  const payments = data.payments as Record<string, unknown>;
+  return {
+    configured: payments.configured === true,
+    keyId: typeof payments.keyId === 'string' ? payments.keyId : null,
+  };
+}
+
+export async function createCheckoutSession(
+  token: string | null
+): Promise<CreateCheckoutResult> {
+  if (!token) return { kind: 'unauthenticated' };
+  let res: Response;
+  try {
+    res = await fetch('/api/paid/checkout', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({}),
+    });
+  } catch {
+    return { kind: 'error', message: 'Network error — the checkout could not be started.' };
+  }
+  const data = await readJson(res);
+  if (res.status === 401) return { kind: 'unauthenticated' };
+  if (res.status === 503 && data && data.error === 'PAYMENTS_NOT_CONFIGURED') {
+    return {
+      kind: 'not-configured',
+      message: messageFrom(data, 'Online payment is not set up yet, so enrolment is still closed.'),
+    };
+  }
+  if (res.status === 409 && data && data.error === 'ALREADY_ENTITLED') {
+    return {
+      kind: 'already-entitled',
+      message: messageFrom(data, 'You already own this course.'),
+    };
+  }
+  if (!res.ok || !data || data.success !== true || !data.checkout) {
+    return { kind: 'error', message: messageFrom(data, 'Failed to start the checkout.') };
+  }
+  const checkout = data.checkout as Record<string, unknown>;
+  return {
+    kind: 'ok',
+    session: {
+      keyId: String(checkout.keyId || ''),
+      orderId: String(checkout.orderId || ''),
+      amount: typeof checkout.amount === 'number' ? checkout.amount : 0,
+      currency: String(checkout.currency || 'INR'),
+      productId: String(checkout.productId || ''),
+      productTitle: String(checkout.productTitle || ''),
+      priceLabel: String(checkout.priceLabel || ''),
+    },
+  };
+}
+
+export interface CheckoutVerifyResult {
+  verified: boolean;
+  saleStatus: string;
+  entitled: boolean;
+}
+
+/**
+ * Ask the server to verify the checkout handler's signature (it checks
+ * the HMAC server-side and reports the sale's status). A failure here
+ * never means access — the webhook decides that; this only lets the UI
+ * confirm the payment honestly while the unlock lands.
+ */
+export async function verifyCheckoutPayment(
+  token: string,
+  params: { orderId: string; paymentId: string; signature: string }
+): Promise<CheckoutVerifyResult> {
+  const res = await fetch('/api/paid/checkout/verify', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  });
+  const data = await readJson(res);
+  if (!res.ok || !data || data.success !== true) {
+    throw new Error(messageFrom(data, 'The payment confirmation could not be verified.'));
+  }
+  return {
+    verified: data.verified === true,
+    saleStatus: typeof data.saleStatus === 'string' ? data.saleStatus : 'unknown',
+    entitled: data.entitled === true,
+  };
+}
+
 export async function fetchPaidNotesPdf(token: string): Promise<Blob> {
   let res: Response;
   try {

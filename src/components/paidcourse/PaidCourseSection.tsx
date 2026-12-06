@@ -14,17 +14,22 @@ import {
 } from 'lucide-react';
 import { getAuthIdToken, type User } from '../../lib/firebase';
 import {
+  createCheckoutSession,
   fetchCertificateStatus,
   fetchMyEntitlements,
   fetchPaidCatalog,
   fetchPaidLesson,
   fetchPaidNotesPdf,
+  fetchPaymentsStatus,
   postLessonComplete,
+  verifyCheckoutPayment,
   type PaidCatalog,
   type PaidCatalogLesson,
   type PaidCertificateStatus,
   type PaidLessonFull,
+  type PaymentsStatus,
 } from './paidApi';
+import { openRazorpayCheckout } from './razorpayCheckout';
 import { PaidLessonView } from './PaidLessonView';
 import { PaidExamPackSection } from './PaidExamPack';
 import { PaidCertificatePanel } from './PaidCertificatePanel';
@@ -52,6 +57,26 @@ export const PaidCourseSection: React.FC<{
   const [selected, setSelected] = useState<SelectedLesson | null>(null);
   const [certStatus, setCertStatus] = useState<PaidCertificateStatus | null>(null);
   const fetchSeqRef = useRef(0);
+  // T2 buy flow: the server's payments status decides whether the enrol
+  // button is a real checkout or the honest "opens soon" state. A failed
+  // status load fails CLOSED (treated as not configured).
+  const [paymentsStatus, setPaymentsStatus] = useState<PaymentsStatus | null>(null);
+  const [buyPhase, setBuyPhase] = useState<'idle' | 'starting' | 'open' | 'confirming'>('idle');
+  const [buyNote, setBuyNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPaymentsStatus()
+      .then((s) => {
+        if (!cancelled) setPaymentsStatus(s);
+      })
+      .catch(() => {
+        if (!cancelled) setPaymentsStatus({ configured: false, keyId: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Certificate progress for the signed-in user (works for any signed-in
   // user; an unentitled account simply gets the zero state). Load failures
@@ -101,7 +126,20 @@ export const PaidCourseSection: React.FC<{
   }, [catalogAttempt]);
 
   // Load the signed-in user's entitlements and derive enrolment from the
-  // catalog's product id (never hardcoded).
+  // catalog's product id (never hardcoded). The loader is shared with the
+  // post-payment poll in confirmPayment below.
+  const loadEntitlements = useCallback(async (): Promise<boolean> => {
+    if (!currentUser || !catalog) return false;
+    try {
+      const token = await getAuthIdToken();
+      if (!token) return false;
+      const records = await fetchMyEntitlements(token);
+      return records.some((r) => r.productId === catalog.product.id && r.status === 'active');
+    } catch {
+      return false;
+    }
+  }, [currentUser, catalog]);
+
   useEffect(() => {
     let cancelled = false;
     if (!currentUser || !catalog) {
@@ -109,26 +147,13 @@ export const PaidCourseSection: React.FC<{
       return;
     }
     (async () => {
-      try {
-        const token = await getAuthIdToken();
-        if (!token) {
-          if (!cancelled) setEntitled(false);
-          return;
-        }
-        const records = await fetchMyEntitlements(token);
-        if (!cancelled) {
-          setEntitled(
-            records.some((r) => r.productId === catalog.product.id && r.status === 'active')
-          );
-        }
-      } catch {
-        if (!cancelled) setEntitled(false);
-      }
+      const active = await loadEntitlements();
+      if (!cancelled) setEntitled(active);
     })();
     return () => {
       cancelled = true;
     };
-  }, [currentUser, catalog]);
+  }, [currentUser, catalog, loadEntitlements]);
 
   const openLesson = (catalogLesson: PaidCatalogLesson) => {
     const seq = ++fetchSeqRef.current;
@@ -189,12 +214,170 @@ export const PaidCourseSection: React.FC<{
     }
   };
 
+  // T2 — after Razorpay reports success: verify the handler signature
+  // with the server, then poll entitlements. The signed WEBHOOK is what
+  // grants access (never this client); the poll just notices the unlock
+  // when it lands, usually within moments.
+  const confirmPayment = async (response: {
+    razorpay_payment_id: string;
+    razorpay_order_id: string;
+    razorpay_signature: string;
+  }) => {
+    setBuyPhase('confirming');
+    setBuyNote('Payment received — confirming it with the server…');
+    let verified = false;
+    try {
+      const token = await getAuthIdToken();
+      if (token) {
+        const result = await verifyCheckoutPayment(token, {
+          orderId: response.razorpay_order_id,
+          paymentId: response.razorpay_payment_id,
+          signature: response.razorpay_signature,
+        });
+        verified = result.verified;
+        if (result.entitled) {
+          setEntitled(true);
+          setBuyPhase('idle');
+          setBuyNote(null);
+          return;
+        }
+      }
+    } catch {
+      verified = false;
+    }
+    setBuyNote(
+      verified
+        ? 'Payment confirmed by Razorpay. Your course unlocks automatically within a few moments — this page updates itself when it does.'
+        : 'Payment is being confirmed on the server. If it went through, your course unlocks automatically within a few moments — this page updates itself when it does.'
+    );
+    for (let i = 0; i < 10; i += 1) {
+      const active = await loadEntitlements();
+      if (active) {
+        setEntitled(true);
+        setBuyPhase('idle');
+        setBuyNote(null);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    setBuyPhase('idle');
+  };
+
+  // T2 — start the buy flow: the server creates the sale + Razorpay
+  // order, then Razorpay's own checkout modal takes the payment.
+  const startBuy = async () => {
+    if (buyPhase !== 'idle') return;
+    setBuyNote(null);
+    setBuyPhase('starting');
+    try {
+      const token = await getAuthIdToken();
+      const result = await createCheckoutSession(token);
+      if (result.kind === 'unauthenticated') {
+        setBuyPhase('idle');
+        setBuyNote('Please sign in again to enrol.');
+        return;
+      }
+      if (result.kind === 'not-configured') {
+        // The server says payments are off — fall back to the honest
+        // closed state rather than pretending a checkout exists.
+        setPaymentsStatus({ configured: false, keyId: null });
+        setBuyPhase('idle');
+        setBuyNote(result.message);
+        return;
+      }
+      if (result.kind === 'already-entitled') {
+        setEntitled(true);
+        setBuyPhase('idle');
+        return;
+      }
+      if (result.kind === 'error') {
+        setBuyPhase('idle');
+        setBuyNote(result.message);
+        return;
+      }
+      setBuyPhase('open');
+      await openRazorpayCheckout(result.session, {
+        prefillName: currentUser?.displayName || undefined,
+        prefillEmail: currentUser?.email || undefined,
+        onDismiss: () => {
+          setBuyPhase('idle');
+          setBuyNote('Checkout closed — no payment was taken. You can enrol whenever you are ready.');
+        },
+        onFailure: (message) => {
+          setBuyPhase('idle');
+          setBuyNote(message);
+        },
+        onSuccess: (response) => {
+          void confirmPayment(response);
+        },
+      });
+    } catch (err) {
+      setBuyPhase('idle');
+      setBuyNote(err instanceof Error ? err.message : 'The checkout could not be started.');
+    }
+  };
+
+  const paymentsOpen = paymentsStatus?.configured === true;
+
+  const renderBuyControls = (fullWidth: boolean) => {
+    const widthClass = fullWidth ? 'w-full ' : '';
+    if (!paymentsOpen) {
+      // Payments not configured on the server: the honest closed state,
+      // exactly as before T2 (no fake checkout).
+      return (
+        <div className="space-y-3">
+          <button
+            type="button"
+            data-testid="paid-enrol-button"
+            disabled
+            className={`${widthClass}px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed`}
+          >
+            Enrolment opens soon
+          </button>
+          {buyNote && <p className="text-sm text-slate-300 leading-relaxed">{buyNote}</p>}
+        </div>
+      );
+    }
+    const busy = buyPhase !== 'idle';
+    return (
+      <div className="space-y-3">
+        <button
+          type="button"
+          data-testid="paid-enrol-button"
+          onClick={() => void startBuy()}
+          disabled={busy}
+          className={`${widthClass}px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors`}
+        >
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+          <span>
+            {buyPhase === 'starting'
+              ? 'Starting checkout…'
+              : buyPhase === 'open'
+                ? 'Complete your payment in the Razorpay window…'
+                : buyPhase === 'confirming'
+                  ? 'Confirming your payment…'
+                  : `Enrol now — ${catalog?.product.priceLabel ?? ''}`}
+          </span>
+        </button>
+        {buyNote && <p className="text-sm text-slate-300 leading-relaxed">{buyNote}</p>}
+      </div>
+    );
+  };
+
   const enrolmentHonesty = catalog ? (
-    <p className="text-sm text-slate-300 leading-relaxed">
-      Enrolment is not open yet because online payment (Razorpay) is still being set up. When it
-      opens, the enrolment button will go to checkout at {catalog.product.priceLabel}. There is no
-      checkout until then.
-    </p>
+    paymentsOpen ? (
+      <p className="text-sm text-slate-300 leading-relaxed">
+        Enrolment is open. Pay securely on Razorpay&apos;s own checkout — UPI, cards and
+        netbanking — at {catalog.product.priceLabel}. Your course unlocks automatically the
+        moment Razorpay confirms your payment.
+      </p>
+    ) : (
+      <p className="text-sm text-slate-300 leading-relaxed">
+        Enrolment is not open yet because online payment (Razorpay) is still being set up. When it
+        opens, the enrolment button will go to checkout at {catalog.product.priceLabel}. There is no
+        checkout until then.
+      </p>
+    )
   ) : null;
 
   /* --------------------------- LESSON VIEW --------------------------- */
@@ -240,16 +423,22 @@ export const PaidCourseSection: React.FC<{
             </p>
             <div className="max-w-2xl mx-auto text-left space-y-3">
               {enrolmentHonesty}
-              {!entitled && catalog && (
-                <button
-                  type="button"
-                  data-testid="paid-enrol-button"
-                  disabled
-                  className="w-full px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed"
-                >
-                  Enrolment opens soon
-                </button>
-              )}
+              {!entitled && catalog &&
+                (currentUser ? (
+                  renderBuyControls(true)
+                ) : (
+                  // Signed out: the pre-T2 panel exactly — the disabled
+                  // enrol button plus the sign-in button below (buying
+                  // requires an account; the smoke gate pins this state).
+                  <button
+                    type="button"
+                    data-testid="paid-enrol-button"
+                    disabled
+                    className="w-full px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed"
+                  >
+                    Enrolment opens soon
+                  </button>
+                ))}
               {!currentUser && (
                 <button
                   type="button"
@@ -417,14 +606,7 @@ export const PaidCourseSection: React.FC<{
         ) : currentUser ? (
           <div className="space-y-3">
             {enrolmentHonesty}
-            <button
-              type="button"
-              data-testid="paid-enrol-button"
-              disabled
-              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-slate-400 font-bold text-sm cursor-not-allowed"
-            >
-              Enrolment opens soon
-            </button>
+            {renderBuyControls(false)}
           </div>
         ) : (
           <div className="space-y-3">

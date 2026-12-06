@@ -37,6 +37,34 @@
 //                                     counts; no lesson content).
 //   GET  /api/paid/entitlements/me    requireAuth → the caller's own
 //                                     entitlement records.
+//   GET  /api/paid/payments/status    No auth → whether Razorpay payments
+//                                     are configured, plus the publishable
+//                                     Key ID when they are (never a secret).
+//   POST /api/paid/checkout           requireAuth → create the sale record
+//                                     + the Razorpay order for the ₹299
+//                                     course and return the checkout
+//                                     payload. 503 PAYMENTS_NOT_CONFIGURED
+//                                     while no keys are set (enrolment
+//                                     stays honestly closed, as before).
+//   POST /api/paid/checkout/verify    requireAuth → verify the checkout
+//                                     handler signature server-side
+//                                     (Razorpay's documented step) and
+//                                     report the sale's status. NEVER
+//                                     grants — the webhook below is the
+//                                     only payment path that writes
+//                                     entitlements.
+//   POST /api/paid/webhooks/razorpay  NO auth — Razorpay's servers call
+//                                     it; the HMAC signature over the RAW
+//                                     body is the credential (server.ts
+//                                     gives this exact path a raw body
+//                                     parser ahead of the JSON parser).
+//                                     Bad signature → 400 and NO state
+//                                     change; duplicate deliveries are
+//                                     harmless no-ops (sales.ts
+//                                     idempotency set); a confirmed
+//                                     payment grants via grantEntitlement
+//                                     and a processed refund revokes via
+//                                     revokeEntitlement (razorpay.ts).
 //   POST /api/paid/progress/lesson    requireAuth → record one paid
 //                                     lesson complete (completion.ts
 //                                     enforces entitlement itself).
@@ -108,6 +136,15 @@ import {
 import { getExamPackPdfBytes } from './exampack/examPackPdf.ts';
 import { getPaidNotesPdfBytes } from './paidNotesPdf.ts';
 import { getCompletionState, markLessonComplete } from './completion.ts';
+import {
+  createRazorpayOrderForSale,
+  getPublicKeyId,
+  getRazorpayConfigStatus,
+  handleRazorpayWebhook,
+  paymentsConfigured,
+  verifyPaymentSignature,
+} from './razorpay.ts';
+import { createSale, getSaleByOrderId } from './sales.ts';
 import { createMockAttempt, submitMockAttempt } from './mockAttempts.ts';
 import {
   CERTIFICATE_DISCLAIMER,
@@ -459,6 +496,180 @@ export function registerPaidRoutes(app: Express): void {
         success: false,
         error: 'ENTITLEMENTS_FETCH_FAILED',
         message: getSafeClientErrorMessage(err, 'Failed to fetch your entitlements.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T2 — payments status for the client buy flow. The
+  // Key ID is publishable by design (Razorpay embeds it in checkout
+  // pages); it is returned only when the Orders API half is configured.
+  // No secret of any kind is ever serialised here.
+  app.get('/api/paid/payments/status', paidRateLimiter, async (_req: AuthRequest, res: Response) => {
+    try {
+      const status = getRazorpayConfigStatus();
+      return res.json({
+        success: true,
+        payments: { configured: status.configured, keyId: getPublicKeyId() },
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'PAYMENTS_STATUS_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to read the payments status.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T2 — start checkout for the signed-in user: create
+  // the sale record FIRST (its id becomes the Razorpay order's receipt,
+  // binding the later webhook to this exact buyer), then the provider
+  // order. Fails closed with 503 while payments are unconfigured — the
+  // client keeps the enrolment-closed state in that case.
+  app.post('/api/paid/checkout', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      if (!paymentsConfigured()) {
+        return res.status(503).json({
+          success: false,
+          error: 'PAYMENTS_NOT_CONFIGURED',
+          message:
+            'Online payment is not set up on this server yet, so enrolment is still closed.',
+        });
+      }
+      const product = realProduct();
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          error: 'NOT_FOUND',
+          message: 'No paid course is available.',
+        });
+      }
+      const uid = req.user!.uid;
+      if (await hasActiveEntitlement(uid, product.id)) {
+        return res.status(409).json({
+          success: false,
+          error: 'ALREADY_ENTITLED',
+          message: 'You already own this course — every lesson is open on your account.',
+        });
+      }
+      const email =
+        typeof req.user!.email === 'string' && req.user!.email ? req.user!.email : null;
+      const sale = await createSale({
+        uid,
+        email,
+        productId: product.id,
+        provider: 'razorpay',
+        amountPaise: PAID_COURSE_PRICE_INR * 100,
+        currency: 'INR',
+      });
+      const order = await createRazorpayOrderForSale(sale);
+      if (!order.ok) {
+        const status = order.error === 'PAYMENTS_NOT_CONFIGURED' ? 503 : 502;
+        return res.status(status).json({ success: false, error: order.error, message: order.message });
+      }
+      return res.json({
+        success: true,
+        checkout: {
+          keyId: getPublicKeyId(),
+          orderId: order.providerOrderId,
+          amount: sale.amountPaise,
+          currency: sale.currency,
+          productId: product.id,
+          productTitle: product.title,
+          priceLabel: '₹299 one-time',
+        },
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CHECKOUT_CREATE_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to start the checkout.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T2 — verify the checkout handler's signature
+  // server-side (Razorpay's documented verification step: HMAC-SHA256 of
+  // order_id + "|" + payment_id with the Key Secret) and report the
+  // sale's current status so the client can confirm honestly. This route
+  // NEVER grants access — the signed webhook is the only payment path
+  // that writes entitlements; the client polls entitlements afterwards.
+  app.post('/api/paid/checkout/verify', paidRateLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const orderId = typeof body.orderId === 'string' ? body.orderId.trim() : '';
+      const paymentId = typeof body.paymentId === 'string' ? body.paymentId.trim() : '';
+      const signature = typeof body.signature === 'string' ? body.signature.trim() : '';
+      if (!orderId || !paymentId || !signature) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_VERIFY_REQUEST',
+          message: 'orderId, paymentId and signature are required.',
+        });
+      }
+      if (!verifyPaymentSignature(orderId, paymentId, signature)) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_SIGNATURE',
+          message: 'The payment confirmation could not be verified.',
+        });
+      }
+      const sale = await getSaleByOrderId(orderId);
+      if (sale && sale.uid !== req.user!.uid) {
+        return res.status(403).json({
+          success: false,
+          error: 'FORBIDDEN',
+          message: 'That payment belongs to a different account.',
+        });
+      }
+      const entitled = sale
+        ? await hasActiveEntitlement(req.user!.uid, sale.productId)
+        : false;
+      return res.json({
+        success: true,
+        verified: true,
+        saleStatus: sale ? sale.status : 'unknown',
+        entitled,
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'CHECKOUT_VERIFY_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to verify the payment.'),
+      });
+    }
+  });
+
+  // Paid Course Phase T2 — the Razorpay webhook. NO auth middleware:
+  // Razorpay's servers are the caller and the HMAC signature over the
+  // RAW body (req.body is a Buffer here — server.ts routes this exact
+  // path through a raw parser before the JSON parser) is the
+  // credential. A bad signature answers 400 with NO state change;
+  // verified events are handled by razorpay.ts (grant on captured/paid,
+  // revoke on refund, idempotent on duplicates).
+  app.post('/api/paid/webhooks/razorpay', paidRateLimiter, async (req: AuthRequest, res: Response) => {
+    try {
+      if (!Buffer.isBuffer(req.body)) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_PAYLOAD',
+          message: 'Webhook body was not received as raw bytes.',
+        });
+      }
+      const result = await handleRazorpayWebhook({
+        rawBody: req.body,
+        signature: req.header('x-razorpay-signature') ?? null,
+        eventId: req.header('x-razorpay-event-id') ?? null,
+      });
+      if (!result.ok) {
+        const status = result.error === 'PAYMENTS_NOT_CONFIGURED' ? 503 : 400;
+        return res.status(status).json({ success: false, error: result.error, message: result.message });
+      }
+      return res.json({ success: true, action: result.action });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: 'WEBHOOK_FAILED',
+        message: getSafeClientErrorMessage(err, 'Failed to handle the webhook.'),
       });
     }
   });

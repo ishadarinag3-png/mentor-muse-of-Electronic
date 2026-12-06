@@ -6,11 +6,12 @@
 // uid/email, status, timestamps — so invoicing/tax questions have records
 // to stand on whichever way Knight's CA advises).
 //
-// SERVER-ONLY MODULE, like every file in src/lib/paid/. It is imported by
-// nothing in the app yet: the T2 wiring stage will expose it through
-// routes in paidRoutes.ts. This stage delivers the store, the sale state
-// machine's write functions, the webhook idempotency set, and tests
-// (scripts/runPaymentsCoreTests.ts).
+// SERVER-ONLY MODULE, like every file in src/lib/paid/. The T2 wiring
+// stage (2026-12-04) exposes it through the checkout + webhook routes in
+// paidRoutes.ts. This module delivers the store, the sale state
+// machine's write functions, and the webhook idempotency set; tests:
+// scripts/runPaymentsCoreTests.ts (core) and
+// scripts/runPaymentWiringTests.ts (HTTP wiring).
 //
 // WHAT LIVES HERE:
 //   - Sales: one record per purchase attempt, created by the server when
